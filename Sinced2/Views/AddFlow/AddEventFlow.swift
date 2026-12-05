@@ -44,21 +44,25 @@ final class AddFlow: ObservableObject {
 
     /// A name the add card starts with, like an idea tapped on the empty home
     var presetName: String?
+    /// Where the card was opened from, for analytics ("plus_tile", "empty_home_idea", "edit_button", ...)
+    var entry = "plus_tile"
 
     /// The counter whose delete-or-archive card is open over home
     @Published var deleting: SinceEvent?
 
-    func present(name: String? = nil) {
+    func present(name: String? = nil, entry: String = "plus_tile") {
         guard !isPresented else { return }
         presetName = name
+        self.entry = entry
         request = .add
         hidesSource = true
         isPresented = true
     }
 
     /// Edit an event. With no `from`, the card grows out of the event's home card.
-    func presentEdit(_ event: SinceEvent, openGoal: Bool = false, from frame: CGRect? = nil) {
+    func presentEdit(_ event: SinceEvent, openGoal: Bool = false, from frame: CGRect? = nil, entry: String? = nil) {
         guard !isPresented else { return }
+        self.entry = entry ?? (openGoal ? "goal" : frame == nil ? "home_card" : "edit_button")
         let fromCard = frame == nil && cardFrames[event.id] != nil
         if let frame { sourceFrame = frame }
         request = .edit(event, openGoal: openGoal, fromCard: fromCard)
@@ -239,6 +243,8 @@ struct AddEventOverlay: View {
 
     @State private var draft: EventDraft
     @State private var step: AddStep
+    /// Steps opened from the sentence, for analytics
+    @State private var stepsVisited: Set<String> = []
     /// The editor we just came back from, whose words fly instead of fading in
     @State private var anchor: AddStep?
     @State private var shell: Shell = .source
@@ -502,6 +508,11 @@ struct AddEventOverlay: View {
     // MARK: Actions
 
     private func open() {
+        Analytics.track("add_flow_opened", [
+            "mode": isEditing ? "edit" : "add",
+            "entry": flow.entry,
+            "preset_idea": isEditing ? nil : flow.presetName,
+        ])
         Task { @MainActor in
             // Let the card lay out over its source first, so it grows out of it
             try? await Task.sleep(for: .milliseconds(20))
@@ -523,6 +534,13 @@ struct AddEventOverlay: View {
     private func close() {
         guard !closing, !saving else { return }
         closing = true
+        Analytics.track("add_flow_closed", [
+            "mode": isEditing ? "edit" : "add",
+            "entry": flow.entry,
+            "last_step": "\(step)",
+            "steps_visited": stepsVisited.sorted(),
+            "had_name": !draft.trimmedName.isEmpty,
+        ])
         dismissKeyboard()
         if reduceMotion {
             withAnimation(.easeOut(duration: 0.18)) { shellOpacity = 0; scrimShown = false } completion: { finish() }
@@ -567,6 +585,7 @@ struct AddEventOverlay: View {
 
     private func go(_ next: AddStep) {
         guard !saving, next != step else { return }
+        if next != .sentence { stepsVisited.insert("\(next)") }
         if next != .name { dismissKeyboard() }
         HapticManager.shared.light()
         anchor = next == .sentence ? step : nil
@@ -607,6 +626,7 @@ struct AddEventOverlay: View {
                 event = draft.makeEvent()
                 flow.hiddenEventID = event.id
                 guard viewModel.addEvent(event) else { return failSave() }
+                trackCreated(event)
                 viewModel.completeOnboarding()
             }
 
@@ -626,6 +646,23 @@ struct AddEventOverlay: View {
             }
             land(on: flow.cardFrames[event.id])
         }
+    }
+
+    /// What was added: its category and shape, the idea it came from if any
+    private func trackCreated(_ event: SinceEvent) {
+        // Ideas are the app's own words, so they're fine to send as they are
+        let idea = AddEventBottomSheet.nameIdeas.first { $0.caseInsensitiveCompare(event.title) == .orderedSame }
+        let backdated = max(0, Calendar.current.dateComponents([.day], from: event.startedAt, to: Date()).day ?? 0)
+        Analytics.track("event_created", event: event, [
+            "entry": flow.entry,
+            "idea": idea,
+            "name_source": idea == nil ? "typed" : "idea",
+            "started": backdated == 0 ? "today" : "past",
+            "days_backdated": backdated,
+            "steps_visited": stepsVisited.sorted(),
+            "event_count_after": viewModel.events.count,
+            "is_first_event": viewModel.events.count == 1,
+        ])
     }
 
     /// The app shows why; the card stays open with everything kept

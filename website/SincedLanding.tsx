@@ -88,8 +88,8 @@ const MILESTONES = [
 
 const PROMISES = [
     { title: "no account", body: "open it and start counting. no sign-up, no email, no password." },
-    { title: "no cloud", body: "your events live on your iPhone. we never see them." },
-    { title: "no tracking", body: "no ads and no analytics. the app doesn't even go online." },
+    { title: "only yours", body: "your counters live on your iPhone and your own iCloud. we never see them." },
+    { title: "no tracking", body: "no ads, no tracking across apps. just anonymous usage stats, and you can turn them off." },
 ]
 
 const FAQ = [
@@ -107,7 +107,7 @@ const FAQ = [
     },
     {
         q: "how do I move my data to a new phone?",
-        a: "your events move with an iCloud or computer backup of your iPhone. there are no accounts or servers.",
+        a: "turn on iCloud backup in settings. your counters come back on any iPhone signed in to the same Apple Account.",
     },
     { q: "what do I need?", a: "an iPhone on iOS 18 or later." },
 ]

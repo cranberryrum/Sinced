@@ -122,9 +122,11 @@ struct WidgetGuideView: View {
             .padding(.bottom, 28)
         }
         .scrollIndicators(.hidden)
+        .onAppear { Analytics.track("widget_guide_shown", ["place": "\(place)"]) }
         .safeAreaInset(edge: .bottom) {
             Button("Got it") {
                 HapticManager.shared.light()
+                Analytics.track("widget_guide_closed", ["place": "\(place)"])
                 dismiss()
             }
             .buttonStyle(PrimaryButtonStyle())

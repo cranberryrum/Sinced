@@ -43,6 +43,7 @@ final class WidgetStatus: ObservableObject {
             // Someone who had none and now has one just followed the guide
             if defaults.bool(forKey: Self.sawNoWidgetKey), !defaults.bool(forKey: Self.celebratedKey) {
                 defaults.set(true, forKey: Self.celebratedKey)
+                Analytics.track("widget_added_after_nudge")
                 ToastManager.shared.show("Widget added", subtitle: "Your count is on your Home Screen.",
                                          icon: "checkmark", kind: .success)
             }

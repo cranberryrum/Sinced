@@ -24,6 +24,17 @@ struct SettingsView: View {
             .split(separator: " ").first.map(String.init) ?? ""
     }
 
+    @ObservedObject private var cloud = CloudSync.shared
+
+    private var cloudValue: String {
+        switch cloud.status {
+        case .off: return "Off"
+        case .noAccount: return "Not signed in"
+        case .storageFull: return "iCloud full"
+        default: return "On"
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView(.vertical, showsIndicators: false) {
@@ -48,15 +59,33 @@ struct SettingsView: View {
                             SettingsRow(icon: "archivebox", title: "Archived", value: viewModel.archivedEvents.isEmpty ? "None" : "\(viewModel.archivedEvents.count)")
                         }
                         DashedRule()
-                        Button { activeSheet = .widgetGuide } label: {
+                        NavigationLink {
+                            CloudBackupSettingsView().environmentObject(viewModel)
+                        } label: {
+                            SettingsRow(icon: "icloud", title: "iCloud backup", value: cloudValue)
+                        }
+                        DashedRule()
+                        Button {
+                            Analytics.track("widget_guide_requested", ["entry": "settings"])
+                            activeSheet = .widgetGuide
+                        } label: {
                             SettingsRow(icon: "square.grid.2x2", title: "Add a widget")
+                        }
+                        DashedRule()
+                        NavigationLink {
+                            PrivacyDataSettingsView()
+                        } label: {
+                            SettingsRow(icon: "hand.raised", title: "Privacy & data")
                         }
                     }
 
                     TipJarCard()
 
                     SettingsCard {
-                        Button { openURL(AppStoreLinks.writeReview) } label: {
+                        Button {
+                            Analytics.track("rate_tapped", ["entry": "settings"])
+                            openURL(AppStoreLinks.writeReview)
+                        } label: {
                             SettingsRow(icon: "star", title: "Rate Sinced")
                         }
                         DashedRule()
@@ -65,6 +94,13 @@ struct SettingsView: View {
                             message: Text("I use Sinced to count the days since the moments that matter. No account, no ads.")
                         ) {
                             SettingsRow(icon: "heart", title: "Tell a friend")
+                        }
+                        .simultaneousGesture(TapGesture().onEnded { Analytics.track("tell_a_friend_tapped") })
+                        DashedRule()
+                        NavigationLink {
+                            FeatureRequestView()
+                        } label: {
+                            SettingsRow(icon: "lightbulb", title: "Request a feature")
                         }
                     }
 
@@ -88,6 +124,7 @@ struct SettingsView: View {
             }
             .background(GrainBackground().ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
+            .onAppear { Analytics.track("settings_opened") }
             .sheet(item: $activeSheet) { sheet in
                 switch sheet {
                 case .aboutApp:
@@ -128,9 +165,13 @@ struct SettingsView: View {
     private var footer: some View {
         VStack(spacing: 8) {
             HStack(spacing: 6) {
-                Button("Privacy") { openURL(Self.privacyPolicyURL) }
+                Button("Privacy") {
+                    Analytics.track("privacy_policy_opened")
+                    openURL(Self.privacyPolicyURL)
+                }
                 Text("·").accessibilityHidden(true)
                 Button("Support") {
+                    Analytics.track("support_contact_tapped")
                     // No mail app set up → open the support page instead
                     openURL(Self.supportEmailURL) { accepted in
                         if !accepted { openURL(Self.supportPageURL) }

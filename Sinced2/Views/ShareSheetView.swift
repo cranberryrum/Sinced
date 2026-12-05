@@ -51,6 +51,7 @@ struct ShareSheetView: View {
         .deviceCornerSheet()
         .presentationDragIndicator(.hidden)
         .task { await renderImage() }
+        .onAppear { Analytics.track("share_opened", event: event, ["moment": momentName, "design": design.rawValue]) }
         .onChange(of: designRaw) { _, _ in Task { await renderImage() } }
         .onDisappear {
             // Asked once this sheet is gone, so the two never stack
@@ -209,6 +210,16 @@ struct ShareSheetView: View {
         ShareMessage.text(for: event, moment: moment)
     }
 
+    /// Why the share card was opened, for analytics
+    private var momentName: String {
+        switch moment {
+        case .milestone: return "milestone"
+        case .goal: return "goal"
+        case .none: return "manual"
+        default: return "other"
+        }
+    }
+
     private func shareImage() {
         isSharing = true
         
@@ -261,9 +272,15 @@ struct ShareSheetView: View {
                         height: 0
                     )
                     
-                    activityViewController.completionWithItemsHandler = { _, completed, _, _ in
+                    activityViewController.completionWithItemsHandler = { activity, completed, _, _ in
                         isSharing = false
                         if completed { didShareOrSave = true }
+                        Analytics.track(completed ? "share_completed" : "share_cancelled", event: event, [
+                            // e.g. com.apple.UIKit.activity.Message, net.whatsapp.WhatsApp.ShareExtension
+                            "destination": activity?.rawValue,
+                            "design": design.rawValue,
+                            "moment": momentName,
+                        ])
                     }
                     
                     topController.present(activityViewController, animated: true)
@@ -308,6 +325,7 @@ struct ShareSheetView: View {
                 }
                 
                 await MainActor.run {
+                    Analytics.track("card_saved_to_photos", event: event, ["design": design.rawValue, "moment": momentName])
                     // Show success feedback
                     withAnimation(.spring(duration: 0.3, bounce: 0)) {
                         showingSaveSuccess = true

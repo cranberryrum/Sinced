@@ -72,7 +72,26 @@ final class TipJar: ObservableObject {
         Task { await loadProducts() }
     }
 
+    #if DEBUG
+    /// Launch with -SincedTipPreview to show the tip jar with its App Store
+    /// prices when no store is available (for the App Review screenshot)
+    static var previewMode: Bool { ProcessInfo.processInfo.arguments.contains("-SincedTipPreview") }
+    #endif
+
+    /// The price to show when the store hasn't answered, in preview only
+    static func previewPrice(_ tier: Tier) -> String? {
+        #if DEBUG
+        guard previewMode else { return nil }
+        return ["com.kolteaditya.Sinced2.tip.small": "$1.99", "com.kolteaditya.Sinced2.tip.medium": "$4.99", "com.kolteaditya.Sinced2.tip.large": "$9.99"][tier.id]
+        #else
+        return nil
+        #endif
+    }
+
     func loadProducts() async {
+        #if DEBUG
+        if Self.previewMode { loadState = .loaded; return }
+        #endif
         if loadState == .loaded, !products.isEmpty { return }
         loadState = .loading
         do {
@@ -88,22 +107,33 @@ final class TipJar: ObservableObject {
         guard purchasing == nil, let product = products[tier.id] else { return }
         purchasing = tier.id
         defer { purchasing = nil }
+        let tipProps: [String: Any?] = [
+            "tier": tier.name.lowercased(),
+            "source": source == .prompt ? "support_ask" : "settings",
+            "price": NSDecimalNumber(decimal: product.price).doubleValue,
+            "currency": product.priceFormatStyle.currencyCode,
+            "previous_tips": tipCount,
+        ]
+        Analytics.track("tip_started", tipProps)
 
         do {
             switch try await product.purchase() {
             case .success(let result):
                 if await handle(result, toast: false) {
                     thanks = Thanks(tier: tier, source: source, count: tipCount)
+                    Analytics.track("tip_purchased", tipProps)
                 }
             case .pending:
+                Analytics.track("tip_pending", tipProps)
                 // Ask to Buy or a payment that needs approval; Transaction.updates picks it up later
                 ToastManager.shared.show("Waiting for approval", subtitle: "Your tip goes through once it's approved.", icon: "hourglass")
             case .userCancelled:
-                break
+                Analytics.track("tip_cancelled", tipProps)
             @unknown default:
                 break
             }
         } catch {
+            Analytics.track("tip_failed", tipProps)
             ToastManager.shared.show("Couldn't send the tip", subtitle: "Nothing was charged. Try again in a bit.", kind: .error)
         }
     }
@@ -119,6 +149,15 @@ final class TipJar: ObservableObject {
         tipCount += 1
         UserDefaults.standard.set(tipCount, forKey: Self.tipCountKey)
         if toast {
+            // Arrived later: Ask to Buy, or a payment finished outside the sheet
+            let product = products[transaction.productID]
+            Analytics.track("tip_purchased", [
+                "tier": Self.tiers.first { $0.id == transaction.productID }?.name.lowercased(),
+                "source": "deferred",
+                "price": product.map { NSDecimalNumber(decimal: $0.price).doubleValue },
+                "currency": product?.priceFormatStyle.currencyCode,
+                "previous_tips": tipCount - 1,
+            ])
             ToastManager.shared.show("Thank you for the tip!", subtitle: "It keeps Sinced going.", icon: "heart.fill", kind: .success)
         }
         return true

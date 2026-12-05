@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "ideas": [
+    { "id": "countdowns", "title": "Countdowns", "detail": "Count down to a date, like a trip, a birthday or a deadline." },
+    { "id": "dark_mode", "title": "Dark mode", "detail": "Sinced in dark colours, following your iPhone." },
+    { "id": "large_widget", "title": "Large widget", "detail": "A big Home Screen widget with several counters at once." },
+    { "id": "apple_watch", "title": "Apple Watch", "detail": "Your counters on your wrist, and a complication for the watch face." },
+    { "id": "face_id_lock", "title": "Lock with Face ID", "detail": "Keep private counters behind Face ID." },
+    { "id": "languages", "title": "More languages", "detail": "Sinced in your own language." },
+    { "id": "daily_notes", "title": "Daily check-ins", "detail": "A quick note or mood for each day of a run." }
+  ]
+}

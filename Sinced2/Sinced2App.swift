@@ -25,6 +25,9 @@ struct Sinced2App: App {
         // Finishes tips that complete while the app wasn't showing the payment sheet
         TipJar.shared.start()
 
+        // Back up and sync counters through the person's own iCloud
+        CloudSync.shared.start()
+
         Self.applyAlloToNavigationBars()
         
         // Widget, Control Center and Siri resets can happen while the app is open
@@ -84,6 +87,7 @@ struct Sinced2App: App {
                     .onOpenURL { url in
                         guard url.scheme == "sinced" else { return }
                         SupportPrompter.shared.noteArrivedWithPurpose()
+                        Analytics.track("widget_tapped", ["target": url.host ?? "app"])
                         if url.host == "widget-guide" {
                             WidgetGuideRouter.shared.isRequested = true
                             return
@@ -98,6 +102,8 @@ struct Sinced2App: App {
             if newPhase == .active {
                 // Pick up resets made from widgets, controls or Siri
                 viewModel.loadEvents()
+                AppAnalytics.didBecomeActive(viewModel: viewModel)
+                CloudSync.shared.appBecameActive()
                 // Pick up permission changes made in iOS Settings
                 NotificationManager.shared.checkAuthorizationStatus()
                 // Reminders are scheduled a limited number of days ahead with
@@ -122,6 +128,7 @@ struct Sinced2App: App {
                 }
             } else if newPhase == .background {
                 SupportPrompter.shared.noteBackground()
+                AppAnalytics.didEnterBackground()
             }
         }
     }

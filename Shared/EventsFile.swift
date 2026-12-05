@@ -47,6 +47,16 @@ enum EventsFile {
         return []
     }
 
+    /// The events, but only when the file is really there and reads
+    /// correctly. nil when it's missing, locked or damaged, so a caller
+    /// never mistakes "couldn't read" for "no counters" (sync would
+    /// otherwise delete everything from iCloud).
+    static func loadIfReadable(from fileURL: URL) -> [SinceEvent]? {
+        guard let data = try? Data(contentsOf: fileURL),
+              let (events, _) = try? decode(data) else { return nil }
+        return events
+    }
+
     /// Write events, keeping the previous good file as a backup first
     static func save(_ events: [SinceEvent], to fileURL: URL) throws {
         var existing: Data?

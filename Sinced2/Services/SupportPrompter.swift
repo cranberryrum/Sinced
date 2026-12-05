@@ -191,12 +191,14 @@ final class SupportPrompter: ObservableObject {
 
     /// The sheet appeared: count the ask and use up its moment
     func recordAsk() {
+        Analytics.track("support_ask_shown", ["ask_number": defaults.integer(forKey: Key.askCount) + 1])
         defaults.set(defaults.integer(forKey: Key.askCount) + 1, forKey: Key.askCount)
         defaults.set(Date(), forKey: Key.lastAsk)
         defaults.removeObject(forKey: Key.moment)
     }
 
     func optOut() {
+        Analytics.track("support_ask_opted_out")
         defaults.set(true, forKey: Key.optedOut)
     }
 

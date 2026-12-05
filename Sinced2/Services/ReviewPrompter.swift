@@ -47,6 +47,9 @@ enum ReviewPrompter {
     }
 
     private static func ask(events: [SinceEvent]) {
+        #if DEBUG
+        if EventViewModel.screenshotMode { return }
+        #endif
         guard defaults.integer(forKey: launchCountKey) >= minimumLaunches else { return }
 
         // Someone who slipped up recently isn't in the mood
@@ -73,6 +76,8 @@ enum ReviewPrompter {
             guard root?.presentedViewController == nil else { return }
 
             AppStore.requestReview(in: scene)
+            // iOS decides whether it really shows; this is the ask
+            Analytics.track("review_prompt_requested")
             defaults.set(Date(), forKey: lastPromptKey)
             defaults.set(version, forKey: lastVersionKey)
         }
