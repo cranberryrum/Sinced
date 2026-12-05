@@ -1,0 +1,24 @@
+# Sinced
+
+An iOS app (SwiftUI + WidgetKit) that counts time since moments people track. The code is the source of truth.
+
+## Where things live
+
+| Folder | What it holds |
+|---|---|
+| `Sinced2/` | the app target: views, view model, services |
+| `WidgetSinced2/` | the widget extension: Home Screen, Lock Screen, Control Center |
+| `Shared/` | compiled into **both** targets: the counter model, the events file, intents, analytics |
+| `Sinced2Tests/` | unit tests (Swift Testing) |
+| `website/` | landing, privacy and support pages, pasted into Framer by hand |
+| `map/` | the system map: what each part is and what a change hits |
+
+## Route by task
+
+| If | Go to |
+|---|---|
+| you are about to change code and need to know what it touches | [map/AGENTS.md](map/AGENTS.md) |
+| you need what is planned or open | `TODO.md` |
+| you need analytics event names | `ANALYTICS.md` |
+
+`README.md` is out of date (old file names and app-group ID); trust the map and the code over it.
