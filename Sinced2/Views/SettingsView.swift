@@ -24,6 +24,17 @@ struct SettingsView: View {
             .split(separator: " ").first.map(String.init) ?? ""
     }
 
+    @ObservedObject private var cloud = CloudSync.shared
+
+    private var cloudValue: String {
+        switch cloud.status {
+        case .off: return "Off"
+        case .noAccount: return "Not signed in"
+        case .storageFull: return "iCloud full"
+        default: return "On"
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView(.vertical, showsIndicators: false) {
@@ -46,6 +57,12 @@ struct SettingsView: View {
                             ArchivedEventsView().environmentObject(viewModel)
                         } label: {
                             SettingsRow(icon: "archivebox", title: "Archived", value: viewModel.archivedEvents.isEmpty ? "None" : "\(viewModel.archivedEvents.count)")
+                        }
+                        DashedRule()
+                        NavigationLink {
+                            CloudBackupSettingsView().environmentObject(viewModel)
+                        } label: {
+                            SettingsRow(icon: "icloud", title: "iCloud backup", value: cloudValue)
                         }
                         DashedRule()
                         Button {

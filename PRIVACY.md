@@ -8,8 +8,9 @@ choices you have. We've kept it plain and honest.
 
 ## The short version
 
-- **Your events stay on your device.** Sinced has no accounts and no cloud sync.
-  Your counters, notes and photos are never uploaded.
+- **Your events are yours.** Sinced has no accounts. Your counters, notes and photos
+  stay on your iPhone and, if iCloud backup is on, in your own private iCloud, where
+  only you can see them. We never receive them.
 - **The app sends anonymous usage data, and you can turn it off.** It shows which
   features get used and what kinds of counters people keep, so the app can get
   better. It never includes your name, your notes or your photos, and it isn't linked
@@ -20,8 +21,8 @@ choices you have. We've kept it plain and honest.
 
 ## What the app stores
 
-All of this is saved only on your iPhone, in storage shared between the app and its
-Home Screen widget:
+All of this is saved on your iPhone, in storage shared between the app and its Home
+Screen widget, and in your private iCloud if iCloud backup is on (see below):
 
 - **Your events.** The name of each event, when it started, its card theme, how it
   displays on the widget, and any reset history and notes you add.
@@ -30,6 +31,18 @@ Home Screen widget:
   picker, which does not give the app access to your whole photo library.
 - **Your name**, if you enter one, and your app preferences (like whether
   reminders are turned on).
+
+## iCloud backup and sync
+
+If you're signed in to iCloud, Sinced keeps a copy of your counters, resets, notes and
+card photos in your **private iCloud database** (Apple CloudKit), so they come back on a
+new iPhone and stay the same on every iPhone signed in to your Apple Account. This data
+is stored by Apple under Apple's terms and is visible only to you. We, the developer,
+can't see or access it.
+
+You can turn it off any time in **Settings → iCloud backup**. Turning it off stops
+syncing; your counters stay on your iPhone. You can also save a copy of your counters
+as a file and restore from it on the same screen.
 
 ## Anonymous usage data
 
@@ -82,9 +95,10 @@ iOS's local notifications. Nothing is sent to us or to any other server.
 
 ## Who can see your data
 
-Your counters, notes and photos: only you, on your device. They're not shared with us
-or any third party. If you use iCloud or iTunes device backups, your data is included in
-those backups under Apple's terms, as with any app.
+Your counters, notes and photos: only you, on your device and in your private iCloud.
+They're not shared with us or any third party. If you use iCloud or iTunes device
+backups, your data is also included in those backups under Apple's terms, as with any
+app.
 
 Anonymous usage data is seen by us and processed by PostHog on our behalf. It's kept for
 about a year. Because it isn't linked to you, we can't pick out one person's events;
@@ -92,10 +106,13 @@ turning usage data off stops anything more from being sent.
 
 ## Retention and deletion
 
-Your data stays on your device until you delete it:
+Your data stays until you delete it:
 
-- Delete an individual event from inside the app.
-- Delete everything by deleting the Sinced app from your iPhone.
+- Delete an individual event from inside the app. With iCloud backup on, it's also
+  removed from your iCloud and your other iPhones.
+- Delete everything on your iPhone by deleting the Sinced app.
+- Delete the iCloud copy in the iOS Settings app: your name → iCloud → Manage Account
+  Storage → Sinced.
 
 ## Children
 

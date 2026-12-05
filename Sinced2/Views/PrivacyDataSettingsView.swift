@@ -45,7 +45,7 @@ struct PrivacyDataSettingsView: View {
                     .opacity(usageOn ? 1 : 0.45)
                 }
 
-                Text("Your counters, notes and photos stay on your iPhone. Turning usage data off stops anything from being sent.")
+                Text("Your counters, notes and photos stay on your iPhone and your own iCloud. Turning usage data off stops anything from being sent.")
                     .font(.allo(14))
                     .foregroundStyle(CardText.label)
                     .padding(.horizontal, 6)

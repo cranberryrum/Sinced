@@ -219,3 +219,55 @@ struct CelebrationCountTests {
         #expect(make(365).countFrom == 335)
     }
 }
+
+struct EventMergeTests {
+    private let day: TimeInterval = 86400
+    private let base = Date(timeIntervalSince1970: 1_780_000_000)
+
+    @Test func keepsResetsFromBothSides() {
+        let id = UUID()
+        let shared = Reset(at: base, previousStart: base - 10 * day)
+        let mine = Reset(at: base + 2 * day, previousStart: base)
+        let theirs = Reset(at: base + 1 * day, previousStart: base)
+        let local = SinceEvent(id: id, title: "Coffee", startedAt: mine.at, history: [mine, shared])
+        let remote = SinceEvent(id: id, title: "Coffee", startedAt: theirs.at, history: [theirs, shared])
+
+        let merged = EventMerge.merge(local: local, remote: remote)
+        #expect(merged.history.map(\.id) == [mine.id, theirs.id, shared.id])
+        // The newest reset is this phone's, so its run stays current
+        #expect(merged.startedAt == mine.at)
+    }
+
+    @Test func newerResetElsewhereMovesTheStart() {
+        let id = UUID()
+        let theirs = Reset(at: base + 3 * day, previousStart: base)
+        let local = SinceEvent(id: id, title: "Gym run", startedAt: base, goalDays: 30)
+        let remote = SinceEvent(id: id, title: "Old name", startedAt: theirs.at, history: [theirs])
+
+        let merged = EventMerge.merge(local: local, remote: remote)
+        #expect(merged.startedAt == theirs.at)
+        #expect(merged.history.map(\.id) == [theirs.id])
+        // Everything else is this phone's
+        #expect(merged.title == "Gym run")
+        #expect(merged.goalDays == 30)
+    }
+
+    @Test func restoringAddsMissingAndNeverRemoves() {
+        let kept = SinceEvent(title: "Kept")
+        let restored = SinceEvent(title: "From the copy")
+        let result = EventMerge.merge(local: [kept], incoming: [restored, kept])
+        #expect(result.events.map(\.title) == ["Kept", "From the copy"])
+        #expect(result.added == 1)
+        #expect(result.updated == 0)
+    }
+
+    @MainActor @Test func fingerprintChangesWithContentAndPlace() {
+        let event = SinceEvent(title: "Coffee", startedAt: base)
+        var renamed = event
+        renamed.title = "Tea"
+        let print = CloudSync.fingerprint(event, position: 0)
+        #expect(print == CloudSync.fingerprint(event, position: 0))
+        #expect(print != CloudSync.fingerprint(renamed, position: 0))
+        #expect(print != CloudSync.fingerprint(event, position: 1))
+    }
+}

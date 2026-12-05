@@ -193,7 +193,7 @@ enum Analytics {
     private static var isExtension: Bool { Bundle.main.bundlePath.hasSuffix(".appex") }
 
     /// Screenshot and preview runs shouldn't count as real use
-    private static var isSuppressed: Bool {
+    static var isSuppressed: Bool {
         let args = ProcessInfo.processInfo.arguments
         let demo = ["-SincedScreenshots", "-SincedTipPreview", "-SincedPromoWidgets", "-SincedExportWidgets",
                     "-SincedDemoHistory", "-SincedDemoMilestone", "-SincedDemoSupportAsk"]

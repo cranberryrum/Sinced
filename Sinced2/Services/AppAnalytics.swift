@@ -93,8 +93,19 @@ enum AppAnalytics {
                 "notifications": authorizationName(settings.authorizationStatus),
                 "reminders_on_in_app": NotificationManager.shared.notificationsEnabled,
                 "shares_event_names": Analytics.sharesEventNames,
+                "icloud_sync": cloudStatusName(),
             ])
             Analytics.flush()
+        }
+    }
+
+    private static func cloudStatusName() -> String {
+        switch CloudSync.shared.status {
+        case .off: return "off"
+        case .noAccount: return "no_account"
+        case .storageFull: return "storage_full"
+        case .failed: return "failed"
+        case .syncing, .upToDate: return "on"
         }
     }
 

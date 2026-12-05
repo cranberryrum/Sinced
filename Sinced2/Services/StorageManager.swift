@@ -42,12 +42,19 @@ class StorageManager {
     func loadEvents() -> [SinceEvent] {
         EventsFile.load(from: fileURL)
     }
+
+    /// Events only if the file is there and readable (see `EventsFile.loadIfReadable`)
+    func loadEventsIfReadable() -> [SinceEvent]? {
+        EventsFile.loadIfReadable(from: fileURL)
+    }
     
     /// Save events to storage. Returns false, and tells the person, if it
     /// couldn't be saved; callers reload from disk, so the screen shows
     /// what was actually kept.
+    /// `fromCloud` is true when iCloud sync is writing changes it fetched,
+    /// so they aren't sent straight back.
     @discardableResult
-    func saveEvents(_ events: [SinceEvent]) -> Bool {
+    func saveEvents(_ events: [SinceEvent], fromCloud: Bool = false) -> Bool {
         do {
             try EventsFile.save(events, to: fileURL)
         } catch {
@@ -69,6 +76,7 @@ class StorageManager {
         ControlCenter.shared.reloadAllControls()
         // Siri matches spoken event names against this list
         SincedShortcuts.updateAppShortcutParameters()
+        if !fromCloud { CloudSync.shared.noteLocalChanges() }
         return true
     }
     
