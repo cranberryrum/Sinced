@@ -7,9 +7,12 @@
 
 import SwiftUI
 import UserNotifications
+import Combine
 
 @main
 struct Sinced2App: App {
+    // Home Screen long-press actions
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var viewModel = EventViewModel()
     @Environment(\.scenePhase) private var scenePhase
     
@@ -83,6 +86,12 @@ struct Sinced2App: App {
                         // e.g. a reset from Control Center pulled down over the app
                         viewModel.checkOutsideResets()
                     }
+                    // The latest counter, from the Home Screen long-press menu
+                    .onReceive(QuickActions.shared.$counterToOpen.compactMap { $0 }) { id in
+                        QuickActions.shared.counterToOpen = nil
+                        SupportPrompter.shared.noteArrivedWithPurpose()
+                        viewModel.openEvent(id: id)
+                    }
                     // Widget taps open sinced://event/<id>; sinced://widget-guide opens the guide
                     .onOpenURL { url in
                         guard url.scheme == "sinced" else { return }
@@ -104,6 +113,7 @@ struct Sinced2App: App {
                 viewModel.loadEvents()
                 AppAnalytics.didBecomeActive(viewModel: viewModel)
                 CloudSync.shared.appBecameActive()
+                QuickActions.shared.refresh(events: viewModel.events)
                 // Pick up permission changes made in iOS Settings
                 NotificationManager.shared.checkAuthorizationStatus()
                 // Reminders are scheduled a limited number of days ahead with
@@ -127,6 +137,10 @@ struct Sinced2App: App {
                     SupportPrompter.shared.consider(viewModel: viewModel)
                 }
             } else if newPhase == .background {
+                // Private counters hide again until the next Face ID
+                PrivacyLock.shared.lock()
+                // Names, privacy and the latest counter may have changed
+                QuickActions.shared.refresh(events: viewModel.events)
                 SupportPrompter.shared.noteBackground()
                 AppAnalytics.didEnterBackground()
             }

@@ -12,20 +12,14 @@ struct SettingsView: View {
     @EnvironmentObject private var viewModel: EventViewModel
     @ObservedObject private var notifications = NotificationManager.shared
     @State private var activeSheet: SettingsSheet?
-    @State private var showingNameEditor = false
+    @ObservedObject private var quickActions = QuickActions.shared
     @Environment(\.openURL) private var openURL
 
     private static let privacyPolicyURL = URL(string: "https://adityakolte.com/sinced/privacy")!
-    private static let supportEmailURL = URL(string: "mailto:adityakoltedes@gmail.com?subject=Sinced")!
-    private static let supportPageURL = URL(string: "https://adityakolte.com/sinced/support")!
-
-    private var firstName: String {
-        viewModel.userName.trimmingCharacters(in: .whitespacesAndNewlines)
-            .split(separator: " ").first.map(String.init) ?? ""
-    }
+    static let supportEmailURL = URL(string: "mailto:adityakoltedes@gmail.com?subject=Sinced")!
+    static let supportPageURL = URL(string: "https://adityakolte.com/sinced/support")!
 
     @ObservedObject private var cloud = CloudSync.shared
-
     private var cloudValue: String {
         switch cloud.status {
         case .off: return "Off"
@@ -39,14 +33,7 @@ struct SettingsView: View {
         NavigationStack {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 12) {
-                    header
-                        .padding(.bottom, 10)
-
                     SettingsCard {
-                        Button { showingNameEditor = true } label: {
-                            SettingsRow(icon: "person", title: "Your name", value: firstName.isEmpty ? "Add" : viewModel.userName)
-                        }
-                        DashedRule()
                         NavigationLink {
                             NotificationSettingsView().environmentObject(viewModel)
                         } label: {
@@ -65,13 +52,6 @@ struct SettingsView: View {
                             SettingsRow(icon: "icloud", title: "iCloud backup", value: cloudValue)
                         }
                         DashedRule()
-                        Button {
-                            Analytics.track("widget_guide_requested", ["entry": "settings"])
-                            activeSheet = .widgetGuide
-                        } label: {
-                            SettingsRow(icon: "square.grid.2x2", title: "Add a widget")
-                        }
-                        DashedRule()
                         NavigationLink {
                             PrivacyDataSettingsView()
                         } label: {
@@ -82,36 +62,31 @@ struct SettingsView: View {
                     TipJarCard()
 
                     SettingsCard {
-                        Button {
-                            Analytics.track("rate_tapped", ["entry": "settings"])
-                            openURL(AppStoreLinks.writeReview)
-                        } label: {
-                            SettingsRow(icon: "star", title: "Rate Sinced")
-                        }
-                        DashedRule()
-                        ShareLink(
-                            item: AppStoreLinks.listing,
-                            message: Text("I use Sinced to count the days since the moments that matter. No account, no ads.")
-                        ) {
-                            SettingsRow(icon: "heart", title: "Tell a friend")
-                        }
-                        .simultaneousGesture(TapGesture().onEnded { Analytics.track("tell_a_friend_tapped") })
-                        DashedRule()
                         NavigationLink {
                             FeatureRequestView()
                         } label: {
                             SettingsRow(icon: "lightbulb", title: "Request a feature")
                         }
-                    }
-
-                    SettingsCard {
-                        Button { activeSheet = .aboutApp } label: {
-                            SettingsRow(icon: "info.circle", title: "About Sinced")
-                        }
                         DashedRule()
-                        Button { activeSheet = .aboutDeveloper } label: {
-                            SettingsRow(icon: "hammer", title: "Who made this")
+                        // Rating and telling a friend, behind one row
+                        Menu {
+                            Button {
+                                Analytics.track("rate_tapped", ["entry": "settings"])
+                                openURL(AppStoreLinks.writeReview)
+                            } label: {
+                                Label("Rate Sinced", systemImage: "star")
+                            }
+                            ShareLink(
+                                item: AppStoreLinks.listing,
+                                message: Text("I use Sinced to count the days since the moments that matter. No account, no ads.")
+                            ) {
+                                Label("Tell a friend", systemImage: "square.and.arrow.up")
+                            }
+                            .simultaneousGesture(TapGesture().onEnded { Analytics.track("tell_a_friend_tapped") })
+                        } label: {
+                            SettingsRow(icon: "star", title: "Share the love")
                         }
+                        .simultaneousGesture(TapGesture().onEnded { Analytics.track("share_the_love_opened") })
                     }
 
                     footer
@@ -119,52 +94,33 @@ struct SettingsView: View {
                 }
                 .buttonStyle(SettingsRowButtonStyle())
                 .padding(.horizontal, 16)
-                .padding(.top, 12)
+                .padding(.top, 16)
                 .padding(.bottom, 130)
             }
             .background(GrainBackground().ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .onAppear { Analytics.track("settings_opened") }
+            // Request a feature, from the Home Screen long-press menu
+            .navigationDestination(isPresented: $quickActions.featureRequestsRequested) {
+                FeatureRequestView()
+            }
             .sheet(item: $activeSheet) { sheet in
                 switch sheet {
                 case .aboutApp:
                     AboutSincedSheet()
                 case .aboutDeveloper:
                     DeveloperSheet()
-                case .widgetGuide:
-                    WidgetGuideView(event: viewModel.events.first)
-                        .presentationDetents([.large])
-                        .deviceCornerSheet()
-                        .presentationDragIndicator(.visible)
-                }
-            }
-            .sheet(isPresented: $showingNameEditor) {
-                EditNameSheet(currentName: viewModel.userName) { newName in
-                    viewModel.updateUserName(newName)
                 }
             }
         }
-    }
-
-    /// "Settings", then a line in the home's voice
-    private var header: some View {
-        let count = viewModel.events.count
-        let bold = { (s: String) in Text(s).font(.allo(25, weight: .semibold)).foregroundColor(CardText.word) }
-        return VStack(alignment: .leading, spacing: 2) {
-            Text("Settings").font(.allo(18, weight: .medium)).foregroundStyle(CardText.label)
-            (Text(firstName.isEmpty ? "Hi. " : "Hi, ") + (firstName.isEmpty ? Text("") : bold(firstName) + Text(". "))
-             + Text(count == 0 ? "Nothing counting yet." : "") + (count == 0 ? Text("") : bold("\(count) \(count == 1 ? "counter" : "counters")") + Text(" going.")))
-                .font(.allo(25, weight: .medium))
-                .foregroundStyle(CardText.connector)
-        }
-        .padding(.horizontal, 6)
-        .accessibilityElement(children: .combine)
     }
 
     /// The small print, kept quiet at the very bottom
     private var footer: some View {
         VStack(spacing: 8) {
             HStack(spacing: 6) {
+                Button("About") { activeSheet = .aboutApp }
+                Text("·").accessibilityHidden(true)
                 Button("Privacy") {
                     Analytics.track("privacy_policy_opened")
                     openURL(Self.privacyPolicyURL)
@@ -182,9 +138,15 @@ struct SettingsView: View {
             .foregroundStyle(CardText.label)
             .buttonStyle(.plain)
 
-            Text(AppVersion.label)
-                .font(.allo(12))
-                .foregroundStyle(CardText.connector)
+            HStack(spacing: 4) {
+                Text(AppVersion.label)
+                Text("·").accessibilityHidden(true)
+                Button("Made by Aditya Kolte") { activeSheet = .aboutDeveloper }
+                    .buttonStyle(.plain)
+                    .underline()
+            }
+            .font(.allo(12))
+            .foregroundStyle(CardText.connector)
         }
         .frame(maxWidth: .infinity)
     }
@@ -193,13 +155,11 @@ struct SettingsView: View {
 private enum SettingsSheet: Identifiable {
     case aboutApp
     case aboutDeveloper
-    case widgetGuide
 
     var id: Int {
         switch self {
         case .aboutApp: return 0
         case .aboutDeveloper: return 1
-        case .widgetGuide: return 2
         }
     }
 }
@@ -351,6 +311,7 @@ private struct NotificationSettingsView: View {
     @EnvironmentObject private var viewModel: EventViewModel
     @ObservedObject private var notificationManager = NotificationManager.shared
     @State private var showingPermissionAlert = false
+    @State private var showingNameEditor = false
     /// Events listed on this screen. Captured on appear so a row doesn't
     /// vanish the moment its toggle is switched off.
     @State private var listedEventIds: [UUID] = []
@@ -416,9 +377,9 @@ private struct NotificationSettingsView: View {
                                 set: { updateReminder(for: event, isEnabled: $0) }
                             )) {
                                 HStack(spacing: 12) {
-                                    EventThumbnail(event: event, size: 36)
+                                    EventThumbnail(event: PrivacyLock.shared.display(event), size: 36)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(event.title).font(.allo(16, weight: .medium)).foregroundStyle(CardText.word).lineLimit(1)
+                                        Text(PrivacyLock.shared.display(event).title).font(.allo(16, weight: .medium)).foregroundStyle(CardText.word).lineLimit(1)
                                         Text(reminderDescription(for: event)).font(.allo(13)).foregroundStyle(CardText.label).lineLimit(1)
                                     }
                                 }
@@ -427,6 +388,19 @@ private struct NotificationSettingsView: View {
                             .padding(.vertical, 12)
                         }
                     }
+                }
+
+                Text("Reminders call you")
+                    .font(.allo(14, weight: .medium))
+                    .foregroundStyle(CardText.label)
+                    .padding(.horizontal, 6)
+                    .padding(.top, 12)
+
+                SettingsCard {
+                    Button { showingNameEditor = true } label: {
+                        SettingsRow(icon: "person", title: "Your name", value: viewModel.userName.isEmpty ? "Add" : viewModel.userName)
+                    }
+                    .buttonStyle(SettingsRowButtonStyle())
                 }
             }
             .padding(.horizontal, 16)
@@ -448,6 +422,11 @@ private struct NotificationSettingsView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("To get reminders, turn on notifications for Sinced in Settings.")
+        }
+        .sheet(isPresented: $showingNameEditor) {
+            EditNameSheet(currentName: viewModel.userName) { newName in
+                viewModel.updateUserName(newName)
+            }
         }
     }
 

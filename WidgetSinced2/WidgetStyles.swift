@@ -69,8 +69,8 @@ struct BigNumberWidgetView: View {
         let digits = CGFloat(String(count).count)
         let palette = event.stylePalette
         let inset = size.width * 0.085
-        // As tall as fits, but never wider than the card
-        let fontSize = min(size.height * 0.66, (size.width - inset * 1.5) / (digits * 0.64))
+        // Whole digits, clear of the edges and of the title above
+        let fontSize = min(size.height * 0.5, (size.width - inset * 2) / (digits * 0.62))
 
         ZStack(alignment: .topLeading) {
             Color.clear
@@ -80,7 +80,7 @@ struct BigNumberWidgetView: View {
                     .font(.allo(11, weight: .medium))
                     .foregroundStyle(palette.ink.opacity(0.7))
                 Text(event.title)
-                    .font(.allo(13, weight: .semibold))
+                    .font(.allo(13, weight: .medium))
                     .foregroundStyle(palette.ink)
                     .lineLimit(2)
             }
@@ -98,9 +98,10 @@ struct BigNumberWidgetView: View {
                 .widgetAccentable()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .padding(.leading, inset * 0.6)
-                // Drop the baseline onto the edge so the digits are just cut off
-                .offset(y: fontSize * 0.24)
+                .padding(.leading, inset * 0.8)
+                .padding(.bottom, inset * 0.6)
+                // Text keeps room for descenders digits never use
+                .offset(y: fontSize * 0.16)
         }
         .frame(width: size.width, height: size.height)
         .clipped()

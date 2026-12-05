@@ -22,7 +22,8 @@ struct NotificationCopy {
         let name = firstName(from: userName)
         let fill = Filler(
             name: name ?? "",
-            event: event.title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+            // A private counter is never named on the Lock Screen
+            event: event.isPrivate ? event.publicTitleInSentence : event.title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
             days: days
         )
         let seed = stableHash(event.id.uuidString)
@@ -36,7 +37,9 @@ struct NotificationCopy {
 
         // Each event walks through its own shuffled order of lines, one per day,
         // so the same event never repeats a line until it has used them all
-        let pool = name == nil ? lines.filter { !$0.usesName } : lines
+        var pool = name == nil ? lines.filter { !$0.usesName } : lines
+        // "your private counter was 16 days ago" reads oddly: keep to "since …"
+        if event.isPrivate { pool = pool.filter { !$0.body.contains("{event}") || $0.body.contains("since {event}") } }
         let order = shuffledIndices(count: pool.count, seed: seed)
         return fill(pool[order[dayNumber % order.count]])
     }

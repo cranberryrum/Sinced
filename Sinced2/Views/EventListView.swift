@@ -14,6 +14,8 @@ struct EventListView: View {
     @State private var selectedEvent: SinceEvent?
     /// The add card, which grows out of the + tile above the tab bar
     @ObservedObject private var addFlow = AddFlow.shared
+    /// Private counters show as "Private" until Face ID unlocks them
+    @ObservedObject private var privacy = PrivacyLock.shared
     @State private var draggingEvent: SinceEvent?
     @State private var showingWidgetGuide = false
     @State private var widgetGuidePlace: WidgetGuidePlace = .homeScreen
@@ -64,7 +66,7 @@ struct EventListView: View {
                         VStack(spacing: 16) {
                             if showsGuideCard, let first = viewModel.events.first {
                                 WidgetNudgeCard(
-                                    event: first,
+                                    event: first.masked,
                                     widgetPlaced: nudgeWidgetPlaced,
                                     onReplay: playNudgeFlight,
                                     onSlotFrame: { nudgeSlotFrame = $0 },
@@ -89,8 +91,13 @@ struct EventListView: View {
 
                             LazyVGrid(columns: columns, spacing: 16) {
                                 ForEach(viewModel.events) { event in
-                                    HomeEventCardView(event: event)
+                                    HomeEventCardView(event: privacy.display(event))
                                         .frame(height: cardHeight)
+                                        .overlay(alignment: .topLeading) {
+                                            if event.isPrivate {
+                                                PrivateBadge(locked: !privacy.isUnlocked)
+                                            }
+                                        }
                                         .overlay(alignment: .topTrailing) {
                                             if event.isOnBestRun() {
                                                 Text("★ Best")
@@ -133,14 +140,14 @@ struct EventListView: View {
                                         .animation(.interactiveSpring(response: 0.24, dampingFraction: 0.86), value: draggingEvent?.id)
                                         .onTapGesture {
                                             HapticManager.shared.light()
-                                            selectedEvent = event
+                                            privacy.whenUnlocked(event) { selectedEvent = event }
                                         }
                                         .onDrag {
                                             draggingEvent = event
                                             HapticManager.shared.light()
                                             return NSItemProvider(object: event.id.uuidString as NSString)
                                         } preview: {
-                                            HomeEventCardView(event: event)
+                                            HomeEventCardView(event: privacy.display(event))
                                                 .frame(height: cardHeight)
                                                 .clipShape(RoundedRectangle(cornerRadius: 24))
                                                 .shadow(color: .black.opacity(0.18), radius: 18, y: 10)
@@ -160,7 +167,7 @@ struct EventListView: View {
                                                 draggingEvent = nil
                                                 // After the menu has let go of the card, so the edit card grows out of it
                                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                                                    addFlow.presentEdit(event)
+                                                    privacy.whenUnlocked(event) { addFlow.presentEdit(event) }
                                                 }
                                             } label: {
                                                 Label("Edit", systemImage: "pencil")
@@ -170,7 +177,7 @@ struct EventListView: View {
                                                 draggingEvent = nil
                                                 // After the menu has let go of the card, so the card grows out of it
                                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                                                    addFlow.deleting = event
+                                                    privacy.whenUnlocked(event) { addFlow.deleting = event }
                                                 }
                                             } label: {
                                                 Label("Delete or archive", systemImage: "trash")
@@ -209,7 +216,7 @@ struct EventListView: View {
                 // The first counter flying into the nudge's widget spot
                 if let flight = nudgeFlight, let first = viewModel.events.first {
                     let rect = flight.landed ? flight.to : flight.from
-                    HomeEventCardView(event: first)
+                    HomeEventCardView(event: privacy.display(first))
                         .frame(width: flight.from.width, height: flight.from.height)
                         .shadow(color: .black.opacity(0.2), radius: 12, y: 8)
                         .scaleEffect(rect.width / flight.from.width)
@@ -245,8 +252,12 @@ struct EventListView: View {
             // Opened from a notification or widget tap
             .onReceive(viewModel.$eventToOpen.compactMap { $0 }) { event in
                 addFlow.dismissImmediately()
-                selectedEvent = event
                 viewModel.eventToOpen = nil
+                privacy.whenUnlocked(event) { selectedEvent = event }
+            }
+            // Locked again (Sinced went to the background): close a private page
+            .onChange(of: privacy.isUnlocked) { _, unlocked in
+                if !unlocked, selectedEvent?.isPrivate == true { selectedEvent = nil }
             }
             .fullScreenCover(item: $selectedEvent) { event in
                 EventPageView(
@@ -269,7 +280,7 @@ struct EventListView: View {
                 }
             }
             .sheet(isPresented: $showingWidgetGuide) {
-                WidgetGuideView(event: viewModel.events.first, place: widgetGuidePlace)
+                WidgetGuideView(event: viewModel.events.first?.masked, place: widgetGuidePlace)
                     .presentationDetents([.large])
                     .deviceCornerSheet()
                     .presentationDragIndicator(.visible)
@@ -291,6 +302,17 @@ struct EventListView: View {
                 viewModel.focusedEventID = nil
             }
             .onChange(of: guideRouter.isRequested) { openRequestedGuide() }
+            // New counter, from the Home Screen long-press menu
+            .onReceive(QuickActions.shared.$newCounterRequested.filter { $0 }) { _ in
+                QuickActions.shared.newCounterRequested = false
+                let wasShowingSomething = selectedEvent != nil || showingWidgetGuide
+                selectedEvent = nil
+                showingWidgetGuide = false
+                // Lets the + tile settle into place first, so the card grows out of it
+                DispatchQueue.main.asyncAfter(deadline: .now() + (wasShowingSomething ? 0.6 : 0.4)) {
+                    addFlow.present(entry: "quick_action")
+                }
+            }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { trySpotlight() }
             }
@@ -308,7 +330,9 @@ struct EventListView: View {
     private func trySpotlight() {
         guard homeVisible, selectedEvent == nil, !addFlow.isPresented,
               viewModel.celebration != nil, !viewModel.spotlightShowing else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        // Home settles first, so the moment follows the open instead of
+        // landing on top of it
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) {
             guard homeVisible, selectedEvent == nil, !addFlow.isPresented, viewModel.celebration != nil else { return }
             viewModel.spotlightShowing = true
         }
@@ -472,6 +496,8 @@ struct HomeEventCardView: View {
     
     private let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
     private let cardCornerRadius: CGFloat = 24
+    /// About the width of a card on home, where the classic text is sized
+    private static let homeSide: CGFloat = 170
     
     private var isImageCard: Bool {
         event.cardTheme == .custom && event.imageData != nil
@@ -507,7 +533,15 @@ struct HomeEventCardView: View {
                 .allowsHitTesting(false)
             }
 
-            textStack
+            // Laid out at home size, then shrunk with the card, so smaller
+            // previews keep home's proportions and stay clear of the art
+            GeometryReader { proxy in
+                let scale = min(1, proxy.size.width / Self.homeSide)
+                textStack
+                    .frame(width: proxy.size.width / scale, height: proxy.size.height / scale)
+                    .scaleEffect(scale)
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+            }
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: cardCornerRadius, style: .continuous))
@@ -561,10 +595,10 @@ struct HomeEventCardView: View {
             let days = Int(elapsed / 86400)
             return "\(days) \(days == 1 ? "day" : "days")"
         case .months:
-            let months = Int(elapsed / (86400 * 30))
+            let months = event.widgetTimeUnit.count(from: event.startedAt, to: date)
             return "\(months) \(months == 1 ? "month" : "months")"
         case .years:
-            let years = Int(elapsed / (86400 * 365))
+            let years = event.widgetTimeUnit.count(from: event.startedAt, to: date)
             return "\(years) \(years == 1 ? "year" : "years")"
         }
     }
@@ -598,8 +632,8 @@ struct HomeEventCardView: View {
         switch event.widgetTimeUnit {
         case .hours: return (Int(elapsed / 3600), "h")
         case .days: return (Int(elapsed / 86400), "d")
-        case .months: return (Int(elapsed / (86400 * 30)), "mo")
-        case .years: return (Int(elapsed / (86400 * 365)), "y")
+        case .months: return (event.count(at: date), "mo")
+        case .years: return (event.count(at: date), "y")
         }
     }
 
@@ -634,4 +668,18 @@ struct HomeEventCardView: View {
         .environmentObject(EventViewModel())
 }
 
+/// The lock in a private counter's corner: closed until Face ID unlocks it
+private struct PrivateBadge: View {
+    let locked: Bool
 
+    var body: some View {
+        Image(systemName: locked ? "lock.fill" : "lock.open.fill")
+            .font(.system(size: 11, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: 26, height: 22)
+            .background(Capsule().fill(Color.black.opacity(0.28)))
+            .contentTransition(.symbolEffect(.replace))
+            .padding(10)
+            .accessibilityLabel(locked ? "Private, locked" : "Private")
+    }
+}

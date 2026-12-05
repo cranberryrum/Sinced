@@ -59,11 +59,6 @@ struct MilestoneProgress {
 }
 
 extension SinceEvent {
-    /// The number shown on widgets, in the event's chosen unit
-    func count(at date: Date) -> Int {
-        Int(max(0, date.timeIntervalSince(startedAt)) / widgetTimeUnit.seconds)
-    }
-
     /// "12 DAYS"
     func countLabel(at date: Date) -> String {
         let count = count(at: date)
@@ -72,10 +67,9 @@ extension SinceEvent {
 
     /// Moments after `date` when the displayed count ticks over
     func countChangeDates(after date: Date, limit: Int) -> [Date] {
-        let unit = widgetTimeUnit.seconds
-        let elapsedUnits = floor(max(0, date.timeIntervalSince(startedAt)) / unit)
+        let shown = count(at: date)
         return (1...max(1, limit)).map { step in
-            startedAt.addingTimeInterval((elapsedUnits + Double(step)) * unit)
+            widgetTimeUnit.date(adding: shown + step, to: startedAt)
         }
     }
 
@@ -99,10 +93,11 @@ extension SinceEvent {
     }
 }
 
-/// Event lookups shared by the widget timeline providers
+/// Event lookups shared by the widget timeline providers. Private counters
+/// come back masked ("Private", no photo): widgets can't ask for Face ID.
 enum WidgetEvents {
     static func active() -> [SinceEvent] {
-        StorageManager.shared.loadEvents().filter { !$0.isArchived }
+        StorageManager.shared.loadEvents().filter { !$0.isArchived }.map(\.masked)
     }
 
     /// nil if the event was deleted or archived
@@ -110,6 +105,6 @@ enum WidgetEvents {
         guard let uuid = UUID(uuidString: id),
               let event = StorageManager.shared.getEvent(byId: uuid),
               !event.isArchived else { return nil }
-        return event
+        return event.masked
     }
 }

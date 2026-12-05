@@ -69,19 +69,19 @@ struct SecondEventEntityQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [SecondEventEntity] {
         StorageManager.shared.loadEvents()
             .filter { !$0.isArchived && identifiers.contains($0.id.uuidString) }
-            .map { SecondEventEntity(id: $0.id.uuidString, title: $0.title) }
+            .map { SecondEventEntity(id: $0.id.uuidString, title: $0.publicTitle) }
     }
     
     func suggestedEntities() async throws -> [SecondEventEntity] {
         StorageManager.shared.loadEvents()
             .filter { !$0.isArchived }
-            .map { SecondEventEntity(id: $0.id.uuidString, title: $0.title) }
+            .map { SecondEventEntity(id: $0.id.uuidString, title: $0.publicTitle) }
     }
     
     func defaultResult() async -> SecondEventEntity? {
         let events = StorageManager.shared.loadEvents().filter { !$0.isArchived }
         guard events.count > 1 else { return nil }
-        return SecondEventEntity(id: events[1].id.uuidString, title: events[1].title)
+        return SecondEventEntity(id: events[1].id.uuidString, title: events[1].publicTitle)
     }
 }
 

@@ -30,8 +30,10 @@ struct EventEntity: AppEntity {
         self.themeName = themeName
     }
 
+    /// Private counters are just "Private" here: Siri, Shortcuts and widget
+    /// pickers can't ask for Face ID first
     init(event: SinceEvent) {
-        self.init(id: event.id.uuidString, title: event.title, themeName: event.cardTheme.rawValue)
+        self.init(id: event.id.uuidString, title: event.publicTitle, themeName: event.cardTheme.rawValue)
     }
 }
 
@@ -47,7 +49,7 @@ struct EventEntityQuery: EntityStringQuery {
     func entities(matching string: String) async throws -> [EventEntity] {
         let query = string.trimmingCharacters(in: .whitespacesAndNewlines)
         return activeEvents()
-            .filter { $0.title.localizedCaseInsensitiveContains(query) }
+            .filter { $0.publicTitle.localizedCaseInsensitiveContains(query) }
             .map(EventEntity.init(event:))
     }
 
@@ -123,7 +125,7 @@ struct ResetEventIntent: AppIntent {
         OutsideResets.record(eventID: id, at: resetAt)
         await ExternalEventChanges.didChange(eventID: id)
 
-        return "Reset \(stored.title). Your last run was \(previousRun)."
+        return "Reset \(stored.publicTitle.lowercased()). Your last run was \(previousRun)."
     }
 }
 
@@ -208,7 +210,7 @@ struct TimeSinceIntent: AppIntent {
         }
 
         let elapsed = SincedDurationText.text(for: Date().timeIntervalSince(stored.startedAt), units: 2)
-        return .result(value: elapsed, dialog: "\(elapsed) since \(stored.title.lowercased()).")
+        return .result(value: elapsed, dialog: "\(elapsed) since \(stored.isPrivate ? "your private counter" : stored.title.lowercased()).")
     }
 }
 

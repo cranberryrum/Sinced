@@ -161,6 +161,7 @@ class EventViewModel: ObservableObject {
         if old.cardStyle != new.cardStyle { fields.append("card_style") }
         if old.imageData != new.imageData { fields.append("photo") }
         if old.widgetTimeUnit != new.widgetTimeUnit { fields.append("widget_unit") }
+        if old.isPrivate != new.isPrivate { fields.append("private") }
         if !fields.isEmpty {
             Analytics.track("event_edited", event: new, [
                 "fields_changed": fields,
@@ -202,6 +203,8 @@ class EventViewModel: ObservableObject {
         
         storageManager.toggleArchive(event)
         loadEvents()
+        // Coming back isn't a milestone: what it passed while away stays quiet
+        if event.isArchived { MilestoneLedger.setBaseline(for: event) }
         
         // Restores reminders if the event was unarchived
         refreshAllNotifications()
@@ -327,7 +330,7 @@ class EventViewModel: ObservableObject {
             }
             offer = OutsideResetOffer(
                 eventID: event.id,
-                title: event.title,
+                title: event.publicTitle,
                 theme: event.cardTheme,
                 resetAt: reset.at,
                 lostRun: reset.at.timeIntervalSince(previousStart)
@@ -352,7 +355,7 @@ class EventViewModel: ObservableObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                 ToastManager.shared.show(
                     "Streak restored",
-                    subtitle: "\(StreakText.text(for: offer.lostRun)) back on \(event.title)",
+                    subtitle: "\(StreakText.text(for: offer.lostRun)) back on \(event.publicTitle)",
                     icon: "arrow.uturn.backward",
                     kind: .success
                 )
@@ -511,6 +514,22 @@ enum MilestoneLedger {
         save(entries)
     }
 
+    /// Smaller milestones pass quietly: a day in, a full-screen moment
+    /// feels random rather than earned
+    static let smallestCelebrated = 7
+    /// A milestone reached longer ago than this passes quietly, so opening
+    /// the app after a break doesn't throw an old moment at someone
+    static let freshFor: TimeInterval = 3 * 86400
+
+    /// Whether reaching `level` on this run is worth the full moment right now
+    private static func worthCelebrating(_ level: Int, of event: SinceEvent, at date: Date) -> Bool {
+        let goal = event.goalDays ?? 0
+        let isGoal = goal > 0 && level == goal
+        guard isGoal || level >= smallestCelebrated else { return false }
+        let reachedAt = event.startedAt.addingTimeInterval(Double(level) * 86400)
+        return date.timeIntervalSince(reachedAt) <= freshFor
+    }
+
     /// The single biggest new milestone across events, marked as shown
     static func nextCelebration(in events: [SinceEvent], at date: Date = Date()) -> MilestoneCelebration? {
         var entries = load()
@@ -539,7 +558,13 @@ enum MilestoneLedger {
                 entries[key] = entry
             }
 
-            if reached > entry.level, reached > (best?.level ?? 0) {
+            guard reached > entry.level else { continue }
+            guard worthCelebrating(reached, of: event, at: date) else {
+                // Too small or too old: counted as seen, without the moment
+                entries[key]?.level = reached
+                continue
+            }
+            if reached > (best?.level ?? 0) {
                 best = (event, reached, comeback || event.hasBeenReset)
             }
         }
@@ -555,7 +580,7 @@ enum MilestoneLedger {
         let goal = best.event.goalDays ?? 0
         return MilestoneCelebration(
             eventID: best.event.id,
-            title: best.event.title,
+            title: best.event.publicTitle,
             theme: best.event.cardTheme,
             days: best.level,
             isGoal: goal > 0 && best.level == goal,

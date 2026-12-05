@@ -87,10 +87,10 @@ private struct ArchivedEventRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            EventThumbnail(event: event, size: 40)
+            EventThumbnail(event: PrivacyLock.shared.display(event), size: 40)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(event.title)
+                Text(PrivacyLock.shared.display(event).title)
                     .font(.allo(16, weight: .medium))
                     .foregroundStyle(CardText.word)
                     .lineLimit(1)

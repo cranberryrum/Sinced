@@ -19,7 +19,9 @@ private enum Style {
     static let fill = Color(hex: "F2F2F4")
 
     static var connectorFont: Font { .allo(size, weight: .medium) }
-    static var wordFont: Font { .allo(size, weight: .semibold) }
+    /// Same weight as the connectors, as on the cards: colour alone sets
+    /// the words apart, so the sentence reads like the app, not a form
+    static var wordFont: Font { .allo(size, weight: .medium) }
 
     /// One copy per line, so the sentence and its editors always say the same thing
     static func connector(_ step: AddStep) -> String {
@@ -47,12 +49,37 @@ private struct Connector: View {
 
 // MARK: - Word contents (shared by the sentence and the editor headers)
 
+/// The name, with a pencil like the other lines have their icons, so it
+/// reads as something to tap. Empty, it's a dashed "something".
+private struct NameWord: View {
+    let draft: EventDraft
+    var body: some View {
+        HStack(spacing: 6) {
+            if draft.name.isEmpty {
+                Text("something")
+                    .font(Style.wordFont)
+                    .foregroundStyle(Style.placeholder)
+                    .overlay(alignment: .bottom) {
+                        Line()
+                            .stroke(Style.placeholder, style: StrokeStyle(lineWidth: 2, dash: [4, 4]))
+                            .frame(height: 2)
+                            // Below the descenders, so the g stays clear
+                            .offset(y: 4)
+                    }
+                    .fixedSize()
+            } else {
+                MorphText(text: draft.trimmedName, font: Style.wordFont, color: Style.word)
+            }
+        }
+    }
+}
+
 private struct DateWord: View {
     let draft: EventDraft
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "calendar")
-                .font(.system(size: 19, weight: .semibold))
+                .font(.system(size: 19, weight: .regular))
             MorphText(text: draft.dateWord, font: Style.wordFont, color: Style.word)
         }
         .foregroundStyle(Style.word)
@@ -64,7 +91,7 @@ private struct GoalWord: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "flag")
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: 18, weight: .regular))
             MorphText(text: draft.goalWord, font: Style.wordFont, color: Style.word)
         }
         .foregroundStyle(Style.word)
@@ -102,7 +129,7 @@ private struct ThemeSwatch: View {
     }
 }
 
-/// A tappable bold word: dips and gets a soft fill under the finger
+/// A tappable word: dips and gets a soft fill under the finger
 private struct WordButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -130,22 +157,7 @@ struct SentenceStep: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            line(.name, index: 0) {
-                if draft.name.isEmpty {
-                    Text("something")
-                        .font(Style.wordFont)
-                        .foregroundStyle(Style.placeholder)
-                        .overlay(alignment: .bottom) {
-                            Line()
-                                .stroke(Style.placeholder, style: StrokeStyle(lineWidth: 2, dash: [4, 4]))
-                                .frame(height: 2)
-                                .offset(y: -2)
-                        }
-                        .fixedSize()
-                } else {
-                    MorphText(text: draft.trimmedName, font: Style.wordFont, color: Style.word)
-                }
-            }
+            line(.name, index: 0) { NameWord(draft: draft) }
             .modifier(ShakeEffect(shakes: CGFloat(nameShakes)))
 
             line(.date, index: 1) { DateWord(draft: draft) }
@@ -490,7 +502,7 @@ private struct StyleCarousel: View {
             .frame(height: side)
 
             HStack(spacing: 8) {
-                MorphText(text: draft.style.name, font: .allo(14, weight: .semibold), color: Style.word)
+                MorphText(text: draft.style.name, font: .allo(14, weight: .medium), color: Style.word)
                 HStack(spacing: 4) {
                     ForEach(CardStyle.allCases) { style in
                         Capsule()

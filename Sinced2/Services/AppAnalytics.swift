@@ -83,6 +83,7 @@ enum AppAnalytics {
                 "events_with_goal": events.filter { $0.goalDays != nil }.count,
                 "events_with_reminder": events.filter { $0.reminderSettings.isEnabled }.count,
                 "events_with_photo": events.filter { $0.imageData != nil }.count,
+                "private_events": events.filter(\.isPrivate).count,
                 "longest_run_days": events.map { $0.daysElapsed() }.max() ?? 0,
                 "widget_count": widgets.count,
                 "has_widget": !widgets.isEmpty,

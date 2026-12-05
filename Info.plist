@@ -29,6 +29,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Sinced uses Face ID to show your private counters.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Sinced needs access to save your event cards to your photo library for sharing.</string>
 	<key>UIAppFonts</key>
