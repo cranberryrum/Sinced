@@ -96,6 +96,12 @@ struct SettingsView: View {
                             SettingsRow(icon: "heart", title: "Tell a friend")
                         }
                         .simultaneousGesture(TapGesture().onEnded { Analytics.track("tell_a_friend_tapped") })
+                        DashedRule()
+                        NavigationLink {
+                            FeatureRequestView()
+                        } label: {
+                            SettingsRow(icon: "lightbulb", title: "Request a feature")
+                        }
                     }
 
                     SettingsCard {

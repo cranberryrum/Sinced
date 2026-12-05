@@ -62,8 +62,10 @@ enum Analytics {
     // MARK: Tracking
 
     /// Queue an event. Values should be String, Int, Double, Bool or arrays of them.
-    static func track(_ name: String, _ properties: [String: Any?] = [:]) {
-        guard isEnabled, !isSuppressed else { return }
+    /// `evenIfOff` is only for things the person sends on purpose (a feature
+    /// request or a vote), which go even with usage data turned off.
+    static func track(_ name: String, _ properties: [String: Any?] = [:], evenIfOff: Bool = false) {
+        guard isEnabled || evenIfOff, !isSuppressed else { return }
         var props: [String: Any] = properties.compactMapValues { $0.flatMap(jsonSafe) }
         for (key, value) in baseProperties where props[key] == nil {
             props[key] = value
@@ -88,7 +90,8 @@ enum Analytics {
 
     /// Send what's queued. Safe to call often; does nothing while a send is out.
     static func flush(completion: (() -> Void)? = nil) {
-        guard isEnabled, !isExtension else { completion?(); return }
+        // With usage data off, the queue only ever holds things sent on purpose
+        guard !isExtension else { completion?(); return }
         lock.lock()
         guard !isFlushing else { lock.unlock(); completion?(); return }
         let batch = Array(loadQueue().prefix(100))

@@ -81,6 +81,14 @@ data**. The app stops sending anything and deletes any events it hasn't sent yet
 We use this data only to improve Sinced. We don't sell it, share it for advertising, or
 combine it with data from other apps or websites.
 
+## Feature requests
+
+In **Settings → Request a feature** you can vote for ideas and send your own. Your votes
+and anything you type there are sent to us through PostHog, with the same anonymous
+details as usage data (your country, app version and a random install ID). They're sent
+even if usage data is off, because you chose to send them. Please don't include anything
+personal in an idea.
+
 ## Reminders
 
 If you turn on reminders, Sinced schedules notifications **on your device** using

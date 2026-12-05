@@ -63,3 +63,14 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | settings_opened, rate_tapped, tell_a_friend_tapped, privacy_policy_opened, support_contact_tapped | Settings | |
 | usage_data_turned_on / usage_data_turned_off | Privacy & data switch (off is the last event sent) | |
 | event_names_sharing_on / event_names_sharing_off | Name sharing switch | |
+| cloud_sync_turned_on / cloud_sync_turned_off | iCloud backup switch | |
+| cloud_sync_error | iCloud refused a save | code |
+| backup_exported | Copy saved to Files | event_count |
+| backup_restored / backup_restore_failed | Restore from a copy | added, updated, in_file |
+| feature_requests_opened | Request a feature page opened | idea_count |
+| idea_voted / idea_unvoted | Vote on an idea (sent even with usage data off) | idea_id, idea |
+| feature_requested | Idea typed and sent (sent even with usage data off) | text, length, voted_ideas |
+
+`daily_snapshot` also has `icloud_sync` (on, off, no_account, storage_full, failed).
+
+The idea list is `ideas.json` at the repo root, read by the app from GitHub `main`. Edit it there to change the list; keep each `id` stable. Optional `status` shows a badge, optional `votes` shows a number.

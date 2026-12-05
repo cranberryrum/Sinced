@@ -164,6 +164,15 @@ function PrivacyBody({ email }: { email: string }) {
                     advertising, or combine it with data from other apps or websites.
                 </p>
 
+                <h2>feature requests</h2>
+                <p>
+                    In <b>Settings → Request a feature</b> you can vote for ideas and send your own.
+                    Your votes and anything you type there are sent to us through PostHog, with the
+                    same anonymous details as usage data (your country, app version and a random
+                    install ID). They're sent even if usage data is off, because you chose to send
+                    them. Please don't include anything personal in an idea.
+                </p>
+
                 <h2>reminders</h2>
                 <p>
                     If you turn on reminders, Sinced schedules notifications <b>on your device</b>{" "}
