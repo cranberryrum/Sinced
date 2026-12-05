@@ -62,6 +62,9 @@ struct MainTabView: View {
         .task {
             viewModel.checkOutsideResets()
             viewModel.checkMilestones()
+            #if DEBUG
+            if PromoWidgetExporter.requested { PromoWidgetExporter.run() }
+            #endif
         }
         .onReceive(WidgetGuideRouter.shared.$isRequested.filter { $0 }) { _ in
             // So does the widget guide

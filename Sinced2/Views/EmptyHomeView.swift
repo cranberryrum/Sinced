@@ -67,7 +67,7 @@ struct EmptyHomeView: View {
             HapticManager.shared.light()
             tapped = idea
             if let frame = frames[idea] { addFlow.sourceFrame = frame }
-            addFlow.present(name: other ? nil : idea)
+            addFlow.present(name: other ? nil : idea, entry: other ? "empty_home_other" : "empty_home_idea")
         } label: {
             Text(idea)
                 .font(.allo(15, weight: .medium))

@@ -98,6 +98,13 @@ struct ResetEventIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        let dialog = try await Self.reset(event, source: "shortcut")
+        return .result(dialog: "\(dialog)")
+    }
+
+    /// Shared by Siri and Shortcuts, the Home Screen widget and Control Center.
+    /// `source` only goes to analytics.
+    static func reset(_ event: EventEntity, source: String) async throws -> String {
         let storage = StorageManager.shared
         guard let id = UUID(uuidString: event.id), let stored = storage.getEvent(byId: id) else {
             throw SincedIntentError.eventNotFound
@@ -106,11 +113,52 @@ struct ResetEventIntent: AppIntent {
         let previousRun = SincedDurationText.text(for: Date().timeIntervalSince(stored.startedAt))
         let resetAt = Date()
         guard storage.resetEvent(stored, at: resetAt) else { throw SincedIntentError.couldNotSave }
+        Analytics.track("event_reset", event: stored, [
+            "source": source,
+            "run_days": max(0, Int(resetAt.timeIntervalSince(stored.startedAt) / 86400)),
+            "has_note": false,
+            "backdated_hours": 0,
+        ])
         // The app asks about it next time it opens, in case it was a mis-tap
         OutsideResets.record(eventID: id, at: resetAt)
         await ExternalEventChanges.didChange(eventID: id)
 
-        return .result(dialog: "Reset \(stored.title). Your last run was \(previousRun).")
+        return "Reset \(stored.title). Your last run was \(previousRun)."
+    }
+}
+
+/// The reset button on the Home Screen widget. Hidden from Shortcuts; it
+/// exists so analytics can tell a widget tap from Siri.
+struct WidgetResetEventIntent: AppIntent {
+    static let title: LocalizedStringResource = "Reset Event from Widget"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Event")
+    var event: EventEntity
+
+    init() {}
+    init(event: EventEntity) { self.event = event }
+
+    func perform() async throws -> some IntentResult {
+        _ = try await ResetEventIntent.reset(event, source: "widget")
+        return .result()
+    }
+}
+
+/// The Control Center button. Hidden from Shortcuts, like the widget's.
+struct ControlResetEventIntent: AppIntent {
+    static let title: LocalizedStringResource = "Reset Event from Control Center"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Event")
+    var event: EventEntity
+
+    init() {}
+    init(event: EventEntity) { self.event = event }
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let dialog = try await ResetEventIntent.reset(event, source: "control_center")
+        return .result(dialog: "\(dialog)")
     }
 }
 
@@ -133,6 +181,7 @@ struct UndoResetIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         guard let id = UUID(uuidString: event.id) else { throw SincedIntentError.eventNotFound }
         guard StorageManager.shared.undoRecentReset(eventID: id) else { throw SincedIntentError.nothingToUndo }
+        Analytics.track("reset_undone", ["source": "widget"])
         OutsideResets.forget(eventID: id)
         await ExternalEventChanges.didChange(eventID: id)
         return .result()

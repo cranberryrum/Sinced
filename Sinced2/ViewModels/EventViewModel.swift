@@ -97,18 +97,24 @@ class EventViewModel: ObservableObject {
         var gymReset = [Reset(at: ago(112), note: "Knee was acting up", previousStart: ago(152))]
         gymReset.append(Reset(at: ago(152), note: nil, previousStart: ago(161)))
 
+        // Fixed ids, so a reload (which rebuilds these) keeps the same counters
+        func id(_ n: Int) -> UUID { UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", n))! }
         return [
-            SinceEvent(title: "No caffeine", startedAt: caffeineStart, goalDays: 30, history: history,
-                       reminderSettings: ReminderSettings(isEnabled: true, reminderType: .daily),
+            SinceEvent(id: id(1), title: "No caffeine", startedAt: caffeineStart, goalDays: 30, history: history,
+                       // -SincedScreenshotsWeekdays shows a "some days" reminder instead
+                       reminderSettings: ProcessInfo.processInfo.arguments.contains("-SincedScreenshotsWeekdays")
+                           ? ReminderSettings(isEnabled: true, reminderType: .weekly, weeklyDays: [.monday, .wednesday, .friday],
+                                              dailyReminderTime: Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: now))
+                           : ReminderSettings(isEnabled: true, reminderType: .daily),
                        cardTheme: .waves, cardStyle: .classic),
-            SinceEvent(title: "Started the gym", startedAt: ago(112), goalDays: 180, history: gymReset,
+            SinceEvent(id: id(2), title: "Started the gym", startedAt: ago(112), goalDays: 180, history: gymReset,
                        cardTheme: .mosaic, cardStyle: .ring),
-            SinceEvent(title: "Moved to Berlin", startedAt: ago(383), cardTheme: .clouds, cardStyle: .bigNumber),
-            SinceEvent(title: "Reading before bed", startedAt: ago(47), cardTheme: .puffs, cardStyle: .sentence),
-            SinceEvent(title: "Changed the bedsheets", startedAt: ago(9),
+            SinceEvent(id: id(3), title: "Moved to Berlin", startedAt: ago(383), cardTheme: .clouds, cardStyle: .bigNumber),
+            SinceEvent(id: id(4), title: "Reading before bed", startedAt: ago(47), cardTheme: .puffs, cardStyle: .sentence),
+            SinceEvent(id: id(5), title: "Changed the bedsheets", startedAt: ago(9),
                        history: [Reset(at: ago(9), note: nil, previousStart: ago(21))],
                        cardTheme: .eyes, cardStyle: .classic),
-            SinceEvent(title: "No doomscrolling", startedAt: ago(4),
+            SinceEvent(id: id(6), title: "No doomscrolling", startedAt: ago(4),
                        history: [Reset(at: ago(4), note: "Election night", previousStart: ago(11))],
                        cardTheme: .blooms, cardStyle: .classic),
         ]
@@ -135,7 +141,9 @@ class EventViewModel: ObservableObject {
     /// Update an existing event. Returns false if it couldn't be saved.
     @discardableResult
     func updateEvent(_ event: SinceEvent) -> Bool {
+        let previous = (events + archivedEvents).first { $0.id == event.id }
         let saved = storageManager.updateEvent(event)
+        if saved, let previous { Self.trackEdit(from: previous, to: event) }
         loadEvents()
         
         // Reschedule notifications with new settings
@@ -143,8 +151,38 @@ class EventViewModel: ObservableObject {
         return saved
     }
     
+    /// What changed in an edit, for analytics. A reminder change gets its own event.
+    private static func trackEdit(from old: SinceEvent, to new: SinceEvent) {
+        var fields: [String] = []
+        if old.title != new.title { fields.append("title") }
+        if old.startedAt != new.startedAt { fields.append("start_date") }
+        if old.goalDays != new.goalDays { fields.append("goal") }
+        if old.cardTheme != new.cardTheme { fields.append("theme") }
+        if old.cardStyle != new.cardStyle { fields.append("card_style") }
+        if old.imageData != new.imageData { fields.append("photo") }
+        if old.widgetTimeUnit != new.widgetTimeUnit { fields.append("widget_unit") }
+        if !fields.isEmpty {
+            Analytics.track("event_edited", event: new, [
+                "fields_changed": fields,
+                "previous_goal_days": old.goalDays,
+                "previous_category": EventCategorizer.categorize(old.title).category,
+            ])
+        }
+        let (a, b) = (old.reminderSettings, new.reminderSettings)
+        if a.isEnabled != b.isEnabled || a.reminderType != b.reminderType || a.weeklyDays != b.weeklyDays
+            || a.dailyHour != b.dailyHour || a.dailyMinute != b.dailyMinute {
+            Analytics.track("reminder_changed", event: new, [
+                "enabled": b.isEnabled,
+                "was_enabled": a.isEnabled,
+                "weekly_day_count": b.reminderType == .weekly ? b.weeklyDays.count : nil,
+                "hour": b.dailyHour,
+            ])
+        }
+    }
+
     /// Delete an event
     func deleteEvent(_ event: SinceEvent) {
+        Analytics.track("event_deleted", event: event)
         // Cancel any scheduled notifications first
         notificationManager.cancelReminders(for: event)
         
@@ -157,6 +195,8 @@ class EventViewModel: ObservableObject {
     
     /// Archive an event
     func archiveEvent(_ event: SinceEvent) {
+        // This toggles: an archived event comes back
+        Analytics.track(event.isArchived ? "event_unarchived" : "event_archived", event: event)
         // Cancel notifications for archived events
         notificationManager.cancelReminders(for: event)
         
@@ -186,6 +226,13 @@ class EventViewModel: ObservableObject {
     
     /// Reset an event
     func resetEvent(_ event: SinceEvent, at date: Date = Date(), note: String? = nil) {
+        // Described before the reset, so it carries the run that just ended
+        Analytics.track("event_reset", event: event, [
+            "source": "app",
+            "run_days": max(0, Int(date.timeIntervalSince(event.startedAt) / 86400)),
+            "has_note": !(note?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true),
+            "backdated_hours": max(0, Int(Date().timeIntervalSince(date) / 3600)),
+        ])
         storageManager.resetEvent(event, at: date, note: note)
         loadEvents()
         // A reset made here replaces any from outside that was being asked about
@@ -198,9 +245,10 @@ class EventViewModel: ObservableObject {
     
     /// Put back the run that was just reset, if it's still within the undo window
     @discardableResult
-    func undoReset(_ event: SinceEvent) -> Bool {
+    func undoReset(_ event: SinceEvent, source: String = "app") -> Bool {
         // Only offered by the banner right after a reset, which may be backdated
         guard storageManager.undoRecentReset(eventID: event.id, requiringWindow: false) else { return false }
+        Analytics.track("reset_undone", event: event, ["source": source])
         loadEvents()
         triggerHaptic()
         refreshAllNotifications()
@@ -213,6 +261,7 @@ class EventViewModel: ObservableObject {
     /// Complete onboarding
     func completeOnboarding() {
         guard !hasCompletedOnboarding else { return }
+        Analytics.track("onboarding_completed", ["has_name": !userName.trimmingCharacters(in: .whitespaces).isEmpty])
         // Fades from the name step into the app
         withAnimation(.easeOut(duration: 0.3)) {
             hasCompletedOnboarding = true
@@ -286,6 +335,7 @@ class EventViewModel: ObservableObject {
             break
         }
         guard offer != outsideReset else { return }
+        if let offer { Analytics.track("outside_reset_banner_shown", ["lost_run_days": Int(offer.lostRun / 86400)]) }
         withAnimation(.spring(duration: 0.4, bounce: 0)) { outsideReset = offer }
     }
 
@@ -296,7 +346,7 @@ class EventViewModel: ObservableObject {
         OutsideResets.forget(eventID: offer.eventID)
         withAnimation(.spring(duration: 0.35, bounce: 0)) { outsideReset = nil }
         // The card's count rolls back up as the screen settles
-        let restored = withAnimation(.spring(duration: 0.6, bounce: 0)) { undoReset(event) }
+        let restored = withAnimation(.spring(duration: 0.6, bounce: 0)) { undoReset(event, source: "outside_reset_banner") }
         if restored {
             // After the screen settles, so two things don't move at once
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
@@ -314,6 +364,7 @@ class EventViewModel: ObservableObject {
     /// It was meant: stop asking
     func dismissOutsideReset() {
         guard let offer = outsideReset else { return }
+        Analytics.track("outside_reset_kept", ["lost_run_days": Int(offer.lostRun / 86400)])
         OutsideResets.forget(eventID: offer.eventID)
         withAnimation(.spring(duration: 0.3, bounce: 0)) { outsideReset = nil }
         // Any other one comes up after this one has gone
@@ -342,6 +393,12 @@ class EventViewModel: ObservableObject {
         if Self.screenshotMode { return }
         #endif
         guard let found = MilestoneLedger.nextCelebration(in: events) else { return }
+        if let event = events.first(where: { $0.id == found.eventID }) {
+            Analytics.track(found.isGoal ? "goal_reached" : "milestone_reached", event: event, [
+                "milestone_days": found.days,
+                "is_comeback": found.isComeback,
+            ])
+        }
         withAnimation(.easeOut(duration: 0.35)) { celebration = found }
     }
 
@@ -365,6 +422,7 @@ class EventViewModel: ObservableObject {
     /// from its card as usual
     func openCelebratedEvent() {
         guard let id = celebration?.eventID else { return }
+        Analytics.track("celebration_action", ["action": "open_event"])
         closeCelebration()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) { [weak self] in
             self?.eventToOpen = self?.events.first { $0.id == id }
@@ -374,6 +432,7 @@ class EventViewModel: ObservableObject {
     /// "Set the next goal": close the moment, then open the goal dial
     func setNextGoal() {
         guard let id = celebration?.eventID else { return }
+        Analytics.track("celebration_action", ["action": "set_next_goal"])
         closeCelebration()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
             self?.goalEditRequest = id

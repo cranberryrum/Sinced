@@ -35,6 +35,7 @@ class NotificationManager: NSObject, ObservableObject {
             DispatchQueue.main.async {
                 self?.isAuthorized = granted
                 self?.checkAuthorizationStatus()
+                Analytics.track("notification_permission_answered", ["granted": granted])
                 completion(granted)
             }
             
@@ -305,6 +306,7 @@ class NotificationManager: NSObject, ObservableObject {
     func setNotificationsEnabled(_ enabled: Bool) {
         notificationsEnabled = enabled
         UserDefaults.standard.set(enabled, forKey: NotificationManager.notificationsEnabledKey)
+        Analytics.track("reminders_master_toggled", ["enabled": enabled])
         
         if enabled {
             refreshAllReminders()
@@ -334,7 +336,11 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let userInfo = response.notification.request.content.userInfo
-        
+        let identifier = response.notification.request.identifier
+        let kind = userInfo[WidgetNudge.userInfoKey] as? String == WidgetNudge.userInfoValue ? "widget_nudge"
+            : identifier.hasPrefix("milestone-") ? "milestone" : "reminder"
+        Analytics.track("notification_opened", ["kind": kind])
+
         if userInfo[WidgetNudge.userInfoKey] as? String == WidgetNudge.userInfoValue {
             WidgetGuideRouter.shared.isRequested = true
         } else if let eventIdString = userInfo["eventId"] as? String,

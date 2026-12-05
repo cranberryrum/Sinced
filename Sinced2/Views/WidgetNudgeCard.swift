@@ -88,7 +88,10 @@ struct WidgetNudgeCard: View {
                     .id(step)
                     .transition(.opacity)
                     .fixedSize(horizontal: false, vertical: true)
-                Button("Prefer the Lock Screen?", action: onLockScreen)
+                Button("Prefer the Lock Screen?") {
+                    Analytics.track("widget_nudge_action", ["action": "lock_screen"])
+                    onLockScreen()
+                }
                     .font(.allo(14, weight: .medium))
                     .foregroundStyle(CardText.word)
                     .underline()
@@ -109,12 +112,14 @@ struct WidgetNudgeCard: View {
         HStack(spacing: 8) {
             Button(expanded ? "Not now" : "Later") {
                 HapticManager.shared.light()
+                Analytics.track("widget_nudge_action", ["action": expanded ? "not_now" : "later"])
                 if expanded { expanded = false } else { onDismiss() }
             }
             .buttonStyle(NudgeButtonStyle(primary: false))
 
             Button(expanded ? "Got it" : "Show me how") {
                 HapticManager.shared.light()
+                Analytics.track("widget_nudge_action", ["action": expanded ? "got_it" : "show_me_how"])
                 if !expanded {
                     step = 0
                     cycle += 1
@@ -126,7 +131,10 @@ struct WidgetNudgeCard: View {
     }
 
     private var closeButton: some View {
-        Button(action: onDismiss) {
+        Button {
+            Analytics.track("widget_nudge_action", ["action": "close"])
+            onDismiss()
+        } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(.white)

@@ -1,0 +1,65 @@
+# Sinced analytics
+
+Anonymous usage data goes to PostHog (US cloud, org "Sinced", project 792146).
+The dashboard is "Sinced launch": https://us.posthog.com/project/792146/dashboard/2459804
+
+## How it works
+
+- `Shared/Analytics.swift` is a small client that POSTs batches to `/batch/`. It does not use the PostHog SDK.
+- Each install has a random ID (`distinct_id`). PostHog does not make person profiles (`$process_person_profile: false`).
+- The widget extension only queues events. The app sends them the next time it is opened or backgrounded.
+- Location: PostHog GeoIP sets the country. The IP is not stored (`anonymize_ips`). The Hog transformation "Keep country only" removes city, postal code, coordinates and subdivision.
+- Names of counters are never sent unless the person turns on Settings → Privacy & data → "Also share counter names". Then `title` is sent after it is scrubbed (`Analytics.scrubbed`).
+- Debug builds have `build_type = debug` and the test-account filter excludes them. Screenshot and demo launch flags, and XCTest runs, send nothing.
+
+## Properties on every event
+
+`build_type` (debug, testflight, appstore), `process` (app, widget), `days_since_install`, `region`, `language`, `$app_version`, `$app_build`, `$os_version`, `$device_model`, `$timezone`, `$session_id` (app only), `$geoip_country_name` (set by PostHog).
+
+## Properties that describe a counter
+
+Events about one counter include `Analytics.describe(event)`: `category`, `intent` (quit, build, moment), `title_language`, `title_length`, `days_elapsed`, `goal_days`, `goal_reached`, `reset_count`, `best_run_days`, `theme`, `card_style`, `has_photo`, `reminder_enabled`, `reminder_type`, `is_archived`, and `title` only if the person opted in.
+
+The categories are: grief, substances, digital, food, fitness, mental_health, health, relationships, pets_plants, home_chores, car_money, work_study, life_moments, reading_learning, other. `Shared/EventCategorizer.swift` sets the category on the phone.
+
+## Events
+
+| Event | When | Key properties |
+|---|---|---|
+| app_installed | First open of a new install | |
+| analytics_first_seen | First open after the update, for people who had Sinced before analytics | |
+| app_updated | First open of a new version | previous_version |
+| app_opened | App comes to the front | event_count, archived_count, onboarding_completed |
+| app_backgrounded | App goes to the background | |
+| daily_snapshot | Once a day on open | active_events, categories, quit/build/moment_events, events_with_goal/reminder/photo, longest_run_days, widget_count, has_widget, widget_families, notifications, reminders_on_in_app, shares_event_names |
+| onboarding_intro_skipped / onboarding_name_skipped | Skips in onboarding | |
+| onboarding_completed | Onboarding finished | has_name |
+| add_flow_opened | Add or edit sheet opened | mode, entry, preset_idea |
+| name_idea_tapped | Suggested name tapped | idea |
+| add_flow_closed | Sheet closed without saving | mode, entry, last_step, steps_visited, had_name |
+| event_created | Counter saved | counter props, entry, idea, name_source, started, days_backdated, steps_visited, event_count_after, is_first_event |
+| event_edited | Counter changed | fields_changed, previous_goal_days, previous_category |
+| reminder_changed | Reminder for a counter changed | enabled, was_enabled, weekly_day_count, hour |
+| event_reset | Counter reset | source (app, widget, control_center, shortcuts), run_days, has_note, backdated_hours |
+| reset_undone | Reset undone | source |
+| outside_reset_banner_shown / outside_reset_kept | Banner about a reset made from a widget or Control Center | lost_run_days |
+| goal_reached / milestone_reached | Celebration shown | milestone_days, is_comeback |
+| celebration_action | Button in the celebration | action (set_next_goal, open_event) |
+| event_archived / event_unarchived / event_deleted | | counter props |
+| event_page_viewed | Counter page opened | counter props |
+| share_opened | Share sheet opened | moment, design |
+| share_completed / share_cancelled | Share finished | destination, design, moment |
+| card_saved_to_photos | Card saved | |
+| widget_tapped | App opened from a widget | target |
+| widget_guide_requested / widget_guide_shown / widget_guide_closed | Widget guide | place |
+| widget_nudge_action | Button on the widget nudge card | action |
+| widget_added_after_nudge | A widget appeared after the nudge | |
+| notification_permission_answered | iOS permission prompt answered | granted |
+| notification_opened | Notification tapped | kind (reminder, milestone, widget_nudge) |
+| reminders_master_toggled | Reminders switch in Settings | |
+| tip_started / tip_purchased / tip_pending / tip_cancelled / tip_failed | Tip jar | tier, source, price, currency, previous_tips |
+| support_ask_shown / support_ask_opted_out | Tip ask card | ask_number |
+| review_prompt_requested | App Store review prompt requested | |
+| settings_opened, rate_tapped, tell_a_friend_tapped, privacy_policy_opened, support_contact_tapped | Settings | |
+| usage_data_turned_on / usage_data_turned_off | Privacy & data switch (off is the last event sent) | |
+| event_names_sharing_on / event_names_sharing_off | Name sharing switch | |

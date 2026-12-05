@@ -266,6 +266,7 @@ struct NameStep: View {
         return Button {
             HapticManager.shared.light()
             draft.name = idea
+            Analytics.track("name_idea_tapped", ["idea": idea])
             // A beat to see it land in the field, then back to the sentence
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.14, execute: onDone)
         } label: {

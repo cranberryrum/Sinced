@@ -65,7 +65,7 @@ struct SinceResetControl: ControlWidget {
             // The template builder has no if/else. With no event the entity is
             // empty, and the intent tells the user to add one.
             let event = value.event ?? EventEntity(id: "", title: "Sinced", themeName: "")
-            ControlWidgetButton(action: ResetEventIntent(event: event)) {
+            ControlWidgetButton(action: ControlResetEventIntent(event: event)) {
                 Label(event.title, systemImage: "arrow.counterclockwise")
                 Text(value.detail)
             } actionLabel: { _ in

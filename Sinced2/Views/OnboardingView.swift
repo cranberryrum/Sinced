@@ -72,6 +72,7 @@ struct OnboardingView: View {
             if !showName {
                 Button {
                     HapticManager.shared.light()
+                    Analytics.track("onboarding_intro_skipped")
                     revealName()
                 } label: {
                     Text("Skip")
@@ -158,6 +159,7 @@ struct OnboardingView: View {
 
                 // A name is optional; it only personalises greetings
                 Button("Skip") {
+                    Analytics.track("onboarding_name_skipped")
                     viewModel.completeOnboarding()
                 }
                 .font(.roundedBody)

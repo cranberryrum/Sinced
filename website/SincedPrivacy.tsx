@@ -25,20 +25,20 @@ interface Props {
 
 // ─── Privacy policy (same wording as PRIVACY.md in the repo) ────────────────
 
-const PRIVACY_UPDATED = "October 13, 2026"
+const PRIVACY_UPDATED = "December 5, 2026"
 
 const SHORT_VERSION = [
     {
-        title: "everything stays on your device.",
-        body: "Sinced has no accounts, no servers and no cloud sync. We never see your events.",
+        title: "your events stay on your device.",
+        body: "Sinced has no accounts and no cloud sync. Your counters, notes and photos are never uploaded.",
     },
     {
-        title: "we don't track you, run ads, or sell your data.",
-        body: "There are no analytics or advertising SDKs in the app.",
+        title: "anonymous usage data, and you can turn it off.",
+        body: "The app shares which features get used and what kinds of counters people keep. Never your name, notes or photos, and never linked to you. Turn it off in Settings → Privacy & data.",
     },
     {
-        title: "the app doesn't connect to the internet.",
-        body: "The only time it opens a web page is when you tap a link, like this policy or the developer's website.",
+        title: "counter names only if you choose.",
+        body: "Sending counter names is off unless you turn it on. We don't track you across apps, run ads, or sell your data.",
     },
 ]
 
@@ -91,6 +91,64 @@ function PrivacyBody({ email }: { email: string }) {
                     </li>
                 </ul>
 
+                <h2>anonymous usage data</h2>
+                <p>
+                    To understand how Sinced is used, the app sends anonymous events to{" "}
+                    <a href="https://posthog.com">PostHog</a> (servers in the US), which we use for
+                    product analytics. An event is a short note such as “a counter was added” or “a
+                    widget reset a counter”.
+                </p>
+                <p>
+                    <b>What's included:</b>
+                </p>
+                <ul>
+                    <li>
+                        What happened in the app, like adding, resetting, editing, archiving or
+                        sharing a counter, setting a goal or reminder, opening the widget guide, or
+                        leaving a tip.
+                    </li>
+                    <li>
+                        A broad <b>category</b> for each counter, worked out on your iPhone from its
+                        name, such as “quitting a habit”, “fitness” or “home chores”. The name itself
+                        is not sent.
+                    </li>
+                    <li>
+                        Numbers about a counter: how many days it has run, its goal, how many times
+                        it was reset, its theme and card style, and whether it has a photo or
+                        reminder (not the photo itself).
+                    </li>
+                    <li>Which widgets you have (for example, two small Home Screen widgets).</li>
+                    <li>The app version, iOS version, iPhone model, language and region settings.</li>
+                    <li>
+                        Your <b>country</b>, which PostHog works out from your IP address when an
+                        event arrives. The IP address itself is then thrown away and not stored.
+                    </li>
+                    <li>
+                        A random ID created when the app is installed, so events from one install
+                        can be counted together. It isn't linked to your name, email, Apple Account
+                        or advertising identifier, and it changes if you reinstall the app.
+                    </li>
+                </ul>
+                <p>
+                    <b>Never included:</b> your name, your notes on resets, your photos, your
+                    contacts, your precise location, or any advertising identifier.
+                </p>
+                <p>
+                    <b>Counter names (only if you turn it on).</b> In Settings → Privacy &amp; data
+                    you can choose to also send counter names, so we can see what Sinced is really
+                    used for. Emails, links and long numbers are removed first. This is off unless
+                    you turn it on.
+                </p>
+                <p>
+                    <b>Turning it off.</b> Turn off “Share anonymous usage data” in Settings →
+                    Privacy &amp; data. The app stops sending anything and deletes any events it
+                    hasn't sent yet.
+                </p>
+                <p>
+                    We use this data only to improve Sinced. We don't sell it, share it for
+                    advertising, or combine it with data from other apps or websites.
+                </p>
+
                 <h2>reminders</h2>
                 <p>
                     If you turn on reminders, Sinced schedules notifications <b>on your device</b>{" "}
@@ -111,9 +169,14 @@ function PrivacyBody({ email }: { email: string }) {
 
                 <h2>who can see your data</h2>
                 <p>
-                    Only you, on your device. Your data is not shared with us or any third party. If
-                    you use iCloud or iTunes device backups, your data is included in those backups
-                    under Apple's terms, as with any app.
+                    Your counters, notes and photos: only you, on your device. They're not shared
+                    with us or any third party. If you use iCloud or iTunes device backups, your
+                    data is included in those backups under Apple's terms, as with any app.
+                </p>
+                <p>
+                    Anonymous usage data is seen by us and processed by PostHog on our behalf. It's
+                    kept for about a year. Because it isn't linked to you, we can't pick out one
+                    person's events; turning usage data off stops anything more from being sent.
                 </p>
 
                 <h2>retention and deletion</h2>
@@ -126,8 +189,7 @@ function PrivacyBody({ email }: { email: string }) {
                 <h2>children</h2>
                 <p>
                     Sinced is not directed to children under 13 and does not knowingly collect
-                    personal information from them. In fact, it doesn't collect personal information
-                    from anyone.
+                    personal information from them.
                 </p>
 
                 <h2>changes to this policy</h2>

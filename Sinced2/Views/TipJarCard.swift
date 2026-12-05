@@ -103,12 +103,12 @@ struct TipTile: View {
                     Text(tier.name)
                         .font(.allo(13, weight: .medium))
                         .foregroundStyle(CardText.label)
-                    Text(product?.displayPrice ?? "00.00")
+                    Text(product?.displayPrice ?? TipJar.previewPrice(tier) ?? "00.00")
                         .font(.allo(17, weight: .semibold))
                         .foregroundStyle(CardText.word)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .redacted(reason: product == nil ? .placeholder : [])
+                        .redacted(reason: product == nil && TipJar.previewPrice(tier) == nil ? .placeholder : [])
                 }
             }
             .frame(maxWidth: .infinity)

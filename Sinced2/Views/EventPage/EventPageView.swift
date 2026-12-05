@@ -121,6 +121,7 @@ struct EventPageView: View {
         }
         .sheet(isPresented: $showingShare) { ShareSheetView(event: localEvent) }
         .onAppear {
+            Analytics.track("event_page_viewed", event: localEvent)
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 280))
                 withAnimation(.spring(duration: 0.9, bounce: 0.08)) { arrived = true }

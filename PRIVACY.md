@@ -1,6 +1,6 @@
 # Sinced — Privacy Policy
 
-_Last updated: October 13, 2026_
+_Last updated: December 5, 2026_
 
 Sinced ("the app", "we", "us") is a small app for keeping track of the time since
 moments that matter to you. This policy explains what the app stores, why, and the
@@ -8,12 +8,15 @@ choices you have. We've kept it plain and honest.
 
 ## The short version
 
-- **Everything stays on your device.** Sinced has no accounts, no servers and no
-  cloud sync. We never see your events.
-- **We don't track you, run ads, or sell your data.** There are no analytics or
-  advertising SDKs in the app.
-- **The app doesn't connect to the internet.** The only time it opens a web page is
-  when you tap a link, like this policy or the developer's website.
+- **Your events stay on your device.** Sinced has no accounts and no cloud sync.
+  Your counters, notes and photos are never uploaded.
+- **The app sends anonymous usage data, and you can turn it off.** It shows which
+  features get used and what kinds of counters people keep, so the app can get
+  better. It never includes your name, your notes or your photos, and it isn't linked
+  to you. Turn it off any time in **Settings → Privacy & data**.
+- **Counter names are only sent if you choose to.** That setting is off unless you
+  turn it on.
+- **We don't track you across apps, run ads, or sell your data.**
 
 ## What the app stores
 
@@ -27,6 +30,43 @@ Home Screen widget:
   picker, which does not give the app access to your whole photo library.
 - **Your name**, if you enter one, and your app preferences (like whether
   reminders are turned on).
+
+## Anonymous usage data
+
+To understand how Sinced is used, the app sends anonymous events to
+[PostHog](https://posthog.com) (servers in the US), which we use for product analytics.
+An event is a short note such as "a counter was added" or "a widget reset a counter".
+
+**What's included:**
+
+- What happened in the app, like adding, resetting, editing, archiving or sharing a
+  counter, setting a goal or reminder, opening the widget guide, or leaving a tip.
+- A broad **category** for each counter, worked out on your iPhone from its name, such
+  as "quitting a habit", "fitness" or "home chores". The name itself is not sent.
+- Numbers about a counter: how many days it has run, its goal, how many times it was
+  reset, its theme and card style, and whether it has a photo or reminder (not the
+  photo itself).
+- Which widgets you have (for example, two small Home Screen widgets).
+- The app version, iOS version, iPhone model, language and region settings.
+- Your **country**, which PostHog works out from your IP address when an event
+  arrives. The IP address itself is then thrown away and not stored.
+- A random ID created when the app is installed, so events from one install can be
+  counted together. It isn't linked to your name, email, Apple Account or advertising
+  identifier, and it changes if you delete and reinstall the app.
+
+**Never included:** your name, your notes on resets, your photos, your contacts, your
+precise location, or any advertising identifier.
+
+**Counter names (only if you turn it on).** In **Settings → Privacy & data** you can
+choose to also send counter names, so we can see what Sinced is really used for.
+Emails, links and long numbers are removed from a name before it's sent. This is off
+unless you turn it on.
+
+**Turning it off.** Turn off **Share anonymous usage data** in **Settings → Privacy &
+data**. The app stops sending anything and deletes any events it hasn't sent yet.
+
+We use this data only to improve Sinced. We don't sell it, share it for advertising, or
+combine it with data from other apps or websites.
 
 ## Reminders
 
@@ -42,9 +82,13 @@ iOS's local notifications. Nothing is sent to us or to any other server.
 
 ## Who can see your data
 
-Only you, on your device. Your data is not shared with us or any third party. If you
-use iCloud or iTunes device backups, your data is included in those backups under
-Apple's terms, as with any app.
+Your counters, notes and photos: only you, on your device. They're not shared with us
+or any third party. If you use iCloud or iTunes device backups, your data is included in
+those backups under Apple's terms, as with any app.
+
+Anonymous usage data is seen by us and processed by PostHog on our behalf. It's kept for
+about a year. Because it isn't linked to you, we can't pick out one person's events;
+turning usage data off stops anything more from being sent.
 
 ## Retention and deletion
 
@@ -56,7 +100,7 @@ Your data stays on your device until you delete it:
 ## Children
 
 Sinced is not directed to children under 13 and does not knowingly collect personal
-information from them. In fact, it doesn't collect personal information from anyone.
+information from them.
 
 ## Changes to this policy
 

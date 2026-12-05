@@ -133,7 +133,7 @@ struct WidgetResetButton: View {
             .foregroundStyle(theme.badgeTextColor)
             .accessibilityLabel("Undo reset of \(event.title)")
         } else {
-            Button(intent: ResetEventIntent(event: entity)) {
+            Button(intent: WidgetResetEventIntent(event: entity)) {
                 Image(systemName: "arrow.counterclockwise")
                     .font(.system(size: 11, weight: .bold))
                     .frame(width: 26, height: 26)

@@ -88,8 +88,8 @@ const MILESTONES = [
 
 const PROMISES = [
     { title: "no account", body: "open it and start counting. no sign-up, no email, no password." },
-    { title: "no cloud", body: "your events live on your iPhone. we never see them." },
-    { title: "no tracking", body: "no ads and no analytics. the app doesn't even go online." },
+    { title: "no cloud", body: "your counters, notes and photos live on your iPhone. they never leave it." },
+    { title: "no tracking", body: "no ads, no tracking across apps. just anonymous usage stats, and you can turn them off." },
 ]
 
 const FAQ = [
