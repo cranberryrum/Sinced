@@ -70,18 +70,6 @@ struct SinceWidgetProvider: AppIntentTimelineProvider {
     }
 }
 
-extension WidgetTimeUnit {
-    /// Length of one unit, matching the app's display math (30-day months, 365-day years)
-    var seconds: TimeInterval {
-        switch self {
-        case .hours: return 3600
-        case .days: return 86400
-        case .months: return 86400 * 30
-        case .years: return 86400 * 365
-        }
-    }
-}
-
 // MARK: - Timeline Entry
 struct SinceWidgetEntry: TimelineEntry {
     let date: Date

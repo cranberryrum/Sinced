@@ -80,7 +80,8 @@ struct StyledCardFace: View {
         let k = side / 170
         let inset = side * 0.085
         let digits = CGFloat(String(count).count)
-        let fontSize = min(side * 0.62, (side - inset * 1.5) / (digits * 0.64))
+        // Whole digits, clear of the edges and of the title above
+        let fontSize = min(side * 0.5, (side - inset * 2) / (digits * 0.62))
         return ZStack(alignment: .topLeading) {
             Color.clear
             VStack(alignment: .leading, spacing: 1 * k) {
@@ -88,7 +89,7 @@ struct StyledCardFace: View {
                     .font(.allo(11 * k, weight: .medium))
                     .foregroundStyle(palette.ink.opacity(0.75))
                 Text(event.title)
-                    .font(.allo(14 * k, weight: .semibold))
+                    .font(.allo(14 * k, weight: .medium))
                     .foregroundStyle(palette.ink)
                     .lineLimit(2)
             }
@@ -103,9 +104,10 @@ struct StyledCardFace: View {
                 .contentTransition(.numericText(value: Double(count)))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .padding(.leading, inset * 0.6)
-                // The baseline sits on the edge, so the digits are just cut off
-                .offset(y: fontSize * 0.24)
+                .padding(.leading, inset * 0.8)
+                .padding(.bottom, inset * 0.6)
+                // Text keeps room for descenders digits never use
+                .offset(y: fontSize * 0.16)
         }
         .frame(width: side, height: side)
         .clipped()
@@ -179,7 +181,7 @@ struct StyledCardFace: View {
 
             VStack(spacing: 1 * k) {
                 Text(event.title)
-                    .font(.allo(12.5 * k, weight: .semibold))
+                    .font(.allo(12.5 * k, weight: .medium))
                     .lineLimit(1)
                 Text(subtitleOverride ?? "\(targetText) in \(remainingText)")
                     .font(.allo(11 * k, weight: .medium))

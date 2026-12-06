@@ -18,7 +18,7 @@ The dashboard is "Sinced launch": https://us.posthog.com/project/792146/dashboar
 
 ## Properties that describe a counter
 
-Events about one counter include `Analytics.describe(event)`: `category`, `intent` (quit, build, moment), `title_language`, `title_length`, `days_elapsed`, `goal_days`, `goal_reached`, `reset_count`, `best_run_days`, `theme`, `card_style`, `has_photo`, `reminder_enabled`, `reminder_type`, `is_archived`, and `title` only if the person opted in.
+Events about one counter include `Analytics.describe(event)`: `category`, `intent` (quit, build, moment), `title_language`, `title_length`, `days_elapsed`, `goal_days`, `goal_reached`, `reset_count`, `best_run_days`, `theme`, `card_style`, `has_photo`, `reminder_enabled`, `reminder_type`, `is_archived`, `is_private`, and `title` only if the person opted in and the counter isn't private.
 
 The categories are: grief, substances, digital, food, fitness, mental_health, health, relationships, pets_plants, home_chores, car_money, work_study, life_moments, reading_learning, other. `Shared/EventCategorizer.swift` sets the category on the phone.
 
@@ -60,17 +60,19 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | tip_started / tip_purchased / tip_pending / tip_cancelled / tip_failed | Tip jar | tier, source, price, currency, previous_tips |
 | support_ask_shown / support_ask_opted_out | Tip ask card | ask_number |
 | review_prompt_requested | App Store review prompt requested | |
-| settings_opened, rate_tapped, tell_a_friend_tapped, privacy_policy_opened, support_contact_tapped | Settings | |
+| settings_opened, share_the_love_opened, rate_tapped, tell_a_friend_tapped, privacy_policy_opened, support_contact_tapped | Settings | |
 | usage_data_turned_on / usage_data_turned_off | Privacy & data switch (off is the last event sent) | |
 | event_names_sharing_on / event_names_sharing_off | Name sharing switch | |
 | cloud_sync_turned_on / cloud_sync_turned_off | iCloud backup switch | |
 | cloud_sync_error | iCloud refused a save | code |
 | backup_exported | Copy saved to Files | event_count |
 | backup_restored / backup_restore_failed | Restore from a copy | added, updated, in_file |
+| private_unlocked | Face ID unlocked private counters | |
+| quick_action_used | Home Screen long-press action | action (open_counter, new_counter, widget_guide, feature_requests, feedback) |
 | feature_requests_opened | Request a feature page opened | idea_count |
 | idea_voted / idea_unvoted | Vote on an idea (sent even with usage data off) | idea_id, idea |
 | feature_requested | Idea typed and sent (sent even with usage data off) | text, length, voted_ideas |
 
-`daily_snapshot` also has `icloud_sync` (on, off, no_account, storage_full, failed).
+`daily_snapshot` also has `icloud_sync` (on, off, no_account, storage_full, failed) and `private_events`.
 
 The idea list is `ideas.json` at the repo root, read by the app from GitHub `main`. Edit it there to change the list; keep each `id` stable. Optional `status` shows a badge, optional `votes` shows a number.

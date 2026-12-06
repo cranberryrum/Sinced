@@ -55,13 +55,9 @@ struct EventPageView: View {
     private var runLength: TimeInterval { max(0, now.timeIntervalSince(localEvent.startedAt)) }
     private var days: Int { Int(runLength / 86400) }
 
+    /// A length of time with no start date (such as the time left to a goal)
     static func value(_ seconds: TimeInterval, in unit: WidgetTimeUnit) -> Int {
-        switch unit {
-        case .hours: return Int(seconds / 3600)
-        case .days: return Int(seconds / 86400)
-        case .months: return Int(seconds / (86400 * 30))
-        case .years: return Int(seconds / (86400 * 365))
-        }
+        unit.count(inDuration: seconds)
     }
 
     static func word(_ unit: WidgetTimeUnit, _ n: Int) -> String {
@@ -75,7 +71,8 @@ struct EventPageView: View {
 
     private var heroValue: Int {
         guard arrived else { return 0 }
-        return Self.value(shownRun?.duration(at: now) ?? runLength, in: unit)
+        if let run = shownRun { return unit.count(from: run.start, to: run.end ?? now) }
+        return unit.count(from: localEvent.startedAt, to: now)
     }
 
     private var bestBefore: TimeInterval { localEvent.pastRuns.map { $0.duration(at: now) }.max() ?? 0 }
@@ -122,6 +119,7 @@ struct EventPageView: View {
         .sheet(isPresented: $showingShare) { ShareSheetView(event: localEvent) }
         .onAppear {
             Analytics.track("event_page_viewed", event: localEvent)
+            QuickActions.shared.noteOpened(localEvent)
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 280))
                 withAnimation(.spring(duration: 0.9, bounce: 0.08)) { arrived = true }
@@ -344,12 +342,28 @@ struct EventPageView: View {
         VStack(spacing: 0) {
             actionRow("square.and.arrow.up", "Share the card", color: CardText.word, key: "share") { showingShare = true }
             DashedRule()
+            actionRow(localEvent.isPrivate ? "lock.open" : "lock", localEvent.isPrivate ? "Stop keeping private" : "Keep private", color: CardText.word, key: "private") { togglePrivate() }
+            DashedRule()
             actionRow("trash", "Delete or archive", color: Color(hex: "D8453B"), key: "delete") { open(.delete, from: "delete") }
         }
         .padding(.horizontal, Self.gutter)
         .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white))
         .padding(.horizontal, Self.gutter)
         .padding(.top, 12)
+    }
+
+    /// Private counters keep their name and photo off widgets, notifications
+    /// and Siri, and show as "Private" on home until Face ID
+    private func togglePrivate() {
+        var updated = localEvent
+        updated.isPrivate.toggle()
+        guard viewModel.updateEvent(updated) else { return }
+        localEvent = updated
+        if updated.isPrivate {
+            ToastManager.shared.show("Kept private", subtitle: "Widgets, notifications and Siri won’t show its name. Home asks for Face ID.", icon: "lock.fill")
+        } else {
+            ToastManager.shared.show("No longer private", subtitle: "Its name shows everywhere again.", icon: "lock.open.fill")
+        }
     }
 
     private func actionRow(_ icon: String, _ title: String, color: Color, key: String, action: @escaping () -> Void) -> some View {

@@ -22,8 +22,7 @@ private struct PromoWidget: View {
         switch event.widgetTimeUnit {
         case .hours: return Int(elapsed / 3600)
         case .days: return Int(elapsed / 86400)
-        case .months: return Int(elapsed / (86400 * 30))
-        case .years: return Int(elapsed / (86400 * 365))
+        case .months, .years: return event.count()
         }
     }
     private var unitUpper: String {

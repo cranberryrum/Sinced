@@ -36,15 +36,8 @@ enum ShareMessage {
     /// The streak in the unit the card shows: "62 days", "5 hours", "3 months"
     static func streak(for event: SinceEvent, at date: Date = Date()) -> String {
         let elapsed = max(0, date.timeIntervalSince(event.startedAt))
-        let (seconds, unit): (TimeInterval, String) = {
-            switch event.widgetTimeUnit {
-            case .hours: return (3600, "hour")
-            case .days: return (86400, "day")
-            case .months: return (86400 * 30, "month")
-            case .years: return (86400 * 365, "year")
-            }
-        }()
-        let count = Int(elapsed / seconds)
+        let unit = String(event.widgetTimeUnit.rawValue.lowercased().dropLast())
+        let count = event.count(at: date)
         // "0 days since…" reads oddly in a message; fall back to hours or minutes
         if count == 0 {
             let hours = Int(elapsed / 3600)

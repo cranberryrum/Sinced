@@ -186,6 +186,62 @@ struct MilestoneTests {
     }
 }
 
+@Suite(.serialized) @MainActor
+struct CelebrationTimingTests {
+    private let day: TimeInterval = 86400
+    private let start = Date(timeIntervalSince1970: 1_780_000_000)
+
+    private func check(_ event: SinceEvent, atDay days: Double) -> MilestoneCelebration? {
+        MilestoneLedger.nextCelebration(in: [event], at: start + days * day)
+    }
+
+    @Test func theFirstWeekIsQuiet() {
+        let event = SinceEvent(title: "Coffee", startedAt: start)
+        MilestoneLedger.setBaseline(for: event, at: start + 3600)
+        #expect(check(event, atDay: 1.1) == nil)
+        #expect(check(event, atDay: 3) == nil)
+        #expect(check(event, atDay: 7.1)?.days == 7)
+        // Shown once
+        #expect(check(event, atDay: 7.2) == nil)
+    }
+
+    @Test func anOldMilestonePassesQuietly() {
+        let event = SinceEvent(title: "Coffee", startedAt: start)
+        MilestoneLedger.setBaseline(for: event, at: start + 8 * day)
+        // 30 days was reached ten days before this open
+        #expect(check(event, atDay: 40) == nil)
+        // Still counted as seen, and the next one celebrates on time
+        #expect(check(event, atDay: 59) == nil)
+        #expect(check(event, atDay: 61)?.days == 60)
+    }
+
+    @Test func aMilestoneFromYesterdayStillShows() {
+        let event = SinceEvent(title: "Coffee", startedAt: start)
+        MilestoneLedger.setBaseline(for: event, at: start + 20 * day)
+        #expect(check(event, atDay: 32)?.days == 30)
+    }
+
+    @Test func aGoalCelebratesAsAGoal() {
+        let event = SinceEvent(title: "Gym", startedAt: start, goalDays: 14)
+        MilestoneLedger.setBaseline(for: event, at: start + 10 * day)
+        let found = check(event, atDay: 14.5)
+        #expect(found?.days == 14)
+        #expect(found?.isGoal == true)
+    }
+
+    @Test func aComebackWaitsForTheFirstWeek() {
+        let resetAt = start + 40 * day
+        var event = SinceEvent(title: "Vaping", startedAt: start)
+        MilestoneLedger.setBaseline(for: event, at: start + 39 * day)
+        event = SinceEvent(id: event.id, title: "Vaping", startedAt: resetAt,
+                           history: [Reset(at: resetAt, previousStart: start)])
+        #expect(check(event, atDay: 41.5) == nil)
+        let found = check(event, atDay: 47.5)
+        #expect(found?.days == 7)
+        #expect(found?.isComeback == true)
+    }
+}
+
 struct ShareMessageTests {
     private let start = Date(timeIntervalSince1970: 0)
 
@@ -269,5 +325,117 @@ struct EventMergeTests {
         #expect(print == CloudSync.fingerprint(event, position: 0))
         #expect(print != CloudSync.fingerprint(renamed, position: 0))
         #expect(print != CloudSync.fingerprint(event, position: 1))
+    }
+}
+
+@MainActor
+struct PrivateCounterTests {
+    private let secret = SinceEvent(title: "Quit vaping", startedAt: Date().addingTimeInterval(-40 * 86400),
+                                    imageData: Data([1, 2, 3]), cardTheme: .custom, isPrivate: true)
+
+    @Test func maskedHidesNameAndPhoto() {
+        let masked = secret.masked
+        #expect(masked.title == "Something private")
+        #expect(masked.imageData == nil)
+        #expect(masked.cardTheme != .custom)
+        #expect(masked.id == secret.id)
+        #expect(masked.startedAt == secret.startedAt)
+        // Others are untouched
+        var open = secret
+        open.isPrivate = false
+        #expect(open.masked == open)
+    }
+
+    @Test func olderFilesReadAsNotPrivate() throws {
+        let json = #"[{"id":"8C6B1B5E-3F1A-4C55-9B8E-1D2A3B4C5D6E","title":"Gym","startedAt":"2026-01-01T00:00:00Z"}]"#
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let events = try decoder.decode([SinceEvent].self, from: Data(json.utf8))
+        #expect(events.first?.isPrivate == false)
+    }
+
+    @Test func privateSurvivesSaving() throws {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let back = try decoder.decode(SinceEvent.self, from: encoder.encode(secret))
+        #expect(back.isPrivate)
+    }
+
+    @Test func notificationsNeverNameIt() {
+        for day in 0..<60 {
+            let copy = NotificationCopy.make(for: secret, firingAt: Date().addingTimeInterval(Double(day) * 86400), userName: "Maya")
+            let text = (copy.title + " " + copy.body).lowercased()
+            #expect(!text.contains("vaping"))
+        }
+    }
+
+    @Test func analyticsNeverSendsTheName() {
+        let props = Analytics.describe(secret)
+        #expect(props["title"] == nil)
+        #expect(props["is_private"] as? Bool == true)
+    }
+}
+
+struct ElapsedTimeTests {
+    private var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "UTC")!
+        return c
+    }
+
+    private func day(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 9) -> Date {
+        calendar.date(from: DateComponents(year: y, month: m, day: d, hour: h))!
+    }
+
+    @Test func monthTicksOverOnTheSameDate() {
+        let start = day(2026, 3, 14)
+        #expect(WidgetTimeUnit.months.count(from: start, to: day(2026, 4, 13), calendar: calendar) == 0)
+        #expect(WidgetTimeUnit.months.count(from: start, to: day(2026, 4, 14), calendar: calendar) == 1)
+        #expect(WidgetTimeUnit.months.count(from: start, to: day(2026, 12, 14), calendar: calendar) == 9)
+    }
+
+    @Test func februaryIsAFullMonth() {
+        // 28 days, which the old 30-day math counted as 0 months
+        #expect(WidgetTimeUnit.months.count(from: day(2026, 2, 1), to: day(2026, 3, 1), calendar: calendar) == 1)
+    }
+
+    @Test func startOnThe31stReachesShortMonthsOnTheirLastDay() {
+        let start = day(2026, 1, 31)
+        #expect(WidgetTimeUnit.months.count(from: start, to: day(2026, 2, 27), calendar: calendar) == 0)
+        #expect(WidgetTimeUnit.months.count(from: start, to: day(2026, 2, 28), calendar: calendar) == 1)
+        #expect(WidgetTimeUnit.months.count(from: start, to: day(2026, 3, 31), calendar: calendar) == 2)
+    }
+
+    @Test func yearTicksOverOnTheAnniversaryAcrossALeapDay() {
+        let start = day(2027, 6, 1)
+        // 2028 is a leap year: 365 days in isn't a year yet
+        #expect(WidgetTimeUnit.years.count(from: start, to: day(2028, 5, 31), calendar: calendar) == 0)
+        #expect(WidgetTimeUnit.years.count(from: start, to: day(2028, 6, 1), calendar: calendar) == 1)
+    }
+
+    @Test func leapDayStartCountsAYearOnThe28th() {
+        let start = day(2028, 2, 29)
+        #expect(WidgetTimeUnit.years.count(from: start, to: day(2029, 2, 28), calendar: calendar) == 1)
+    }
+
+    @Test func changeDatesMatchTheCount() {
+        let start = day(2026, 1, 31)
+        for n in 1...14 {
+            let tick = WidgetTimeUnit.months.date(adding: n, to: start, calendar: calendar)
+            #expect(WidgetTimeUnit.months.count(from: start, to: tick, calendar: calendar) == n)
+            #expect(WidgetTimeUnit.months.count(from: start, to: tick.addingTimeInterval(-1), calendar: calendar) == n - 1)
+        }
+    }
+
+    @Test func daysAndHoursStayFixedLength() {
+        let start = day(2026, 1, 1, 0)
+        #expect(WidgetTimeUnit.days.count(from: start, to: start.addingTimeInterval(86400 * 40 - 1), calendar: calendar) == 39)
+        #expect(WidgetTimeUnit.hours.count(from: start, to: start.addingTimeInterval(3600 * 5), calendar: calendar) == 5)
+    }
+
+    @Test func endBeforeStartIsZero() {
+        #expect(WidgetTimeUnit.months.count(from: day(2026, 5, 1), to: day(2026, 4, 1), calendar: calendar) == 0)
     }
 }

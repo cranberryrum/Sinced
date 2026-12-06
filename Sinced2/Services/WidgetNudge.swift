@@ -126,7 +126,7 @@ enum WidgetNudge {
             return
         }
 
-        let title = StorageManager.shared.loadEvents().first { !$0.isArchived }?.title
+        let title = StorageManager.shared.loadEvents().first { !$0.isArchived }?.publicTitle
         center.getNotificationSettings { settings in
             // Never ask for permission just for this
             guard settings.authorizationStatus == .authorized else { return }

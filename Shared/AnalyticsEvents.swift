@@ -33,8 +33,10 @@ extension Analytics {
             "reminder_enabled": event.reminderSettings.isEnabled,
             "reminder_type": event.reminderSettings.isEnabled ? event.reminderSettings.reminderType.rawValue.lowercased() : nil,
             "is_archived": event.isArchived,
+            "is_private": event.isPrivate,
         ]
-        if sharesEventNames { props["title"] = scrubbed(event.title) }
+        // A private counter's name is never sent, even with name sharing on
+        if sharesEventNames, !event.isPrivate { props["title"] = scrubbed(event.title) }
         return props
     }
 

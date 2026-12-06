@@ -70,6 +70,13 @@ struct MainTabView: View {
             // So does the widget guide
             selectedTab = .home
         }
+        // Home Screen long-press menu
+        .onReceive(QuickActions.shared.$newCounterRequested.filter { $0 }) { _ in
+            selectedTab = .home
+        }
+        .onReceive(QuickActions.shared.$featureRequestsRequested.filter { $0 }) { _ in
+            selectedTab = .settings
+        }
         // Asks about a reset made from a widget, Control Center or Siri
         .outsideResetReveal(
             viewModel.outsideReset,
@@ -110,7 +117,7 @@ struct MainTabView: View {
                let event = viewModel.events.first(where: { $0.id == celebration.eventID }) {
                 MilestoneSpotlight(
                     celebration: celebration,
-                    event: event,
+                    event: PrivacyLock.shared.display(event),
                     cardFrame: addFlow.cardFrames[event.id],
                     onOpen: viewModel.openCelebratedEvent,
                     onDismiss: viewModel.closeCelebration

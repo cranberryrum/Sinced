@@ -68,17 +68,18 @@ enum CardTheme: String, Codable, CaseIterable, Identifiable {
         }
     }
     
-    /// SVG asset name in Assets catalog
+    /// SVG asset name in the target's asset catalog (`assetFolder` differs
+    /// between the app and the widget)
     var svgAssetName: String? {
         switch self {
-        case .mosaic: return "EventCardSquareSVG/Mosaic"
-        case .eyes: return "EventCardSquareSVG/Eyes"
-        case .circles: return "EventCardSquareSVG/Circles"
-        case .clouds: return "EventCardSquareSVG/Clouds"
-        case .puffs: return "EventCardSquareSVG/Puffs"
-        case .waves: return "EventCardSquareSVG/Waves"
-        case .blooms: return "EventCardSquareSVG/Blooms"
-        case .steps: return "EventCardSquareSVG/Steps"
+        case .mosaic: return Self.assetFolder + "Mosaic"
+        case .eyes: return Self.assetFolder + "Eyes"
+        case .circles: return Self.assetFolder + "Circles"
+        case .clouds: return Self.assetFolder + "Clouds"
+        case .puffs: return Self.assetFolder + "Puffs"
+        case .waves: return Self.assetFolder + "Waves"
+        case .blooms: return Self.assetFolder + "Blooms"
+        case .steps: return Self.assetFolder + "Steps"
         case .custom: return nil
         }
     }
@@ -86,14 +87,14 @@ enum CardTheme: String, Codable, CaseIterable, Identifiable {
     /// SVG asset name for widget
     var widgetSvgName: String? {
         switch self {
-        case .mosaic: return "EventCardSquareSVG/Mosaic"
-        case .eyes: return "EventCardSquareSVG/Eyes"
-        case .circles: return "EventCardSquareSVG/Circles"
-        case .clouds: return "EventCardSquareSVG/Clouds"
-        case .puffs: return "EventCardSquareSVG/Puffs"
-        case .waves: return "EventCardSquareSVG/Waves"
-        case .blooms: return "EventCardSquareSVG/Blooms"
-        case .steps: return "EventCardSquareSVG/Steps"
+        case .mosaic: return Self.assetFolder + "Mosaic"
+        case .eyes: return Self.assetFolder + "Eyes"
+        case .circles: return Self.assetFolder + "Circles"
+        case .clouds: return Self.assetFolder + "Clouds"
+        case .puffs: return Self.assetFolder + "Puffs"
+        case .waves: return Self.assetFolder + "Waves"
+        case .blooms: return Self.assetFolder + "Blooms"
+        case .steps: return Self.assetFolder + "Steps"
         case .custom: return nil
         }
     }
@@ -101,14 +102,14 @@ enum CardTheme: String, Codable, CaseIterable, Identifiable {
     /// Square SVG asset name for centered home tiles
     var squareSvgAssetName: String? {
         switch self {
-        case .mosaic: return "EventCardSquareSVG/Mosaic"
-        case .eyes: return "EventCardSquareSVG/Eyes"
-        case .circles: return "EventCardSquareSVG/Circles"
-        case .clouds: return "EventCardSquareSVG/Clouds"
-        case .puffs: return "EventCardSquareSVG/Puffs"
-        case .waves: return "EventCardSquareSVG/Waves"
-        case .blooms: return "EventCardSquareSVG/Blooms"
-        case .steps: return "EventCardSquareSVG/Steps"
+        case .mosaic: return Self.assetFolder + "Mosaic"
+        case .eyes: return Self.assetFolder + "Eyes"
+        case .circles: return Self.assetFolder + "Circles"
+        case .clouds: return Self.assetFolder + "Clouds"
+        case .puffs: return Self.assetFolder + "Puffs"
+        case .waves: return Self.assetFolder + "Waves"
+        case .blooms: return Self.assetFolder + "Blooms"
+        case .steps: return Self.assetFolder + "Steps"
         case .custom: return nil
         }
     }
@@ -255,6 +256,9 @@ struct SinceEvent: Identifiable, Codable, Hashable {
     var cardTheme: CardTheme // Theme for the large card on home screen
     /// How the home card lays out its count
     var cardStyle: CardStyle
+    /// Hidden behind Face ID: its name and photo never show on widgets,
+    /// notifications or Siri, and home hides them until Face ID unlocks
+    var isPrivate: Bool
     
     /// Computed property for time elapsed since the event started
     var elapsedTime: TimeInterval {
@@ -346,7 +350,8 @@ struct SinceEvent: Identifiable, Codable, Hashable {
         widgetTimeUnit: WidgetTimeUnit = .days,
         reminderSettings: ReminderSettings = ReminderSettings(),
         cardTheme: CardTheme = .mosaic,
-        cardStyle: CardStyle = .classic
+        cardStyle: CardStyle = .classic,
+        isPrivate: Bool = false
     ) {
         self.id = id
         self.title = title
@@ -360,6 +365,7 @@ struct SinceEvent: Identifiable, Codable, Hashable {
         self.reminderSettings = reminderSettings
         self.cardTheme = cardTheme
         self.cardStyle = cardStyle
+        self.isPrivate = isPrivate
     }
     
     /// Older builds saved each reset with `at` = when the reset streak had
@@ -380,7 +386,7 @@ struct SinceEvent: Identifiable, Codable, Hashable {
     
     private enum CodingKeys: String, CodingKey {
         case id, title, startedAt, colorHex, goalDays, history, isArchived
-        case imageData, widgetTimeUnit, reminderSettings, cardTheme, cardStyle
+        case imageData, widgetTimeUnit, reminderSettings, cardTheme, cardStyle, isPrivate
     }
     
     // Tolerant decoding: only id/title/startedAt are required. Anything else
@@ -407,6 +413,7 @@ struct SinceEvent: Identifiable, Codable, Hashable {
         cardTheme = themeRaw.flatMap(CardTheme.init(rawValue:)) ?? .mosaic
         let styleRaw = (try? container.decodeIfPresent(String.self, forKey: .cardStyle)) ?? nil
         cardStyle = styleRaw.flatMap(CardStyle.init(rawValue:)) ?? .classic
+        isPrivate = (try? container.decodeIfPresent(Bool.self, forKey: .isPrivate)) ?? false
     }
     
     /// Generate notification title (e.g., "10 days")
@@ -456,10 +463,10 @@ struct SinceEvent: Identifiable, Codable, Hashable {
             let days = Int(elapsed / 86400)
             return "\(days) \(days == 1 ? "day" : "days")"
         case .months:
-            let months = Int(elapsed / (86400 * 30))
+            let months = count()
             return "\(months) \(months == 1 ? "month" : "months")"
         case .years:
-            let years = Int(elapsed / (86400 * 365))
+            let years = count()
             return "\(years) \(years == 1 ? "year" : "years")"
         }
     }
@@ -476,10 +483,10 @@ struct SinceEvent: Identifiable, Codable, Hashable {
             let days = Int(elapsed / 86400)
             return "\(days) \(days == 1 ? "DAY" : "DAYS")"
         case .months:
-            let months = Int(elapsed / (86400 * 30))
+            let months = count()
             return "\(months) \(months == 1 ? "MONTH" : "MONTHS")"
         case .years:
-            let years = Int(elapsed / (86400 * 365))
+            let years = count()
             return "\(years) \(years == 1 ? "YEAR" : "YEARS")"
         }
     }
