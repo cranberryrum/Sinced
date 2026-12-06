@@ -12,8 +12,8 @@ Already built and sitting uncommitted on the `paywall` branch: private counters 
 - [x] Bump the version to 2.1 and the build to 8
 - [ ] **You:** add Product Interaction, Coarse Location, Device ID and Other User Content to the App Store privacy label, each "not linked to you" and "not used for tracking"
 - [ ] **You:** paste `website/SincedPrivacy.tsx` and `website/SincedLanding.tsx` into Framer
-- [ ] **You:** in Xcode → Signing & Capabilities, check iCloud (CloudKit) with `iCloud.com.kolteaditya.Sinced2` and Push Notifications
-- [ ] **You:** deploy the CloudKit "Counter" record type to Production
+- [x] iCloud (CloudKit) with `iCloud.com.kolteaditya.Sinced2` and Push Notifications are in the app's entitlements, and the device build signed with them
+- [x] **You:** deploy the CloudKit "Counter" record type to Production (done 2026-12-06)
 - [ ] Test sync on two iPhones signed in to the same Apple Account
 - [ ] Archive, upload and submit, with release notes
 
