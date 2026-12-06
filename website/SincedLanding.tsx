@@ -61,21 +61,21 @@ const HIGHLIGHTS: { key: keyof Props; title: string; body: string; glow: string 
     },
     {
         key: "anywhere",
-        title: "reset from anywhere.",
-        body: "control center, widgets and siri. tapped it by mistake? undo for two minutes.",
+        title: "reset without guilt.",
+        body: "start again from now, or from the day it really happened. works from control center, widgets and siri too.",
         glow: "#F1622A",
     },
 ]
 
 const THEMES: { pattern: Pattern; count: string; since: string }[] = [
-    { pattern: "eyes", count: "47 DAYS", since: "No caffeine" },
-    { pattern: "mosaic", count: "112 DAYS", since: "Started the gym" },
-    { pattern: "clouds", count: "383 DAYS", since: "Moved cities" },
-    { pattern: "puffs", count: "202 DAYS", since: "Got a pet" },
-    { pattern: "circles", count: "9 DAYS", since: "Changed bedsheets" },
-    { pattern: "waves", count: "61 DAYS", since: "Learning piano" },
-    { pattern: "blooms", count: "1,095 DAYS", since: "We met" },
-    { pattern: "steps", count: "30 DAYS", since: "No doomscrolling" },
+    { pattern: "eyes", count: "47", since: "No caffeine" },
+    { pattern: "mosaic", count: "112", since: "Started the gym" },
+    { pattern: "clouds", count: "383", since: "Moved cities" },
+    { pattern: "puffs", count: "202", since: "Got a pet" },
+    { pattern: "circles", count: "9", since: "Changed bedsheets" },
+    { pattern: "waves", count: "61", since: "Learning piano" },
+    { pattern: "blooms", count: "1,095", since: "We met" },
+    { pattern: "steps", count: "30", since: "No doomscrolling" },
 ]
 
 const MILESTONES = [
@@ -135,12 +135,14 @@ function Phone({ img, alt, className = "" }: { img: Img; alt: string; className?
 function EventCard({
     pattern,
     count,
+    unit = "d",
     since,
     className = "",
     style,
 }: {
     pattern: Pattern
     count: string
+    unit?: string
     since: string
     className?: string
     style?: React.CSSProperties
@@ -150,7 +152,10 @@ function EventCard({
             className={"sn-ev " + className}
             style={{ backgroundImage: `url("${PATTERNS[pattern]}")`, ...style }}
         >
-            <b>{count}</b>
+            <b>
+                {count}
+                <small>{unit}</small>
+            </b>
             <span>Since {since}</span>
         </div>
     )
@@ -163,9 +168,8 @@ function LiveCard({ className }: { className: string }) {
         const id = setInterval(() => setS(Math.floor((Date.now() - t0) / 1000)), 1000)
         return () => clearInterval(id)
     }, [])
-    const count =
-        s < 60 ? `${s} ${s === 1 ? "SECOND" : "SECONDS"}` : `${Math.floor(s / 60)} MIN ${s % 60} SEC`
-    return <EventCard pattern="circles" count={count} since="You got here" className={className} />
+    const [count, unit] = s < 60 ? [String(s), "s"] : [String(Math.floor(s / 60)), "m"]
+    return <EventCard pattern="circles" count={count} unit={unit} since="You got here" className={className} />
 }
 
 function AppleLogo() {
@@ -337,9 +341,9 @@ export default function SincedLanding(props: Props) {
                     </div>
                 </div>
                 <div className="sn-stage">
-                    <EventCard pattern="eyes" count="47 DAYS" since="No caffeine" className="sn-float sn-f1" />
-                    <EventCard pattern="mosaic" count="112 DAYS" since="Started the gym" className="sn-float sn-f2" />
-                    <EventCard pattern="clouds" count="383 DAYS" since="Moved cities" className="sn-float sn-f3" />
+                    <EventCard pattern="eyes" count="47" since="No caffeine" className="sn-float sn-f1" />
+                    <EventCard pattern="mosaic" count="112" since="Started the gym" className="sn-float sn-f2" />
+                    <EventCard pattern="clouds" count="383" since="Moved cities" className="sn-float sn-f3" />
                     <LiveCard className="sn-float sn-f4" />
                     <div className="sn-hero-clip">
                         {srcOf(props.hero) ? (
@@ -600,8 +604,9 @@ const CSS = `
 /* event card (the app's widget) */
 .sn-ev{container-type:inline-size;aspect-ratio:1;border-radius:22%;background-size:cover;background-position:center;color:#fff;
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 6px;text-shadow:0 1px 8px rgba(0,0,0,.18)}
-.sn-ev b{font-weight:500;font-size:13cqi;letter-spacing:.04em;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
-.sn-ev span{font-weight:500;font-size:7.5cqi;opacity:.92;margin-top:2cqi;line-height:1.2}
+.sn-ev b{font-weight:600;font-size:24.5cqi;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.sn-ev b small{font-size:.42em;font-weight:600;letter-spacing:0}
+.sn-ev span{font-weight:500;font-size:7.6cqi;opacity:.85;margin-top:1cqi;line-height:1.2}
 
 /* statement */
 .sn-statement{padding-top:96px}
