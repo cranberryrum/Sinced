@@ -27,6 +27,8 @@ class EventViewModel: ObservableObject {
     @Published private(set) var celebration: MilestoneCelebration?
     /// Asks Home to open this event's edit sheet with the goal dial open
     @Published var goalEditRequest: UUID?
+    /// "Share it" on a milestone notification: the event page opens its share sheet
+    @Published var shareRequest: UUID?
     
     private let storageManager = StorageManager.shared
     private let notificationManager = NotificationManager.shared

@@ -119,6 +119,11 @@ struct EventPageView: View {
         .sheet(isPresented: $showingShare) { ShareSheetView(event: localEvent) }
         .onAppear {
             Analytics.track("event_page_viewed", event: localEvent)
+            if viewModel.shareRequest == localEvent.id {
+                viewModel.shareRequest = nil
+                // After the page has arrived, so the sheet doesn't fight its transition
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showingShare = true }
+            }
             QuickActions.shared.noteOpened(localEvent)
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 280))

@@ -276,7 +276,8 @@ struct EventListView: View {
                 let wait = selectedEvent == nil ? 0 : 0.5
                 selectedEvent = nil
                 DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
-                    addFlow.presentEdit(event, openGoal: true)
+                    // From a notification, a private counter still asks for Face ID first
+                    privacy.whenUnlocked(event) { addFlow.presentEdit(event, openGoal: true) }
                 }
             }
             .sheet(isPresented: $showingWidgetGuide) {

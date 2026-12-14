@@ -24,6 +24,7 @@ class NotificationManager: NSObject, ObservableObject {
     override private init() {
         super.init()
         notificationCenter.delegate = self
+        NotificationActions.register()
         checkAuthorizationStatus()
     }
     
@@ -147,6 +148,8 @@ class NotificationManager: NSObject, ObservableObject {
         
         // Set thread identifier for grouping
         content.threadIdentifier = "sinced-reminders"
+        // The buttons a long-press shows
+        content.categoryIdentifier = NotificationActions.reminderKind(for: event).rawValue
         
         return content
     }
@@ -227,6 +230,17 @@ class NotificationManager: NSObject, ObservableObject {
             .sorted { $0.fireDate < $1.fireDate }
             .prefix(reminderBudget)
         
+        // "Remind me later" pushes come first, so the budget never drops them
+        for snooze in Snoozes.upcoming(from: now) {
+            guard let event = reminderEvents.first(where: { $0.id == snooze.eventID }) else { continue }
+            let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: snooze.date)
+            notificationCenter.add(UNNotificationRequest(
+                identifier: "\(Self.identifierPrefix)\(event.id.uuidString)-snooze",
+                content: createNotificationContent(for: event, firingAt: snooze.date),
+                trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            ))
+        }
+
         for (event, fireDate) in upcoming {
             let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
@@ -278,6 +292,7 @@ class NotificationManager: NSObject, ObservableObject {
             // A tap opens the app, which shows the milestone moment
             content.userInfo = ["eventId": event.id.uuidString]
             content.threadIdentifier = "sinced-milestones"
+            content.categoryIdentifier = (isGoal ? NotificationActions.Kind.goal : .milestone).rawValue
 
             let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
             notificationCenter.add(UNNotificationRequest(
@@ -336,6 +351,15 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        // A button from a long-press: handled without opening the event, unless the button asks to
+        if NotificationActions.isAction(response) {
+            Task { @MainActor in
+                _ = await NotificationActions.handle(response)
+                completionHandler()
+            }
+            return
+        }
+
         let userInfo = response.notification.request.content.userInfo
         let identifier = response.notification.request.identifier
         let kind = userInfo[WidgetNudge.userInfoKey] as? String == WidgetNudge.userInfoValue ? "widget_nudge"

@@ -140,6 +140,7 @@ enum WidgetNudge {
             content.body = "Add the Sinced widget to your Home Screen. Tap to see how."
             content.sound = .default
             content.userInfo = [userInfoKey: userInfoValue]
+            content.categoryIdentifier = NotificationActions.Kind.widgetNudge.rawValue
 
             let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)

@@ -76,7 +76,16 @@ struct Sinced2App: App {
                     .preferredColorScheme(.light)
                     .onReceive(NotificationCenter.default.publisher(for: .didTapEventNotification)) { notification in
                         SupportPrompter.shared.noteArrivedWithPurpose()
-                        if let eventId = notification.userInfo?["eventId"] as? UUID {
+                        guard let eventId = notification.userInfo?["eventId"] as? UUID else { return }
+                        switch notification.userInfo?["then"] as? String {
+                        case "goal":
+                            // The goal dial opens over Home, from the counter's card
+                            viewModel.loadEvents()
+                            viewModel.goalEditRequest = eventId
+                        case "share":
+                            viewModel.shareRequest = eventId
+                            viewModel.openEvent(id: eventId)
+                        default:
                             viewModel.openEvent(id: eventId)
                         }
                     }

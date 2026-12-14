@@ -439,3 +439,45 @@ struct ElapsedTimeTests {
         #expect(WidgetTimeUnit.months.count(from: day(2026, 5, 1), to: day(2026, 4, 1), calendar: calendar) == 0)
     }
 }
+
+struct NotificationActionTests {
+    private func kind(_ title: String) -> NotificationActions.Kind {
+        NotificationActions.reminderKind(for: SinceEvent(title: title, startedAt: Date()))
+    }
+
+    @Test func quitCountersCanBeResetAfterASlip() {
+        #expect(kind("No caffeine") == .reminderQuit)
+        #expect(kind("Last drink") == .reminderQuit)
+        #expect(kind("Quit smoking") == .reminderQuit)
+    }
+
+    @Test func choresStartOverWhenDone() {
+        #expect(kind("Changed the bedsheets") == .reminderChore)
+        #expect(kind("Watered the plants") == .reminderChore)
+        #expect(kind("Last haircut") == .reminderChore)
+    }
+
+    @Test func habitsAndMomentsGetTheirOwnButtons() {
+        #expect(kind("Started the gym") == .reminderBuild)
+        #expect(kind("Moved to Berlin") == .reminderMoment)
+        #expect(kind("Our anniversary") == .reminderMoment)
+    }
+
+    @Test func fewerRemindersStepsDown() {
+        let daily = ReminderSettings(isEnabled: true, reminderType: .daily)
+        let once = NotificationActions.fewer(than: daily)
+        #expect(once.reminderType == .weekly && once.weeklyDays.count == 1 && once.isEnabled)
+
+        let several = ReminderSettings(isEnabled: true, reminderType: .weekly, weeklyDays: [.monday, .thursday])
+        #expect(NotificationActions.fewer(than: several).weeklyDays.count == 1)
+
+        #expect(NotificationActions.fewer(than: once).isEnabled == false)
+    }
+
+    @Test func snoozesSurviveUntilTheyFire() {
+        let id = UUID()
+        Snoozes.add(eventID: id, at: Date().addingTimeInterval(3600))
+        #expect(Snoozes.upcoming().contains { $0.eventID == id })
+        #expect(!Snoozes.upcoming(from: Date().addingTimeInterval(7200)).contains { $0.eventID == id })
+    }
+}

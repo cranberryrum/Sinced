@@ -40,7 +40,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | event_created | Counter saved | counter props, entry, idea, name_source, started, days_backdated, steps_visited, event_count_after, is_first_event |
 | event_edited | Counter changed | fields_changed, previous_goal_days, previous_category |
 | reminder_changed | Reminder for a counter changed | enabled, was_enabled, weekly_day_count, hour |
-| event_reset | Counter reset | source (app, widget, control_center, shortcuts), run_days, has_note, backdated_hours |
+| event_reset | Counter reset | source (app, widget, control_center, shortcuts, notification), run_days, has_note, backdated_hours |
 | reset_undone | Reset undone | source |
 | outside_reset_banner_shown / outside_reset_kept | Banner about a reset made from a widget or Control Center | lost_run_days |
 | goal_reached / milestone_reached | Celebration shown | milestone_days, is_comeback |
@@ -56,6 +56,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | widget_added_after_nudge | A widget appeared after the nudge | |
 | notification_permission_answered | iOS permission prompt answered | granted |
 | notification_opened | Notification tapped | kind (reminder, milestone, widget_nudge) |
+| notification_action | Button from a long-pressed notification | action (still_going, reset, later, fewer, share, next_goal, widget_guide), kind (the notification's category) |
 | reminders_master_toggled | Reminders switch in Settings | |
 | tip_started / tip_purchased / tip_pending / tip_cancelled / tip_failed | Tip jar | tier, source, price, currency, previous_tips |
 | support_ask_shown / support_ask_opted_out | Tip ask card | ask_number |
