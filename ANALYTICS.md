@@ -73,8 +73,8 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | backup_restored / backup_restore_failed | Restore from a copy | added, updated, in_file |
 | private_unlocked | Face ID unlocked private counters | |
 | quick_action_used | Home Screen long-press action | action (open_counter, new_counter, widget_guide, feature_requests, feedback) |
-| feature_requests_opened | Request a feature page opened | idea_count |
-| idea_voted / idea_unvoted | Vote on an idea (sent even with usage data off) | idea_id, idea |
+| feature_requests_opened | Request a feature page opened | idea_count (open ideas), votes_left |
+| idea_voted / idea_unvoted | Vote on an idea; everyone has 3 (sent even with usage data off) | idea_id, idea, votes_left |
 | feature_requested | Idea typed and sent (sent even with usage data off) | text, length, voted_ideas |
 
 `daily_snapshot` also has `icloud_sync` (on, off, no_account, storage_full, failed) and `private_events`.

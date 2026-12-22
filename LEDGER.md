@@ -78,6 +78,8 @@ Nothing open. F1–F5 are done (see **Done**).
 
 ## Done (recent)
 
+- **Feature voting page polish (2026-12-22, not released).** Everyone gets 3 votes, shown as dots that empty as they're spent, so votes say what matters most rather than everything. Out-of-votes taps shake the dots and say how to move a vote. Ideas marked `"shipped": true` in ideas.json move to an "Out now" list with a tick and can't be voted on (votes on them are given back). Sent ideas stay listed under "Your ideas". The idea box opens from a tap anywhere on it, scrolls with its Send button above the keyboard, and shows a characters-left count near the 1,000 limit. `idea_voted` gains `votes_left`. Note: people who voted for more than 3 in 2.1 keep those votes and see "All votes used" until they take some back.
+
 - **A3 · Gesture-only controls (2026-12-22, not released).** Audit: hold-to-reset already had a VoiceOver action, the goal ruler is adjustable, home long-press menus are system context menus (VoiceOver reaches them). The gap was closing things: the add card, floating cards (reset, delete, reminders) and the milestone moment closed only by a drag or a tap on a background VoiceOver can't reach. All three now close with VoiceOver's two-finger scrub (escape), and the milestone moment holds VoiceOver focus. Try it with VoiceOver on a device.
 - **A4 · Reduce Motion (2026-12-22, not released).** Most motion was already handled (28 places). Fixed the rest on the event page: the count no longer rolls up from 0 on arrival, switching units fades instead of springing, and the goal ticks light at once instead of in a wave. Symbol bounces and the zoom into a counter follow the system setting by themselves.
 

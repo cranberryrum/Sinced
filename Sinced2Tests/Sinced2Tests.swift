@@ -494,6 +494,16 @@ struct IdeasFileTests {
         let ideas = try JSONSerialization.jsonObject(with: published) as? [String: Any]
         #expect((ideas?["ideas"] as? [Any])?.isEmpty == false)
     }
+
+    /// Out-now ideas carry "shipped", so they leave the vote list; open ones stay votable
+    @Test func shippedIdeasAreMarked() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        struct File: Decodable { let ideas: [Idea] }
+        let ideas = try JSONDecoder().decode(File.self, from: Data(contentsOf: root.appendingPathComponent("ideas.json"))).ideas
+        #expect(ideas.first { $0.id == "face_id_lock" }?.isShipped == true)
+        #expect(ideas.filter { !$0.isShipped }.count >= IdeaBoard.voteLimit)
+        for idea in ideas where idea.status == "Out now" { #expect(idea.isShipped, "\(idea.id) says Out now but isn't shipped") }
+    }
 }
 
 /// Months and years show a tenth: "1.4 years"
