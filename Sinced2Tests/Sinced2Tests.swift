@@ -7,6 +7,7 @@
 
 import Foundation
 import Testing
+import UserNotifications
 @testable import Sinced2
 
 struct EventsFileTests {
@@ -84,6 +85,28 @@ struct UndoResetTests {
 
         #expect(event.undoableReset(at: now) == nil)
         #expect(event.undoableReset(at: now, requiringWindow: false) != nil)
+    }
+
+    /// The widget and Control Center keep offering Undo long enough to come
+    /// back to a mis-tap, then go back to Reset
+    @Test func widgetOffersUndoForTenMinutes() {
+        let resetAt = Date(timeIntervalSince1970: 1_000_000)
+        var event = SinceEvent(title: "Coffee", startedAt: resetAt)
+        event.history = [Reset(at: resetAt, previousStart: Date(timeIntervalSince1970: 0))]
+
+        #expect(event.undoableReset(at: resetAt.addingTimeInterval(9 * 60)) != nil)
+        #expect(event.undoableReset(at: resetAt.addingTimeInterval(11 * 60)) == nil)
+    }
+
+    /// A reset made since then can't be undone from an older offer
+    @Test func onlyTheLatestResetCanBeUndone() {
+        let first = Date(timeIntervalSince1970: 1_000_000)
+        let second = first.addingTimeInterval(60)
+        var event = SinceEvent(title: "Coffee", startedAt: second)
+        event.history = [Reset(at: second, previousStart: first), Reset(at: first, previousStart: Date(timeIntervalSince1970: 0))]
+
+        #expect(event.undoableReset(at: second, requiringWindow: false)?.at == second)
+        #expect(OutsideResets.undoWithin == 24 * 3600)
     }
 }
 
@@ -455,6 +478,16 @@ struct NotificationActionTests {
         #expect(kind("Changed the bedsheets") == .reminderChore)
         #expect(kind("Watered the plants") == .reminderChore)
         #expect(kind("Last haircut") == .reminderChore)
+    }
+
+    @Test func doingAChoreAgainIsNotRed() {
+        let chore = NotificationActions.actions(for: .reminderChore)
+        #expect(chore.first?.title == "Did it today")
+        #expect(chore.first?.options.contains(.destructive) == false)
+        #expect(chore.first?.options.contains(.authenticationRequired) == true)
+        // A slip on a quit counter is still a loss, so it stays red
+        let quit = NotificationActions.actions(for: .reminderQuit)
+        #expect(quit.first { $0.identifier == "reset" }?.options.contains(.destructive) == true)
     }
 
     @Test func habitsAndMomentsGetTheirOwnButtons() {

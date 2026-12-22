@@ -10,7 +10,7 @@ _Last reviewed 2026-12-22._
 
 - **Live:** 2.1 (build 9), since 2026-12-08. The next upload must be build **10 or higher**, archived with Xcode 27.
 - **On `main` but not released:** long-press actions on notifications (3ee30d2) and refreshed landing-page images (0c77029).
-- **In progress, not committed:** the main checkout (`/Users/apple/Sinced`) has edits that remove `OutsideResetBanner.swift` and rework resets made outside the app (widget, Control Center, Siri), across `EventViewModel`, `EventListView`, `EventIntents`, `OutsideResets` and `ResetControl`. There is also an untracked `AppStoreScreenshots/` folder. Finish or park this before starting anything that touches resets.
+- **On `main` but not released (2026-12-22):** quiet undo for resets made outside the app (R3) and the chore reminder's "Did it today" button. There is also an untracked `AppStoreScreenshots/` folder.
 
 ## What the data says
 
@@ -39,7 +39,7 @@ Nothing open. F1–F5 are done (see **Done**).
 ## Refine (make what exists work better)
 
 - [ ] **R2 · Ship and test the notification actions (S).** They're on `main`. Try every button on a real iPhone (the simulator doesn't deliver Sinced's notifications), then include them in the next build.
-- [ ] **R3 · Finish the outside-reset rework (M).** This is the uncommitted work described under **Where we are**. Finish it, test resets from a widget, Control Center and Siri, then commit it on its own branch.
+- [ ] **R3b · Try the outside-reset undo on a real iPhone (S).** Reset from the widget, Control Center and a notification, then undo from each place (widget within 10 minutes, Control Center, the home card pill).
 - [ ] **R4 · Goal progress on the home card (M, design call).** 18% set a goal, but it's only visible on the event page.
 
 
@@ -82,6 +82,8 @@ Nothing open. F1–F5 are done (see **Done**).
 
 - **A3 · Gesture-only controls (2026-12-22, not released).** Audit: hold-to-reset already had a VoiceOver action, the goal ruler is adjustable, home long-press menus are system context menus (VoiceOver reaches them). The gap was closing things: the add card, floating cards (reset, delete, reminders) and the milestone moment closed only by a drag or a tap on a background VoiceOver can't reach. All three now close with VoiceOver's two-finger scrub (escape), and the milestone moment holds VoiceOver focus. Try it with VoiceOver on a device.
 - **A4 · Reduce Motion (2026-12-22, not released).** Most motion was already handled (28 places). Fixed the rest on the event page: the count no longer rolls up from 0 on arrival, switching units fades instead of springing, and the goal ticks light at once instead of in a wave. Symbol bounces and the zoom into a counter follow the system setting by themselves.
+- **R3 · Undo a reset made outside the app (2026-12-22, not released).** The lifting "was it a mistake?" strip and its 6-second timer are gone. After a reset from a widget, Control Center or a notification: the home card shows a quiet "Undo reset" pill for 24 hours (also in its long-press menu), the widget keeps Undo for 10 minutes (was 2), and the Control Center button turns into "Undo reset". `reset_undone` carries the source (app, widget, control_center, home_card); `outside_reset_banner_shown` and `outside_reset_kept` are gone. Card undo checked in the simulator; widget and Control Center not yet (R3b).
+- **Chore reminders (2026-12-22, not released).** The long-press button is "Did it today" with a tick, no longer red; quit counters keep the red "I slipped, reset".
 
 - **R5 · Widget-only people counted (2026-12-22, not released).** The widget now sends a `widget_heartbeat` (widget_kind, active_events, days_since_app_opened) at most once a day while refreshing its timeline, and sends the queue with it, so widget resets also arrive without the app being opened. Checked end to end in the simulator. Once 2.2 is out, "retained" = any event on a later day, including heartbeats; `days_since_app_opened` ≥ 7 marks people who live on the widget.
 

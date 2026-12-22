@@ -148,6 +148,8 @@ struct WidgetResetEventIntent: AppIntent {
 }
 
 /// The Control Center button. Hidden from Shortcuts, like the widget's.
+/// Right after a reset the control turns into Undo, so `undo` says which of
+/// the two the tapped control was showing.
 struct ControlResetEventIntent: AppIntent {
     static let title: LocalizedStringResource = "Reset Event from Control Center"
     static let isDiscoverable = false
@@ -155,10 +157,20 @@ struct ControlResetEventIntent: AppIntent {
     @Parameter(title: "Event")
     var event: EventEntity
 
+    @Parameter(title: "Undo", default: false)
+    var undo: Bool
+
     init() {}
-    init(event: EventEntity) { self.event = event }
+    init(event: EventEntity, undo: Bool = false) {
+        self.event = event
+        self.undo = undo
+    }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        if undo {
+            let dialog = try await UndoResetIntent.undo(event, source: "control_center")
+            return .result(dialog: "\(dialog)")
+        }
         let dialog = try await ResetEventIntent.reset(event, source: "control_center")
         return .result(dialog: "\(dialog)")
     }
@@ -181,12 +193,29 @@ struct UndoResetIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
+        _ = try await Self.undo(event, source: "widget")
+        return .result()
+    }
+
+    /// Puts back the run a widget, Control Center or Siri reset ended.
+    /// A control can show Undo for longer than the widget's window (iOS
+    /// decides when it refreshes), so this allows anything the app itself
+    /// still offers to undo.
+    static func undo(_ event: EventEntity, source: String) async throws -> String {
         guard let id = UUID(uuidString: event.id) else { throw SincedIntentError.eventNotFound }
-        guard StorageManager.shared.undoRecentReset(eventID: id) else { throw SincedIntentError.nothingToUndo }
-        Analytics.track("reset_undone", ["source": "widget"])
+        let storage = StorageManager.shared
+        guard let stored = storage.getEvent(byId: id),
+              let reset = stored.undoableReset(at: Date(), requiringWindow: false),
+              let previousStart = reset.previousStart,
+              Date().timeIntervalSince(reset.at) < OutsideResets.undoWithin,
+              storage.undoRecentReset(eventID: id, requiringWindow: false) else {
+            throw SincedIntentError.nothingToUndo
+        }
+        Analytics.track("reset_undone", event: stored, ["source": source])
         OutsideResets.forget(eventID: id)
         await ExternalEventChanges.didChange(eventID: id)
-        return .result()
+        let run = SincedDurationText.text(for: reset.at.timeIntervalSince(previousStart))
+        return "Undid the reset. \(stored.publicTitle) is back to \(run)."
     }
 }
 
@@ -216,8 +245,10 @@ struct TimeSinceIntent: AppIntent {
 
 // MARK: - Undo Support
 extension SinceEvent {
-    /// How long the widget offers to undo a reset
-    static let undoWindow: TimeInterval = 120
+    /// How long the widget offers to undo a reset: long enough to notice a
+    /// mis-tap and come back to it, short enough that the button goes back
+    /// to Reset before the next real one
+    static let undoWindow: TimeInterval = 10 * 60
 
     /// The latest reset, if it can be reverted and happened within the undo
     /// window. In the app a reset can be backdated, so the banner shown right

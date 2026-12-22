@@ -17,9 +17,9 @@ class EventViewModel: ObservableObject {
     @Published var userName: String = ""
     /// Event to open from a notification tap or widget tap
     @Published var eventToOpen: SinceEvent?
-    /// A reset made from a widget, Control Center or Siri that the app is
-    /// asking about, in case it was a mistake
-    @Published private(set) var outsideReset: OutsideResetOffer?
+    /// Resets made from a widget, Control Center, Siri or a notification in
+    /// the last day, by event. Their home cards offer "Undo reset".
+    @Published private(set) var outsideResets: [UUID: OutsideResetOffer] = [:]
     /// A home card to ring briefly, to show where to look (set when a widget
     /// tap lands on Home instead of opening the event)
     @Published var focusedEventID: UUID?
@@ -240,7 +240,7 @@ class EventViewModel: ObservableObject {
         ])
         storageManager.resetEvent(event, at: date, note: note)
         loadEvents()
-        // A reset made here replaces any from outside that was being asked about
+        // A reset made here replaces any from outside that was on offer
         checkOutsideResets()
         triggerHaptic()
         
@@ -251,13 +251,13 @@ class EventViewModel: ObservableObject {
     /// Put back the run that was just reset, if it's still within the undo window
     @discardableResult
     func undoReset(_ event: SinceEvent, source: String = "app") -> Bool {
-        // Only offered by the banner right after a reset, which may be backdated
+        // Offered right after a reset, which may be backdated, and on the home card
         guard storageManager.undoRecentReset(eventID: event.id, requiringWindow: false) else { return false }
         Analytics.track("reset_undone", event: event, ["source": source])
         loadEvents()
         triggerHaptic()
         refreshAllNotifications()
-        // Nothing left to ask about for this event
+        // Nothing left to offer for this event
         OutsideResets.forget(eventID: event.id)
         checkOutsideResets()
         return true
@@ -315,76 +315,52 @@ class EventViewModel: ObservableObject {
     
     // MARK: - Resets made outside the app
 
-    /// Offer to undo the newest reset made outside the app that can still be
-    /// undone. Older or already-answered ones are dropped.
+    /// Which home cards offer to undo a reset made outside the app. A reset
+    /// that was undone, reset again, edited away or is over a day old drops off.
     func checkOutsideResets() {
         let now = Date()
-        var offer: OutsideResetOffer?
-        for entry in OutsideResets.all().sorted(by: { $0.at > $1.at }) {
-            guard now.timeIntervalSince(entry.at) < OutsideResets.askWithin,
+        var offers: [UUID: OutsideResetOffer] = [:]
+        for entry in OutsideResets.all() {
+            guard now.timeIntervalSince(entry.at) < OutsideResets.undoWithin,
                   let event = events.first(where: { $0.id == entry.eventID }),
                   let reset = event.undoableReset(at: now, requiringWindow: false),
                   abs(reset.at.timeIntervalSince(entry.at)) < 1,
                   let previousStart = reset.previousStart else {
-                // Undone, reset again, edited, deleted or too old
                 OutsideResets.forget(eventID: entry.eventID)
                 continue
             }
-            offer = OutsideResetOffer(
+            offers[event.id] = OutsideResetOffer(
                 eventID: event.id,
-                title: event.publicTitle,
-                theme: event.cardTheme,
                 resetAt: reset.at,
                 lostRun: reset.at.timeIntervalSince(previousStart)
             )
-            break
         }
-        guard offer != outsideReset else { return }
-        if let offer { Analytics.track("outside_reset_banner_shown", ["lost_run_days": Int(offer.lostRun / 86400)]) }
-        withAnimation(.spring(duration: 0.4, bounce: 0)) { outsideReset = offer }
+        guard offers != outsideResets else { return }
+        withAnimation(.spring(duration: 0.35, bounce: 0)) { outsideResets = offers }
     }
 
-    /// It was a mistake: put the run back
-    func undoOutsideReset() {
-        guard let offer = outsideReset,
-              let event = events.first(where: { $0.id == offer.eventID }) else { return }
-        OutsideResets.forget(eventID: offer.eventID)
-        withAnimation(.spring(duration: 0.35, bounce: 0)) { outsideReset = nil }
-        // The card's count rolls back up as the screen settles
-        let restored = withAnimation(.spring(duration: 0.6, bounce: 0)) { undoReset(event, source: "outside_reset_banner") }
+    /// "Undo reset" on a home card: put the run back
+    func undoOutsideReset(eventID: UUID) {
+        guard let offer = outsideResets[eventID],
+              let event = events.first(where: { $0.id == eventID }) else { return }
+        // The card's count rolls back up
+        let restored = withAnimation(.spring(duration: 0.6, bounce: 0)) { undoReset(event, source: "home_card") }
         if restored {
-            // After the screen settles, so two things don't move at once
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                ToastManager.shared.show(
-                    "Streak restored",
-                    subtitle: "\(StreakText.text(for: offer.lostRun)) back on \(event.publicTitle)",
-                    icon: "arrow.uturn.backward",
-                    kind: .success
-                )
-            }
+            ToastManager.shared.show(
+                "Streak restored",
+                subtitle: "\(StreakText.text(for: offer.lostRun)) back on \(event.publicTitle)",
+                icon: "arrow.uturn.backward",
+                kind: .success
+            )
         }
-        checkOutsideResets()
     }
 
-    /// It was meant: stop asking
-    func dismissOutsideReset() {
-        guard let offer = outsideReset else { return }
-        Analytics.track("outside_reset_kept", ["lost_run_days": Int(offer.lostRun / 86400)])
-        OutsideResets.forget(eventID: offer.eventID)
-        withAnimation(.spring(duration: 0.3, bounce: 0)) { outsideReset = nil }
-        // Any other one comes up after this one has gone
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
-            self?.checkOutsideResets()
-        }
-    }
-    
     // MARK: - Milestones
 
     /// Show the biggest milestone (or goal) reached since the app last looked,
-    /// across all events. One moment per open, never right after the
-    /// "was it a mistake?" strip, and never during onboarding.
+    /// across all events. One moment per open, and never during onboarding.
     func checkMilestones() {
-        guard hasCompletedOnboarding, outsideReset == nil, celebration == nil else { return }
+        guard hasCompletedOnboarding, celebration == nil else { return }
         #if DEBUG
         // Launch with -SincedDemoMilestone to see the celebration on the first counter
         if ProcessInfo.processInfo.arguments.contains("-SincedDemoMilestone"), !demoMilestoneShown, let first = events.first {
@@ -445,13 +421,12 @@ class EventViewModel: ObservableObject {
     }
 
     /// Open an event's detail sheet if it still exists and isn't archived.
-    /// If it was just reset outside the app, land on Home instead: ring its
-    /// card and ask about the reset there, rather than opening the event
-    /// page with the question fighting the sheet for attention.
+    /// If it was just reset outside the app, land on Home instead and ring
+    /// its card, where "Undo reset" is waiting.
     func openEvent(id: UUID) {
         loadEvents()
         checkOutsideResets()
-        if outsideReset?.eventID == id {
+        if outsideResets[id] != nil {
             focusedEventID = id
             return
         }
@@ -466,12 +441,9 @@ class EventViewModel: ObservableObject {
     }
 }
 
-/// What the app shows when asking about a reset made outside it
+/// A reset made outside the app that its home card offers to undo
 struct OutsideResetOffer: Equatable {
     let eventID: UUID
-    let title: String
-    /// The event's card theme, which colours the strip
-    let theme: CardTheme
     let resetAt: Date
     /// The run the reset ended, which undo brings back
     let lostRun: TimeInterval

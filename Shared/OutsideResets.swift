@@ -2,9 +2,9 @@
 //  OutsideResets.swift
 //  Shared (app + widget)
 //
-//  Resets made from a widget, Control Center, the Action button or Siri.
-//  The app asks about each one the next time it opens, in case it was a
-//  mis-tap that just cost someone their streak.
+//  Resets made from a widget, Control Center, the Action button, Siri or a
+//  notification. For a day afterwards the event's home card offers
+//  "Undo reset", in case it was a mis-tap that cost someone their streak.
 //
 
 import Foundation
@@ -19,9 +19,9 @@ enum OutsideResets {
     private static let key = "outsideResets"
     private static let defaults = UserDefaults(suiteName: "group.com.kolteaditya.sinced2")
 
-    /// Asking about a reset more than this long ago would feel odd; the
-    /// event page still offers undo after that
-    static let askWithin: TimeInterval = 3 * 24 * 3600
+    /// How long the home card offers to undo it. Long enough to open the app
+    /// later that day; after that, the reset was surely meant.
+    static let undoWithin: TimeInterval = 24 * 3600
 
     static func record(eventID: UUID, at date: Date) {
         var entries = all().filter { $0.eventID != eventID }
@@ -29,7 +29,7 @@ enum OutsideResets {
         save(Array(entries.suffix(10)))
     }
 
-    /// The reset was undone or answered, so stop asking about it
+    /// The reset was undone, so stop offering it
     static func forget(eventID: UUID) {
         save(all().filter { $0.eventID != eventID })
     }
