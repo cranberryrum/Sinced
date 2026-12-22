@@ -116,5 +116,9 @@ struct SelectEventPairIntent: WidgetConfigurationIntent {
     @Parameter(title: "Style", default: .classic)
     var style: WidgetStyle
 
+    /// Off unless turned on, so pair widgets people already have don't change
+    @Parameter(title: "Reset buttons", default: false)
+    var showsResetButtons: Bool
+
     init() {}
 }

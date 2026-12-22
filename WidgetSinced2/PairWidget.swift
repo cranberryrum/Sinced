@@ -25,7 +25,7 @@ struct SincePairProvider: AppIntentTimelineProvider {
         if context.isPreview && first == nil {
             return placeholder(in: context)
         }
-        return SincePairEntry(date: Date(), first: first, second: second, style: configuration.style)
+        return SincePairEntry(date: Date(), first: first, second: second, style: configuration.style, showsResetButtons: configuration.showsResetButtons)
     }
 
     func timeline(for configuration: SelectEventPairIntent, in context: Context) async -> Timeline<SincePairEntry> {
@@ -36,9 +36,15 @@ struct SincePairProvider: AppIntentTimelineProvider {
         let changeDates = [first, second]
             .compactMap { $0 }
             .flatMap { $0.countChangeDates(after: now, limit: $0.widgetTimeUnit.timelineSteps) }
-        let dates = [now] + Array(Set(changeDates)).sorted().prefix(24)
+        // Hide an Undo button once its window closes
+        let undoEnds = configuration.showsResetButtons
+            ? [first, second].compactMap { $0?.undoableReset(at: now).map { $0.at.addingTimeInterval(SinceEvent.undoWindow) } }
+            : []
+        let dates = [now] + Array(Set(changeDates + undoEnds)).sorted().prefix(24)
 
-        let entries = dates.map { SincePairEntry(date: $0, first: first, second: second, style: configuration.style) }
+        let entries = dates.map {
+            SincePairEntry(date: $0, first: first, second: second, style: configuration.style, showsResetButtons: configuration.showsResetButtons)
+        }
         // With no events there's nothing to tick; the app reloads widgets when events change
         return Timeline(entries: entries, policy: first == nil ? .never : .atEnd)
     }
@@ -64,6 +70,7 @@ struct SincePairEntry: TimelineEntry {
     let first: SinceEvent?
     let second: SinceEvent?
     var style: WidgetStyle = .classic
+    var showsResetButtons = false
 }
 
 // MARK: - Entry View
@@ -90,6 +97,12 @@ struct SincePairEntryView: View {
     private func half(for event: SinceEvent) -> some View {
         Link(destination: event.widgetURL ?? URL(string: "sinced://")!) {
             SmallWidgetView(event: event, currentDate: entry.date, style: entry.style)
+        }
+        .overlay(alignment: .topTrailing) {
+            if entry.showsResetButtons {
+                WidgetResetButton(event: event, currentDate: entry.date)
+                    .padding(10)
+            }
         }
     }
 }
