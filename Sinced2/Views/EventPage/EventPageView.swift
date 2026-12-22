@@ -69,10 +69,11 @@ struct EventPageView: View {
         selectedReset.flatMap { id in localEvent.pastRuns.first { $0.id == id } }
     }
 
-    private var heroValue: Int {
+    /// "1.4" in months and years, whole otherwise
+    private var heroValue: Double {
         guard arrived else { return 0 }
-        if let run = shownRun { return unit.count(from: run.start, to: run.end ?? now) }
-        return unit.count(from: localEvent.startedAt, to: now)
+        if let run = shownRun { return unit.shownValue(from: run.start, to: run.end ?? now) }
+        return unit.shownValue(from: localEvent.startedAt, to: now)
     }
 
     private var bestBefore: TimeInterval { localEvent.pastRuns.map { $0.duration(at: now) }.max() ?? 0 }
@@ -205,13 +206,13 @@ struct EventPageView: View {
 
     private var heroCount: some View {
             VStack(spacing: 4) {
-                Text(heroValue.formatted())
+                Text(heroValue.formatted(.number.precision(.fractionLength(0...1))))
                     .font(.allo(132, weight: .semibold).monospacedDigit())
                     .tracking(-5)
-                    .contentTransition(.numericText(value: Double(heroValue)))
+                    .contentTransition(.numericText(value: heroValue))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                MorphText(text: Self.word(unit, heroValue), font: .allo(23, weight: .medium), color: .white)
+                MorphText(text: Self.word(unit, WidgetTimeUnit.pluralCount(heroValue)), font: .allo(23, weight: .medium), color: .white)
                 MorphText(
                     text: shownRun.map { "run · \($0.start.sincedShortDate) – \(($0.end ?? now).sincedShortDate)" } ?? "since \(localEvent.title.lowercased())",
                     font: .allo(16, weight: .medium),
@@ -223,7 +224,7 @@ struct EventPageView: View {
             .padding(.horizontal, Self.gutter)
             .padding(.top, 64)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(heroValue) \(Self.word(unit, heroValue)) since \(localEvent.title)")
+            .accessibilityLabel("\(WidgetTimeUnit.text(heroValue)) \(Self.word(unit, WidgetTimeUnit.pluralCount(heroValue))) since \(localEvent.title)")
     }
 
     /// One margin for everything that sits on the page

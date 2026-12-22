@@ -55,7 +55,7 @@ private struct PromoWidget: View {
                 }
                 .padding(.horizontal, side * 0.09)
             } else {
-                StyledCardFace(event: event, style: style, count: count)
+                StyledCardFace(event: event, style: style, count: event.shownValue())
             }
         }
         .frame(width: side, height: side)

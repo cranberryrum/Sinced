@@ -495,3 +495,42 @@ struct IdeasFileTests {
         #expect((ideas?["ideas"] as? [Any])?.isEmpty == false)
     }
 }
+
+/// Months and years show a tenth: "1.4 years"
+struct ShownValueTests {
+    private var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "UTC")!
+        return c
+    }
+    private func date(_ y: Int, _ m: Int, _ d: Int) -> Date {
+        calendar.date(from: DateComponents(year: y, month: m, day: d))!
+    }
+
+    @Test func yearsShowATenthRoundedDown() {
+        let start = date(2024, 1, 1)
+        #expect(WidgetTimeUnit.years.shownValue(from: start, to: date(2025, 1, 1), calendar: calendar) == 1)
+        let v = WidgetTimeUnit.years.shownValue(from: start, to: date(2025, 6, 30), calendar: calendar)
+        #expect(WidgetTimeUnit.text(v) == "1.4")
+        #expect(WidgetTimeUnit.text(WidgetTimeUnit.years.shownValue(from: start, to: date(2025, 12, 31), calendar: calendar)) == "1.9")
+    }
+
+    @Test func daysStayWhole() {
+        let start = date(2024, 1, 1)
+        #expect(WidgetTimeUnit.days.shownValue(from: start, to: date(2024, 1, 20).addingTimeInterval(3600 * 20), calendar: calendar) == 19)
+    }
+
+    @Test func wordsAreSingularOnlyForExactlyOne() {
+        #expect(WidgetTimeUnit.pluralCount(1) == 1)
+        #expect(WidgetTimeUnit.pluralCount(1.4) != 1)
+        #expect(WidgetTimeUnit.text(1240) == "1240")
+    }
+
+    @Test func widgetsUpdateEachTenth() {
+        let start = date(2024, 1, 1)
+        let now = date(2025, 6, 30)
+        let next = WidgetTimeUnit.years.shownValueChangeDates(from: start, after: now, limit: 2, calendar: calendar)
+        #expect(next.count == 2)
+        #expect(WidgetTimeUnit.text(WidgetTimeUnit.years.shownValue(from: start, to: next[0], calendar: calendar)) == "1.5")
+    }
+}

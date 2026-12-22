@@ -61,16 +61,13 @@ struct MilestoneProgress {
 extension SinceEvent {
     /// "12 DAYS"
     func countLabel(at date: Date) -> String {
-        let count = count(at: date)
-        return "\(count) \(widgetTimeUnit.label(for: count))"
+        let value = shownValue(at: date)
+        return "\(WidgetTimeUnit.text(value)) \(widgetTimeUnit.label(for: WidgetTimeUnit.pluralCount(value)))"
     }
 
-    /// Moments after `date` when the displayed count ticks over
+    /// Moments after `date` when the displayed number ticks over
     func countChangeDates(after date: Date, limit: Int) -> [Date] {
-        let shown = count(at: date)
-        return (1...max(1, limit)).map { step in
-            widgetTimeUnit.date(adding: shown + step, to: startedAt)
-        }
+        widgetTimeUnit.shownValueChangeDates(from: startedAt, after: date, limit: limit)
     }
 
     /// Progress towards the next milestone (the same ones the app celebrates)

@@ -518,7 +518,7 @@ struct HomeEventCardView: View {
                 StyledCardFace(
                     event: event,
                     style: event.cardStyle,
-                    count: countOverride ?? countParts(for: currentTime).value,
+                    count: countOverride.map(Double.init) ?? countParts(for: currentTime).value,
                     subtitleOverride: subtitleOverride,
                     now: currentTime
                 )
@@ -596,11 +596,11 @@ struct HomeEventCardView: View {
             let days = Int(elapsed / 86400)
             return "\(days) \(days == 1 ? "day" : "days")"
         case .months:
-            let months = event.widgetTimeUnit.count(from: event.startedAt, to: date)
-            return "\(months) \(months == 1 ? "month" : "months")"
+            let months = event.shownValue(at: date)
+            return "\(WidgetTimeUnit.text(months)) \(months == 1 ? "month" : "months")"
         case .years:
-            let years = event.widgetTimeUnit.count(from: event.startedAt, to: date)
-            return "\(years) \(years == 1 ? "year" : "years")"
+            let years = event.shownValue(at: date)
+            return "\(WidgetTimeUnit.text(years)) \(years == 1 ? "year" : "years")"
         }
     }
 
@@ -627,26 +627,26 @@ struct HomeEventCardView: View {
         }
     }
 
-    /// "23" and "d": a big number with a small unit after it
-    private func countParts(for date: Date) -> (value: Int, unit: String) {
+    /// "23" and "d", or "1.4" and "y": a big number with a small unit after it
+    private func countParts(for date: Date) -> (value: Double, unit: String) {
         let elapsed = max(0, date.timeIntervalSince(event.startedAt))
         switch event.widgetTimeUnit {
-        case .hours: return (Int(elapsed / 3600), "h")
-        case .days: return (Int(elapsed / 86400), "d")
-        case .months: return (event.count(at: date), "mo")
-        case .years: return (event.count(at: date), "y")
+        case .hours: return (Double(Int(elapsed / 3600)), "h")
+        case .days: return (Double(Int(elapsed / 86400)), "d")
+        case .months: return (event.shownValue(at: date), "mo")
+        case .years: return (event.shownValue(at: date), "y")
         }
     }
 
     private var timeLabel: some View {
-        let parts = countOverride.map { (value: $0, unit: "d") } ?? countParts(for: currentTime)
+        let parts = countOverride.map { (value: Double($0), unit: "d") } ?? countParts(for: currentTime)
         // Small enough to sit clear of the pattern on every theme
         let big: CGFloat = isImageCard ? 36 : 42
-        return (Text(parts.value.formatted()).font(.allo(big, weight: .semibold).monospacedDigit())
+        return (Text(parts.value.formatted(.number.precision(.fractionLength(0...1)))).font(.allo(big, weight: .semibold).monospacedDigit())
                 + Text(parts.unit).font(.allo(big * 0.42, weight: .semibold)))
             .tracking(-1.5)
             // Digits roll when the count changes, e.g. after an undo
-            .contentTransition(.numericText(value: Double(parts.value)))
+            .contentTransition(.numericText(value: parts.value))
             .foregroundColor(.white)
             .lineLimit(1)
             .minimumScaleFactor(0.5)

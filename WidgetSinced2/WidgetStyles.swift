@@ -65,8 +65,9 @@ struct BigNumberWidgetView: View {
     let size: CGSize
 
     var body: some View {
-        let count = event.count(at: currentDate)
-        let digits = CGFloat(String(count).count)
+        let value = event.shownValue(at: currentDate)
+        let count = WidgetTimeUnit.pluralCount(value)
+        let digits = CGFloat(WidgetTimeUnit.text(value).count)
         let palette = event.stylePalette
         let inset = size.width * 0.085
         // Whole digits, clear of the edges and of the title above
@@ -90,7 +91,7 @@ struct BigNumberWidgetView: View {
             .padding(.trailing, 40)
         }
         .overlay(alignment: .bottomLeading) {
-            Text(verbatim: String(count))
+            Text(verbatim: WidgetTimeUnit.text(value))
                 .invalidatableContent()
                 .font(.allo(fontSize, weight: .semibold).monospacedDigit())
                 .tracking(-fontSize * 0.05)
@@ -119,14 +120,15 @@ struct SentenceWidgetView: View {
     let size: CGSize
 
     var body: some View {
-        let count = event.count(at: currentDate)
+        let value = event.shownValue(at: currentDate)
+        let count = WidgetTimeUnit.pluralCount(value)
         let palette = event.stylePalette
         let base: CGFloat = size.width < 160 ? 16 : 18
         let inset = size.width * 0.09
 
         // Only the number is set large, so the unit doesn't wrap on its own
         let sentence = Text("It's been ")
-            + Text(verbatim: String(count))
+            + Text(verbatim: WidgetTimeUnit.text(value))
                 .font(.allo(base * 1.6, weight: .semibold))
                 .foregroundStyle(palette.accent)
             + Text(" \(event.widgetTimeUnit.word(for: count))")
@@ -159,7 +161,8 @@ struct RingWidgetView: View {
     let size: CGSize
 
     var body: some View {
-        let count = event.count(at: currentDate)
+        let value = event.shownValue(at: currentDate)
+        let count = WidgetTimeUnit.pluralCount(value)
         let milestone = event.milestoneProgress(at: currentDate)
         let palette = event.stylePalette
         let diameter = min(size.width, size.height) * 0.5
@@ -176,7 +179,7 @@ struct RingWidgetView: View {
                     .widgetAccentable()
 
                 VStack(spacing: -2) {
-                    Text(verbatim: String(count))
+                    Text(verbatim: WidgetTimeUnit.text(value))
                         .invalidatableContent()
                         .font(.allo(diameter * 0.3, weight: .semibold).monospacedDigit())
                         .tracking(-1)

@@ -70,7 +70,7 @@ struct CircularLockScreenView: View {
     let date: Date
 
     var body: some View {
-        let count = event.count(at: date)
+        let count = event.shownText(at: date)
 
         Gauge(value: event.milestoneProgress(at: date).fraction) {
             EmptyView()
@@ -158,7 +158,7 @@ struct InlineLockScreenView: View {
         // Inline widgets are a single line; fall back to a shorter form when cramped
         ViewThatFits {
             Text("\(event.countLabel(at: date).lowercased()) since \(event.title)")
-            Text("\(event.count(at: date)) \(event.widgetTimeUnit.shortLabel.lowercased()) · \(event.title)")
+            Text("\(event.shownText(at: date)) \(event.widgetTimeUnit.shortLabel.lowercased()) · \(event.title)")
         }
     }
 }

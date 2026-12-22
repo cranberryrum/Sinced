@@ -38,8 +38,8 @@ struct CardStylePalette {
 struct StyledCardFace: View {
     let event: SinceEvent
     let style: CardStyle
-    /// The number to show, in the event's unit
-    let count: Int
+    /// The number to show, in the event's unit ("1.4" years)
+    let count: Double
     /// Words to show instead of the usual small line, during a milestone
     var subtitleOverride: String? = nil
     var now = Date()
@@ -57,12 +57,15 @@ struct StyledCardFace: View {
     }
 
     private var palette: CardStylePalette { CardStylePalette(event: event) }
+    private var countText: String { WidgetTimeUnit.text(count) }
+
     private var unitWord: String {
-        switch event.widgetTimeUnit {
-        case .hours: return count == 1 ? "hour" : "hours"
-        case .days: return count == 1 ? "day" : "days"
-        case .months: return count == 1 ? "month" : "months"
-        case .years: return count == 1 ? "year" : "years"
+        let count = WidgetTimeUnit.pluralCount(count)
+        return switch event.widgetTimeUnit {
+        case .hours: count == 1 ? "hour" : "hours"
+        case .days: count == 1 ? "day" : "days"
+        case .months: count == 1 ? "month" : "months"
+        case .years: count == 1 ? "year" : "years"
         }
     }
     /// "since quit caffeine", leaving acronyms and "I" alone
@@ -79,7 +82,7 @@ struct StyledCardFace: View {
     private func bigNumber(_ side: CGFloat) -> some View {
         let k = side / 170
         let inset = side * 0.085
-        let digits = CGFloat(String(count).count)
+        let digits = CGFloat(countText.count)
         // Whole digits, clear of the edges and of the title above
         let fontSize = min(side * 0.5, (side - inset * 2) / (digits * 0.62))
         return ZStack(alignment: .topLeading) {
@@ -97,11 +100,11 @@ struct StyledCardFace: View {
             .padding(.trailing, inset)
         }
         .overlay(alignment: .bottomLeading) {
-            Text(verbatim: String(count))
+            Text(verbatim: countText)
                 .font(.allo(fontSize, weight: .semibold).monospacedDigit())
                 .tracking(-fontSize * 0.05)
                 .foregroundStyle(palette.accent)
-                .contentTransition(.numericText(value: Double(count)))
+                .contentTransition(.numericText(value: count))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .padding(.leading, inset * 0.8)
@@ -120,7 +123,7 @@ struct StyledCardFace: View {
         let base = 17 * k
         let inset = side * 0.09
         let line = Text("It’s been ")
-            + Text(verbatim: String(count)).font(.allo(base * 1.6, weight: .semibold)).foregroundStyle(palette.accent)
+            + Text(verbatim: countText).font(.allo(base * 1.6, weight: .semibold)).foregroundStyle(palette.accent)
             + Text(" \(unitWord)").foregroundStyle(palette.accent)
             + Text(" since \(titleInSentence).")
         return ZStack(alignment: .bottomLeading) {
@@ -164,10 +167,10 @@ struct StyledCardFace: View {
                     .stroke(palette.ink, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 VStack(spacing: -2 * k) {
-                    Text(verbatim: String(count))
+                    Text(verbatim: countText)
                         .font(.allo(diameter * 0.3, weight: .semibold).monospacedDigit())
                         .tracking(-1)
-                        .contentTransition(.numericText(value: Double(count)))
+                        .contentTransition(.numericText(value: count))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                     Text(unitWord)

@@ -44,7 +44,6 @@ Nothing open. F1–F5 are done (see **Done**).
 - [ ] **R4 · Goal progress on the home card (M, design call).** 18% set a goal, but it's only visible on the event page.
 - [ ] **R5 · Measure widget-only people (S).** Add a `has_widget` breakdown to retention, or a lightweight widget-render ping through the existing widget event queue, so the "one day only" number becomes trustworthy.
 
-- [ ] **R7 · Decimal years (S).** The one idea typed into the feature page so far (2026-12-22): show "1.4 years" instead of "1 year" in year mode. Same could apply to months. Check the widget's Big number and Sentence styles too.
 
 ## Accessibility (polish that is also App Store quality)
 
@@ -66,7 +65,7 @@ Nothing open. F1–F5 are done (see **Done**).
 ## Clean up
 
 - [ ] **C5 · Old folders and branches (S).** Remove the `design-explorations/` folders no longer needed and the ~18 merged remote branches (`cursor/*`, `release-*`, `feature/*` and others).
-- [ ] **C6 · Tests (M).** 44 unit tests cover storage, dates, milestones, sync merge and privacy. Nothing covers `CloudSync` (needed for F1), widget timelines, intents or the tip jar, and the UI tests are empty templates.
+- [ ] **C6 · Tests (M).** 48 unit tests cover storage, dates, milestones, sync merge and privacy. Nothing covers `CloudSync` (needed for F1), widget timelines, intents or the tip jar, and the UI tests are empty templates.
 
 ## You (only you can do these)
 
@@ -82,6 +81,8 @@ Nothing open. F1–F5 are done (see **Done**).
 - Over-the-air code updates: not possible for a Swift app. Content (ideas, themes, copy) can be updated remotely; see B7.
 
 ## Done (recent)
+
+- **R7 · Decimal months and years (2026-12-22, not released).** Home cards, the event page, every widget style and the Lock Screen show "1.4 years" (tenths rounded down; "1 year" exactly on the day). Widgets update at each tenth. Milestones, notifications, share messages and Control Center keep whole numbers.
 
 - **F4 · Feature board (2026-12-22).** "Lock with Face ID" moved to the end with an "Out now" badge in both copies of `ideas.json`; a unit test fails if the two copies differ. Vote counts left off: 1–2 votes each looks thinner than no number. Goes live for everyone once merged to `main`, since the app fetches it from there.
 - **F5 · StoreKit path (2026-12-22).** The scheme now points at `../Sinced.storekit`. Check that tips work in a debug run from Xcode.
