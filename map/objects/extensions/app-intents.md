@@ -34,7 +34,7 @@ One `ResetEventIntent.reset` serves every outside entry point so they behave the
 ## If you change this
 
 - **Hits:** intent type names or parameters → users' saved Shortcuts and Siri phrases break; the Darwin name `ExternalEventChanges.darwinName` → the observer in `Sinced2/Sinced2App.swift:37`; reset behaviour → the widget button and control too.
-- **Does not hit:** the in-app reset sheet (`Sinced2/Views/ResetSheetView.swift` goes through `EventViewModel`).
+- **Does not hit:** the in-app reset (the floating reset card goes through `EventViewModel`).
 
 ## Surfaces
 

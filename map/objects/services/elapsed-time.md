@@ -26,7 +26,7 @@ The same math used to be copied in seven places with 30-day months, so "1 year" 
 
 - **owns:** nothing stored
 - **owned-by:** `Shared/` (both targets)
-- **joins:** [counter](../data/counter.md) (`widgetTimeUnit`); used by `Sinced2/Views/EventListView.swift`, `Sinced2/Views/EventPage/EventPageView.swift`, `Sinced2/Views/AnimatedTickerView.swift`, `Sinced2/Services/ShareMessage.swift`, `WidgetSinced2/WidgetStyles.swift`, `WidgetSinced2/LockScreenWidget.swift`, `WidgetSinced2/ResetControl.swift`
+- **joins:** [counter](../data/counter.md) (`widgetTimeUnit`); used by `Sinced2/Views/EventListView.swift`, `Sinced2/Views/EventPage/EventPageView.swift`, `Sinced2/Services/ShareMessage.swift`, `WidgetSinced2/WidgetStyles.swift`, `WidgetSinced2/LockScreenWidget.swift`, `WidgetSinced2/ResetControl.swift`
 - **looks-like-but-is-not:** `Shared/Milestones.swift` (day-based milestones and goals) and `SinceEvent.relativeTimeString` (`Shared/SinceEvent.swift:270`, "3d 4h" text)
 
 ## If you change this

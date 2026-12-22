@@ -19,7 +19,7 @@ The widget cannot read the app's own `UserDefaults.standard`. Anything the widge
 ## Shape
 
 - `userName` (for reminder wording) — `Shared/SharedSettings.swift:15`
-- `outsideResets`: last 10 resets made outside the app, asked about on next open — `Shared/OutsideResets.swift:19`
+- `outsideResets`: resets made outside the app; for a day the home card offers "Undo reset" — `Shared/OutsideResets.swift:19`
 - `analytics.queue` and analytics opt-ins — `Shared/Analytics.swift:23`
 
 ## Connected to
