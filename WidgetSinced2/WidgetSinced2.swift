@@ -189,7 +189,7 @@ struct SinceWidgetBackgroundView: View {
 struct PlaceholderWidgetView: View {
     var body: some View {
         VStack(spacing: 4) {
-            Text("No event")
+            Text("No counter")
                 .font(.allo(16, weight: .medium).monospacedDigit())
                 .foregroundColor(.white)
             
@@ -273,7 +273,7 @@ struct CustomImageWidgetView: View {
                     .minimumScaleFactor(0.7)
                 
                 // Event title - SF Pro Rounded Medium, 20px (scaled), white 60%
-                Text("Since \(event.title)")
+                Text("Since \(event.titleAfterSince)")
                     .font(.allo(size.width < 160 ? 10 : 12, weight: .medium))
                     .foregroundColor(.white.opacity(0.6))
                     .lineLimit(1)
@@ -305,7 +305,7 @@ struct ThemeBasedWidgetView: View {
                 .minimumScaleFactor(0.7)
             
             // Event title - using SF Pro Rounded
-            Text("Since \(event.title)")
+            Text("Since \(event.titleAfterSince)")
                 .font(.allo(size.width < 160 ? 11 : 13, weight: .medium))
                 .foregroundColor(.white.opacity(0.6))
                 .lineLimit(1)
@@ -719,7 +719,7 @@ struct SinceSmallWidget: Widget {
                 }
         }
         .configurationDisplayName("Counter")
-        .description("One counter, in the style you pick")
+        .description("One counter, in the style you pick.")
         .supportedFamilies([.systemSmall])
         .contentMarginsDisabled()
         // Keep the themed card in StandBy instead of dropping it to plain text on black

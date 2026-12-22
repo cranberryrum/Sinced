@@ -3,8 +3,8 @@
 //  Sinced2
 //
 //  The cards people share: Stamp, Month and Sentence, always in the
-//  counter's own theme, each with a small "Tracked using the Sinced app"
-//  pill. Drawn at 360 points wide and saved at 3x, so 1080 pixels.
+//  counter's own theme, each with a small Sinced mark.
+//  Drawn at 360 points wide and saved at 3x, so 1080 pixels.
 //
 
 import SwiftUI
@@ -65,9 +65,6 @@ struct ShareCard: View {
             EventThemeBackground(event: event)
             ZStack {
                 RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.white)
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(tint.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                    .padding(8)
                 VStack(spacing: 0) {
                     Text(value.formatted())
                         .font(.allo(story ? 170 : 112, weight: .semibold))
@@ -76,9 +73,8 @@ struct ShareCard: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.4)
                         .padding(.horizontal, 20)
-                    Text("\(word) since".uppercased())
-                        .font(.allo(story ? 18 : 15, weight: .semibold))
-                        .tracking(1.2)
+                    Text("\(word.prefix(1).uppercased() + word.dropFirst()) since")
+                        .font(.allo(story ? 18 : 15, weight: .medium))
                         .foregroundStyle(CardText.connector)
                         .padding(.top, 6)
                     Text(title)
@@ -90,7 +86,7 @@ struct ShareCard: View {
                         .minimumScaleFactor(0.6)
                         .padding(.horizontal, 24)
                         .padding(.top, 4)
-                    Text("Started \(event.startedAt.sincedShortDate)" + (longestYet ? " · longest yet" : ""))
+                    Text("From \(event.startedAt.sincedShortDate)" + (longestYet ? ", the longest yet" : ""))
                         .font(.allo(story ? 15 : 12.5, weight: .medium))
                         .foregroundStyle(CardText.label)
                         .padding(.top, 12)
@@ -194,11 +190,11 @@ struct ShareCard: View {
                     .lineSpacing(-2)
                     .foregroundStyle(CardText.connector)
                     .minimumScaleFactor(0.6)
-                Text("Since \(event.startedAt.sincedShortDate)" + (longestYet ? " · my longest yet" : ""))
+                Text("Since \(event.startedAt.sincedShortDate)" + (longestYet ? ", my longest yet" : ""))
                     .font(.allo(story ? 17 : 14, weight: .medium))
                     .foregroundStyle(CardText.label)
                     .padding(.top, 8)
-                DashedRule().padding(.top, 18)
+                Hairline().padding(.top, 18)
                 ShareWatermark(large: story).padding(.top, 14)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -208,7 +204,7 @@ struct ShareCard: View {
     }
 }
 
-/// "Tracked using the Sinced app", with the icon, in a soft pill
+/// The app icon and its name, small, so the card says where it came from
 struct ShareWatermark: View {
     var large = false
 
@@ -224,16 +220,12 @@ struct ShareWatermark: View {
             .frame(width: large ? 24 : 20, height: large ? 24 : 20)
             .clipShape(RoundedRectangle(cornerRadius: large ? 7 : 6, style: .continuous))
             .shadow(color: .black.opacity(0.12), radius: 1.5, y: 1)
-            (Text("Tracked using the ") + Text("Sinced").foregroundColor(CardText.word).fontWeight(.semibold) + Text(" app"))
-                .font(.allo(large ? 13.5 : 11.5, weight: .medium))
+            Text("Sinced")
+                .font(.allo(large ? 14 : 12, weight: .semibold))
                 .foregroundStyle(CardText.label)
                 .lineLimit(1)
                 .fixedSize()
         }
-        .padding(.leading, large ? 5 : 4)
-        .padding(.trailing, large ? 14 : 11)
-        .frame(height: large ? 34 : 28)
-        .background(Capsule().fill(Color.black.opacity(0.045)))
     }
 }
 

@@ -115,7 +115,7 @@ struct AddEventHalfView: View {
             VStack(spacing: 6) {
                 Image(systemName: "plus")
                     .font(.system(size: 18, weight: .semibold))
-                Text("Add another\nevent")
+                Text("Add another\ncounter")
                     .font(.allo(12, weight: .medium))
                     .multilineTextAlignment(.center)
             }
@@ -163,8 +163,8 @@ struct SincePairWidget: Widget {
                         .cardEdge(ContainerRelativeShape())
                 }
         }
-        .configurationDisplayName("Two Counters")
-        .description("Two of your counters side by side")
+        .configurationDisplayName("Two counters")
+        .description("Two of your counters side by side.")
         .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
     }

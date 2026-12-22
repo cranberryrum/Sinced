@@ -29,17 +29,22 @@ struct MainTabView: View {
         TabView(selection: $selectedTab) {
             EventListView()
                 .environmentObject(viewModel)
+                // The tab bar's ink below shouldn't reach the screens
+                .tint(nil)
                 .tag(Tab.home)
                 .tabItem {
                     Label("Home", systemImage: "house.fill")
                 }
             
             SettingsView()
+                .tint(nil)
                 .tag(Tab.settings)
                 .tabItem {
                     Label("Settings", systemImage: "gearshape.fill")
                 }
         }
+        // The selected tab in the app's ink, not the system's blue
+        .tint(CardText.word)
         .ignoresSafeArea(.keyboard, edges: .bottom)
         // Now and then, after a milestone or a share: a gentle ask for a tip
         .sheet(item: $support.ask, onDismiss: support.askDidClose) { ask in

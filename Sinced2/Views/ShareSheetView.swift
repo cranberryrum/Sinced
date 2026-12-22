@@ -64,7 +64,7 @@ struct ShareSheetView: View {
             switch error {
             case .permissionDenied:
                 return Alert(
-                    title: Text("Can't save to Photos"),
+                    title: Text("Can’t save to Photos"),
                     message: Text("Allow Sinced to add photos in Settings to save your card."),
                     primaryButton: .default(Text("Open Settings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -75,7 +75,7 @@ struct ShareSheetView: View {
                 )
             case .failed:
                 return Alert(
-                    title: Text("Couldn't save image"),
+                    title: Text("Couldn’t save the image"),
                     message: Text("Something went wrong saving your card. Please try again."),
                     dismissButton: .default(Text("OK"))
                 )

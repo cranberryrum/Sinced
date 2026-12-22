@@ -220,8 +220,8 @@ struct EventDraft {
     var goalNote: String {
         guard goal > 0 else { return "Just counting, no finish line." }
         let reached = start.addingTimeInterval(TimeInterval(goal) * 86400)
-        guard reached > Date() else { return "You're already past this one." }
-        return "You'll get there on \(reached.formatted(.dateTime.day().month(.abbreviated).year()))"
+        guard reached > Date() else { return "You’re already past this one." }
+        return "You’ll get there on \(reached.formatted(.dateTime.day().month(.abbreviated).year()))"
     }
 }
 

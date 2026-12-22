@@ -127,7 +127,7 @@ struct SentenceWidgetView: View {
         let inset = size.width * 0.09
 
         // Only the number is set large, so the unit doesn't wrap on its own
-        let sentence = Text("It's been ")
+        let sentence = Text("It’s been ")
             + Text(verbatim: WidgetTimeUnit.text(value))
                 .font(.allo(base * 1.6, weight: .semibold))
                 .foregroundStyle(palette.accent)

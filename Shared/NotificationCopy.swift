@@ -2,10 +2,10 @@
 //  NotificationCopy.swift
 //  Shared (app + widget)
 //
-//  The words in reminder notifications. Lines are lowercase and deliberately
-//  ambiguous, so they read right whether the event is a chore, a habit, an
-//  anniversary or a breakup. Only some lines use the person's name, and only
-//  a few use an emoji.
+//  The words in reminder notifications. Plain sentences, deliberately
+//  neutral, so they read right whether the counter is a chore, a habit, an
+//  anniversary or a breakup. Some lines use the person's name; none use
+//  emoji or exclamation marks.
 //
 
 import Foundation
@@ -39,7 +39,7 @@ struct NotificationCopy {
         // so the same event never repeats a line until it has used them all
         var pool = name == nil ? lines.filter { !$0.usesName } : lines
         // "your private counter was 16 days ago" reads oddly: keep to "since …"
-        if event.isPrivate { pool = pool.filter { !$0.body.contains("{event}") || $0.body.contains("since {event}") } }
+        if event.isPrivate { pool = pool.filter { !$0.body.contains("{event}") || $0.body.lowercased().contains("since {event}") } }
         let order = shuffledIndices(count: pool.count, seed: seed)
         return fill(pool[order[dayNumber % order.count]])
     }
@@ -50,67 +50,54 @@ struct NotificationCopy {
     private struct Line {
         let title: String
         let body: String
+        /// The line starts with the event, so its first letter is capitalised
+        var capitalizeEvent = false
         var usesName: Bool { title.contains("{name}") || body.contains("{name}") }
 
-        init(_ title: String, _ body: String) {
+        init(_ title: String, _ body: String, capitalizeEvent: Bool = false) {
             self.title = title
             self.body = body
+            self.capitalizeEvent = capitalizeEvent
         }
     }
 
     private static let lines: [Line] = [
         // No name
-        Line("{count}", "since {event}"),
-        Line("yayy {count} 🎉", "since {event}"),
-        Line("quick update", "{count} since {event}. do with that what you will"),
-        Line("psst", "{count} since {event}"),
-        Line("still counting", "{count} since {event}"),
-        Line("{count} of whatever this is", "since {event}. carry on"),
-        Line("small announcement", "it's day {day} since {event}"),
-        Line("who's counting?", "you are. {count} since {event}"),
-        Line("okay so", "{count} since {event}. noted."),
-        Line("the clock says", "{count} since {event}"),
-        Line("day {day}", "of life after {event}"),
-        Line("just so you know", "{event} was {count} ago"),
-        Line("fun fact", "{event} happened {count} ago"),
-        Line("look at the time", "{count} since {event} 👀"),
-        Line("no thoughts just numbers", "{count} since {event}"),
-        Line("a reminder you didn't ask for", "{count} since {event}"),
+        Line("{count}", "Since {event}."),
+        Line("Still counting", "{count} since {event}."),
+        Line("Day {day}", "Since {event}."),
+        Line("Quick update", "{count} since {event}."),
+        Line("{count} and counting", "Since {event}."),
+        Line("A small number check", "It’s day {day} since {event}."),
+        Line("For the record", "{event} was {count} ago.", capitalizeEvent: true),
+        Line("{count} so far", "Since {event}. Carry on."),
 
         // With the name
-        Line("yayy {name}", "{count} since {event}"),
-        Line("{name}, it's been {count}", "since {event}. just saying."),
-        Line("{count}, {name}", "since {event}. who's counting? (you are)"),
-        Line("psst {name}", "{count} since {event}"),
-        Line("look at you, {name}", "{count} since {event}"),
-        Line("hey {name} 👀", "remember {event}? {count} ago"),
-        Line("quick update, {name}", "{count} since {event}"),
-        Line("{name}, small announcement", "it's day {day} since {event}"),
-        Line("still counting, {name}", "{count} since {event}"),
-        Line("okay {name}", "{count} since {event}. noted."),
-        Line("{name} {name} {name}", "{count} since {event}. that's it. that's the notification"),
-        Line("not to be dramatic {name}", "but it's been {count} since {event} 💅")
+        Line("{name}, it’s been {count}", "Since {event}."),
+        Line("Still counting, {name}", "{count} since {event}."),
+        Line("Day {day}, {name}", "Since {event}."),
+        Line("Quick update, {name}", "{count} since {event}."),
     ]
 
     private static func milestoneLines(for days: Int) -> (plain: Line, named: Line)? {
         switch days {
         case 0:
-            return (Line("day one", "the count for {event} has started"),
-                    Line("day one, {name}", "the count for {event} has started"))
+            return (Line("Day one", "The count for {event} has started."),
+                    Line("Day one, {name}", "The count for {event} has started."))
         case 7:
-            return (Line("one whole week", "7 days since {event}. look at that"),
-                    Line("one whole week, {name}", "7 days since {event}. look at that"))
+            return (Line("One week", "7 days since {event}."),
+                    Line("One week, {name}", "7 days since {event}."))
         case 30:
-            return (Line("30 days!!", "a whole month since {event}"),
-                    Line("30 days, {name}!!", "a whole month since {event}"))
+            return (Line("30 days", "A whole month since {event}."),
+                    Line("30 days, {name}", "A whole month since {event}."))
         case 100:
-            return (Line("triple digits", "100 days since {event}. wild."),
-                    Line("triple digits, {name}", "100 days since {event}. wild."))
+            return (Line("100 days", "Triple digits since {event}."),
+                    Line("100 days, {name}", "Triple digits since {event}."))
         case let d where d >= 365 && d % 365 == 0:
             let years = d / 365
             let span = years == 1 ? "a year" : "\(years) years"
-            return (Line("it's been \(span)", "{count} since {event}. wild."),
-                    Line("{name}, it's been \(span)", "{count} since {event}. wild."))
+            return (Line("It’s been \(span)", "{count} since {event}."),
+                    Line("{name}, it’s been \(span)", "{count} since {event}."))
         default:
             return nil
         }
@@ -124,24 +111,25 @@ struct NotificationCopy {
         let days: Int
 
         func callAsFunction(_ line: Line) -> NotificationCopy {
-            NotificationCopy(title: fill(line.title), body: fill(line.body))
+            NotificationCopy(title: fill(line.title, capitalizeEvent: false), body: fill(line.body, capitalizeEvent: line.capitalizeEvent))
         }
 
-        private func fill(_ text: String) -> String {
-            text.replacingOccurrences(of: "{name}", with: name)
+        private func fill(_ text: String, capitalizeEvent: Bool) -> String {
+            let event = capitalizeEvent ? self.event.prefix(1).uppercased() + self.event.dropFirst() : self.event
+            return text.replacingOccurrences(of: "{name}", with: name)
                 .replacingOccurrences(of: "{count}", with: "\(days) \(days == 1 ? "day" : "days")")
                 .replacingOccurrences(of: "{day}", with: "\(days)")
                 .replacingOccurrences(of: "{event}", with: event)
         }
     }
 
-    /// First word of the stored name, lowercased; nil if no name is set
+    /// First word of the stored name, capitalised; nil if no name is set
     private static func firstName(from userName: String) -> String? {
         let first = userName
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .split(separator: " ")
             .first
-            .map { $0.lowercased() }
+            .map { $0.prefix(1).uppercased() + $0.dropFirst() }
         return first?.isEmpty == false ? first : nil
     }
 

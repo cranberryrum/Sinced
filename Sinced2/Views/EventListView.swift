@@ -107,7 +107,7 @@ struct EventListView: View {
                                                 }
                                                 .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
                                             } else if event.isOnBestRun() {
-                                                Text("★ Best")
+                                                Text("Best")
                                                     .font(.allo(11, weight: .semibold))
                                                     .foregroundStyle(.white)
                                                     .padding(.horizontal, 8)
@@ -173,7 +173,7 @@ struct EventListView: View {
                                                 Button {
                                                     viewModel.undoOutsideReset(eventID: event.id)
                                                 } label: {
-                                                    Label("Undo Reset", systemImage: "arrow.uturn.backward")
+                                                    Label("Undo reset", systemImage: "arrow.uturn.backward")
                                                 }
                                             }
                                             Button {
@@ -211,7 +211,7 @@ struct EventListView: View {
                                 // The add card is this tile while it's out
                                 .opacity(addFlow.hidesSource ? 0 : 1)
                                 .scaleEffect(addFlow.hidesSource ? 0.9 : 1)
-                                .accessibilityLabel("Add an event")
+                                .accessibilityLabel("Add a counter")
                             }
                             .animation(cardCountAnimation, value: viewModel.events.count)
                         }
@@ -668,7 +668,7 @@ struct HomeEventCardView: View {
     }
 
     private func subtitleLabel(multilineAlignment: TextAlignment) -> some View {
-        Text(subtitleOverride ?? "Since \(event.title)")
+        Text(subtitleOverride ?? "Since \(event.titleAfterSince)")
             .font(.allo(13, weight: .medium))
             .contentTransition(.opacity)
             .foregroundColor(Color.white.opacity(0.78))

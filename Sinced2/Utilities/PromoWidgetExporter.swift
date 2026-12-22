@@ -48,7 +48,7 @@ private struct PromoWidget: View {
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Text("Since \(event.title)")
+                    Text("Since \(event.titleAfterSince)")
                         .font(.allo(13, weight: .medium))
                         .foregroundStyle(.white.opacity(0.6))
                         .lineLimit(1)

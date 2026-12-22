@@ -34,12 +34,11 @@ struct SupportAskSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Image(systemName: "heart.fill")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(Color(hex: "E0605E"))
+            Image("DeveloperPhoto")
+                .resizable()
+                .scaledToFill()
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(Color(hex: "E0605E").opacity(0.12)))
-                .symbolEffect(.bounce, options: .nonRepeating)
+                .clipShape(Circle())
                 .padding(.bottom, 18)
                 .accessibilityHidden(true)
                 .sheetEntrance(0)
@@ -52,7 +51,7 @@ struct SupportAskSheet: View {
                 .accessibilityAddTraits(.isHeader)
                 .sheetEntrance(1)
 
-            Text("Sinced is made by one person, with no ads and no account. If it’s been useful, a tip helps keep it going.")
+            Text("If Sinced has been useful, a tip helps me keep working on it.")
                 .font(.allo(16))
                 .foregroundStyle(CardText.label)
                 .lineSpacing(3)

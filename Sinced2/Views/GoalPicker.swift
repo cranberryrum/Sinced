@@ -95,10 +95,10 @@ private struct GoalRuler: View {
     private func isAllowed(_ stop: Int) -> Bool { stop == 0 || stop > daysSoFar }
 
     private var caption: String {
-        guard goal > 0 else { return "No goal · milestones still celebrate" }
+        guard goal > 0 else { return "No goal. Milestones still count." }
         let date = Calendar.current.date(byAdding: .day, value: goal, to: startDate) ?? startDate
         let left = goal - daysSoFar
-        return "Lands on \(date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))) · \(left) to go"
+        return "\(left) \(left == 1 ? "day" : "days") to go, on \(date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))"
     }
 
     var body: some View {

@@ -49,7 +49,6 @@ struct TipJarCard: View {
             Image(systemName: jar.hasTipped ? "heart.fill" : "heart")
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(jar.hasTipped ? Color(hex: "E0605E") : CardText.word)
-                .symbolEffect(.bounce, value: jar.tipCount)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 22)
                 .padding(.top, 1)
@@ -60,7 +59,7 @@ struct TipJarCard: View {
                     .foregroundStyle(CardText.word)
                     .contentTransition(.opacity)
                 Text(jar.hasTipped
-                     ? "It keeps Sinced free and ad-free. Tip again anytime."
+                     ? "Thank you. Tip again anytime."
                      : "Sinced is free, with no ads, made by one person. A tip helps keep it that way.")
                     .font(.allo(13))
                     .foregroundStyle(CardText.label)
@@ -86,33 +85,18 @@ struct TipTile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 8) {
-                ZStack {
-                    Circle().fill(tier.tint.opacity(0.14))
-                    if isBusy {
-                        ProgressView().tint(tier.tint)
-                    } else {
-                        Image(systemName: tier.symbol)
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(tier.tint)
-                    }
-                }
-                .frame(width: 42, height: 42)
-
-                VStack(spacing: 1) {
-                    Text(tier.name)
-                        .font(.allo(13, weight: .medium))
-                        .foregroundStyle(CardText.label)
-                    Text(product?.displayPrice ?? TipJar.previewPrice(tier) ?? "00.00")
-                        .font(.allo(17, weight: .semibold))
-                        .foregroundStyle(CardText.word)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .redacted(reason: product == nil && TipJar.previewPrice(tier) == nil ? .placeholder : [])
-                }
+            ZStack {
+                Text(product?.displayPrice ?? TipJar.previewPrice(tier) ?? "00.00")
+                    .font(.allo(17, weight: .semibold))
+                    .foregroundStyle(CardText.word)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .redacted(reason: product == nil && TipJar.previewPrice(tier) == nil ? .placeholder : [])
+                    .opacity(isBusy ? 0 : 1)
+                if isBusy { ProgressView() }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
+            .frame(height: 52)
             .background(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(CardText.fill)
@@ -123,7 +107,7 @@ struct TipTile: View {
         .disabled(product == nil || purchasing != nil)
         .opacity(isDimmed ? 0.45 : 1)
         .animation(.easeOut(duration: 0.2), value: purchasing)
-        .accessibilityLabel(product.map { "Tip \($0.displayPrice), \(tier.name)" } ?? tier.name)
+        .accessibilityLabel(product.map { "Tip \($0.displayPrice)" } ?? "Tip")
     }
 }
 

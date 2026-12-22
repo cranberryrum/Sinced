@@ -111,7 +111,7 @@ struct RectangularLockScreenView: View {
                 .minimumScaleFactor(0.6)
                 .widgetAccentable()
 
-            Text("Since \(event.title)")
+            Text("Since \(event.titleAfterSince)")
                 .font(.allo(13, weight: .medium))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -178,7 +178,7 @@ struct EmptyLockScreenView: View {
             }
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Text("No event")
+                Text("No counter")
                     .font(.allo(18, weight: .medium).monospacedDigit())
                 Text("Add one in Sinced")
                     .font(.allo(13, weight: .medium))
@@ -186,7 +186,7 @@ struct EmptyLockScreenView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         default:
-            Text("Add an event in Sinced")
+            Text("Add a counter in Sinced")
         }
     }
 }
@@ -204,8 +204,8 @@ struct SinceLockScreenWidget: Widget {
             SinceLockScreenEntryView(entry: entry)
                 .containerBackground(for: .widget) { Color.clear }
         }
-        .configurationDisplayName("Lock Screen counter")
-        .description("A counter and its next milestone, on your Lock Screen")
+        .configurationDisplayName("Lock Screen")
+        .description("A counter and its next milestone, on your Lock Screen.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }

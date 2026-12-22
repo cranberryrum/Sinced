@@ -17,7 +17,7 @@ struct EventEntity: AppEntity {
     var title: String
     var themeName: String
 
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Event"
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Counter"
     static var defaultQuery = EventEntityQuery()
 
     var displayRepresentation: DisplayRepresentation {
@@ -74,19 +74,19 @@ enum SincedIntentError: Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .eventNotFound: return "Couldn't find that event. Add or choose one in Sinced."
-        case .nothingToUndo: return "There's no recent reset to undo."
-        case .couldNotSave: return "Couldn't save the reset. Open Sinced and try again."
+        case .eventNotFound: return "Couldn’t find that counter. Add or choose one in Sinced."
+        case .nothingToUndo: return "There’s no recent reset to undo."
+        case .couldNotSave: return "Couldn’t save the reset. Open Sinced and try again."
         }
     }
 }
 
 // MARK: - Reset Event
 struct ResetEventIntent: AppIntent {
-    static let title: LocalizedStringResource = "Reset Event"
-    static let description = IntentDescription("Starts an event's timer over from now. The previous run is kept in its history.")
+    static let title: LocalizedStringResource = "Reset Counter"
+    static let description = IntentDescription("Resets a counter to now. The previous run is kept in its history.")
 
-    @Parameter(title: "Event")
+    @Parameter(title: "Counter")
     var event: EventEntity
 
     static var parameterSummary: some ParameterSummary {
@@ -132,10 +132,10 @@ struct ResetEventIntent: AppIntent {
 /// The reset button on the Home Screen widget. Hidden from Shortcuts; it
 /// exists so analytics can tell a widget tap from Siri.
 struct WidgetResetEventIntent: AppIntent {
-    static let title: LocalizedStringResource = "Reset Event from Widget"
+    static let title: LocalizedStringResource = "Reset Counter from Widget"
     static let isDiscoverable = false
 
-    @Parameter(title: "Event")
+    @Parameter(title: "Counter")
     var event: EventEntity
 
     init() {}
@@ -151,10 +151,10 @@ struct WidgetResetEventIntent: AppIntent {
 /// Right after a reset the control turns into Undo, so `undo` says which of
 /// the two the tapped control was showing.
 struct ControlResetEventIntent: AppIntent {
-    static let title: LocalizedStringResource = "Reset Event from Control Center"
+    static let title: LocalizedStringResource = "Reset Counter from Control Center"
     static let isDiscoverable = false
 
-    @Parameter(title: "Event")
+    @Parameter(title: "Counter")
     var event: EventEntity
 
     @Parameter(title: "Undo", default: false)
@@ -183,7 +183,7 @@ struct UndoResetIntent: AppIntent {
     static let description = IntentDescription("Puts back the run that was just reset.")
     static let isDiscoverable = false
 
-    @Parameter(title: "Event")
+    @Parameter(title: "Counter")
     var event: EventEntity
 
     init() {}
@@ -221,10 +221,10 @@ struct UndoResetIntent: AppIntent {
 
 // MARK: - Time Since
 struct TimeSinceIntent: AppIntent {
-    static let title: LocalizedStringResource = "Time Since Event"
-    static let description = IntentDescription("Tells you how long it's been since an event.")
+    static let title: LocalizedStringResource = "Time Since Counter Started"
+    static let description = IntentDescription("Tells you how long it’s been since a counter started.")
 
-    @Parameter(title: "Event")
+    @Parameter(title: "Counter")
     var event: EventEntity
 
     static var parameterSummary: some ParameterSummary {

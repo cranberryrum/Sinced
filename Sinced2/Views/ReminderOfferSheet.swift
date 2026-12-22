@@ -142,16 +142,6 @@ struct ReminderOfferSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Image(systemName: "bell.fill")
-                .font(.system(size: 19, weight: .semibold))
-                .foregroundStyle(Color.primaryGreen)
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(Color.primaryGreen.opacity(0.12)))
-                .symbolEffect(.bounce, options: .nonRepeating)
-                .padding(.bottom, 18)
-                .accessibilityHidden(true)
-                .sheetEntrance(0)
-
             (Text("Want a nudge for ")
                 + Text(title).font(.allo(26, weight: .semibold)).foregroundColor(CardText.word)
                 + Text("?"))

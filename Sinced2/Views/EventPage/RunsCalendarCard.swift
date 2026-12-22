@@ -85,7 +85,7 @@ struct RunsCalendarCard: View {
             note(resets)
                 .padding(.top, 8)
 
-            DashedRule().padding(.top, 10)
+            Hairline().padding(.top, 10)
             trio.padding(.top, 14)
         }
         .padding(EventPageView.gutter)
@@ -329,12 +329,12 @@ struct RunsCalendarCard: View {
         let past = event.pastRuns.map { $0.duration(at: now) }
         let average = past.isEmpty ? nil : Int(past.reduce(0, +) / Double(past.count) / 86400)
         // Longest counts this run too, so it never reads lower than the card
-        let longestLabel = event.isOnBestRun(at: now) ? "Longest · this one" : "Longest run"
+        let longestLabel = event.isOnBestRun(at: now) ? "Longest, this one" : "Longest run"
         return HStack(spacing: 0) {
             stat("\(longest)", unit: "d", label: longestLabel, first: true)
-            DashedRule(vertical: true)
+            Hairline(vertical: true)
             stat(average.map(String.init) ?? "–", unit: average == nil ? "" : "d", label: "Average run")
-            DashedRule(vertical: true)
+            Hairline(vertical: true)
             stat("\(event.history.count)", unit: "", label: "Resets")
         }
     }

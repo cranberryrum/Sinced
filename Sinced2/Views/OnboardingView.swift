@@ -125,7 +125,7 @@ struct OnboardingView: View {
                     .font(.roundedTitle2)
                     .multilineTextAlignment(.center)
                 
-                Text("Some reminders use your name, so they feel written for you.")
+                Text("Some reminders use your name.")
                     .font(.roundedBody)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)

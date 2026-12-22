@@ -32,7 +32,7 @@ struct ArchivedEventsView: View {
                             .padding(.vertical, 18)
                     } else {
                         ForEach(Array(viewModel.archivedEvents.enumerated()), id: \.element.id) { i, event in
-                            if i > 0 { DashedRule() }
+                            if i > 0 { Hairline() }
                             ArchivedEventRow(event: event, onRestore: { restore(event) }, onDelete: { eventPendingDelete = event })
                                 .transition(.opacity)
                         }

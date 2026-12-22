@@ -169,8 +169,10 @@ struct EventPageView: View {
         .padding(.bottom, 18)
         .background(alignment: .top) {
             ZStack {
-                // Strongest at the top edge, nothing by the bottom, no white haze
+                // Strongest at the top edge, nothing by the bottom, no white haze.
+                // Not at rest: over the card's own pattern it only smears it
                 ProgressiveBlur(radius: 16)
+                    .opacity(min(1, max(0, scrollY / 60)))
                 // Once the card has gone, a whisper of the page colour keeps the controls legible
                 LinearGradient(colors: [Color(hex: "F3F2F0").opacity(0.7 * solid), .clear], startPoint: .top, endPoint: .bottom)
             }
@@ -215,7 +217,7 @@ struct EventPageView: View {
                     .minimumScaleFactor(0.5)
                 MorphText(text: Self.word(unit, WidgetTimeUnit.pluralCount(heroValue)), font: .allo(23, weight: .medium), color: .white)
                 MorphText(
-                    text: shownRun.map { "run · \($0.start.sincedShortDate) – \(($0.end ?? now).sincedShortDate)" } ?? "since \(localEvent.title.lowercased())",
+                    text: shownRun.map { "run · \($0.start.sincedShortDate) – \(($0.end ?? now).sincedShortDate)" } ?? "since \(localEvent.titleAfterSince)",
                     font: .allo(16, weight: .medium),
                     color: .white.opacity(0.75)
                 )
@@ -247,7 +249,8 @@ struct EventPageView: View {
             editFlow.presentEdit(localEvent, openGoal: true, from: frames["goal"])
         } label: {
             VStack(spacing: 10) {
-                GoalTicks(lit: lit, color: themeColor)
+                // With no goal there's nothing to measure, so no empty meter
+                if goal > 0 { GoalTicks(lit: lit, color: themeColor) }
 
                 HStack {
                     if goal == 0 {
@@ -313,7 +316,7 @@ struct EventPageView: View {
 
     private var line1: Text {
         let best = bestBefore
-        guard localEvent.hasBeenReset else { return Text("Your first run, and ") + bold("going strong") + Text(".") }
+        guard localEvent.hasBeenReset else { return Text("Your ") + bold("first run") + Text(", with no resets yet.") }
         if runLength >= best {
             let past = Int((runLength - best) / 86400)
             return Text("That’s your ") + bold("longest run") + Text(" yet, ") + bold("\(past) \(past == 1 ? "day" : "days")") + Text(" past your old best.")
@@ -348,9 +351,9 @@ struct EventPageView: View {
     private var actions: some View {
         VStack(spacing: 0) {
             actionRow("square.and.arrow.up", "Share the card", color: CardText.word, key: "share") { showingShare = true }
-            DashedRule()
+            Hairline()
             actionRow(localEvent.isPrivate ? "lock.open" : "lock", localEvent.isPrivate ? "Stop keeping private" : "Keep private", color: CardText.word, key: "private") { togglePrivate() }
-            DashedRule()
+            Hairline()
             actionRow("trash", "Delete or archive", color: Color(hex: "D8453B"), key: "delete") { open(.delete, from: "delete") }
         }
         .padding(.horizontal, Self.gutter)
@@ -477,14 +480,14 @@ struct EventPageView: View {
 
 // MARK: - Pieces
 
-/// D / H / M / Y, with a sliding knob
+/// Days / Hours / Months / Years, with a sliding knob
 private struct UnitSwitch: View {
     let unit: WidgetTimeUnit
     let onLight: Bool
     let onChange: (WidgetTimeUnit) -> Void
     @Namespace private var knob
 
-    private let order: [(WidgetTimeUnit, String)] = [(.days, "D"), (.hours, "H"), (.months, "M"), (.years, "Y")]
+    private let order: [(WidgetTimeUnit, String)] = [(.days, "Days"), (.hours, "Hours"), (.months, "Months"), (.years, "Years")]
 
     var body: some View {
         HStack(spacing: 0) {
@@ -493,7 +496,10 @@ private struct UnitSwitch: View {
                     Text(letter)
                         .font(.allo(13, weight: .semibold))
                         .foregroundStyle(u == unit ? CardText.word : (onLight ? Color.white.opacity(0.8) : CardText.label))
-                        .frame(width: 34, height: 30)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, 10)
+                        .frame(height: 30)
                         .contentShape(Capsule())
                         .background {
                             if u == unit {
@@ -510,7 +516,7 @@ private struct UnitSwitch: View {
         }
         .padding(4)
         .glassCapsule()
-        .animation(.spring(duration: 0.35, bounce: 0.2), value: unit)
+        .animation(.spring(duration: 0.35, bounce: 0), value: unit)
     }
 }
 
@@ -533,17 +539,14 @@ struct EventThemeBackground: View {
     }
 }
 
-struct DashedRule: View {
+/// A thin solid divider between rows, or between stats when vertical
+struct Hairline: View {
     var vertical = false
+    @Environment(\.displayScale) private var displayScale
     var body: some View {
-        GeometryReader { proxy in
-            Path { p in
-                p.move(to: .zero)
-                p.addLine(to: vertical ? CGPoint(x: 0, y: proxy.size.height) : CGPoint(x: proxy.size.width, y: 0))
-            }
-            .stroke(Color.black.opacity(0.1), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
-        }
-        .frame(width: vertical ? 1.5 : nil, height: vertical ? 40 : 1.5)
+        Rectangle()
+            .fill(Color.black.opacity(0.08))
+            .frame(width: vertical ? 1 / displayScale : nil, height: vertical ? 40 : 1 / displayScale)
     }
 }
 

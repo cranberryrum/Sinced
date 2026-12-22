@@ -48,6 +48,25 @@ Nothing open. F1–F5 are done (see **Done**).
 - [ ] **A1 · Dynamic Type (L).** `.allo(size)` uses a fixed size (`AlloFont.swift:33`): there are 155 fixed-size calls and 49 `.system(size:)`, against 10 that scale. Move text to `.allo(.body)`-style text styles, starting with the add flow, event page and settings.
 - [ ] **A2 · VoiceOver on home cards (M).** Each card should read count and title, with a custom "Reset" action. The app has only 1 `accessibilityAction` today.
 
+## Deslop (audit 2026-12-22)
+
+Things that make Sinced read as a generated app rather than a designed one. Worst first. The add-flow sentence, card themes and runs calendar are the app's own voice: keep them.
+
+- [x] **D1 · Celebrations (S).** Confetti and a ✦ on milestones (`MilestoneSpotlight.swift:52,71,157`), flying hearts after a tip (`TipThankYouSheet.swift:119–157`). Keep the count-up and one haptic; drop the confetti, hearts and ✦.
+- [x] **D2 · Notification voice (S).** "yayy", "!!", 🎉 👀 💅, "not to be dramatic", all lowercase (`Shared/NotificationCopy.swift:64–105`), "Open Sinced to celebrate." Cut to about 8 plain sentence-case lines, no emoji.
+- [x] **D3 · Dashed lines everywhere (S).** Dashed dividers in settings, the event page's actions and stats, and the share card's inner border. Use hairlines; keep dashes only for the + tile and the editable words in the add flow.
+- [x] **D4 · Icons in tinted circles (S).** Reminder offer, support ask, tip jar, tip thank-you, and the About sheet's five-row feature list. Drop the circles; About becomes the logo plus one paragraph.
+- [x] **D5 · Tip jar and support copy (S).** Coffee / Lunch / Dinner tiers; "no ads, made by one person" said 7 times; "Share the love" with a star; "Thank you for the tip!". Say the pitch once, in the tip card; "Tell a friend"; no "!".
+- [x] **D6 · Toast (S).** Grows out of the Dynamic Island with blur, bouncing icon in a circle, blur-in title, springing button, heavy shadow, and the only SF text in the app (`ToastManager.swift:203–295`). One fade-and-slide, Allo text, no icon bounce.
+_D1–D6 and D8–D10 done on 2026-12-22 (not released). Left as they were on purpose: the + tile and add-flow word underlines stay dashed; the widget-guide mock placeholders stay dashed; the Lock Screen inline widget keeps "·"; tip tiers keep their old names in analytics (`tier` = coffee/lunch/dinner)._
+
+- [ ] **D7 · Motion system (M).** 79 different curves, bounce up to 0.45, blur-in reveals and staggered sheet rows (`sheetEntrance()` ×34). Four named curves (enter, exit, press, layout), bounce ≤ 0.15; sheets arrive whole.
+- [x] **D8 · Words (S).** "event" still shows in places ("Add an event", "No event", Siri and widget titles, "Reset Event"); "Undo Reset" vs "Undo reset"; "Since Started the gym" on cards; "on Puffs" in the add flow; D/H/M/Y letters on the event page; "Your first run, and going strong"; "…in sight" ×7 and "the moments that matter" ×3; straight and curly apostrophes mixed; "Later" / "Not now" / "Skip" / "Got it" for the same thing. Use "counter", sentence case, curly apostrophes, one dismiss word.
+- [x] **D9 · Badges and glyphs (S).** "★ Best" capsule on home cards, "·" joining half-sentences (10 strings), share watermark "Tracked using the Sinced app" in a pill. "Best" without the star, whole sentences, watermark just "Sinced".
+- [x] **D10 · Chrome (S).** System-blue tab bar with filled stock icons, the only non-brand colour on home; blurred pattern smear behind the event page's top buttons; the goal meter's grey placeholder bars when there's no goal.
+- [ ] **D11 · Tokens (M).** 15 corner radii, 29 font sizes (12.5, 13.5, 15.5…), 33 opacities, 67 hex colours, 33 paddings, 22 different shadows, ~70 haptics (nearly every tap buzzes). Radius scale 12/20/28, ~7 type sizes, named greys, two shadows, haptics only on save, reset and milestones.
+- [ ] **D12 · Prompts (S).** Reminder offer, support ask, widget nudge card and notification, review prompt and tip jar. At most one ask a week.
+
 ## Build (new features, by demand)
 
 - [ ] **B1 · Countdowns, "days until" (L).** The most-voted idea, and parked since 2026-12-06. Steps: decide the model (a direction on `SinceEvent` or a new type); add a since/until switch to the add flow; make cards, the event page and widgets count down, and decide what happens at zero; remind on the day and the day before; check that sync and old data decode safely (default "since").

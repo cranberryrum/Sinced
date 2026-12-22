@@ -77,11 +77,11 @@ struct WidgetGuideView: View {
         ScrollView {
             VStack(spacing: 20) {
                 VStack(spacing: 6) {
-                    Text("Keep it in sight")
+                    Text("Add a widget")
                         .font(.roundedTitle2)
                         .multilineTextAlignment(.center)
 
-                    Text("Add the widget and see your count without opening the app.")
+                    Text("See your count without opening the app.")
                         .font(.roundedBody)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
@@ -575,7 +575,7 @@ private struct GuideLockScreen: View {
                     .font(.allo(12, weight: .medium).monospacedDigit())
                     .tracking(-0.3)
                     .foregroundColor(.white)
-                Text("Since \(event.title)")
+                Text("Since \(event.titleAfterSince)")
                     .font(.allo(8.5, weight: .medium))
                     .foregroundColor(.white.opacity(0.75))
                     .lineLimit(1)

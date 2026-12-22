@@ -39,19 +39,19 @@ struct SettingsView: View {
                         } label: {
                             SettingsRow(icon: "bell", title: "Notifications", value: notifications.notificationsEnabled ? "On" : "Off")
                         }
-                        DashedRule()
+                        Hairline()
                         NavigationLink {
                             ArchivedEventsView().environmentObject(viewModel)
                         } label: {
                             SettingsRow(icon: "archivebox", title: "Archived", value: viewModel.archivedEvents.isEmpty ? "None" : "\(viewModel.archivedEvents.count)")
                         }
-                        DashedRule()
+                        Hairline()
                         NavigationLink {
                             CloudBackupSettingsView().environmentObject(viewModel)
                         } label: {
                             SettingsRow(icon: "icloud", title: "iCloud backup", value: cloudValue)
                         }
-                        DashedRule()
+                        Hairline()
                         NavigationLink {
                             PrivacyDataSettingsView()
                         } label: {
@@ -67,7 +67,7 @@ struct SettingsView: View {
                         } label: {
                             SettingsRow(icon: "lightbulb", title: "Request a feature")
                         }
-                        DashedRule()
+                        Hairline()
                         // Rating and telling a friend, behind one row
                         Menu {
                             Button {
@@ -78,13 +78,13 @@ struct SettingsView: View {
                             }
                             ShareLink(
                                 item: AppStoreLinks.listing,
-                                message: Text("I use Sinced to count the days since the moments that matter. No account, no ads.")
+                                message: Text("I use Sinced to count the days since things. It’s free.")
                             ) {
                                 Label("Tell a friend", systemImage: "square.and.arrow.up")
                             }
                             .simultaneousGesture(TapGesture().onEnded { Analytics.track("tell_a_friend_tapped") })
                         } label: {
-                            SettingsRow(icon: "star", title: "Share the love")
+                            SettingsRow(icon: "star", title: "Rate or recommend")
                         }
                         .simultaneousGesture(TapGesture().onEnded { Analytics.track("share_the_love_opened") })
                     }
@@ -259,7 +259,7 @@ private struct EditNameSheet: View {
                 Text("Your name")
                     .font(.rounded(22, weight: .semibold))
                     .foregroundColor(.primary)
-                Text("Some reminders use it, so they feel written for you.")
+                Text("Some reminders use it.")
                     .font(.roundedSubheadline)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -348,7 +348,7 @@ private struct NotificationSettingsView: View {
                     .padding(.vertical, 14)
 
                     if notificationManager.authorizationStatus == .denied {
-                        DashedRule()
+                        Hairline()
                         Button { notificationManager.openSettings() } label: {
                             SettingsRow(icon: "gear", title: "Turn on in iOS Settings")
                         }
@@ -371,7 +371,7 @@ private struct NotificationSettingsView: View {
                             .padding(.vertical, 18)
                     } else {
                         ForEach(Array(eventsWithNotifications.enumerated()), id: \.element.id) { i, event in
-                            if i > 0 { DashedRule() }
+                            if i > 0 { Hairline() }
                             Toggle(isOn: Binding(
                                 get: { isReminderEnabled(for: event) },
                                 set: { updateReminder(for: event, isEnabled: $0) }

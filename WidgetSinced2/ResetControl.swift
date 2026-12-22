@@ -11,9 +11,9 @@ import WidgetKit
 
 // MARK: - Configuration
 struct SelectControlEventIntent: ControlConfigurationIntent {
-    static let title: LocalizedStringResource = "Choose Event"
+    static let title: LocalizedStringResource = "Choose Counter"
 
-    @Parameter(title: "Event")
+    @Parameter(title: "Counter")
     var event: EventEntity?
 
     init() {}
@@ -47,7 +47,7 @@ struct ResetControlProvider: AppIntentControlValueProvider {
         }
 
         guard let event else {
-            return ResetControlValue(event: nil, detail: "No event")
+            return ResetControlValue(event: nil, detail: "No counter")
         }
 
         let now = Date()
@@ -86,8 +86,8 @@ struct SinceResetControl: ControlWidget {
                       systemImage: value.undoable ? "arrow.uturn.backward" : "arrow.counterclockwise")
             }
         }
-        .displayName("Reset Event")
-        .description("Start an event's timer over with one tap.")
+        .displayName("Reset Counter")
+        .description("Reset a counter with one tap.")
         .promptsForUserConfiguration()
     }
 }

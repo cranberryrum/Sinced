@@ -35,3 +35,28 @@ extension SinceEvent {
         return copy
     }
 }
+
+extension SinceEvent {
+    /// The title as it reads after "Since": "Since started the gym", not
+    /// "Since Started the gym". Only a first word that's clearly not a name
+    /// (a verb, "my", "the", "no" …) loses its capital, so "Since Berlin"
+    /// and "Since Mom's birthday" keep theirs.
+    var titleAfterSince: String {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let first = trimmed.split(separator: " ").first else { return trimmed }
+        let word = first.lowercased()
+        let second = first.dropFirst().first
+        // "TV", "NYC": an acronym keeps its capitals
+        if let second, second.isUppercase { return trimmed }
+        let common: Set<String> = [
+            "my", "our", "the", "a", "an", "no", "last", "first", "quit", "quitting",
+            "stopped", "started", "starting", "began", "moved", "got", "went", "left",
+            "met", "had", "did", "changed", "cleaned", "watered", "called", "saw",
+            "bought", "sold", "lost", "joined", "finished", "broke", "took", "gave",
+            "drank", "ate", "smoked", "vaped", "visited", "washed", "replaced", "cut",
+            "since", "day", "being", "going", "not", "sober", "clean", "dry", "something",
+        ]
+        guard common.contains(word) || (word.hasSuffix("ed") && word.count > 3) else { return trimmed }
+        return trimmed.prefix(1).lowercased() + trimmed.dropFirst()
+    }
+}

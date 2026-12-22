@@ -226,7 +226,7 @@ struct NameStep: View {
                         }
                     }
                     .matchedGeometryEffect(id: "word-\(AddStep.name)", in: words)
-                    .accessibilityLabel("Event name")
+                    .accessibilityLabel("Counter name")
             }
 
             Rectangle()

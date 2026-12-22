@@ -123,9 +123,8 @@ final class ToastManager: ObservableObject {
         }
     }
 
-    // Grows out of the Dynamic Island with a soft overshoot; tucks back in
-    // quicker than it came, with no bounce
-    static let enter = Animation.spring(duration: 0.55, bounce: 0.32)
+    // Slides down from the top and back up, quicker out than in, no bounce
+    static let enter = Animation.spring(duration: 0.45, bounce: 0)
     static let exit = Animation.spring(duration: 0.32, bounce: 0)
 
     private static func defaultIcon(for kind: Toast.Kind) -> String {
@@ -185,31 +184,10 @@ private struct ToastHost: View {
                     .padding(.top, 6)
                     .id(toast.id)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { manager.toastFrame = $0 }
-                    .transition(reduceMotion ? .opacity : .islandPop)
+                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             }
         }
         .ignoresSafeArea(edges: [.horizontal, .bottom])
-    }
-}
-
-/// Starts as a small dark pill tucked under the Dynamic Island and grows to
-/// full size, so the toast reads as coming out of it. Never from nothing:
-/// the smallest it gets is a little wider than the island.
-private struct IslandPop: ViewModifier {
-    let progress: CGFloat   // 0 = tucked under the island, 1 = full size
-
-    func body(content: Content) -> some View {
-        content
-            .scaleEffect(x: 0.38 + 0.62 * progress, y: 0.5 + 0.5 * progress, anchor: .top)
-            .offset(y: -14 * (1 - progress))
-            .blur(radius: 6 * (1 - progress))
-            .opacity(Double(min(1, progress * 2.2)))
-    }
-}
-
-private extension AnyTransition {
-    static var islandPop: AnyTransition {
-        .modifier(active: IslandPop(progress: 0), identity: IslandPop(progress: 1))
     }
 }
 
@@ -217,8 +195,6 @@ private struct ToastView: View {
     let toast: Toast
     @State private var dragY: CGFloat = 0
     @State private var pressed = false
-    /// The contents arrive just after the capsule opens, one after another
-    @State private var revealed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var tint: Color {
@@ -233,35 +209,24 @@ private struct ToastView: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: toast.icon)
-                .font(.system(size: 13, weight: .bold))
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(tint)
-                // A little hop when it lands
-                .symbolEffect(.bounce, value: revealed)
-                .frame(width: 30, height: 30)
-                .background(Circle().fill(tint.opacity(0.18)))
-                // Pops in with a playful spring
-                .scaleEffect(revealed || reduceMotion ? 1 : 0.5)
-                .opacity(revealed ? 1 : 0)
-                .animation(.spring(duration: 0.45, bounce: 0.45).delay(0.08), value: revealed)
+                .frame(width: 24, height: 30)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(toast.title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.allo(15, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(2)
                 if let subtitle = toast.subtitle {
                     Text(subtitle)
-                        .font(.system(size: 13))
+                        .font(.allo(13))
                         .foregroundStyle(.white.opacity(0.6))
                         .lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .opacity(revealed ? 1 : 0)
-            .offset(x: revealed || reduceMotion ? 0 : -6)
-            .blur(radius: revealed || reduceMotion ? 0 : 3)
-            .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.4).delay(0.13), value: revealed)
 
             if let action = toast.action {
                 Button {
@@ -270,7 +235,7 @@ private struct ToastView: View {
                     ToastManager.shared.dismiss()
                 } label: {
                     Text(action.title)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.allo(14, weight: .semibold))
                         .foregroundStyle(Color(hex: "141417"))
                         .padding(.horizontal, 14)
                         .frame(height: 32)
@@ -278,13 +243,9 @@ private struct ToastView: View {
                         .contentShape(Capsule())
                 }
                 .buttonStyle(PressableButtonStyle())
-                .scaleEffect(revealed || reduceMotion ? 1 : 0.8)
-                .opacity(revealed ? 1 : 0)
-                .animation(.spring(duration: 0.45, bounce: 0.35).delay(0.18), value: revealed)
             }
         }
-        .onAppear { revealed = true }
-        .padding(.leading, 10)
+        .padding(.leading, 14)
         .padding(.trailing, toast.action == nil ? 18 : 10)
         .padding(.vertical, 10)
         .frame(maxWidth: 420)
@@ -292,12 +253,12 @@ private struct ToastView: View {
             Capsule(style: .continuous)
                 .fill(Color(hex: "1C1C1E"))
                 .overlay(Capsule(style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 1))
-                .shadow(color: .black.opacity(0.22), radius: 18, y: 8)
+                .shadow(color: .black.opacity(0.14), radius: 12, y: 6)
         )
         .environment(\.colorScheme, .dark)
         // A finger on it gives a little; pulling down stretches like taffy
         .scaleEffect(x: pressed ? 0.98 : 1, y: pressed ? 0.98 + min(max(dragY, 0), 40) * 0.002 : 1, anchor: .top)
-        .animation(.spring(duration: 0.3, bounce: 0.3), value: pressed)
+        .animation(.spring(duration: 0.3, bounce: 0), value: pressed)
         // Swipe up to dismiss
         .offset(y: dragY)
         .gesture(

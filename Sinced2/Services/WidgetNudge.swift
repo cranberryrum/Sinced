@@ -133,11 +133,11 @@ enum WidgetNudge {
 
             let content = UNMutableNotificationContent()
             if let title, !title.isEmpty {
-                content.title = "Keep \u{201C}\(title)\u{201D} in sight"
+                content.title = "Put \u{201C}\(title)\u{201D} on your Home Screen"
             } else {
-                content.title = "Keep your count in sight"
+                content.title = "Put your count on your Home Screen"
             }
-            content.body = "Add the Sinced widget to your Home Screen. Tap to see how."
+            content.body = "Tap to see how to add the widget."
             content.sound = .default
             content.userInfo = [userInfoKey: userInfoValue]
             content.categoryIdentifier = NotificationActions.Kind.widgetNudge.rawValue

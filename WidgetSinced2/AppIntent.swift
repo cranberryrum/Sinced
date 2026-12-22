@@ -13,10 +13,10 @@ import SwiftUI
 
 // MARK: - Widget Configuration Intent
 struct SelectEventIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Select Event"
+    static var title: LocalizedStringResource = "Select Counter"
     static var description: IntentDescription = "Choose which event to display on the widget"
     
-    @Parameter(title: "Event")
+    @Parameter(title: "Counter")
     var selectedEvent: EventEntity?
 
     @Parameter(title: "Style", default: .classic)
@@ -104,13 +104,13 @@ struct SecondEventEntityQuery: EntityQuery {
 
 // MARK: - Pair Widget Configuration Intent
 struct SelectEventPairIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Select Events"
+    static var title: LocalizedStringResource = "Select Counters"
     static var description: IntentDescription = "Choose the two events to show side by side"
     
-    @Parameter(title: "First event")
+    @Parameter(title: "First counter")
     var firstEvent: EventEntity?
     
-    @Parameter(title: "Second event")
+    @Parameter(title: "Second counter")
     var secondEvent: SecondEventEntity?
 
     @Parameter(title: "Style", default: .classic)

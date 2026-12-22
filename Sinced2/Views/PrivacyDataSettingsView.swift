@@ -33,7 +33,7 @@ struct PrivacyDataSettingsView: View {
                     .tint(.primaryGreen)
                     .padding(.vertical, 14)
 
-                    DashedRule()
+                    Hairline()
 
                     Toggle(isOn: $namesOn) {
                         label("Also share counter names",

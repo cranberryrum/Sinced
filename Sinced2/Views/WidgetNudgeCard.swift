@@ -74,7 +74,7 @@ struct WidgetNudgeCard: View {
         let word = { (s: String) in Text(s).foregroundColor(CardText.word).fontWeight(.semibold) }
         let line = expanded
             ? Text("Add ") + word(event.title) + Text(" to your Home Screen")
-            : Text("Keep ") + word(event.title) + Text(" in sight")
+            : Text("Put ") + word(event.title) + Text(" on your Home Screen")
         return VStack(alignment: .leading, spacing: 4) {
             line
                 .font(.allo(19, weight: .medium))
@@ -110,7 +110,7 @@ struct WidgetNudgeCard: View {
 
     private var buttons: some View {
         HStack(spacing: 8) {
-            Button(expanded ? "Not now" : "Later") {
+            Button("Not now") {
                 HapticManager.shared.light()
                 Analytics.track("widget_nudge_action", ["action": expanded ? "not_now" : "later"])
                 if expanded { expanded = false } else { onDismiss() }

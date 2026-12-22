@@ -283,10 +283,10 @@ class NotificationManager: NSObject, ObservableObject {
             let content = UNMutableNotificationContent()
             if isGoal {
                 content.title = "You reached your \(Milestones.goalAdjective(target)) goal"
-                content.body = "\(Milestones.label(target)) since \(event.publicTitleInSentence). Open Sinced to celebrate."
+                content.body = "\(Milestones.label(target)) since \(event.publicTitleInSentence)."
             } else {
                 content.title = "\(Milestones.label(target)) since \(event.publicTitleInSentence)"
-                content.body = "\(Milestones.words(for: target, isGoal: false, isComeback: false)) Open Sinced to celebrate."
+                content.body = "\(Milestones.words(for: target, isGoal: false, isComeback: false))"
             }
             content.sound = UNNotificationSound(named: UNNotificationSoundName("NotifSound.wav"))
             // A tap opens the app, which shows the milestone moment

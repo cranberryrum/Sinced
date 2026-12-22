@@ -49,7 +49,7 @@ struct CloudBackupSettingsView: View {
                     .padding(.vertical, 14)
 
                     if let line = statusLine {
-                        DashedRule()
+                        Hairline()
                         Text(line)
                             .font(.allo(14))
                             .foregroundStyle(CardText.label)
@@ -69,7 +69,7 @@ struct CloudBackupSettingsView: View {
                     Button(action: export) {
                         SettingsRow(icon: "square.and.arrow.up", title: "Save a copy to Files")
                     }
-                    DashedRule()
+                    Hairline()
                     Button { importing = true } label: {
                         SettingsRow(icon: "arrow.counterclockwise", title: "Restore from a copy")
                     }

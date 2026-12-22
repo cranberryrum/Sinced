@@ -39,7 +39,7 @@ struct FeatureRequestView: View {
 
                         SettingsCard {
                             ForEach(Array(board.openIdeas.enumerated()), id: \.element.id) { i, idea in
-                                if i > 0 { DashedRule() }
+                                if i > 0 { Hairline() }
                                 IdeaRow(
                                     idea: idea,
                                     voted: board.voted.contains(idea.id),
@@ -53,7 +53,7 @@ struct FeatureRequestView: View {
                         SectionLabel("Out now")
                         SettingsCard {
                             ForEach(Array(board.shippedIdeas.enumerated()), id: \.element.id) { i, idea in
-                                if i > 0 { DashedRule() }
+                                if i > 0 { Hairline() }
                                 ShippedRow(idea: idea)
                             }
                         }
@@ -85,7 +85,7 @@ struct FeatureRequestView: View {
                         SectionLabel("Your ideas")
                         SettingsCard {
                             ForEach(Array(board.sent.enumerated()), id: \.element.id) { i, idea in
-                                if i > 0 { DashedRule() }
+                                if i > 0 { Hairline() }
                                 SentRow(idea: idea)
                             }
                         }

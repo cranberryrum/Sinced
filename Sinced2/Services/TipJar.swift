@@ -126,7 +126,7 @@ final class TipJar: ObservableObject {
             case .pending:
                 Analytics.track("tip_pending", tipProps)
                 // Ask to Buy or a payment that needs approval; Transaction.updates picks it up later
-                ToastManager.shared.show("Waiting for approval", subtitle: "Your tip goes through once it's approved.", icon: "hourglass")
+                ToastManager.shared.show("Waiting for approval", subtitle: "Your tip goes through once it’s approved.", icon: "hourglass")
             case .userCancelled:
                 Analytics.track("tip_cancelled", tipProps)
             @unknown default:
@@ -134,7 +134,7 @@ final class TipJar: ObservableObject {
             }
         } catch {
             Analytics.track("tip_failed", tipProps)
-            ToastManager.shared.show("Couldn't send the tip", subtitle: "Nothing was charged. Try again in a bit.", kind: .error)
+            ToastManager.shared.show("Couldn’t send the tip", subtitle: "Nothing was charged. Try again in a bit.", kind: .error)
         }
     }
 
@@ -158,7 +158,7 @@ final class TipJar: ObservableObject {
                 "currency": product?.priceFormatStyle.currencyCode,
                 "previous_tips": tipCount - 1,
             ])
-            ToastManager.shared.show("Thank you for the tip!", subtitle: "It keeps Sinced going.", icon: "heart.fill", kind: .success)
+            ToastManager.shared.show("Thank you for the tip", subtitle: "It keeps Sinced going.", icon: "heart.fill", kind: .success)
         }
         return true
     }

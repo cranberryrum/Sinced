@@ -41,80 +41,32 @@ private struct SheetEntrance: ViewModifier {
 // MARK: - About Sinced
 
 struct AboutSincedSheet: View {
-    private struct Point: Identifiable {
-        let icon: String
-        let title: String
-        let detail: String
-        var id: String { title }
-    }
-
-    private let points = [
-        Point(icon: "clock.arrow.circlepath", title: "Count the time since anything",
-              detail: "Quitting, starting, or simply remembering."),
-        Point(icon: "square.grid.2x2", title: "Always in sight",
-              detail: "Widgets for your Home Screen, Lock Screen and Control Center."),
-        Point(icon: "flag", title: "Goals and milestones",
-              detail: "Set a goal, and get a moment worth sharing when you reach it."),
-        Point(icon: "arrow.uturn.backward", title: "Slips happen",
-              detail: "Every run is kept, and a reset made by mistake can be undone."),
-        Point(icon: "lock", title: "Private by design",
-              detail: "No account and no ads. Your events stay on your phone.")
-    ]
-
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                VStack(alignment: .leading, spacing: 14) {
-                    Image("AppLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 68, height: 68)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .shadow(color: .black.opacity(0.12), radius: 8, y: 4)
-                        .accessibilityHidden(true)
-                        .sheetEntrance(0)
+            VStack(alignment: .leading, spacing: 0) {
+                Image("AppLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 68, height: 68)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .accessibilityHidden(true)
+                    .padding(.bottom, 18)
 
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Sinced")
-                            .font(.rounded(26, weight: .semibold))
-                            .foregroundColor(.primary)
-                        Text("Keep the moments that matter in sight.")
-                            .font(.roundedBody)
-                            .foregroundColor(.secondary)
-                    }
-                    .sheetEntrance(1)
-                }
+                Text("Sinced")
+                    .font(.allo(26, weight: .semibold))
+                    .foregroundColor(.primary)
+                    .padding(.bottom, 8)
 
-                VStack(alignment: .leading, spacing: 16) {
-                    ForEach(Array(points.enumerated()), id: \.element.id) { index, point in
-                        HStack(alignment: .top, spacing: 14) {
-                            Image(systemName: point.icon)
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundColor(.primaryGreen)
-                                .frame(width: 34, height: 34)
-                                .background(Circle().fill(Color.primaryGreen.opacity(0.1)))
-                                .accessibilityHidden(true)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(point.title)
-                                    .font(.rounded(16, weight: .semibold))
-                                    .foregroundColor(.primary)
-                                Text(point.detail)
-                                    .font(.roundedSubheadline)
-                                    .foregroundColor(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .padding(.top, 1)
-                        }
-                        .accessibilityElement(children: .combine)
-                        .sheetEntrance(2 + index)
-                    }
-                }
+                Text("Sinced counts the days since anything: a habit you quit, one you started, or a day you want to remember. Put a counter on your Home Screen or Lock Screen, set a goal if you like, and reset when you need to. Every run is kept. There’s no account and no ads, and your counters stay on your phone and in your own iCloud.")
+                    .font(.allo(16))
+                    .foregroundColor(.secondary)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 22)
 
                 Text(AppVersion.label)
-                    .font(.roundedCaption)
+                    .font(.allo(13))
                     .foregroundColor(Color(UIColor.tertiaryLabel))
-                    .sheetEntrance(2 + points.count)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 24)
@@ -123,7 +75,7 @@ struct AboutSincedSheet: View {
             .sheetHeightPart()
         }
         .scrollBounceBehavior(.basedOnSize)
-        .fittedSheet(estimate: 560)
+        .fittedSheet(estimate: 400)
     }
 }
 
@@ -164,7 +116,7 @@ struct DeveloperSheet: View {
                     .padding(.bottom, 8)
                     .sheetEntrance(1)
 
-                Text("I built Sinced to keep the moments that matter in sight. It’s free, with no ads and no account. If it helps you, say hi.")
+                Text("I make Sinced on my own. If it helps you, say hi.")
                     .font(.roundedBody)
                     .foregroundColor(.secondary)
                     .lineSpacing(3)

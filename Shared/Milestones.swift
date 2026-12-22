@@ -113,7 +113,7 @@ enum GoalLine: Equatable {
         case let .goalTomorrow(goal):
             return "Your \(Milestones.goalAdjective(goal)) goal is tomorrow"
         case let .goalReached(goal):
-            return "\(Milestones.goalAdjective(goal).capitalizedFirst) goal reached · set the next"
+            return "\(Milestones.goalAdjective(goal).capitalizedFirst) goal reached. Set the next one."
         }
     }
 }

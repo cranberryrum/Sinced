@@ -16,7 +16,7 @@ struct SincedShortcuts: AppShortcutsProvider {
                 "Restart \(\.$event) in \(.applicationName)",
                 "\(.applicationName) reset \(\.$event)"
             ],
-            shortTitle: "Reset Event",
+            shortTitle: "Reset Counter",
             systemImageName: "arrow.counterclockwise"
         )
         AppShortcut(

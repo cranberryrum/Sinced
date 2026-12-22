@@ -205,7 +205,7 @@ struct MilestoneTests {
         event.goalDays = 64
         #expect(event.goalLine(at: now).text == "Your 64-day goal is tomorrow")
         event.goalDays = 60
-        #expect(event.goalLine(at: now).text == "60-day goal reached · set the next")
+        #expect(event.goalLine(at: now).text == "60-day goal reached. Set the next one.")
     }
 }
 
@@ -478,6 +478,27 @@ struct NotificationActionTests {
         #expect(kind("Changed the bedsheets") == .reminderChore)
         #expect(kind("Watered the plants") == .reminderChore)
         #expect(kind("Last haircut") == .reminderChore)
+    }
+
+    @Test func remindersArePlainSentences() {
+        let event = SinceEvent(title: "Started the gym", startedAt: Date().addingTimeInterval(-40 * 86400))
+        for day in 0..<60 {
+            let copy = NotificationCopy.make(for: event, firingAt: Date().addingTimeInterval(Double(day) * 86400), userName: "maya")
+            let text = copy.title + " " + copy.body
+            #expect(!text.contains("!"))
+            #expect(!text.unicodeScalars.contains { $0.properties.isEmojiPresentation })
+            #expect(copy.title.first?.isUppercase == true || copy.title.first?.isNumber == true)
+        }
+    }
+
+    @Test func titlesReadRightAfterSince() {
+        func after(_ title: String) -> String { SinceEvent(title: title, startedAt: Date()).titleAfterSince }
+        #expect(after("Started the gym") == "started the gym")
+        #expect(after("Quit smoking") == "quit smoking")
+        #expect(after("Something private") == "something private")
+        #expect(after("Berlin") == "Berlin")
+        #expect(after("Mom's birthday") == "Mom's birthday")
+        #expect(after("TV detox") == "TV detox")
     }
 
     @Test func doingAChoreAgainIsNotRed() {
