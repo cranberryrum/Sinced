@@ -149,8 +149,8 @@ struct SincePairWidget: Widget {
                         .cardEdge(ContainerRelativeShape())
                 }
         }
-        .configurationDisplayName("Two Events")
-        .description("Keep two of your events side by side")
+        .configurationDisplayName("Two Counters")
+        .description("Two of your counters side by side")
         .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
     }

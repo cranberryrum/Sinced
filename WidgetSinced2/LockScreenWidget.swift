@@ -203,8 +203,8 @@ struct SinceLockScreenWidget: Widget {
             SinceLockScreenEntryView(entry: entry)
                 .containerBackground(for: .widget) { Color.clear }
         }
-        .configurationDisplayName("Since Event")
-        .description("Glance at an event and its next milestone from your Lock Screen")
+        .configurationDisplayName("Lock Screen counter")
+        .description("A counter and its next milestone, on your Lock Screen")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }

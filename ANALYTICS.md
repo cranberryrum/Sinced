@@ -36,8 +36,8 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | onboarding_completed | Onboarding finished | has_name |
 | add_flow_opened | Add or edit sheet opened | mode, entry, preset_idea |
 | name_idea_tapped | Suggested name tapped | idea |
-| add_flow_closed | Sheet closed without saving | mode, entry, last_step, steps_visited, had_name |
-| event_created | Counter saved | counter props, entry, idea, name_source, started, days_backdated, steps_visited, event_count_after, is_first_event |
+| add_flow_closed | Sheet closed without saving | mode, entry, last_step, steps_visited, had_name, restored_draft |
+| event_created | Counter saved | counter props, entry, idea, name_source, started, days_backdated, steps_visited, event_count_after, is_first_event, restored_draft |
 | event_edited | Counter changed | fields_changed, previous_goal_days, previous_category |
 | reminder_changed | Reminder for a counter changed | enabled, was_enabled, weekly_day_count, hour |
 | event_reset | Counter reset | source (app, widget, control_center, shortcuts, notification), run_days, has_note, backdated_hours |

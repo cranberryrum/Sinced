@@ -112,7 +112,7 @@ struct CloudBackupSettingsView: View {
         case .noAccount:
             return "Sign in to iCloud in the Settings app, and Sinced will back up by itself."
         case .storageFull:
-            return "There’s no room left in your iCloud, so new changes aren’t backed up."
+            return "There’s no room left in your iCloud, so new changes are only on this iPhone. Free up space in the Settings app, and Sinced will catch up the next time you open it."
         case .syncing:
             return "Syncing…"
         case .failed:

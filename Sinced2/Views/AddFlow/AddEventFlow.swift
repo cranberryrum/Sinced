@@ -47,6 +47,12 @@ final class AddFlow: ObservableObject {
     /// Where the card was opened from, for analytics ("plus_tile", "empty_home_idea", "edit_button", ...)
     var entry = "plus_tile"
 
+    /// A new counter that was closed after a name was typed. Opening the add
+    /// card again soon after picks up where it was left, so a swipe away by
+    /// mistake doesn't lose it. Only in memory, never saved to disk.
+    var unsavedDraft: (draft: EventDraft, closedAt: Date)?
+    static let draftLifetime: TimeInterval = 15 * 60
+
     /// The counter whose delete-or-archive card is open over home
     @Published var deleting: SinceEvent?
 
@@ -262,6 +268,8 @@ struct AddEventOverlay: View {
     @State private var pickingPhoto = false
     /// The goal wheel rolls to a suggestion once, the first time it opens empty
     @State private var goalSuggested = false
+    /// Opened with the draft of a card closed a moment ago
+    @State private var restoredDraft: Bool
     @Namespace private var words
 
     init(viewModel: EventViewModel, flow: AddFlow = .shared) {
@@ -272,13 +280,24 @@ struct AddEventOverlay: View {
             original = nil
             fromTile = true
             var fresh = EventDraft.fresh()
-            if let name = flow.presetName { fresh.name = name }
+            var restored = false
+            if let name = flow.presetName {
+                // A name idea was tapped: that's a new start, not the old draft
+                fresh.name = name
+            } else if let saved = flow.unsavedDraft,
+                      Date().timeIntervalSince(saved.closedAt) < AddFlow.draftLifetime {
+                fresh = saved.draft
+                restored = true
+            }
             flow.presetName = nil
+            flow.unsavedDraft = nil
             _draft = State(initialValue: fresh)
+            _restoredDraft = State(initialValue: restored)
             _step = State(initialValue: .sentence)
             _face = State(initialValue: .plus)
             _shellOpacity = State(initialValue: 1)
         case .edit(let event, let openGoal, let fromCard):
+            _restoredDraft = State(initialValue: false)
             original = event
             fromTile = fromCard
             _draft = State(initialValue: EventDraft(event: event, openGoal: openGoal))
@@ -540,7 +559,11 @@ struct AddEventOverlay: View {
             "last_step": "\(step)",
             "steps_visited": stepsVisited.sorted(),
             "had_name": !draft.trimmedName.isEmpty,
+            "restored_draft": restoredDraft,
         ])
+        if !isEditing, !draft.trimmedName.isEmpty {
+            flow.unsavedDraft = (draft, Date())
+        }
         dismissKeyboard()
         if reduceMotion {
             withAnimation(.easeOut(duration: 0.18)) { shellOpacity = 0; scrimShown = false } completion: { finish() }
@@ -662,6 +685,7 @@ struct AddEventOverlay: View {
             "steps_visited": stepsVisited.sorted(),
             "event_count_after": viewModel.events.count,
             "is_first_event": viewModel.events.count == 1,
+            "restored_draft": restoredDraft,
         ])
     }
 

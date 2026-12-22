@@ -717,8 +717,8 @@ struct SinceSmallWidget: Widget {
                         .cardEdge(ContainerRelativeShape())
                 }
         }
-        .configurationDisplayName("Since Event")
-        .description("Track time since your selected event")
+        .configurationDisplayName("Counter")
+        .description("One counter, in the style you pick")
         .supportedFamilies([.systemSmall])
         .contentMarginsDisabled()
         // Keep the themed card in StandBy instead of dropping it to plain text on black

@@ -331,6 +331,13 @@ final class CloudSync: ObservableObject {
                 meta.systemFields[id.recordName] = nil
             }
             saveMeta()
+            let hitQuota = sent.failedRecordSaves.contains { $0.error.code == .quotaExceeded }
+            // Room again (the person freed up iCloud): say so straight away
+            if status == .storageFull, !hitQuota, !sent.savedRecords.isEmpty {
+                status = .upToDate
+                lastSynced = Date()
+                UserDefaults.standard.set(lastSynced, forKey: "cloudSync.lastSynced")
+            }
             for failure in sent.failedRecordSaves {
                 let name = failure.record.recordID.recordName
                 switch failure.error.code {
@@ -346,8 +353,17 @@ final class CloudSync: ObservableObject {
                     meta.fingerprints[name] = nil
                     noteLocalChanges()
                 case .quotaExceeded:
-                    status = .storageFull
-                    Analytics.track("cloud_sync_error", ["code": "quota_exceeded"])
+                    // The engine drops this save and won't retry it. Mark it as not
+                    // sent (kept in the list, so deleting it here still deletes it
+                    // there), and the next time the app opens it's queued again.
+                    // Until then the change is only on this iPhone.
+                    meta.fingerprints[name] = "unsent"
+                    saveMeta()
+                    if status != .storageFull {
+                        status = .storageFull
+                        // Once per spell of "full", not once per counter
+                        Analytics.track("cloud_sync_error", ["code": "quota_exceeded"])
+                    }
                 default:
                     // Network trouble and the like: the engine tries again by itself
                     break
