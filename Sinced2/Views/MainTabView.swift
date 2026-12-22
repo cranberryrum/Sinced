@@ -128,37 +128,6 @@ struct MainTabView: View {
     }
 }
 
-struct TabButton: View {
-    let tab: Tab
-    @Binding var currentTab: Tab
-    let icon: String
-    let title: String
-    
-    var body: some View {
-        Button(action: {
-            HapticManager.shared.light()
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
-                currentTab = tab
-            }
-        }) {
-            HStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.system(size: 20, weight: currentTab == tab ? .bold : .medium))
-                
-                if currentTab == tab {
-                    Text(title)
-                        .font(.allo(14, weight: .semibold))
-                }
-            }
-            .foregroundColor(currentTab == tab ? .primaryGreen : .secondary)
-            .padding(.horizontal, currentTab == tab ? 16 : 12)
-            .frame(height: 44)
-            .background(currentTab == tab ? Color.primaryGreen.opacity(0.1) : Color.clear)
-            .clipShape(Capsule())
-        }
-    }
-}
-
 #Preview {
     MainTabView()
         .environmentObject(EventViewModel())

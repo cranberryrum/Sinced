@@ -674,7 +674,7 @@ struct AddEventOverlay: View {
     /// What was added: its category and shape, the idea it came from if any
     private func trackCreated(_ event: SinceEvent) {
         // Ideas are the app's own words, so they're fine to send as they are
-        let idea = AddEventBottomSheet.nameIdeas.first { $0.caseInsensitiveCompare(event.title) == .orderedSame }
+        let idea = AddFields.nameIdeas.first { $0.caseInsensitiveCompare(event.title) == .orderedSame }
         let backdated = max(0, Calendar.current.dateComponents([.day], from: event.startedAt, to: Date()).day ?? 0)
         Analytics.track("event_created", event: event, [
             "entry": flow.entry,

@@ -274,7 +274,7 @@ private struct EditNameSheet: View {
                 .frame(height: 48)
                 .background(
                     RoundedRectangle(cornerRadius: 14)
-                        .fill(AddEventBottomSheet.fieldFill)
+                        .fill(AddFields.fieldFill)
                 )
                 .focused($isFocused)
                 .submitLabel(.done)

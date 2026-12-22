@@ -262,7 +262,7 @@ struct CustomImageWidgetView: View {
             // Text content at bottom-left
             // From Figma: left-24px padding, positioned at bottom
             VStack(alignment: .leading, spacing: 0) {
-                // Time value - Geist Mono Medium, 40px (scaled), tracking -3.2px, white
+                // Time value: 40px (scaled), tracking -3.2px, white
                 Text(formattedTime)
                     .invalidatableContent()
                     .font(.allo(size.width < 160 ? 16 : 20, weight: .medium).monospacedDigit())
@@ -294,7 +294,7 @@ struct ThemeBasedWidgetView: View {
     
     var body: some View {
         VStack(spacing: 2) {
-            // Time value - using Geist Mono Medium
+            // Time value
             Text(formattedTime)
                 .invalidatableContent()
                 .font(.allo(size.width < 160 ? 18 : 22, weight: .medium).monospacedDigit())
