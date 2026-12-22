@@ -29,6 +29,7 @@ struct SincePairProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: SelectEventPairIntent, in context: Context) async -> Timeline<SincePairEntry> {
+        await Analytics.widgetHeartbeat(kind: "pair", activeEvents: WidgetEvents.active().count)
         let now = Date()
         let (first, second) = events(for: configuration)
 

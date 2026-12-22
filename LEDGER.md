@@ -41,7 +41,6 @@ Nothing open. F1–F5 are done (see **Done**).
 - [ ] **R2 · Ship and test the notification actions (S).** They're on `main`. Try every button on a real iPhone (the simulator doesn't deliver Sinced's notifications), then include them in the next build.
 - [ ] **R3 · Finish the outside-reset rework (M).** This is the uncommitted work described under **Where we are**. Finish it, test resets from a widget, Control Center and Siri, then commit it on its own branch.
 - [ ] **R4 · Goal progress on the home card (M, design call).** 18% set a goal, but it's only visible on the event page.
-- [ ] **R5 · Measure widget-only people (S).** Add a `has_widget` breakdown to retention, or a lightweight widget-render ping through the existing widget event queue, so the "one day only" number becomes trustworthy.
 
 
 ## Accessibility (polish that is also App Store quality)
@@ -80,6 +79,8 @@ Nothing open. F1–F5 are done (see **Done**).
 - Over-the-air code updates: not possible for a Swift app. Content (ideas, themes, copy) can be updated remotely; see B7.
 
 ## Done (recent)
+
+- **R5 · Widget-only people counted (2026-12-22, not released).** The widget now sends a `widget_heartbeat` (widget_kind, active_events, days_since_app_opened) at most once a day while refreshing its timeline, and sends the queue with it, so widget resets also arrive without the app being opened. Checked end to end in the simulator. Once 2.2 is out, "retained" = any event on a later day, including heartbeats; `days_since_app_opened` ≥ 7 marks people who live on the widget.
 
 - **R1 · Reminder offer (2026-12-22, not released).** Once, ever: on a visit at least 20 hours after first seeing Sinced, someone with a counter, no reminders and notifications never asked gets a sheet: "Want a nudge for No caffeine?" with Every day (9 am) / Once a week / Not now. iOS asks for permission only after a choice. Not shown right after the first save, since that moment belongs to the widget nudge. Watch `reminder_offer_shown` → `reminder_offer_answered` → `notification_permission_answered`. Try it with `-SincedDemoReminderOffer` in a debug build.
 

@@ -22,6 +22,7 @@ struct SinceLockScreenProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: SelectEventIntent, in context: Context) async -> Timeline<SinceWidgetEntry> {
+        await Analytics.widgetHeartbeat(kind: "lock_screen", activeEvents: WidgetEvents.active().count)
         let now = Date()
 
         guard let event = eventProvider.getEvent(for: configuration) else {

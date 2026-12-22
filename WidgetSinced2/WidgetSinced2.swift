@@ -37,6 +37,7 @@ struct SinceWidgetProvider: AppIntentTimelineProvider {
     }
     
     func timeline(for configuration: SelectEventIntent, in context: Context) async -> Timeline<SinceWidgetEntry> {
+        await Analytics.widgetHeartbeat(kind: "small", activeEvents: WidgetEvents.active().count)
         let now = Date()
         
         guard let event = getEvent(for: configuration) else {

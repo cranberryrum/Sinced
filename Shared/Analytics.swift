@@ -6,8 +6,9 @@
 //  no person profiles, no advertising id, nothing that names anyone.
 //  Event names only go out if the person turns that on in Settings.
 //
-//  The app and the widget both queue events in the App Group; only the app
-//  sends them, so a widget tap never waits on the network.
+//  The app and the widget both queue events in the App Group. The app sends
+//  them; the widget also sends, at most once a day while refreshing its
+//  timeline (never on a tap), so people who only use the widget are counted.
 //
 
 import Foundation
@@ -84,14 +85,15 @@ enum Analytics {
         lock.unlock()
     }
 
-    // MARK: Sending (app only)
+    // MARK: Sending
 
     private static var isFlushing = false
 
     /// Send what's queued. Safe to call often; does nothing while a send is out.
-    static func flush(completion: (() -> Void)? = nil) {
+    /// In the widget, only `widgetHeartbeat` sends.
+    static func flush(fromWidget: Bool = false, completion: (() -> Void)? = nil) {
         // With usage data off, the queue only ever holds things sent on purpose
-        guard !isExtension else { completion?(); return }
+        guard !isExtension || fromWidget else { completion?(); return }
         lock.lock()
         guard !isFlushing else { lock.unlock(); completion?(); return }
         let batch = Array(loadQueue().prefix(100))
@@ -109,7 +111,8 @@ enum Analytics {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        request.timeoutInterval = 20
+        // The widget has seconds, not minutes; what doesn't go now goes next time
+        request.timeoutInterval = isExtension ? 6 : 20
 
         URLSession.shared.dataTask(with: request) { _, response, _ in
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -122,7 +125,7 @@ enum Analytics {
             isFlushing = false
             let more = (200..<300).contains(status) && !loadQueue().isEmpty
             lock.unlock()
-            if more { flush(completion: completion) } else { completion?() }
+            if more { flush(fromWidget: fromWidget, completion: completion) } else { completion?() }
         }.resume()
     }
 
@@ -134,6 +137,8 @@ enum Analytics {
     /// Call when the app comes to the front. A new session starts after 30 minutes away.
     static func appDidBecomeActive() {
         let now = Date()
+        // For the widget's heartbeat: how long since the app itself was opened
+        defaults?.set(now, forKey: lastAppOpenKey)
         if sessionID == nil || now.timeIntervalSince(lastActive) > 30 * 60 {
             sessionID = uuidV7(now)
         }
@@ -142,6 +147,37 @@ enum Analytics {
 
     static func appDidEnterBackground() {
         lastActive = Date()
+    }
+
+    // MARK: Widget heartbeat
+
+    private static let lastAppOpenKey = "analytics.lastAppOpen"
+    private static let heartbeatKey = "analytics.widgetHeartbeatAt"
+
+    /// From a widget's timeline: at most once a day per install, note that a
+    /// widget is alive and send what's queued. People who only look at their
+    /// widget never open the app, so without this they'd look like they left.
+    static func widgetHeartbeat(kind: String, activeEvents: @autoclosure () -> Int) async {
+        guard isExtension, isEnabled, !isSuppressed else { return }
+        let now = Date()
+        lock.lock()
+        if let last = defaults?.object(forKey: heartbeatKey) as? Date, now.timeIntervalSince(last) < 20 * 3600 {
+            lock.unlock()
+            return
+        }
+        defaults?.set(now, forKey: heartbeatKey)
+        lock.unlock()
+
+        let lastOpen = defaults?.object(forKey: lastAppOpenKey) as? Date
+        track("widget_heartbeat", [
+            "widget_kind": kind,
+            "active_events": activeEvents(),
+            // nil when the app hasn't been opened since this build started counting
+            "days_since_app_opened": lastOpen.map { max(0, Calendar.current.dateComponents([.day], from: $0, to: now).day ?? 0) },
+        ])
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            flush(fromWidget: true) { done.resume() }
+        }
     }
 
     // MARK: Properties sent with everything

@@ -7,7 +7,7 @@ The dashboard is "Sinced launch": https://us.posthog.com/project/792146/dashboar
 
 - `Shared/Analytics.swift` is a small client that POSTs batches to `/batch/`. It does not use the PostHog SDK.
 - Each install has a random ID (`distinct_id`). PostHog does not make person profiles (`$process_person_profile: false`).
-- The widget extension only queues events. The app sends them the next time it is opened or backgrounded.
+- The widget extension queues events, and the app sends them the next time it is opened or backgrounded. The widget also sends, at most once a day, while it refreshes its timeline (never on a tap): it adds a `widget_heartbeat` and sends the queue, so people who only use the widget are counted.
 - Location: PostHog GeoIP sets the country. The IP is not stored (`anonymize_ips`). The Hog transformation "Keep country only" removes city, postal code, coordinates and subdivision.
 - Names of counters are never sent unless the person turns on Settings → Privacy & data → "Also share counter names". Then `title` is sent after it is scrubbed (`Analytics.scrubbed`).
 - Debug builds have `build_type = debug` and the test-account filter excludes them. Screenshot and demo launch flags, and XCTest runs, send nothing.
@@ -51,6 +51,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | share_completed / share_cancelled | Share finished | destination, design, moment |
 | card_saved_to_photos | Card saved | |
 | widget_tapped | App opened from a widget | target |
+| widget_heartbeat | A widget refreshed; at most once a day per install, sent by the widget itself | widget_kind (small, pair, lock_screen), active_events, days_since_app_opened |
 | widget_guide_requested / widget_guide_shown / widget_guide_closed | Widget guide | place |
 | widget_nudge_action | Button on the widget nudge card | action |
 | widget_added_after_nudge | A widget appeared after the nudge | |
