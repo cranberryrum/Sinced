@@ -23,8 +23,10 @@ struct SelectControlEventIntent: ControlConfigurationIntent {
 struct ResetControlValue {
     /// nil when there are no events yet
     let event: EventEntity?
-    /// "12 days"
+    /// "12 days", or after a reset "Back to 12 days"
     let detail: String
+    /// Just reset: the control offers Undo instead
+    var undoable = false
 }
 
 struct ResetControlProvider: AppIntentControlValueProvider {
@@ -48,7 +50,17 @@ struct ResetControlProvider: AppIntentControlValueProvider {
             return ResetControlValue(event: nil, detail: "No event")
         }
 
-        let count = event.count(at: Date())
+        let now = Date()
+        // Just reset: offer to put the run back, for as long as the widget does
+        if let reset = event.undoableReset(at: now), let previousStart = reset.previousStart {
+            return ResetControlValue(
+                event: EventEntity(event: event),
+                detail: "Back to \(SincedDurationText.text(for: reset.at.timeIntervalSince(previousStart)))",
+                undoable: true
+            )
+        }
+
+        let count = event.count(at: now)
         return ResetControlValue(
             event: EventEntity(event: event),
             detail: "\(count) \(event.widgetTimeUnit.label(for: count).lowercased())"
@@ -65,11 +77,13 @@ struct SinceResetControl: ControlWidget {
             // The template builder has no if/else. With no event the entity is
             // empty, and the intent tells the user to add one.
             let event = value.event ?? EventEntity(id: "", title: "Sinced", themeName: "")
-            ControlWidgetButton(action: ControlResetEventIntent(event: event)) {
-                Label(event.title, systemImage: "arrow.counterclockwise")
+            ControlWidgetButton(action: ControlResetEventIntent(event: event, undo: value.undoable)) {
+                Label(value.undoable ? "Undo reset" : event.title,
+                      systemImage: value.undoable ? "arrow.uturn.backward" : "arrow.counterclockwise")
                 Text(value.detail)
             } actionLabel: { _ in
-                Label("Reset \(event.title)", systemImage: "arrow.counterclockwise")
+                Label(value.undoable ? "Undo reset of \(event.title)" : "Reset \(event.title)",
+                      systemImage: value.undoable ? "arrow.uturn.backward" : "arrow.counterclockwise")
             }
         }
         .displayName("Reset Event")

@@ -137,11 +137,11 @@ final class SupportPrompter: ObservableObject {
     private func schedule(viewModel: EventViewModel, ignoringRules: Bool) {
         pendingCheck?.cancel()
         pendingCheck = Task { [weak self, weak viewModel] in
-            // Let Home settle, and let any milestone or reset strip claim the screen first
+            // Let Home settle, and let any milestone claim the screen first
             try? await Task.sleep(for: .seconds(1.5))
             guard let self, let viewModel, !Task.isCancelled else { return }
             guard viewModel.hasCompletedOnboarding,
-                  viewModel.celebration == nil, viewModel.outsideReset == nil,
+                  viewModel.celebration == nil,
                   viewModel.eventToOpen == nil, !AddFlow.shared.isPresented,
                   self.homeVisible, !self.arrivedWithPurpose, !Self.somethingPresented,
                   let moment = self.pendingMoment else { return }

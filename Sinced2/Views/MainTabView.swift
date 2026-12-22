@@ -86,14 +86,6 @@ struct MainTabView: View {
         .onReceive(QuickActions.shared.$featureRequestsRequested.filter { $0 }) { _ in
             selectedTab = .settings
         }
-        // Asks about a reset made from a widget, Control Center or Siri
-        .outsideResetReveal(
-            viewModel.outsideReset,
-            // After the card's ring, when a widget tap brought them here
-            after: viewModel.focusedEventID == nil ? .seconds(0.35) : .seconds(1.1),
-            onUndo: viewModel.undoOutsideReset,
-            onTimeout: viewModel.dismissOutsideReset
-        )
         // Adding an event: a card over the tab bar that grows out of the + tile
         .overlay {
             if addFlow.isPresented {

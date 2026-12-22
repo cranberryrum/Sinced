@@ -41,8 +41,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | event_edited | Counter changed | fields_changed, previous_goal_days, previous_category |
 | reminder_changed | Reminder for a counter changed | enabled, was_enabled, weekly_day_count, hour; source = reminder_offer when turned on from the offer |
 | event_reset | Counter reset | source (app, widget, control_center, shortcuts, notification), run_days, has_note, backdated_hours |
-| reset_undone | Reset undone | source |
-| outside_reset_banner_shown / outside_reset_kept | Banner about a reset made from a widget or Control Center | lost_run_days |
+| reset_undone | Reset undone | source (app, widget, control_center, home_card) |
 | goal_reached / milestone_reached | Celebration shown | milestone_days, is_comeback |
 | celebration_action | Button in the celebration | action (set_next_goal, open_event) |
 | event_archived / event_unarchived / event_deleted | | counter props |

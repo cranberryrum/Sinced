@@ -99,7 +99,14 @@ struct EventListView: View {
                                             }
                                         }
                                         .overlay(alignment: .topTrailing) {
-                                            if event.isOnBestRun() {
+                                            // Reset from a widget, Control Center, Siri or a
+                                            // notification in the last day: a quiet way back
+                                            if let offer = viewModel.outsideResets[event.id] {
+                                                UndoResetPill(offer: offer) {
+                                                    viewModel.undoOutsideReset(eventID: event.id)
+                                                }
+                                                .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
+                                            } else if event.isOnBestRun() {
                                                 Text("★ Best")
                                                     .font(.allo(11, weight: .semibold))
                                                     .foregroundStyle(.white)
@@ -162,6 +169,13 @@ struct EventListView: View {
                                             )
                                         )
                                         .contextMenu {
+                                            if viewModel.outsideResets[event.id] != nil {
+                                                Button {
+                                                    viewModel.undoOutsideReset(eventID: event.id)
+                                                } label: {
+                                                    Label("Undo Reset", systemImage: "arrow.uturn.backward")
+                                                }
+                                            }
                                             Button {
                                                 // The long press can leave the card in its lifted drag size
                                                 draggingEvent = nil
@@ -291,8 +305,8 @@ struct EventListView: View {
                 addFlow.onFinish = offerGuideAfterFirstEvent
                 openRequestedGuide()
             }
-            // A widget tap landed here: ring the card once, then let the
-            // screen lift to ask about the reset
+            // A widget tap landed on a card that was just reset: ring it
+            // once, to show where its "Undo reset" is
             .task(id: viewModel.focusedEventID) {
                 guard let id = viewModel.focusedEventID else { return }
                 selectedEvent = nil
@@ -667,6 +681,35 @@ struct HomeEventCardView: View {
 #Preview {
     EventListView()
         .environmentObject(EventViewModel())
+}
+
+/// "Undo reset" in the corner of a card that was reset from outside the
+/// app in the last day. No timer: it waits until it's needed or the day is up.
+private struct UndoResetPill: View {
+    let offer: OutsideResetOffer
+    let onUndo: () -> Void
+
+    var body: some View {
+        Button(action: onUndo) {
+            HStack(spacing: 4) {
+                Image(systemName: "arrow.uturn.backward")
+                    .font(.system(size: 10, weight: .bold))
+                Text("Undo reset")
+                    .font(.allo(11, weight: .semibold))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 9)
+            .frame(height: 24)
+            .background(Capsule().fill(Color.black.opacity(0.32)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressableButtonStyle())
+        // A bigger target than the pill, without making the pill bigger
+        .padding(10)
+        .contentShape(Rectangle())
+        .accessibilityLabel("Undo reset")
+        .accessibilityHint(Text("Reset \(offer.resetAt, format: .relative(presentation: .named)). Brings back \(StreakText.text(for: offer.lostRun))."))
+    }
 }
 
 /// The lock in a private counter's corner: closed until Face ID unlocks it

@@ -46,18 +46,20 @@ enum NotificationActions {
         UNUserNotificationCenter.current().setNotificationCategories(Set(categories))
     }
 
-    private static func actions(for kind: Kind) -> [UNNotificationAction] {
+    static func actions(for kind: Kind) -> [UNNotificationAction] {
         let stillGoing = action(.stillGoing, "Still going", icon: "hand.thumbsup")
         let later = action(.later, "Remind me later", icon: "clock")
         let fewer = action(.fewer, "Fewer reminders", icon: "bell.slash", options: [.authenticationRequired])
         func reset(_ title: String) -> UNNotificationAction {
             action(.reset, title, icon: "arrow.counterclockwise", options: [.authenticationRequired, .destructive])
         }
+        // Doing a chore again is good news, so it isn't red, and it ticks rather than rewinds
+        let didIt = action(.reset, "Did it today", icon: "checkmark.circle", options: [.authenticationRequired])
 
         switch kind {
         case .reminderQuit: return [stillGoing, reset("I slipped, reset"), later]
         case .reminderBuild: return [stillGoing, reset("Start over"), later]
-        case .reminderChore: return [reset("Did it, start over"), later]
+        case .reminderChore: return [didIt, later]
         case .reminderMoment: return [later, fewer]
         case .reminderOther: return [reset("Start over"), later, fewer]
         case .milestone:

@@ -133,10 +133,9 @@ struct Sinced2App: App {
                 WidgetStatus.shared.refresh {
                     WidgetNudge.sync(hasEvents: hasEvents)
                 }
-                // Ask about resets made from a widget, Control Center or Siri
+                // Offer undo on cards reset from a widget, Control Center or Siri
                 if viewModel.hasCompletedOnboarding {
                     viewModel.checkOutsideResets()
-                    // Only when there was no reset to ask about
                     viewModel.checkMilestones()
                 }
                 // Someone a week or more into a run may be happy to rate the app
