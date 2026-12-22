@@ -32,7 +32,7 @@ struct GoalPicker: View {
             HStack(spacing: 8) {
                 Text("Goal")
                     .font(.allo(16))
-                    .foregroundColor(AddEventBottomSheet.labelColor)
+                    .foregroundColor(AddFields.labelColor)
 
                 Spacer()
 
@@ -44,14 +44,14 @@ struct GoalPicker: View {
                 } label: {
                     Text(summary)
                         .font(.allo(15))
-                        .foregroundColor(goal == 0 && !isOpen ? AddEventBottomSheet.labelColor : Color(hex: "1a1a1a"))
+                        .foregroundColor(goal == 0 && !isOpen ? AddFields.labelColor : Color(hex: "1a1a1a"))
                         .contentTransition(.numericText())
                         .animation(.easeOut(duration: 0.16), value: goal)
                         .lineLimit(1)
                         .fixedSize()
                         .padding(.horizontal, 12)
                         .frame(height: 34)
-                        .background(Capsule().fill(AddEventBottomSheet.fieldFill))
+                        .background(Capsule().fill(AddFields.fieldFill))
                         // Open: an accent outline marks the pill the ruler belongs to
                         .overlay(
                             Capsule().strokeBorder(
@@ -139,7 +139,7 @@ private struct GoalRuler: View {
 
             Text(caption)
                 .font(.allo(12))
-                .foregroundColor(AddEventBottomSheet.labelColor)
+                .foregroundColor(AddFields.labelColor)
                 .contentTransition(.opacity)
                 .animation(.easeOut(duration: 0.16), value: caption)
                 .accessibilityHidden(true)

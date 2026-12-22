@@ -481,3 +481,17 @@ struct NotificationActionTests {
         #expect(!Snoozes.upcoming(from: Date().addingTimeInterval(7200)).contains { $0.eventID == id })
     }
 }
+
+/// The app fetches ideas.json from the repo root on GitHub and ships
+/// Sinced2/ideas.json for when it's offline. They must say the same thing.
+struct IdeasFileTests {
+    @Test func bundledIdeasMatchTheOnesOnGitHub() throws {
+        let tests = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        let root = tests.deletingLastPathComponent()
+        let published = try Data(contentsOf: root.appendingPathComponent("ideas.json"))
+        let bundled = try Data(contentsOf: root.appendingPathComponent("Sinced2/ideas.json"))
+        #expect(published == bundled, "Copy ideas.json over Sinced2/ideas.json")
+        let ideas = try JSONSerialization.jsonObject(with: published) as? [String: Any]
+        #expect((ideas?["ideas"] as? [Any])?.isEmpty == false)
+    }
+}

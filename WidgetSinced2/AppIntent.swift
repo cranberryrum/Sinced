@@ -24,6 +24,23 @@ struct SelectEventIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "Reset button", default: true)
     var showsResetButton: Bool
+
+    /// The Lock Screen widget shares this intent (changing it would reset the
+    /// widgets people already have), but draws neither a style nor a button,
+    /// so there it only asks for the event.
+    static var parameterSummary: some ParameterSummary {
+        When(widgetFamily: .equalTo, .systemSmall) {
+            Summary {
+                \.$selectedEvent
+                \.$style
+                \.$showsResetButton
+            }
+        } otherwise: {
+            Summary {
+                \.$selectedEvent
+            }
+        }
+    }
     
     init() {}
     
@@ -98,6 +115,10 @@ struct SelectEventPairIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "Style", default: .classic)
     var style: WidgetStyle
+
+    /// Off unless turned on, so pair widgets people already have don't change
+    @Parameter(title: "Reset buttons", default: false)
+    var showsResetButtons: Bool
 
     init() {}
 }

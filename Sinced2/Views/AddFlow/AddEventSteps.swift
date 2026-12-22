@@ -221,8 +221,8 @@ struct NameStep: View {
                     .focused($focused)
                     .onSubmit(onDone)
                     .onChange(of: draft.name) { _, value in
-                        if value.count > AddEventBottomSheet.maxTitleLength {
-                            draft.name = String(value.prefix(AddEventBottomSheet.maxTitleLength))
+                        if value.count > AddFields.maxTitleLength {
+                            draft.name = String(value.prefix(AddFields.maxTitleLength))
                         }
                     }
                     .matchedGeometryEffect(id: "word-\(AddStep.name)", in: words)
@@ -316,8 +316,8 @@ struct NameStep: View {
 
 enum NameIdeas {
     static func pick(_ count: Int, avoiding: Set<String>) -> [String] {
-        let pool = AddEventBottomSheet.nameIdeas.filter { !avoiding.contains($0) }
-        return Array((pool.count >= count ? pool : AddEventBottomSheet.nameIdeas).shuffled().prefix(count))
+        let pool = AddFields.nameIdeas.filter { !avoiding.contains($0) }
+        return Array((pool.count >= count ? pool : AddFields.nameIdeas).shuffled().prefix(count))
     }
 }
 

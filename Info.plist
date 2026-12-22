@@ -44,15 +44,6 @@
 		<string>Allo-Bold.otf</string>
 		<string>Allo-ExtraBold.otf</string>
 		<string>Allo-Black.otf</string>
-		<string>GeistMono-Black.ttf</string>
-		<string>GeistMono-Bold.ttf</string>
-		<string>GeistMono-ExtraBold.ttf</string>
-		<string>GeistMono-ExtraLight.ttf</string>
-		<string>GeistMono-Light.ttf</string>
-		<string>GeistMono-Medium.ttf</string>
-		<string>GeistMono-Regular.ttf</string>
-		<string>GeistMono-SemiBold.ttf</string>
-		<string>GeistMono-Thin.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

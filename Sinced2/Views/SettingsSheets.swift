@@ -209,7 +209,7 @@ struct DeveloperSheet: View {
                 }
                 .background(
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(AddEventBottomSheet.fieldFill)
+                        .fill(AddFields.fieldFill)
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .sheetEntrance(3)

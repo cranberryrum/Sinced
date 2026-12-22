@@ -246,7 +246,6 @@ struct SinceEvent: Identifiable, Codable, Hashable {
     let id: UUID
     var title: String
     var startedAt: Date
-    var colorHex: String?
     var goalDays: Int?
     var history: [Reset]
     var isArchived: Bool
@@ -342,7 +341,6 @@ struct SinceEvent: Identifiable, Codable, Hashable {
         id: UUID = UUID(),
         title: String,
         startedAt: Date = Date(),
-        colorHex: String? = nil,
         goalDays: Int? = nil,
         history: [Reset] = [],
         isArchived: Bool = false,
@@ -356,7 +354,6 @@ struct SinceEvent: Identifiable, Codable, Hashable {
         self.id = id
         self.title = title
         self.startedAt = startedAt
-        self.colorHex = colorHex
         self.goalDays = goalDays
         self.history = history
         self.isArchived = isArchived
@@ -385,7 +382,7 @@ struct SinceEvent: Identifiable, Codable, Hashable {
     }
     
     private enum CodingKeys: String, CodingKey {
-        case id, title, startedAt, colorHex, goalDays, history, isArchived
+        case id, title, startedAt, goalDays, history, isArchived
         case imageData, widgetTimeUnit, reminderSettings, cardTheme, cardStyle, isPrivate
     }
     
@@ -397,7 +394,7 @@ struct SinceEvent: Identifiable, Codable, Hashable {
         id = try container.decode(UUID.self, forKey: .id)
         title = try container.decode(String.self, forKey: .title)
         startedAt = try container.decode(Date.self, forKey: .startedAt)
-        colorHex = (try? container.decodeIfPresent(String.self, forKey: .colorHex)) ?? nil
+        // colorHex (from 1.0) is no longer used and is skipped
         goalDays = (try? container.decodeIfPresent(Int.self, forKey: .goalDays)) ?? nil
         // Each reset on its own: one that can't be read is skipped, instead
         // of the whole history being dropped (and then saved over)
