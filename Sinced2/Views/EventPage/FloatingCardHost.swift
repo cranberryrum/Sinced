@@ -69,6 +69,8 @@ struct FloatingCardHost<Content: View>: View {
                 .offset(x: frame.minX, y: frame.minY + dragY)
                 .gesture(dismissDrag)
                 .accessibilityAddTraits(.isModal)
+                // VoiceOver's two-finger scrub closes it, as the drag and the scrim do
+                .accessibilityAction(.escape) { close(nil) }
             }
         }
         .ignoresSafeArea()

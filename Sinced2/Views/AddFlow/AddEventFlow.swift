@@ -393,6 +393,8 @@ struct AddEventOverlay: View {
         .offset(x: frame.minX, y: frame.minY + dragY)
         .gesture(step == .sentence && !saving ? dismissDrag : nil)
         .accessibilityAddTraits(.isModal)
+        // VoiceOver's two-finger scrub: the drag and the dimmed background are out of its reach
+        .accessibilityAction(.escape) { scrimTapped() }
     }
 
     @ViewBuilder

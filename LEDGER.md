@@ -47,8 +47,6 @@ Nothing open. F1–F5 are done (see **Done**).
 
 - [ ] **A1 · Dynamic Type (L).** `.allo(size)` uses a fixed size (`AlloFont.swift:33`): there are 155 fixed-size calls and 49 `.system(size:)`, against 10 that scale. Move text to `.allo(.body)`-style text styles, starting with the add flow, event page and settings.
 - [ ] **A2 · VoiceOver on home cards (M).** Each card should read count and title, with a custom "Reset" action. The app has only 1 `accessibilityAction` today.
-- [ ] **A3 · Gesture-only controls (S).** Hold-to-confirm reset and long-press menus need a VoiceOver-friendly alternative.
-- [ ] **A4 · Reduce Motion pass (S).** It's handled in 28 places. Check the celebrations, confetti and morphing text on a device with Reduce Motion on.
 
 ## Build (new features, by demand)
 
@@ -79,6 +77,9 @@ Nothing open. F1–F5 are done (see **Done**).
 - Over-the-air code updates: not possible for a Swift app. Content (ideas, themes, copy) can be updated remotely; see B7.
 
 ## Done (recent)
+
+- **A3 · Gesture-only controls (2026-12-22, not released).** Audit: hold-to-reset already had a VoiceOver action, the goal ruler is adjustable, home long-press menus are system context menus (VoiceOver reaches them). The gap was closing things: the add card, floating cards (reset, delete, reminders) and the milestone moment closed only by a drag or a tap on a background VoiceOver can't reach. All three now close with VoiceOver's two-finger scrub (escape), and the milestone moment holds VoiceOver focus. Try it with VoiceOver on a device.
+- **A4 · Reduce Motion (2026-12-22, not released).** Most motion was already handled (28 places). Fixed the rest on the event page: the count no longer rolls up from 0 on arrival, switching units fades instead of springing, and the goal ticks light at once instead of in a wave. Symbol bounces and the zoom into a counter follow the system setting by themselves.
 
 - **R5 · Widget-only people counted (2026-12-22, not released).** The widget now sends a `widget_heartbeat` (widget_kind, active_events, days_since_app_opened) at most once a day while refreshing its timeline, and sends the queue with it, so widget resets also arrive without the app being opened. Checked end to end in the simulator. Once 2.2 is out, "retained" = any event on a later day, including heartbeats; `days_since_app_opened` ≥ 7 marks people who live on the widget.
 

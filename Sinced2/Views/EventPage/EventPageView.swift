@@ -128,7 +128,8 @@ struct EventPageView: View {
             QuickActions.shared.noteOpened(localEvent)
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 280))
-                withAnimation(.spring(duration: 0.9, bounce: 0.08)) { arrived = true }
+                // With Reduce Motion the count is simply there, without rolling up from 0
+                withAnimation(reduceMotion ? nil : .spring(duration: 0.9, bounce: 0.08)) { arrived = true }
             }
         }
         .onReceive(timer) { now = $0 }
@@ -437,7 +438,7 @@ struct EventPageView: View {
     private func setUnit(_ new: WidgetTimeUnit) {
         guard new != unit else { return }
         HapticManager.shared.selection()
-        withAnimation(.spring(duration: 0.5, bounce: 0.1)) { localEvent.widgetTimeUnit = new }
+        withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.5, bounce: 0.1)) { localEvent.widgetTimeUnit = new }
         viewModel.updateEvent(localEvent)
     }
 
@@ -550,13 +551,15 @@ struct DashedRule: View {
 private struct GoalTicks: View {
     let lit: Int
     let color: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         HStack(alignment: .bottom, spacing: 3) {
             ForEach(0..<28, id: \.self) { i in
                 Capsule()
                     .fill(i < lit ? color : Color.black.opacity(0.09))
                     .frame(height: 40 * (0.26 + 0.74 * Double(i) / 27))
-                    .animation(.spring(duration: 0.4).delay(Double(i) * 0.018), value: lit)
+                    // A wave across the ticks, or all at once with Reduce Motion
+                    .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.4).delay(Double(i) * 0.018), value: lit)
             }
         }
         .frame(height: 40)

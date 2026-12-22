@@ -80,6 +80,10 @@ struct MilestoneSpotlight: View {
             }
         }
         .ignoresSafeArea()
+        // VoiceOver stays on the moment, and its two-finger scrub closes it
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { finish(onDismiss) }
         .transition(.opacity)
         .task { await play() }
     }
