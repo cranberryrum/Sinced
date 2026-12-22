@@ -33,8 +33,8 @@ From PostHog (project 792146, `build_type = appstore`, last 30 days to 2026-12-2
 
 ## Fix (things that are wrong now)
 
-- [ ] **F4 · Feature board is out of date (S, no app update needed).** The idea list is fetched from `ideas.json` on GitHub. Mark `face_id_lock` as shipped (or remove it) and add the current vote counts from PostHog. Then delete the second copy at `Sinced2/ideas.json`, or make the build copy the root file so the two can't drift.
-- [ ] **F5 · StoreKit test file path (S).** The scheme points at `../../Sinced.storekit`; it should be `../Sinced.storekit` (`Sinced2.xcscheme:74`).
+Nothing open. F1–F5 are done (see **Done**).
+
 
 ## Refine (make what exists work better)
 
@@ -43,7 +43,8 @@ From PostHog (project 792146, `build_type = appstore`, last 30 days to 2026-12-2
 - [ ] **R3 · Finish the outside-reset rework (M).** This is the uncommitted work described under **Where we are**. Finish it, test resets from a widget, Control Center and Siri, then commit it on its own branch.
 - [ ] **R4 · Goal progress on the home card (M, design call).** 18% set a goal, but it's only visible on the event page.
 - [ ] **R5 · Measure widget-only people (S).** Add a `has_widget` breakdown to retention, or a lightweight widget-render ping through the existing widget event queue, so the "one day only" number becomes trustworthy.
-- [ ] **R6 · Pair widget reset (S).** The two-counter widget has no reset button option. The small one does.
+
+- [ ] **R7 · Decimal years (S).** The one idea typed into the feature page so far (2026-12-22): show "1.4 years" instead of "1 year" in year mode. Same could apply to months. Check the widget's Big number and Sentence styles too.
 
 ## Accessibility (polish that is also App Store quality)
 
@@ -64,12 +65,8 @@ From PostHog (project 792146, `build_type = appstore`, last 30 days to 2026-12-2
 
 ## Clean up
 
-- [ ] **C1 · Dead code, about 2,200 lines (S).** `EventDetailView.swift` (and everything only it uses: `ResetSheetView`, `DeleteConfirmationSheet`, `ReminderToggleSection`, `EventRunsViews`, `AnimatedTimeDisplay`, `SwipeToDeleteButton`, `TimelineItemView`), most of `AddEventBottomSheet.swift` (move `nameIdeas` and `fieldFill` out first), `EmptyEventsView.swift`, `ThemeMiniPreview`, `TabButton`.
-- [ ] **C2 · Unused fonts (S).** 9 GeistMono files are bundled in both the app and the widget, and nothing uses them.
-- [ ] **C3 · Unused model field (S).** `SinceEvent.colorHex` is decoded and never read. Keep decoding it for old files, but stop writing it.
-- [ ] **C4 · CHANGELOG.md (S).** It stops at 1.0.0 and claims dark mode and VoiceOver support. Rewrite it from 2.0 onward, or delete it.
 - [ ] **C5 · Old folders and branches (S).** Remove the `design-explorations/` folders no longer needed and the ~18 merged remote branches (`cursor/*`, `release-*`, `feature/*` and others).
-- [ ] **C6 · Tests (M).** 43 unit tests cover storage, dates, milestones, sync merge and privacy. Nothing covers `CloudSync` (needed for F1), widget timelines, intents or the tip jar, and the UI tests are empty templates.
+- [ ] **C6 · Tests (M).** 44 unit tests cover storage, dates, milestones, sync merge and privacy. Nothing covers `CloudSync` (needed for F1), widget timelines, intents or the tip jar, and the UI tests are empty templates.
 
 ## You (only you can do these)
 
@@ -85,6 +82,11 @@ From PostHog (project 792146, `build_type = appstore`, last 30 days to 2026-12-2
 - Over-the-air code updates: not possible for a Swift app. Content (ideas, themes, copy) can be updated remotely; see B7.
 
 ## Done (recent)
+
+- **F4 · Feature board (2026-12-22).** "Lock with Face ID" moved to the end with an "Out now" badge in both copies of `ideas.json`; a unit test fails if the two copies differ. Vote counts left off: 1–2 votes each looks thinner than no number. Goes live for everyone once merged to `main`, since the app fetches it from there.
+- **F5 · StoreKit path (2026-12-22).** The scheme now points at `../Sinced.storekit`. Check that tips work in a debug run from Xcode.
+- **R6 · Pair widget reset (2026-12-22, not released).** New "Reset buttons" option, off unless turned on, with Undo like the small widget.
+- **C1–C4 · Cleanup (2026-12-22).** Removed about 2,200 lines of unused screens (`EventDetailView`, the old add sheet, reset and delete sheets, `TabButton` and others); the bits still in use moved to `AddFields.swift`. Removed the 18 GeistMono font files, `SinceEvent.colorHex` (old files still read fine), and rewrote `CHANGELOG.md` from 1.0 to now.
 
 - **F1 · iCloud full (2026-12-22, not released).** A counter iCloud refused for lack of space was dropped by the sync engine and never retried. Now it's marked unsent and tried again each time the app opens; the "iCloud full" status clears as soon as a save gets through; `cloud_sync_error` is sent once per spell instead of once per counter; the iCloud backup page says the counters are on this iPhone and how to fix it. Photos were already shrunk before upload.
 - **F2 · Typed names lost on close (2026-12-22, not released).** Closing the add card after typing a name keeps the draft in memory; opening it again within 15 minutes picks up where it was left (a tapped name idea starts fresh instead). `add_flow_closed` and `event_created` carry `restored_draft`, so the next build shows whether it helps.

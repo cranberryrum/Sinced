@@ -1,72 +1,44 @@
 # Changelog
 
-All notable changes to the Since app will be documented in this file.
+What changed in each App Store release of Sinced, newest first. Written from the git history; dates are when the build was made.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## Unreleased (next: 2.2, build 10 or higher)
 
-## [1.0.0] - 2025-10-31
+- Long-press a notification to act on it: "Still going", "I slipped, reset", "Later" and others, depending on the counter.
+- A counter iCloud refused because storage was full is tried again the next time the app opens, and the iCloud backup page says how to fix it.
+- Closing the add card after typing a name keeps the draft for 15 minutes.
+- The two-counter widget can show reset buttons (off unless turned on).
+- The Lock Screen widget only asks for the counter in its settings. Widgets are named "Counter", "Two Counters" and "Lock Screen counter".
+- "Lock with Face ID" is marked as out now on the feature request page.
+- Removed old screens and fonts that were no longer used.
 
-### Added
-- Initial release of Since app
-- Event tracking with custom emojis and names
-- Real-time elapsed time display
-- Home Screen widget (1×1 systemSmall)
-- Event creation flow with emoji picker
-- Event detail view with comprehensive timer
-- Reset functionality with optional notes
-- Event history timeline
-- Swipe actions (delete, archive, edit)
-- Share progress feature
-- Milestone tracking (24h, 7d, 30d, 90d, 365d)
-- Onboarding experience
-- Dark mode support
-- Accessibility features (VoiceOver, Dynamic Type)
-- Haptic feedback throughout the app
-- AppGroup-based storage for widget sync
-- Intelligent widget refresh strategy
+## 2.1 (build 9), live 2026-12-08
 
-### Design
-- Minimal, Apple-native interface
-- SF Pro typography
-- System colors with dark mode support
-- Rounded corners and soft shadows
-- Calm, encouraging copy
+- Private counters: hidden on widgets, notifications and share cards, and opened with Face ID.
+- Back up and sync counters through your private iCloud, plus export and restore from Files.
+- App icon quick actions: latest counter, new counter, add a widget, write feedback.
+- Months and years follow the calendar.
+- A feature request page with voting.
+- Anonymous usage data (PostHog), which can be turned off in Settings.
 
-### Technical
-- SwiftUI-based architecture
-- WidgetKit integration
-- MVVM pattern (Model-View-ViewModel)
-- JSON-based local storage
-- AppGroup shared container for widget data
-- Timer-based UI updates
-- Codable data models
+## 2.0 (build 6), 2026-11-27
 
-## [Unreleased]
+- Add and edit a counter in one floating card that reads as a sentence.
+- A new event page with a big rolling number, goal meter, runs calendar and hold-to-reset.
+- Widget styles: Big number, Sentence and Milestone ring, also used by home cards.
+- Square share cards.
+- A widget nudge on home that shows where the widget goes.
+- A tip jar and an occasional, gentle ask for support.
 
-### Planned for v1.1
-- iCloud sync via CloudKit
-- Multiple widget sizes (medium, large)
-- Lock Screen widgets (iOS 16+)
-- Interactive widgets (iOS 17+)
+## 1.1 (builds 4 and 5), 2026-11-13 to 2026-11-27
 
-### Planned for v1.2
-- Local notifications for milestones
-- Custom milestone goals
-- Export/import events
-- Charts and statistics
-- Widget customization options
+- Goals and milestone moments.
+- The whole app and widgets set in Allo.
+- A widget guide and three new themes.
+- Undo for accidental resets.
+- Safer saving, so history is never lost to a damaged file.
+- Rating prompts at happy moments, and Rate and Tell a Friend in Settings.
 
-### Planned for v1.3
-- iPad optimization
-- macOS app (Mac Catalyst)
-- Apple Watch companion
-- Siri Shortcuts integration
-- Tags and categories
-- Search functionality
+## 1.0 (build 3), 2026-10-30
 
----
-
-**Note**: Dates are in YYYY-MM-DD format
-
-
+- First release: counters with themes, Home Screen widgets, reset from the widget, Control Center and Siri, reminders, milestones and sharing.
