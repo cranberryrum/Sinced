@@ -18,6 +18,7 @@ struct MainTabView: View {
     @State private var selectedTab: Tab = .home
     @ObservedObject private var addFlow = AddFlow.shared
     @ObservedObject private var support = SupportPrompter.shared
+    @ObservedObject private var reminderOffer = ReminderOffer.shared
 
     private var firstName: String {
         viewModel.userName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -52,6 +53,14 @@ struct MainTabView: View {
         }
         .onChange(of: selectedTab, initial: true) { _, tab in
             support.homeVisible = tab == .home
+            reminderOffer.homeVisible = tab == .home
+        }
+        // Once, for someone who has never been asked about notifications
+        .overlay {
+            Color.clear.sheet(item: $reminderOffer.offer) { offer in
+                ReminderOfferSheet(offer: offer)
+                    .environmentObject(viewModel)
+            }
         }
         .onReceive(viewModel.$eventToOpen.compactMap { $0 }) { _ in
             // Events open from the home tab

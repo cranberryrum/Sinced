@@ -38,7 +38,6 @@ Nothing open. F1–F5 are done (see **Done**).
 
 ## Refine (make what exists work better)
 
-- [ ] **R1 · Ask for notifications at a good moment (S–M).** Only 7 of 39 granted permission and 13% use reminders. After the first counter is saved, offer one reminder ("Want a nudge each week?") and ask for permission only then. This was already an open item from the November audit.
 - [ ] **R2 · Ship and test the notification actions (S).** They're on `main`. Try every button on a real iPhone (the simulator doesn't deliver Sinced's notifications), then include them in the next build.
 - [ ] **R3 · Finish the outside-reset rework (M).** This is the uncommitted work described under **Where we are**. Finish it, test resets from a widget, Control Center and Siri, then commit it on its own branch.
 - [ ] **R4 · Goal progress on the home card (M, design call).** 18% set a goal, but it's only visible on the event page.
@@ -81,6 +80,8 @@ Nothing open. F1–F5 are done (see **Done**).
 - Over-the-air code updates: not possible for a Swift app. Content (ideas, themes, copy) can be updated remotely; see B7.
 
 ## Done (recent)
+
+- **R1 · Reminder offer (2026-12-22, not released).** Once, ever: on a visit at least 20 hours after first seeing Sinced, someone with a counter, no reminders and notifications never asked gets a sheet: "Want a nudge for No caffeine?" with Every day (9 am) / Once a week / Not now. iOS asks for permission only after a choice. Not shown right after the first save, since that moment belongs to the widget nudge. Watch `reminder_offer_shown` → `reminder_offer_answered` → `notification_permission_answered`. Try it with `-SincedDemoReminderOffer` in a debug build.
 
 - **R7 · Decimal months and years (2026-12-22, not released).** Home cards, the event page, every widget style and the Lock Screen show "1.4 years" (tenths rounded down; "1 year" exactly on the day). Widgets update at each tenth. Milestones, notifications, share messages and Control Center keep whole numbers.
 

@@ -10,6 +10,7 @@ What changed in each App Store release of Sinced, newest first. Written from the
 - The two-counter widget can show reset buttons (off unless turned on).
 - The Lock Screen widget only asks for the counter in its settings. Widgets are named "Counter", "Two Counters" and "Lock Screen counter".
 - "Lock with Face ID" is marked as out now on the feature request page.
+- A one-time offer of a daily or weekly reminder, for people who never set one up.
 - Months and years show a tenth: "1.4 years" instead of "1 year".
 - Removed old screens and fonts that were no longer used.
 

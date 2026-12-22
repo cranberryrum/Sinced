@@ -39,7 +39,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | add_flow_closed | Sheet closed without saving | mode, entry, last_step, steps_visited, had_name, restored_draft |
 | event_created | Counter saved | counter props, entry, idea, name_source, started, days_backdated, steps_visited, event_count_after, is_first_event, restored_draft |
 | event_edited | Counter changed | fields_changed, previous_goal_days, previous_category |
-| reminder_changed | Reminder for a counter changed | enabled, was_enabled, weekly_day_count, hour |
+| reminder_changed | Reminder for a counter changed | enabled, was_enabled, weekly_day_count, hour; source = reminder_offer when turned on from the offer |
 | event_reset | Counter reset | source (app, widget, control_center, shortcuts, notification), run_days, has_note, backdated_hours |
 | reset_undone | Reset undone | source |
 | outside_reset_banner_shown / outside_reset_kept | Banner about a reset made from a widget or Control Center | lost_run_days |
@@ -60,6 +60,8 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | reminders_master_toggled | Reminders switch in Settings | |
 | tip_started / tip_purchased / tip_pending / tip_cancelled / tip_failed | Tip jar | tier, source, price, currency, previous_tips |
 | support_ask_shown / support_ask_opted_out | Tip ask card | ask_number |
+| reminder_offer_shown | One-time reminder offer sheet (never asked about notifications, no reminders) | |
+| reminder_offer_answered | Answer to that sheet | choice: daily, weekly, not_now |
 | review_prompt_requested | App Store review prompt requested | |
 | settings_opened, share_the_love_opened, rate_tapped, tell_a_friend_tapped, privacy_policy_opened, support_contact_tapped | Settings | |
 | usage_data_turned_on / usage_data_turned_off | Privacy & data switch (off is the last event sent) | |

@@ -144,6 +144,8 @@ struct Sinced2App: App {
                     ReviewPrompter.considerOnForeground(events: viewModel.events)
                     // Now and then, after a milestone or a share, a gentle ask for a tip
                     SupportPrompter.shared.consider(viewModel: viewModel)
+                    // Once: a reminder for someone notifications were never asked about
+                    ReminderOffer.shared.consider(viewModel: viewModel)
                 }
             } else if newPhase == .background {
                 // Private counters hide again until the next Face ID
@@ -151,6 +153,7 @@ struct Sinced2App: App {
                 // Names, privacy and the latest counter may have changed
                 QuickActions.shared.refresh(events: viewModel.events)
                 SupportPrompter.shared.noteBackground()
+                ReminderOffer.shared.noteBackground()
                 AppAnalytics.didEnterBackground()
             }
         }
