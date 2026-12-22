@@ -60,7 +60,6 @@ Nothing open. F1–F5 are done (see **Done**).
 
 ## Clean up
 
-- [ ] **C5 · Old folders and branches (S).** Remove the `design-explorations/` folders no longer needed and the ~18 merged remote branches (`cursor/*`, `release-*`, `feature/*` and others).
 - [ ] **C6 · Tests (M).** 48 unit tests cover storage, dates, milestones, sync merge and privacy. Nothing covers `CloudSync` (needed for F1), widget timelines, intents or the tip jar, and the UI tests are empty templates.
 
 ## You (only you can do these)
@@ -77,6 +76,8 @@ Nothing open. F1–F5 are done (see **Done**).
 - Over-the-air code updates: not possible for a Swift app. Content (ideas, themes, copy) can be updated remotely; see B7.
 
 ## Done (recent)
+
+- **C5 · Old branches and folders (2026-12-22).** Only `main` is left on GitHub. Releases are tagged instead: `v1.1-5`, `v2.0-6`, `v2.1-9`. Deleted 18 remote branches (incl. unmerged Cursor experiments from March and August), 12 local branches, 2 old worktrees and `design-explorations/` (in git history). Rescued the system map (`AGENTS.md`, `map/`), which had only been on `release-2.1`, and brought it up to date. From now on, tag each release (`vX.Y-build`) when it goes to review.
 
 - **Feature voting page polish (2026-12-22, not released).** Everyone gets 3 votes, shown as dots that empty as they're spent, so votes say what matters most rather than everything. Out-of-votes taps shake the dots and say how to move a vote. Ideas marked `"shipped": true` in ideas.json move to an "Out now" list with a tick and can't be voted on (votes on them are given back). Sent ideas stay listed under "Your ideas". The idea box opens from a tap anywhere on it, scrolls with its Send button above the keyboard, and shows a characters-left count near the 1,000 limit. `idea_voted` gains `votes_left`. Note: people who voted for more than 3 in 2.1 keep those votes and see "All votes used" until they take some back.
 
