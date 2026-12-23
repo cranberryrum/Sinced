@@ -57,8 +57,7 @@ struct MainTabView: View {
             }
         }
         .onChange(of: selectedTab, initial: true) { _, tab in
-            support.homeVisible = tab == .home
-            reminderOffer.homeVisible = tab == .home
+            Asks.shared.homeVisible = tab == .home
         }
         // Once, for someone who has never been asked about notifications
         .overlay {

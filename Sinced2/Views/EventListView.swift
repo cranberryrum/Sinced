@@ -43,6 +43,7 @@ struct EventListView: View {
         if EventViewModel.screenshotMode { return false }
         #endif
         return widgetStatus.hasWidget == false && !guideCardDismissed && !viewModel.events.isEmpty
+            && WidgetNudge.cardMayShow()
     }
     
     private var isEmptyState: Bool {
@@ -80,6 +81,7 @@ struct EventListView: View {
                                         }
                                     }
                                 )
+                                .onAppear { WidgetNudge.recordCardShown() }
                                 .transition(
                                     reduceMotion
                                         ? .opacity

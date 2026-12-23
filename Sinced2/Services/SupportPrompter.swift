@@ -11,9 +11,8 @@
 //  - Sinced first seen 7+ days ago and opened 5+ times
 //  - Never tipped, never tapped "Don't ask again"
 //  - At most 6 asks ever, at least 20 days apart (6 asks over ~120 days)
-//  - No reset in the last 48 hours, and no review prompt in the last 3 days
-//  - Opened normally on Home: not from a widget, notification or link, and
-//    nothing else on screen (a sheet, the milestone moment, the reset strip)
+//  - No reset in the last 48 hours
+//  - Its turn, on a clear Home screen: one ask of any kind a week (see Asks)
 //
 //  Everything is stored on this device only.
 //
@@ -43,22 +42,16 @@ final class SupportPrompter: ObservableObject {
     @Published var ask: Ask?
     /// The thank-you after tipping from the ask, shown once the ask has closed
     @Published var thanks: TipJar.Thanks?
-    /// Set by the tab view: asks only appear over Home
-    var homeVisible = true
 
     private var queuedThanks: TipJar.Thanks?
     /// When this visit to the app began (came from the background)
     private var sessionStart = Date()
-    /// This visit began with a widget, notification or link: they came to do something
-    private var arrivedWithPurpose = false
-    private var pendingCheck: Task<Void, Never>?
 
     static let maxAsks = 6
     private static let minimumGap: TimeInterval = 20 * 24 * 3600
     private static let minimumAge: TimeInterval = 7 * 24 * 3600
     private static let minimumLaunches = 5
     private static let quietAfterReset: TimeInterval = 48 * 3600
-    private static let quietAfterReview: TimeInterval = 3 * 24 * 3600
     private static let momentShelfLife: TimeInterval = 10 * 24 * 3600
     private static let milestoneMinimum = 7
 
@@ -108,51 +101,31 @@ final class SupportPrompter: ObservableObject {
 
     func noteBackground() {
         sessionStart = Date()
-        arrivedWithPurpose = false
-        pendingCheck?.cancel()
-    }
-
-    /// Opened from a widget, notification or link
-    func noteArrivedWithPurpose() {
-        arrivedWithPurpose = true
     }
 
     // MARK: - Asking
 
-    /// Call when the app comes to the foreground, after milestones are checked
-    func consider(viewModel: EventViewModel) {
-        #if DEBUG
-        // Launch with -SincedDemoSupportAsk to see the sheet now
-        if ProcessInfo.processInfo.arguments.contains("-SincedDemoSupportAsk"), ask == nil {
-            let title = viewModel.events.first?.title ?? "No sugar"
-            remember(Moment(kind: .milestone, title: title, days: 30, recordedAt: .distantPast))
-            schedule(viewModel: viewModel, ignoringRules: true)
-            return
-        }
-        #endif
-        guard isEligible(events: viewModel.events) else { return }
-        schedule(viewModel: viewModel, ignoringRules: false)
+    /// Shows the sheet if it's due and `mayAsk` still says yes
+    func showIfDue(viewModel: EventViewModel, mayAsk: () -> Bool) async -> Bool {
+        guard isEligible(events: viewModel.events) else { return false }
+        await TipJar.shared.loadProducts()
+        // Loading takes a moment, so look again before showing
+        guard TipJar.shared.loadState == .loaded, isEligible(events: viewModel.events), mayAsk(),
+              let moment = pendingMoment else { return false }
+        ask = Ask(moment: moment)
+        return true
     }
 
-    private func schedule(viewModel: EventViewModel, ignoringRules: Bool) {
-        pendingCheck?.cancel()
-        pendingCheck = Task { [weak self, weak viewModel] in
-            // Let Home settle, and let any milestone claim the screen first
-            try? await Task.sleep(for: .seconds(1.5))
-            guard let self, let viewModel, !Task.isCancelled else { return }
-            guard viewModel.hasCompletedOnboarding,
-                  viewModel.celebration == nil,
-                  viewModel.eventToOpen == nil, !AddFlow.shared.isPresented,
-                  self.homeVisible, !self.arrivedWithPurpose, !Self.somethingPresented,
-                  let moment = self.pendingMoment else { return }
-            if !ignoringRules {
-                guard self.isEligible(events: viewModel.events) else { return }
-            }
+    #if DEBUG
+    func showDemo(viewModel: EventViewModel) {
+        guard ask == nil else { return }
+        let title = viewModel.events.first?.title ?? "No sugar"
+        Task {
             await TipJar.shared.loadProducts()
-            guard TipJar.shared.loadState == .loaded || ignoringRules else { return }
-            self.ask = Ask(moment: moment)
+            ask = Ask(moment: Moment(kind: .milestone, title: title, days: 30, recordedAt: .distantPast))
         }
     }
+    #endif
 
     private func isEligible(events: [SinceEvent]) -> Bool {
         let now = Date()
@@ -170,21 +143,10 @@ final class SupportPrompter: ObservableObject {
         if let last = defaults.object(forKey: Key.lastAsk) as? Date,
            now.timeIntervalSince(last) < Self.minimumGap { return false }
 
-        if let review = ReviewPrompter.lastPromptAt,
-           now.timeIntervalSince(review) < Self.quietAfterReview { return false }
-
         let recentlyReset = events.contains { event in
             event.history.contains { now.timeIntervalSince($0.at) < Self.quietAfterReset }
         }
         return !recentlyReset
-    }
-
-    private static var somethingPresented: Bool {
-        let scene = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first { $0.activationState == .foregroundActive }
-        let root = scene?.windows.first(where: \.isKeyWindow)?.rootViewController
-        return root?.presentedViewController != nil
     }
 
     // MARK: - From the sheet
@@ -194,6 +156,7 @@ final class SupportPrompter: ObservableObject {
         Analytics.track("support_ask_shown", ["ask_number": defaults.integer(forKey: Key.askCount) + 1])
         defaults.set(defaults.integer(forKey: Key.askCount) + 1, forKey: Key.askCount)
         defaults.set(Date(), forKey: Key.lastAsk)
+        AskBudget.shared.record(.tip)
         defaults.removeObject(forKey: Key.moment)
     }
 

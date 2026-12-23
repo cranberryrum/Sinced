@@ -70,8 +70,9 @@ final class WidgetGuideRouter: ObservableObject {
     private init() {}
 }
 
-/// One local notification, about a day after the first event, for people
-/// who allow notifications and still have no widget
+/// Two asks to add a widget: the card on Home, for a week from the first
+/// counter, then one notification in a later week, for people who allow
+/// notifications and still have no widget. Both take their turn (see Asks).
 enum WidgetNudge {
     static let notificationIdentifier = "widget-guide-nudge"
     static let userInfoKey = "open"
@@ -80,6 +81,9 @@ enum WidgetNudge {
     private static let introShownKey = "widgetGuide.introShown"
     private static let fireDateKey = "widgetGuide.nudgeFireDate"
     private static let finishedKey = "widgetGuide.nudgeFinished"
+    /// iOS is holding the notification, so it goes out at the stored date
+    private static let scheduledKey = "widgetGuide.nudgeScheduled"
+    private static let cardShownKey = "widgetGuide.cardShownAt"
 
     private static var defaults: UserDefaults { .standard }
 
@@ -89,33 +93,60 @@ enum WidgetNudge {
         set { defaults.set(newValue, forKey: introShownKey) }
     }
 
+    // MARK: Card
+
+    /// The card has its week once it has shown; before that it waits its turn
+    static func cardMayShow(now: Date = Date(), budget: AskBudget = .shared) -> Bool {
+        guard let shownAt = budget.defaults.object(forKey: cardShownKey) as? Date else {
+            return budget.isOpen(now: now)
+        }
+        return now < shownAt.addingTimeInterval(AskBudget.week)
+    }
+
+    static func recordCardShown(now: Date = Date(), budget: AskBudget = .shared) {
+        guard budget.defaults.object(forKey: cardShownKey) == nil else { return }
+        budget.defaults.set(now, forKey: cardShownKey)
+        budget.record(.widgetCard, at: now)
+    }
+
+    // MARK: Notification
+
+    /// The notification went out while the app was closed: that was the week's ask
+    static func recordIfDelivered(now: Date = Date()) {
+        guard defaults.bool(forKey: scheduledKey),
+              let fireDate = defaults.object(forKey: fireDateKey) as? Date, fireDate <= now else { return }
+        defaults.set(false, forKey: scheduledKey)
+        defaults.set(true, forKey: finishedKey)
+        AskBudget.shared.record(.widgetNotification, at: fireDate)
+    }
+
     /// Bring the pending nudge in line with what's true now. Safe to call
     /// often; rebuilding reminders clears every pending notification, so
     /// that calls this too.
     static func sync(hasEvents: Bool) {
         let center = UNUserNotificationCenter.current()
+        recordIfDelivered()
         guard !defaults.bool(forKey: finishedKey) else { return }
         // Don't decide anything until iOS has said whether a widget exists
         guard let hasWidget = WidgetStatus.shared.hasWidget else { return }
 
         if hasWidget {
             center.removePendingNotificationRequests(withIdentifiers: [notificationIdentifier])
+            defaults.set(false, forKey: scheduledKey)
             defaults.set(true, forKey: finishedKey)
             return
         }
         guard hasEvents else { return }
 
         let now = Date()
-        let fireDate: Date
-        if let stored = defaults.object(forKey: fireDateKey) as? Date {
-            fireDate = stored
-        } else {
-            fireDate = preferredFireDate(after: now)
-            defaults.set(fireDate, forKey: fireDateKey)
-        }
+        var fireDate = defaults.object(forKey: fireDateKey) as? Date
+            ?? outOfTheNight(now.addingTimeInterval(24 * 3600))
+        // Another ask had this week, so it waits for the next
+        let allowed = AskBudget.shared.nextAllowed(now: now)
+        if fireDate > now, fireDate < allowed { fireDate = outOfTheNight(allowed) }
+        defaults.set(fireDate, forKey: fireDateKey)
 
-        // It was delivered, or the moment passed without permission. Either
-        // way this only ever happens once.
+        // The moment passed without permission. It only gets one.
         guard fireDate > now else {
             defaults.set(true, forKey: finishedKey)
             return
@@ -123,13 +154,17 @@ enum WidgetNudge {
 
         guard NotificationManager.shared.notificationsEnabled else {
             center.removePendingNotificationRequests(withIdentifiers: [notificationIdentifier])
+            defaults.set(false, forKey: scheduledKey)
             return
         }
 
         let title = StorageManager.shared.loadEvents().first { !$0.isArchived }?.publicTitle
         center.getNotificationSettings { settings in
             // Never ask for permission just for this
-            guard settings.authorizationStatus == .authorized else { return }
+            guard settings.authorizationStatus == .authorized else {
+                defaults.set(false, forKey: scheduledKey)
+                return
+            }
 
             let content = UNMutableNotificationContent()
             if let title, !title.isEmpty {
@@ -146,13 +181,13 @@ enum WidgetNudge {
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             // Same identifier every time, so adding again replaces rather than duplicates
             center.add(UNNotificationRequest(identifier: notificationIdentifier, content: content, trigger: trigger))
+            defaults.set(true, forKey: scheduledKey)
         }
     }
 
-    /// A day from now, moved out of the night
-    private static func preferredFireDate(after now: Date) -> Date {
+    /// The same time, or the next morning at 10 if that's early or late
+    static func outOfTheNight(_ candidate: Date) -> Date {
         let calendar = Calendar.current
-        let candidate = now.addingTimeInterval(24 * 3600)
         let hour = calendar.component(.hour, from: candidate)
         if hour < 10 {
             return calendar.date(bySettingHour: 10, minute: 0, second: 0, of: candidate) ?? candidate

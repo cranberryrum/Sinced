@@ -75,7 +75,7 @@ struct Sinced2App: App {
                     .font(.scaledText(.body))
                     .preferredColorScheme(.light)
                     .onReceive(NotificationCenter.default.publisher(for: .didTapEventNotification)) { notification in
-                        SupportPrompter.shared.noteArrivedWithPurpose()
+                        Asks.shared.noteArrivedWithPurpose()
                         guard let eventId = notification.userInfo?["eventId"] as? UUID else { return }
                         switch notification.userInfo?["then"] as? String {
                         case "goal":
@@ -98,13 +98,13 @@ struct Sinced2App: App {
                     // The latest counter, from the Home Screen long-press menu
                     .onReceive(QuickActions.shared.$counterToOpen.compactMap { $0 }) { id in
                         QuickActions.shared.counterToOpen = nil
-                        SupportPrompter.shared.noteArrivedWithPurpose()
+                        Asks.shared.noteArrivedWithPurpose()
                         viewModel.openEvent(id: id)
                     }
                     // Widget taps open sinced://event/<id>; sinced://widget-guide opens the guide
                     .onOpenURL { url in
                         guard url.scheme == "sinced" else { return }
-                        SupportPrompter.shared.noteArrivedWithPurpose()
+                        Asks.shared.noteArrivedWithPurpose()
                         Analytics.track("widget_tapped", ["target": url.host ?? "app"])
                         if url.host == "widget-guide" {
                             WidgetGuideRouter.shared.isRequested = true
@@ -138,21 +138,15 @@ struct Sinced2App: App {
                     viewModel.checkOutsideResets()
                     viewModel.checkMilestones()
                 }
-                // Someone a week or more into a run may be happy to rate the app
-                if viewModel.hasCompletedOnboarding {
-                    ReviewPrompter.considerOnForeground(events: viewModel.events)
-                    // Now and then, after a milestone or a share, a gentle ask for a tip
-                    SupportPrompter.shared.consider(viewModel: viewModel)
-                    // Once: a reminder for someone notifications were never asked about
-                    ReminderOffer.shared.consider(viewModel: viewModel)
-                }
+                // At most one of: the reminder offer, a review, a tip
+                Asks.shared.consider(viewModel: viewModel)
             } else if newPhase == .background {
                 // Private counters hide again until the next Face ID
                 PrivacyLock.shared.lock()
                 // Names, privacy and the latest counter may have changed
                 QuickActions.shared.refresh(events: viewModel.events)
                 SupportPrompter.shared.noteBackground()
-                ReminderOffer.shared.noteBackground()
+                Asks.shared.noteBackground()
                 AppAnalytics.didEnterBackground()
             }
         }

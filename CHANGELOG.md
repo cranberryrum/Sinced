@@ -16,6 +16,7 @@ What changed in each App Store release of Sinced, newest first. Written from the
 - The widget sends anonymous usage data once a day (if usage data is on), so people who only use the widget are counted.
 - VoiceOver can close the add card, floating cards and milestone moment with the escape gesture, and Reduce Motion now also calms the event page.
 - Request a feature: three votes each, an Out now list, your sent ideas kept on the page, and an easier idea box.
+- At most one ask a week, across the widget card and notification, the reminder offer, the App Store review and the tip sheet.
 - Removed old screens and fonts that were no longer used.
 
 ## 2.1 (build 9), live 2026-12-08

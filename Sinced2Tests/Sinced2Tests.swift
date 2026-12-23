@@ -647,3 +647,69 @@ struct PlayfulStyleTests {
         }
     }
 }
+
+/// One ask a week, whichever it is (see Asks)
+struct AskBudgetTests {
+    private let day: TimeInterval = 24 * 3600
+    private let start = Date(timeIntervalSince1970: 1_790_000_000)
+
+    private func makeBudget() throws -> AskBudget {
+        AskBudget(defaults: try #require(UserDefaults(suiteName: "AskBudgetTests.\(UUID().uuidString)")))
+    }
+
+    @Test func oneAskClosesTheWeek() throws {
+        let budget = try makeBudget()
+        #expect(budget.isOpen(now: start))
+        budget.record(.review, at: start)
+        #expect(!budget.isOpen(now: start.addingTimeInterval(6.9 * day)))
+        #expect(budget.isOpen(now: start.addingTimeInterval(7 * day)))
+        #expect(budget.nextAllowed(now: start.addingTimeInterval(day)) == start.addingTimeInterval(7 * day))
+    }
+
+    @Test(arguments: ["reviewPrompter.lastPromptAt", "supportPrompter.lastAskAt"])
+    func countsAsksFromBeforeTheUpdate(key: String) throws {
+        let budget = try makeBudget()
+        budget.defaults.set(start, forKey: key)
+        #expect(!budget.isOpen(now: start.addingTimeInterval(day)))
+    }
+
+    @Test func aLateNotificationKeepsTheNewerDate() throws {
+        let budget = try makeBudget()
+        let newer = Date().addingTimeInterval(-day)
+        budget.record(.tip, at: newer)
+        budget.record(.widgetNotification, at: newer.addingTimeInterval(-3 * day))
+        #expect(budget.lastAskAt == newer)
+    }
+
+    @Test func aClockMovedBackDoesNotBlockAsks() throws {
+        let budget = try makeBudget()
+        budget.record(.tip, at: start.addingTimeInterval(400 * day))
+        #expect(budget.isOpen(now: start))
+    }
+
+    @Test func theWidgetCardGetsOneWeek() throws {
+        let budget = try makeBudget()
+        #expect(WidgetNudge.cardMayShow(now: start, budget: budget))
+        WidgetNudge.recordCardShown(now: start, budget: budget)
+        // Still there on later visits, and nothing else asks meanwhile
+        #expect(WidgetNudge.cardMayShow(now: start.addingTimeInterval(3 * day), budget: budget))
+        #expect(!budget.isOpen(now: start.addingTimeInterval(3 * day)))
+        #expect(!WidgetNudge.cardMayShow(now: start.addingTimeInterval(8 * day), budget: budget))
+        #expect(budget.isOpen(now: start.addingTimeInterval(8 * day)))
+    }
+
+    @Test func theWidgetCardWaitsForAnotherAsk() throws {
+        let budget = try makeBudget()
+        budget.record(.tip, at: start)
+        #expect(!WidgetNudge.cardMayShow(now: start.addingTimeInterval(day), budget: budget))
+        #expect(WidgetNudge.cardMayShow(now: start.addingTimeInterval(8 * day), budget: budget))
+    }
+
+    @Test func notificationsStayOutOfTheNight() throws {
+        let calendar = Calendar.current
+        let late = try #require(calendar.date(bySettingHour: 23, minute: 0, second: 0, of: start))
+        let moved = WidgetNudge.outOfTheNight(late)
+        #expect(moved > late)
+        #expect(calendar.component(.hour, from: moved) == 10)
+    }
+}

@@ -15,8 +15,7 @@
 //  - Sinced first seen 20+ hours ago, and opened at least twice
 //  - Notification permission never asked, and no counter has a reminder
 //  - Never offered before
-//  - Opened on Home with nothing else on screen: no milestone moment, no
-//    tip ask, no add card, not from a widget tap
+//  - Its turn, on a clear Home screen: one ask of any kind a week (see Asks)
 //
 
 import Combine
@@ -33,10 +32,7 @@ final class ReminderOffer: ObservableObject {
     }
 
     @Published var offer: Offer?
-    /// Set by the tab view: only offered over Home
-    var homeVisible = true
 
-    private var pendingCheck: Task<Void, Never>?
     private static let minimumAge: TimeInterval = 20 * 3600
     private static let offeredKey = "reminderOffer.offered"
     private static let firstSeenKey = "supportPrompter.firstSeen"
@@ -45,31 +41,21 @@ final class ReminderOffer: ObservableObject {
 
     private init() {}
 
-    /// Call when the app comes to the foreground, after the tip ask is considered
-    func consider(viewModel: EventViewModel) {
-        #if DEBUG
-        // Launch with -SincedDemoReminderOffer to see the sheet now
-        let demo = ProcessInfo.processInfo.arguments.contains("-SincedDemoReminderOffer")
-        #else
-        let demo = false
-        #endif
-        guard demo || basicRulesHold(viewModel: viewModel) else { return }
-
-        pendingCheck?.cancel()
-        pendingCheck = Task { [weak self, weak viewModel] in
-            // After the tip ask's own check, so the two never meet
-            try? await Task.sleep(for: .seconds(2))
-            guard let self, let viewModel, !Task.isCancelled else { return }
-            let settings = await UNUserNotificationCenter.current().notificationSettings()
-            guard demo || settings.authorizationStatus == .notDetermined else { return }
-            guard viewModel.hasCompletedOnboarding,
-                  viewModel.celebration == nil, viewModel.eventToOpen == nil,
-                  !AddFlow.shared.isPresented, SupportPrompter.shared.ask == nil,
-                  self.homeVisible, !Self.somethingPresented,
-                  let event = Self.counter(in: viewModel.events) else { return }
-            self.offer = Offer(event: event)
-        }
+    /// Shows the sheet if it's due and `mayAsk` still says yes
+    func showIfDue(viewModel: EventViewModel, mayAsk: () -> Bool) async -> Bool {
+        guard basicRulesHold(viewModel: viewModel) else { return false }
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        guard settings.authorizationStatus == .notDetermined, mayAsk(),
+              let event = Self.counter(in: viewModel.events) else { return false }
+        offer = Offer(event: event)
+        return true
     }
+
+    #if DEBUG
+    func showDemo(viewModel: EventViewModel) {
+        offer = Self.counter(in: viewModel.events).map(Offer.init)
+    }
+    #endif
 
     private func basicRulesHold(viewModel: EventViewModel) -> Bool {
         guard !defaults.bool(forKey: Self.offeredKey),
@@ -85,18 +71,6 @@ final class ReminderOffer: ObservableObject {
         events.first { !$0.isArchived }
     }
 
-    private static var somethingPresented: Bool {
-        let scene = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first { $0.activationState == .foregroundActive }
-        let root = scene?.windows.first(where: \.isKeyWindow)?.rootViewController
-        return root?.presentedViewController != nil
-    }
-
-    func noteBackground() {
-        pendingCheck?.cancel()
-    }
-
     // MARK: - From the sheet
 
     enum Choice: String { case daily, weekly, notNow = "not_now" }
@@ -104,6 +78,7 @@ final class ReminderOffer: ObservableObject {
     /// The sheet appeared: it's offered once, ever
     func recordShown() {
         defaults.set(true, forKey: Self.offeredKey)
+        AskBudget.shared.record(.reminderOffer)
         Analytics.track("reminder_offer_shown")
     }
 

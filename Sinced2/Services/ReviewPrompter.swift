@@ -2,7 +2,8 @@
 //  ReviewPrompter.swift
 //  Sinced2
 //
-//  Asks for an App Store rating at happy moments, and never right after a reset
+//  Asks for an App Store rating at happy moments, and never right after a reset.
+//  Shares one ask a week with the others (see Asks).
 //
 
 import StoreKit
@@ -28,58 +29,63 @@ enum ReviewPrompter {
     private static var defaults: UserDefaults { .standard }
 
     static var launchCount: Int { defaults.integer(forKey: launchCountKey) }
-    static var lastPromptAt: Date? { defaults.object(forKey: lastPromptKey) as? Date }
 
     /// Call once per cold launch
     static func noteLaunch() {
         defaults.set(defaults.integer(forKey: launchCountKey) + 1, forKey: launchCountKey)
     }
 
-    /// The app came to the foreground: ask if someone has a run worth celebrating
-    static func considerOnForeground(events: [SinceEvent]) {
-        guard events.contains(where: { $0.elapsedTime >= milestoneRun }) else { return }
-        ask(events: events)
+    /// On opening the app: ask if someone has a run worth celebrating
+    static func askIfDue(events: [SinceEvent], mayAsk: () -> Bool) -> Bool {
+        guard events.contains(where: { $0.elapsedTime >= milestoneRun }),
+              isDue(events: events), mayAsk() else { return false }
+        return ask()
     }
 
     /// A card was just shared, which is about as happy as it gets
     static func considerAfterShare(events: [SinceEvent]) {
-        ask(events: events)
-    }
-
-    private static func ask(events: [SinceEvent]) {
         #if DEBUG
         if EventViewModel.screenshotMode { return }
         #endif
-        guard defaults.integer(forKey: launchCountKey) >= minimumLaunches else { return }
+        guard isDue(events: events), AskBudget.shared.isOpen() else { return }
+        // Let the screen settle before the system sheet appears
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.5))
+            // Don't interrupt a sheet (reset, add event, share)
+            guard !Asks.somethingPresented, AskBudget.shared.isOpen() else { return }
+            _ = ask()
+        }
+    }
+
+    private static func isDue(events: [SinceEvent]) -> Bool {
+        guard launchCount >= minimumLaunches else { return false }
 
         // Someone who slipped up recently isn't in the mood
         let now = Date()
         let recentlyReset = events.contains { event in
             event.history.contains { now.timeIntervalSince($0.at) < quietAfterReset }
         }
-        guard !recentlyReset else { return }
+        guard !recentlyReset else { return false }
 
         // Once per version, and well spaced out
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        guard defaults.string(forKey: lastVersionKey) != version else { return }
+        guard defaults.string(forKey: lastVersionKey) != version else { return false }
         if let last = defaults.object(forKey: lastPromptKey) as? Date,
-           now.timeIntervalSince(last) < minimumGap { return }
+           now.timeIntervalSince(last) < minimumGap { return false }
+        return true
+    }
 
-        // Let the screen settle before the system sheet appears
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1.5))
-            guard let scene = UIApplication.shared.connectedScenes
-                .compactMap({ $0 as? UIWindowScene })
-                .first(where: { $0.activationState == .foregroundActive }) else { return }
-            // Don't interrupt a sheet (reset, add event, share)
-            let root = scene.windows.first(where: \.isKeyWindow)?.rootViewController
-            guard root?.presentedViewController == nil else { return }
+    private static var version: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    }
 
-            AppStore.requestReview(in: scene)
-            // iOS decides whether it really shows; this is the ask
-            Analytics.track("review_prompt_requested")
-            defaults.set(Date(), forKey: lastPromptKey)
-            defaults.set(version, forKey: lastVersionKey)
-        }
+    private static func ask() -> Bool {
+        guard let scene = Asks.activeScene else { return false }
+        AppStore.requestReview(in: scene)
+        // iOS decides whether it really shows; this is the ask
+        Analytics.track("review_prompt_requested")
+        defaults.set(Date(), forKey: lastPromptKey)
+        defaults.set(version, forKey: lastVersionKey)
+        AskBudget.shared.record(.review)
+        return true
     }
 }
