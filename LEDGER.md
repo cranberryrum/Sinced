@@ -40,6 +40,7 @@ Nothing open. F1–F5 are done (see **Done**).
 
 - [ ] **R2 · Ship and test the notification actions (S).** They're on `main`. Try every button on a real iPhone (the simulator doesn't deliver Sinced's notifications), then include them in the next build.
 - [ ] **R3b · Try the outside-reset undo on a real iPhone (S).** Reset from the widget, Control Center and a notification, then undo from each place (widget within 10 minutes, Control Center, the home card pill).
+- [ ] **R8 · Pick widget styles on a real iPhone (S).** Unsigned simulator builds ignore the widget's Style setting (old styles too), so choose Halftone, Beads and Puffy in Edit Widget on a device before the next build ships. Also look at them on a tinted and a clear Home Screen.
 - [ ] **R4 · Goal progress on the home card (M, design call).** 18% set a goal, but it's only visible on the event page.
 
 
