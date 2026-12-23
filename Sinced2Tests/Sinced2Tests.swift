@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 import Testing
 import UserNotifications
 @testable import Sinced2
@@ -596,5 +597,52 @@ struct ShownValueTests {
         let next = WidgetTimeUnit.years.shownValueChangeDates(from: start, after: now, limit: 2, calendar: calendar)
         #expect(next.count == 2)
         #expect(WidgetTimeUnit.text(WidgetTimeUnit.years.shownValue(from: start, to: next[0], calendar: calendar)) == "1.5")
+    }
+}
+
+/// Halftone, Beads and Puffy
+struct PlayfulStyleTests {
+    @Test func beadsFillTowardsTheMilestone() {
+        let tray = BeadTray(target: 180, days: 142.9)
+        #expect(tray.total == 180)
+        #expect(tray.filled == 142)
+    }
+
+    @Test func aNewCounterStartsOnAnEmptyWeek() {
+        let tray = BeadTray(target: 1, days: 0.2)
+        #expect(tray.total == 7)
+        #expect(tray.filled == 0)
+    }
+
+    @Test func longRunsCountInWeeks() {
+        let tray = BeadTray(target: 500, days: 420)
+        #expect(tray.total == 72)
+        #expect(tray.filled == 60)
+    }
+
+    /// Every milestone's tray fits, and no bead hides under the reset button
+    @Test func everyTrayFits() {
+        let size = CGSize(width: 146, height: 100), corner = CGSize(width: 28, height: 28)
+        for days in [0, 1, 7, 14, 30, 60, 90, 100, 180, 364, 365, 500, 730, 1204, 5000] {
+            let total = BeadTray(target: Milestones.next(after: days), days: Double(days)).total
+            for corner in [CGSize.zero, corner] {
+                let layout = BeadTray.layout(count: total, in: size, corner: corner)
+                #expect(layout.centers.count == total)
+                let r = layout.cell / 2
+                for c in layout.centers {
+                    #expect(c.y + r <= size.height + 0.01 && c.x + r <= size.width + 0.01)
+                    #expect(!(c.x + r > size.width - corner.width + 0.02 && c.y - r < corner.height - 0.02))
+                }
+            }
+        }
+    }
+
+    @Test func digitsFitTheirSpace() {
+        for text in ["3", "142", "1.4", "1204", "10440"] {
+            let glyphs = DigitGlyphs(text, weight: .heavy, width: 148, maxHeight: 82)
+            #expect(glyphs.digits.count == text.count)
+            #expect(glyphs.size.width <= 148.01 && glyphs.size.height <= 82.01)
+            #expect(!glyphs.path.isEmpty)
+        }
     }
 }

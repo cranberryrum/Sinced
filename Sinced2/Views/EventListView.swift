@@ -534,6 +534,7 @@ struct HomeEventCardView: View {
                     style: event.cardStyle,
                     count: countOverride.map(Double.init) ?? countParts(for: currentTime).value,
                     subtitleOverride: subtitleOverride,
+                    daysOverride: countOverride.map(Double.init),
                     now: currentTime
                 )
                 .accessibilityElement(children: .ignore)
@@ -577,7 +578,7 @@ struct HomeEventCardView: View {
                 .overlay(Color.black.opacity(0.18))
         } else {
             ZStack {
-                event.cardTheme.backgroundColor
+                event.cardStyle.flatBackground(theme: event.cardTheme)
 
                 // The styled layouts sit on the flat colour; the type is the graphic
                 if styled {

@@ -36,7 +36,7 @@ private struct PromoWidget: View {
 
     var body: some View {
         ZStack {
-            event.cardTheme.backgroundColor
+            style.flatBackground(theme: event.cardTheme)
             if style == .classic, let asset = event.cardTheme.svgAssetName {
                 Image(asset).resizable().scaledToFill()
             }
@@ -54,6 +54,8 @@ private struct PromoWidget: View {
                         .lineLimit(1)
                 }
                 .padding(.horizontal, side * 0.09)
+            } else if style.isPlayful {
+                PlayfulCardFace(event: event, style: style, value: event.shownValue(), hasCornerButton: true)
             } else {
                 StyledCardFace(event: event, style: style, count: event.shownValue())
             }
@@ -62,9 +64,9 @@ private struct PromoWidget: View {
         .overlay(alignment: .topTrailing) {
             Image(systemName: "arrow.counterclockwise")
                 .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(event.cardTheme.badgeTextColor)
+                .foregroundStyle(style.isPlayful ? PlayfulPalette(event: event).dark : event.cardTheme.badgeTextColor)
                 .frame(width: 26, height: 26)
-                .background(event.cardTheme.badgeBackgroundColor, in: Circle())
+                .background(style.isPlayful ? PlayfulPalette(event: event).main : event.cardTheme.badgeBackgroundColor, in: Circle())
                 .padding(10)
         }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -119,6 +121,24 @@ enum PromoWidgetExporter {
             ("ring-no-sugar-22", event("No sugar", 22, .clouds), .ring),
             ("ring-sober-366", event("Sober", 366, .waves), .ring),
             ("ring-new-job-91", event("New job", 91, .steps), .ring),
+            // Halftone
+            ("halftone-quit-caffeine-142", event("Quit caffeine", 142, .circles), .halftone),
+            ("halftone-haircut-3", event("Last haircut", 3, .waves), .halftone),
+            ("halftone-old-friend-1204", event("Called an old friend", 1204, .steps), .halftone),
+            ("halftone-lisbon-years", event("Moved to Lisbon", 640, .puffs, .years), .halftone),
+            // Beads
+            ("beads-quit-caffeine-142", event("Quit caffeine", 142, .blooms), .beads),
+            ("beads-started-0", event("No sugar", 0, .mosaic), .beads),
+            ("beads-haircut-3", event("Last haircut", 3, .steps), .beads),
+            ("beads-sober-340", event("Sober", 340, .clouds), .beads),
+            ("beads-old-friend-1204", event("Called an old friend", 1204, .waves), .beads),
+            ("beads-lisbon-years", event("Moved to Lisbon", 640, .puffs, .years), .beads),
+            // Puffy
+            ("puffy-quit-caffeine-142", event("Quit caffeine", 142, .eyes), .puffy),
+            ("puffy-haircut-3", event("Last haircut", 3, .clouds), .puffy),
+            ("puffy-gym-48", event("Started the gym", 48, .mosaic), .puffy),
+            ("puffy-old-friend-1204", event("Called an old friend", 1204, .puffs), .puffy),
+            ("puffy-lisbon-years", event("Moved to Lisbon", 640, .circles, .years), .puffy),
         ]
     }
 

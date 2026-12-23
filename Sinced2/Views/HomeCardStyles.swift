@@ -3,7 +3,8 @@
 //  Sinced2
 //
 //  The widget styles (Big number, Sentence, Milestone ring) drawn on Sinced's
-//  own home cards. They sit on the theme's flat colour, or the photo, so the
+//  own home cards. Halftone, Beads and Puffy come from Shared/PlayfulStyles.
+//  They sit on the theme's flat colour, or the photo, so the
 //  type is the graphic. Everything scales with the card, so the same views
 //  work on home, in the add card's carousel and in small previews.
 //
@@ -42,6 +43,8 @@ struct StyledCardFace: View {
     let count: Double
     /// Words to show instead of the usual small line, during a milestone
     var subtitleOverride: String? = nil
+    /// Days counted so far, while a milestone counts up
+    var daysOverride: Double? = nil
     var now = Date()
 
     var body: some View {
@@ -51,6 +54,9 @@ struct StyledCardFace: View {
             case .bigNumber: bigNumber(side)
             case .sentence: sentence(side)
             case .ring: ring(side)
+            case .halftone, .beads, .puffy:
+                PlayfulCardFace(event: event, style: style, value: count,
+                                subtitleOverride: subtitleOverride, daysOverride: daysOverride, now: now)
             case .classic: EmptyView()
             }
         }

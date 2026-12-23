@@ -57,14 +57,23 @@ enum WidgetStyle: String, AppEnum {
     case bigNumber
     case sentence
     case ring
+    case halftone
+    case beads
+    case puffy
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Style"
     static var caseDisplayRepresentations: [WidgetStyle: DisplayRepresentation] = [
         .classic: "Classic",
         .bigNumber: "Big number",
         .sentence: "Sentence",
-        .ring: "Milestone ring"
+        .ring: "Milestone ring",
+        .halftone: "Halftone",
+        .beads: "Beads",
+        .puffy: "Puffy"
     ]
+
+    /// The same style on home cards; the raw values match
+    var cardStyle: CardStyle { CardStyle(rawValue: rawValue) ?? .classic }
 }
 
 // MARK: - Second Event Entity (pair widget)

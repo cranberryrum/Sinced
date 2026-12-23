@@ -85,10 +85,11 @@ struct SinceWidgetEntryView: View {
     
     var body: some View {
         if let event = entry.event {
-            SmallWidgetView(event: event, currentDate: entry.date, style: entry.configuration.style)
+            SmallWidgetView(event: event, currentDate: entry.date, style: entry.configuration.style,
+                            hasCornerButton: entry.configuration.showsResetButton)
                 .overlay(alignment: .topTrailing) {
                     if entry.configuration.showsResetButton {
-                        WidgetResetButton(event: event, currentDate: entry.date)
+                        WidgetResetButton(event: event, currentDate: entry.date, style: entry.configuration.style)
                             .padding(10)
                     }
                 }
@@ -105,10 +106,15 @@ struct SinceWidgetEntryView: View {
 struct WidgetResetButton: View {
     let event: SinceEvent
     let currentDate: Date
+    var style: WidgetStyle = .classic
     
     var body: some View {
         let entity = EventEntity(event: event)
         let theme = event.imageData == nil ? event.cardTheme : .custom
+        // The playful styles have their own backgrounds, which a theme's badge can vanish into
+        let playful = style.cardStyle.isPlayful ? PlayfulPalette(event: event) : nil
+        let badge = playful?.main ?? theme.badgeBackgroundColor
+        let badgeText = playful?.dark ?? theme.badgeTextColor
         
         if event.undoableReset(at: currentDate) != nil {
             Button(intent: UndoResetIntent(event: entity)) {
@@ -116,20 +122,20 @@ struct WidgetResetButton: View {
                     .font(.allo(12, weight: .semibold))
                     .padding(.horizontal, 10)
                     .frame(height: 26)
-                    .background(theme.badgeBackgroundColor, in: Capsule())
+                    .background(badge, in: Capsule())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(theme.badgeTextColor)
+            .foregroundStyle(badgeText)
             .accessibilityLabel("Undo reset of \(event.title)")
         } else {
             Button(intent: WidgetResetEventIntent(event: entity)) {
                 Image(systemName: "arrow.counterclockwise")
                     .font(.system(size: 11, weight: .bold))
                     .frame(width: 26, height: 26)
-                    .background(theme.badgeBackgroundColor, in: Circle())
+                    .background(badge, in: Circle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(theme.badgeTextColor)
+            .foregroundStyle(badgeText)
             .accessibilityLabel("Reset \(event.title)")
         }
     }
@@ -172,7 +178,7 @@ struct SinceWidgetBackgroundView: View {
                 }
             } else if let event, style != .classic {
                 // Flat colour: in the styled layouts the type is the graphic
-                event.cardTheme.backgroundColor
+                style.cardStyle.flatBackground(theme: event.cardTheme)
             } else if let event {
                 ZStack {
                     event.cardTheme.backgroundColor
@@ -207,6 +213,7 @@ struct SmallWidgetView: View {
     let event: SinceEvent
     let currentDate: Date
     var style: WidgetStyle = .classic
+    var hasCornerButton = false
     
     var body: some View {
         GeometryReader { geometry in
@@ -217,6 +224,9 @@ struct SmallWidgetView: View {
                 SentenceWidgetView(event: event, currentDate: currentDate, size: geometry.size)
             case .ring:
                 RingWidgetView(event: event, currentDate: currentDate, size: geometry.size)
+            case .halftone, .beads, .puffy:
+                PlayfulCardFace(event: event, style: style.cardStyle, value: event.shownValue(at: currentDate),
+                                now: currentDate, hasCornerButton: hasCornerButton)
             case .classic:
                 classic(size: geometry.size)
             }

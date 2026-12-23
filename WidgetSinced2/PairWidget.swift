@@ -97,11 +97,11 @@ struct SincePairEntryView: View {
     /// Each half opens its own event
     private func half(for event: SinceEvent) -> some View {
         Link(destination: event.widgetURL ?? URL(string: "sinced://")!) {
-            SmallWidgetView(event: event, currentDate: entry.date, style: entry.style)
+            SmallWidgetView(event: event, currentDate: entry.date, style: entry.style, hasCornerButton: entry.showsResetButtons)
         }
         .overlay(alignment: .topTrailing) {
             if entry.showsResetButtons {
-                WidgetResetButton(event: event, currentDate: entry.date)
+                WidgetResetButton(event: event, currentDate: entry.date, style: entry.style)
                     .padding(10)
             }
         }
