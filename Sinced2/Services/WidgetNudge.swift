@@ -52,7 +52,7 @@ final class WidgetStatus: ObservableObject {
         }
 
         guard hasWidget != installed else { return }
-        withAnimation(.spring(duration: 0.4, bounce: 0)) {
+        withAnimation(.layout) {
             hasWidget = installed
         }
     }

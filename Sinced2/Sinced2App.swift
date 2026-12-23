@@ -65,14 +65,14 @@ struct Sinced2App: App {
                 OnboardingView()
                     .environmentObject(viewModel)
                     // Allo for any text that doesn't set its own font
-                    .font(.roundedBody)
+                    .font(.scaledText(.body))
                     .preferredColorScheme(.light)
                     .transition(.opacity)
             } else {
                 MainTabView()
                     .environmentObject(viewModel)
                     // Allo for any text that doesn't set its own font
-                    .font(.roundedBody)
+                    .font(.scaledText(.body))
                     .preferredColorScheme(.light)
                     .onReceive(NotificationCenter.default.publisher(for: .didTapEventNotification)) { notification in
                         SupportPrompter.shared.noteArrivedWithPurpose()

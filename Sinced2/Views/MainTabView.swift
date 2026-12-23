@@ -44,7 +44,7 @@ struct MainTabView: View {
                 }
         }
         // The selected tab in the app's ink, not the system's blue
-        .tint(CardText.word)
+        .tint(Color.ink)
         .ignoresSafeArea(.keyboard, edges: .bottom)
         // Now and then, after a milestone or a share: a gentle ask for a tip
         .sheet(item: $support.ask, onDismiss: support.askDidClose) { ask in
@@ -101,7 +101,7 @@ struct MainTabView: View {
         // page's card, growing out of the home card
         .overlay {
             if let event = addFlow.deleting {
-                FloatingCardHost(source: addFlow.cardFrames[event.id] ?? .zero, sourceRadius: 24, onDismissed: { addFlow.deleting = nil }) { close in
+                FloatingCardHost(source: addFlow.cardFrames[event.id] ?? .zero, sourceRadius: Radius.large, onDismissed: { addFlow.deleting = nil }) { close in
                     DeleteCard(event: event, close: close) { archive in
                         let title = event.title
                         if archive {

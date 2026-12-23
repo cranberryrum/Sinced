@@ -16,7 +16,7 @@ struct SupportAskSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     private static let bold = { (s: String) in
-        Text(s).font(.allo(26, weight: .semibold)).foregroundColor(CardText.word)
+        Text(s).font(.text(.sentence, weight: .semibold)).foregroundColor(Color.ink)
     }
 
     private var headline: Text {
@@ -41,28 +41,24 @@ struct SupportAskSheet: View {
                 .clipShape(Circle())
                 .padding(.bottom, 18)
                 .accessibilityHidden(true)
-                .sheetEntrance(0)
 
             headline
-                .font(.allo(26, weight: .medium))
-                .foregroundStyle(CardText.connector)
+                .font(.text(.sentence, weight: .medium))
+                .foregroundStyle(Color.connector)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 10)
                 .accessibilityAddTraits(.isHeader)
-                .sheetEntrance(1)
 
             Text("If Sinced has been useful, a tip helps me keep working on it.")
-                .font(.allo(16))
-                .foregroundStyle(CardText.label)
+                .font(.text(.body))
+                .foregroundStyle(Color.label)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 24)
-                .sheetEntrance(2)
 
             HStack(spacing: 8) {
                 ForEach(TipJar.tiers) { tier in
                     TipTile(tier: tier, product: jar.products[tier.id], purchasing: jar.purchasing) {
-                        HapticManager.shared.light()
                         Task { await jar.tip(tier, from: .prompt) }
                     }
                 }
@@ -70,19 +66,17 @@ struct SupportAskSheet: View {
             // Full height, so the prices never shrink to fit the sheet
             .fixedSize(horizontal: false, vertical: true)
             .padding(.bottom, 16)
-            .sheetEntrance(3)
 
             VStack(spacing: 0) {
                 Button {
-                    HapticManager.shared.light()
                     dismiss()
                 } label: {
                     Text("Not now")
-                        .font(.allo(17, weight: .semibold))
-                        .foregroundStyle(CardText.word)
+                        .font(.text(.body, weight: .semibold))
+                        .foregroundStyle(Color.ink)
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
-                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(CardText.fill))
+                        .background(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous).fill(Color.fieldFill))
                 }
                 .buttonStyle(TipAskButtonStyle())
 
@@ -91,8 +85,8 @@ struct SupportAskSheet: View {
                     dismiss()
                 } label: {
                     Text("Don’t ask again")
-                        .font(.allo(14, weight: .medium))
-                        .foregroundStyle(CardText.connector)
+                        .font(.text(.note, weight: .medium))
+                        .foregroundStyle(Color.connector)
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                         .contentShape(Rectangle())
@@ -100,7 +94,6 @@ struct SupportAskSheet: View {
                 .buttonStyle(.plain)
             }
             .disabled(jar.purchasing != nil)
-            .sheetEntrance(4)
         }
         .padding(.horizontal, 20)
         .padding(.top, 32)
@@ -127,6 +120,6 @@ private struct TipAskButtonStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .opacity(configuration.isPressed ? 0.7 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .animation(.press, value: configuration.isPressed)
     }
 }

@@ -51,17 +51,17 @@ struct WidgetNudgeCard: View {
             buttons
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white))
+        .background(RoundedRectangle(cornerRadius: Radius.large, style: .continuous).fill(Color.white))
         .overlay(alignment: .topTrailing) { closeButton }
         // Folding open and shut
-        .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.4, bounce: 0), value: expanded)
+        .animation(reduceMotion ? .enter : .layout, value: expanded)
         // Walk through the steps on a loop while open. Reduce Motion leaves it to taps.
         .task(id: expanded ? cycle : -1) {
             guard expanded, !reduceMotion else { return }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(Self.duration(for: step)))
                 guard !Task.isCancelled else { return }
-                withAnimation(.easeOut(duration: 0.25)) { step = (step + 1) % Self.steps.count }
+                withAnimation(.enter) { step = (step + 1) % Self.steps.count }
                 cycle += 1
                 return
             }
@@ -71,19 +71,19 @@ struct WidgetNudgeCard: View {
     // MARK: - Pieces
 
     private var title: some View {
-        let word = { (s: String) in Text(s).foregroundColor(CardText.word).fontWeight(.semibold) }
+        let word = { (s: String) in Text(s).foregroundColor(Color.ink).fontWeight(.semibold) }
         let line = expanded
             ? Text("Add ") + word(event.title) + Text(" to your Home Screen")
             : Text("Put ") + word(event.title) + Text(" on your Home Screen")
         return VStack(alignment: .leading, spacing: 4) {
             line
-                .font(.allo(19, weight: .medium))
-                .foregroundStyle(CardText.connector)
+                .font(.text(.heading, weight: .medium))
+                .foregroundStyle(Color.connector)
                 .contentTransition(.opacity)
             if expanded {
                 Text(Self.steps[step])
-                    .font(.allo(15))
-                    .foregroundStyle(CardText.label)
+                    .font(.text(.body))
+                    .foregroundStyle(Color.label)
                     .contentTransition(.opacity)
                     .id(step)
                     .transition(.opacity)
@@ -92,33 +92,31 @@ struct WidgetNudgeCard: View {
                     Analytics.track("widget_nudge_action", ["action": "lock_screen"])
                     onLockScreen()
                 }
-                    .font(.allo(14, weight: .medium))
-                    .foregroundStyle(CardText.word)
+                    .font(.text(.note, weight: .medium))
+                    .foregroundStyle(Color.ink)
                     .underline()
                     .buttonStyle(.plain)
                     .padding(.top, 4)
             } else {
                 Text("Add it to your Home Screen and see the count without opening Sinced.")
-                    .font(.allo(15))
-                    .foregroundStyle(CardText.label)
+                    .font(.text(.body))
+                    .foregroundStyle(Color.label)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(.easeOut(duration: 0.2), value: step)
+        .animation(.enter, value: step)
     }
 
     private var buttons: some View {
         HStack(spacing: 8) {
             Button("Not now") {
-                HapticManager.shared.light()
                 Analytics.track("widget_nudge_action", ["action": expanded ? "not_now" : "later"])
                 if expanded { expanded = false } else { onDismiss() }
             }
             .buttonStyle(NudgeButtonStyle(primary: false))
 
             Button(expanded ? "Got it" : "Show me how") {
-                HapticManager.shared.light()
                 Analytics.track("widget_nudge_action", ["action": expanded ? "got_it" : "show_me_how"])
                 if !expanded {
                     step = 0
@@ -136,10 +134,10 @@ struct WidgetNudgeCard: View {
             onDismiss()
         } label: {
             Image(systemName: "xmark")
-                .font(.system(size: 10, weight: .bold))
+                .font(.icon(.small, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 26, height: 26)
-                .background(Circle().fill(Color.black.opacity(0.22)))
+                .background(Circle().fill(Color.scrim))
                 // Small glyph, full-size target
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -155,19 +153,19 @@ struct WidgetNudgeCard: View {
         let slot = icon * 2 + gap
         return HStack(alignment: .top, spacing: gap) {
             ZStack {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
                     .fill(Color.white.opacity(0.1))
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
                     .strokeBorder(Color.white.opacity(0.75), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
                 // Their real card, drawn at full size and scaled so the type stays in proportion
                 HomeEventCardView(event: event)
                     .frame(width: 176, height: 176)
                     .scaleEffect(slot / 176)
                     .frame(width: slot, height: slot)
-                    .shadow(color: .black.opacity(0.25), radius: 6, y: 4)
+                    .elevation(.resting)
                     .scaleEffect(widgetPlaced || reduceMotion ? 1 : 0.96)
                     .opacity(widgetPlaced ? 1 : 0)
-                    .animation(.easeOut(duration: widgetPlaced ? 0.25 : 0.01), value: widgetPlaced)
+                    .animation(widgetPlaced ? .enter : nil, value: widgetPlaced)
             }
             .frame(width: slot, height: slot)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(HomeSpace.name)) } action: { onSlotFrame($0) }
@@ -187,8 +185,8 @@ struct WidgetNudgeCard: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(wallpaper)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
         .onTapGesture(perform: onReplay)
         .accessibilityHidden(true)
     }
@@ -208,15 +206,14 @@ struct WidgetNudgeCard: View {
             WidgetGuideStage(place: .homeScreen, step: step, event: event, height: 196)
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    HapticManager.shared.selection()
-                    withAnimation(.easeOut(duration: 0.25)) { step = (step + 1) % Self.steps.count }
+                    withAnimation(.enter) { step = (step + 1) % Self.steps.count }
                     cycle += 1
                 }
         }
     }
 
     private var wallpaper: some View {
-        LinearGradient(colors: [Color(hex: "3F7D50"), Color(hex: "1F3F29")], startPoint: .top, endPoint: .bottom)
+        LinearGradient(colors: Color.wallpaper, startPoint: .top, endPoint: .bottom)
     }
 }
 
@@ -235,10 +232,10 @@ private struct StepProgress: View {
 
     var body: some View {
         Capsule()
-            .fill(CardText.fill)
+            .fill(Color.fieldFill)
             .overlay(alignment: .leading) {
                 Capsule()
-                    .fill(CardText.word)
+                    .fill(Color.ink)
                     .scaleEffect(x: state == .done ? 1 : fill, anchor: .leading)
             }
             .frame(height: 3)
@@ -260,14 +257,14 @@ private struct NudgeButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.allo(15.5, weight: .semibold))
-            .foregroundStyle(primary ? Color.white : CardText.word)
+            .font(.text(.body, weight: .semibold))
+            .foregroundStyle(primary ? Color.white : Color.ink)
             .padding(.horizontal, primary ? 0 : 20)
             .frame(maxWidth: primary ? .infinity : nil)
             .frame(height: 46)
-            .background(Capsule().fill(primary ? CardText.word : CardText.fill))
+            .background(Capsule().fill(primary ? Color.ink : Color.fieldFill))
             .contentShape(Capsule())
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .animation(.press, value: configuration.isPressed)
     }
 }

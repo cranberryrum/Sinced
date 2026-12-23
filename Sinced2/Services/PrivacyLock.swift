@@ -50,7 +50,7 @@ final class PrivacyLock: ObservableObject {
         do {
             let ok = try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Show your private counters")
             if ok {
-                withAnimation(.snappy) { isUnlocked = true }
+                withAnimation(.layout) { isUnlocked = true }
                 Analytics.track("private_unlocked")
             }
             return ok

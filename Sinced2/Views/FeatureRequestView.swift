@@ -64,19 +64,18 @@ struct FeatureRequestView: View {
                     VStack(spacing: 12) {
                         composer
                         Button(action: send) {
-                            Text("Send idea").font(.allo(17, weight: .semibold))
+                            Text("Send idea").font(.text(.body, weight: .semibold))
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(trimmed.isEmpty)
                         .opacity(trimmed.isEmpty ? 0.45 : 1)
-                        .animation(.easeOut(duration: 0.15), value: trimmed.isEmpty)
-                        .sensoryFeedback(.success, trigger: sentCount)
+                        .animation(.press, value: trimmed.isEmpty)
                     }
                     .id("composer")
 
                     Text("Sent anonymously, with your country and app version, even if usage data is off. Please leave out anything personal. For a reply, email me from Settings.")
-                        .font(.allo(13))
-                        .foregroundStyle(CardText.label)
+                        .font(.text(.note))
+                        .foregroundStyle(Color.label)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 6)
                         .padding(.top, 2)
@@ -102,7 +101,7 @@ struct FeatureRequestView: View {
                 guard isWriting else { return }
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(350))
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
+                    withAnimation(reduceMotion ? nil : .enter) {
                         scroller.scrollTo("composer", anchor: .bottom)
                     }
                 }
@@ -125,12 +124,12 @@ struct FeatureRequestView: View {
             TextField(
                 "Your idea",
                 text: $text,
-                prompt: Text("I’d love it if Sinced could…").foregroundColor(Color(hex: "8a888a")),
+                prompt: Text("I’d love it if Sinced could…").foregroundColor(Color.label),
                 axis: .vertical
             )
             .lineLimit(4...10)
-            .font(.allo(16))
-            .foregroundStyle(CardText.word)
+            .font(.text(.body))
+            .foregroundStyle(Color.ink)
             .focused($writing)
             .padding(.vertical, 16)
             .onChange(of: text) { _, new in
@@ -140,31 +139,30 @@ struct FeatureRequestView: View {
             // Only once it matters
             if text.count > limit - 200 {
                 Text("\(limit - text.count) left")
-                    .font(.allo(12, weight: .medium).monospacedDigit())
-                    .foregroundStyle(text.count >= limit ? Color(hex: "E0605E") : CardText.label)
+                    .font(.text(.tiny, weight: .medium).monospacedDigit())
+                    .foregroundStyle(text.count >= limit ? Color.danger : Color.label)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.bottom, 12)
                     .transition(.opacity)
             }
         }
         // A tap anywhere on the box starts writing, not only on its first line
-        .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
         // Alongside the field's own tap, which only reaches its first line
         .simultaneousGesture(TapGesture().onEnded { writing = true })
-        .animation(.easeOut(duration: 0.15), value: text.count > limit - 200)
+        .animation(.press, value: text.count > limit - 200)
     }
 
     private func vote(_ idea: Idea) {
-        let animation: Animation? = reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.2)
+        let animation: Animation? = reduceMotion ? nil : .layout
         let done = withAnimation(animation) { board.toggleVote(idea) }
         if !done {
-            HapticManager.shared.warning()
             outOfVotesNudge += 1
         }
     }
 
     private func send() {
-        withAnimation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0)) {
+        withAnimation(reduceMotion ? nil : .layout) {
             board.send(trimmed)
         }
         text = ""
@@ -182,8 +180,8 @@ private struct SectionLabel: View {
 
     var body: some View {
         Text(text)
-            .font(.allo(14, weight: .medium))
-            .foregroundStyle(CardText.label)
+            .font(.text(.note, weight: .medium))
+            .foregroundStyle(Color.label)
             .padding(.horizontal, 6)
             .padding(.top, 12)
             .accessibilityAddTraits(.isHeader)
@@ -198,7 +196,7 @@ private struct VotesLeft: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var line: Text {
-        let bold = { (s: String) in Text(s).font(.allo(15, weight: .semibold)).foregroundColor(CardText.word) }
+        let bold = { (s: String) in Text(s).font(.text(.body, weight: .semibold)).foregroundColor(Color.ink) }
         switch left {
         case IdeaBoard.voteLimit:
             return Text("You have ") + bold("\(left) votes") + Text(". Spend them on what you’d use most.")
@@ -214,23 +212,23 @@ private struct VotesLeft: View {
             HStack(spacing: 5) {
                 ForEach(0..<IdeaBoard.voteLimit, id: \.self) { i in
                     Circle()
-                        .fill(i < left ? Color.primaryGreen : Color.black.opacity(0.1))
+                        .fill(i < left ? Color.primaryGreen : Color.line)
                         .frame(width: 9, height: 9)
                         .scaleEffect(i < left ? 1 : 0.8)
                 }
             }
-            .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.4), value: left)
+            .animation(reduceMotion ? nil : .layout, value: left)
             .modifier(Shake(amount: shake))
             // Level with the first line of text
             .padding(.top, 6)
 
             line
-                .font(.allo(15))
-                .foregroundStyle(CardText.label)
+                .font(.text(.body))
+                .foregroundStyle(Color.label)
                 // Always two lines tall, so the list below never jumps as votes are spent
                 .lineLimit(2, reservesSpace: true)
                 .contentTransition(.opacity)
-                .animation(.easeOut(duration: 0.2), value: left)
+                .animation(.enter, value: left)
         }
         .onChange(of: nudge) { _, _ in
             guard !reduceMotion else { return }
@@ -268,16 +266,16 @@ private struct IdeaRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text(idea.title)
-                            .font(.allo(16, weight: .medium))
-                            .foregroundStyle(CardText.word)
+                            .font(.text(.body, weight: .medium))
+                            .foregroundStyle(Color.ink)
                         if let status = idea.status {
                             StatusBadge(text: status)
                         }
                     }
                     if let detail = idea.detail {
                         Text(detail)
-                            .font(.allo(13))
-                            .foregroundStyle(CardText.label)
+                            .font(.text(.note))
+                            .foregroundStyle(Color.label)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -288,7 +286,6 @@ private struct IdeaRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(SettingsRowButtonStyle())
-        .sensoryFeedback(.selection, trigger: voted)
         .accessibilityElement(children: .combine)
         .accessibilityValue(voted ? "Voted" : "")
         .accessibilityAddTraits(voted ? [.isButton, .isSelected] : .isButton)
@@ -311,28 +308,26 @@ private struct VoteButton: View {
                 Circle()
                     .fill(voted ? Color.primaryGreen : Color.white)
                 Circle()
-                    .strokeBorder(voted ? Color.clear : CardText.word.opacity(0.14), lineWidth: 1.5)
+                    .strokeBorder(voted ? Color.clear : Color.outline, lineWidth: 1.5)
                 Image(systemName: "chevron.up")
-                    .font(.system(size: 16, weight: .heavy))
-                    .foregroundStyle(voted ? Color.white : CardText.word)
+                    .font(.icon(.medium, weight: .heavy))
+                    .foregroundStyle(voted ? Color.white : Color.ink)
                     .offset(y: voted ? -1.5 : -0.5)
-                    .symbolEffect(.bounce.up, value: voted)
             }
             .frame(width: 44, height: 44)
-            .shadow(color: Color.primaryGreen.opacity(voted ? 0.3 : 0), radius: 8, y: 3)
             .scaleEffect(voted ? 1.04 : 1)
 
             // The count published in ideas.json (it isn't live), when there is one
             if let count {
                 Text("\(count + (voted ? 1 : 0))")
-                    .font(.allo(12, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(voted ? Color.primaryGreen : CardText.label)
+                    .font(.text(.tiny, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(voted ? Color.primaryGreen : Color.label)
                     .contentTransition(.numericText(value: Double(count + (voted ? 1 : 0))))
             }
         }
         .opacity(available ? 1 : 0.35)
-        .animation(.spring(duration: 0.3, bounce: 0.35), value: voted)
-        .animation(.easeOut(duration: 0.2), value: available)
+        .animation(.layout, value: voted)
+        .animation(.enter, value: available)
         .accessibilityHidden(true)
     }
 }
@@ -341,7 +336,7 @@ private struct StatusBadge: View {
     let text: String
     var body: some View {
         Text(text)
-            .font(.allo(11, weight: .semibold))
+            .font(.text(.tiny, weight: .semibold))
             .foregroundStyle(Color.primaryGreen)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -356,19 +351,19 @@ private struct ShippedRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "checkmark")
-                .font(.system(size: 12, weight: .heavy))
+                .font(.icon(.small, weight: .heavy))
                 .foregroundStyle(.white)
                 .frame(width: 24, height: 24)
                 .background(Circle().fill(Color.primaryGreen))
                 .padding(.top, 1)
             VStack(alignment: .leading, spacing: 3) {
                 Text(idea.title)
-                    .font(.allo(16, weight: .medium))
-                    .foregroundStyle(CardText.word)
+                    .font(.text(.body, weight: .medium))
+                    .foregroundStyle(Color.ink)
                 if let detail = idea.detail {
                     Text(detail)
-                        .font(.allo(13))
-                        .foregroundStyle(CardText.label)
+                        .font(.text(.note))
+                        .foregroundStyle(Color.label)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -387,8 +382,8 @@ private struct SentRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(idea.text)
-                .font(.allo(15))
-                .foregroundStyle(CardText.word)
+                .font(.text(.body))
+                .foregroundStyle(Color.ink)
                 .lineLimit(4)
                 .fixedSize(horizontal: false, vertical: true)
             Label("Sent \(idea.sentAt.formatted(.relative(presentation: .named)))", systemImage: "checkmark")
@@ -403,8 +398,8 @@ private struct SentRow: View {
 private struct SentLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 4) {
-            configuration.icon.font(.system(size: 10, weight: .bold))
-            configuration.title.font(.allo(12, weight: .medium))
+            configuration.icon.font(.icon(.small, weight: .bold))
+            configuration.title.font(.text(.tiny, weight: .medium))
         }
         .foregroundStyle(Color.primaryGreen)
     }

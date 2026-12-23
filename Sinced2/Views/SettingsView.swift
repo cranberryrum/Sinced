@@ -134,8 +134,8 @@ struct SettingsView: View {
                     }
                 }
             }
-            .font(.allo(14, weight: .medium))
-            .foregroundStyle(CardText.label)
+            .font(.text(.note, weight: .medium))
+            .foregroundStyle(Color.label)
             .buttonStyle(.plain)
 
             HStack(spacing: 4) {
@@ -145,8 +145,8 @@ struct SettingsView: View {
                     .buttonStyle(.plain)
                     .underline()
             }
-            .font(.allo(12))
-            .foregroundStyle(CardText.connector)
+            .font(.text(.tiny))
+            .foregroundStyle(Color.connector)
         }
         .frame(maxWidth: .infinity)
     }
@@ -170,7 +170,7 @@ struct SettingsCard<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) { content }
             .padding(.horizontal, 16)
-            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white))
+            .background(RoundedRectangle(cornerRadius: Radius.large, style: .continuous).fill(Color.white))
     }
 }
 
@@ -183,24 +183,24 @@ struct SettingsRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(CardText.word)
+                .font(.icon(.medium, weight: .medium))
+                .foregroundStyle(Color.ink)
                 .frame(width: 22)
                 .accessibilityHidden(true)
             Text(title)
-                .font(.allo(16, weight: .medium))
-                .foregroundStyle(CardText.word)
+                .font(.text(.body, weight: .medium))
+                .foregroundStyle(Color.ink)
             Spacer(minLength: 12)
             if let value {
                 Text(value)
-                    .font(.allo(16))
-                    .foregroundStyle(CardText.label)
+                    .font(.text(.body))
+                    .foregroundStyle(Color.label)
                     .lineLimit(1)
                     .contentTransition(.numericText())
             }
             Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(CardText.connector.opacity(0.8))
+                .font(.icon(.small, weight: .semibold))
+                .foregroundStyle(Color.connector.opacity(0.8))
                 .accessibilityHidden(true)
         }
         .frame(height: 56)
@@ -214,8 +214,8 @@ struct SettingsPageHeader: View {
     let line: Text
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.allo(18, weight: .medium)).foregroundStyle(CardText.label)
-            line.font(.allo(25, weight: .medium)).foregroundStyle(CardText.connector)
+            Text(label).font(.text(.heading, weight: .medium)).foregroundStyle(Color.label)
+            line.font(.text(.sentence, weight: .medium)).foregroundStyle(Color.connector)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 6)
@@ -224,7 +224,7 @@ struct SettingsPageHeader: View {
     }
 
     /// The bold part of a header line
-    static func bold(_ s: String) -> Text { Text(s).font(.allo(25, weight: .semibold)).foregroundColor(CardText.word) }
+    static func bold(_ s: String) -> Text { Text(s).font(.text(.sentence, weight: .semibold)).foregroundColor(Color.ink) }
 }
 
 /// Rows dim a touch and shrink slightly under the finger
@@ -233,7 +233,7 @@ struct SettingsRowButtonStyle: ButtonStyle {
         configuration.label
             .opacity(configuration.isPressed ? 0.55 : 1)
             .scaleEffect(configuration.isPressed ? 0.985 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .animation(.press, value: configuration.isPressed)
     }
 }
 
@@ -257,36 +257,33 @@ private struct EditNameSheet: View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Your name")
-                    .font(.rounded(22, weight: .semibold))
+                    .font(.scaledText(.sentence, weight: .semibold))
                     .foregroundColor(.primary)
                 Text("Some reminders use it.")
-                    .font(.roundedSubheadline)
+                    .font(.scaledText(.note))
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .sheetEntrance(0)
 
             TextField("Your name", text: $nameInput)
-                .font(.roundedBody)
+                .font(.scaledText(.body))
                 .textInputAutocapitalization(.words)
                 .disableAutocorrection(true)
                 .padding(.horizontal, 14)
                 .frame(height: 48)
                 .background(
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(AddFields.fieldFill)
+                    RoundedRectangle(cornerRadius: Radius.small)
+                        .fill(Color.fieldFill)
                 )
                 .focused($isFocused)
                 .submitLabel(.done)
                 .onSubmit(save)
-                .sheetEntrance(1)
 
             Button("Save", action: save)
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(trimmedName.isEmpty)
                 .opacity(trimmedName.isEmpty ? 0.5 : 1)
-                .animation(.easeOut(duration: 0.2), value: trimmedName.isEmpty)
-                .sheetEntrance(2)
+                .animation(.enter, value: trimmedName.isEmpty)
         }
         .padding(.horizontal, 20)
         .padding(.top, 28)
@@ -301,7 +298,7 @@ private struct EditNameSheet: View {
 
     private func save() {
         guard !trimmedName.isEmpty else { return }
-        HapticManager.shared.success()
+        Haptics.saved()
         onSave(trimmedName)
         dismiss()
     }
@@ -340,8 +337,8 @@ private struct NotificationSettingsView: View {
                         set: handleGlobalNotificationsToggle
                     )) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Allow notifications").font(.allo(16, weight: .medium)).foregroundStyle(CardText.word)
-                            Text("Off pauses every reminder from Sinced.").font(.allo(13)).foregroundStyle(CardText.label)
+                            Text("Allow notifications").font(.text(.body, weight: .medium)).foregroundStyle(Color.ink)
+                            Text("Off pauses every reminder from Sinced.").font(.text(.note)).foregroundStyle(Color.label)
                         }
                     }
                     .tint(.primaryGreen)
@@ -357,16 +354,16 @@ private struct NotificationSettingsView: View {
                 }
 
                 Text("Counters with reminders")
-                    .font(.allo(14, weight: .medium))
-                    .foregroundStyle(CardText.label)
+                    .font(.text(.note, weight: .medium))
+                    .foregroundStyle(Color.label)
                     .padding(.horizontal, 6)
                     .padding(.top, 12)
 
                 SettingsCard {
                     if eventsWithNotifications.isEmpty {
                         Text("None yet. Open a counter and tap “Remind me” to set one up.")
-                            .font(.allo(15))
-                            .foregroundStyle(CardText.label)
+                            .font(.text(.body))
+                            .foregroundStyle(Color.label)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.vertical, 18)
                     } else {
@@ -379,8 +376,8 @@ private struct NotificationSettingsView: View {
                                 HStack(spacing: 12) {
                                     EventThumbnail(event: PrivacyLock.shared.display(event), size: 36)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(PrivacyLock.shared.display(event).title).font(.allo(16, weight: .medium)).foregroundStyle(CardText.word).lineLimit(1)
-                                        Text(reminderDescription(for: event)).font(.allo(13)).foregroundStyle(CardText.label).lineLimit(1)
+                                        Text(PrivacyLock.shared.display(event).title).font(.text(.body, weight: .medium)).foregroundStyle(Color.ink).lineLimit(1)
+                                        Text(reminderDescription(for: event)).font(.text(.note)).foregroundStyle(Color.label).lineLimit(1)
                                     }
                                 }
                             }
@@ -391,8 +388,8 @@ private struct NotificationSettingsView: View {
                 }
 
                 Text("Reminders call you")
-                    .font(.allo(14, weight: .medium))
-                    .foregroundStyle(CardText.label)
+                    .font(.text(.note, weight: .medium))
+                    .foregroundStyle(Color.label)
                     .padding(.horizontal, 6)
                     .padding(.top, 12)
 
@@ -431,7 +428,6 @@ private struct NotificationSettingsView: View {
     }
 
     private func handleGlobalNotificationsToggle(_ isEnabled: Bool) {
-        HapticManager.shared.light()
 
         guard isEnabled else {
             notificationManager.setNotificationsEnabled(false)
@@ -464,7 +460,6 @@ private struct NotificationSettingsView: View {
         var updatedEvent = currentEvent
         updatedEvent.reminderSettings.isEnabled = isEnabled
         viewModel.updateEvent(updatedEvent)
-        HapticManager.shared.selection()
     }
 
     private func reminderDescription(for event: SinceEvent) -> String {

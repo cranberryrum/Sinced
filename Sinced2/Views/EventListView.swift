@@ -71,13 +71,11 @@ struct EventListView: View {
                                     onReplay: playNudgeFlight,
                                     onSlotFrame: { nudgeSlotFrame = $0 },
                                     onLockScreen: {
-                                        HapticManager.shared.light()
                                         widgetGuidePlace = .lockScreen
                                         showingWidgetGuide = true
                                     },
                                     onDismiss: {
-                                        HapticManager.shared.light()
-                                        withAnimation(.easeOut(duration: 0.2)) {
+                                        withAnimation(reduceMotion ? .enter : .layout) {
                                             guideCardDismissed = true
                                         }
                                     }
@@ -111,20 +109,20 @@ struct EventListView: View {
                                                 .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
                                             } else if event.isOnBestRun() {
                                                 Text("Best")
-                                                    .font(.allo(11, weight: .semibold))
+                                                    .font(.text(.tiny, weight: .semibold))
                                                     .foregroundStyle(.white)
                                                     .padding(.horizontal, 8)
                                                     .frame(height: 22)
-                                                    .background(Capsule().fill(Color.black.opacity(0.28)))
+                                                    .background(Capsule().fill(Color.scrim))
                                                     .padding(10)
                                                     .accessibilityLabel("Longest run yet")
                                             }
                                         }
                                         .matchedTransitionSource(id: event.id, in: cardZoom) { source in
-                                            source.clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                                            source.clipShape(RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
                                         }
                                         // A soft lift off the page, part of the hairline look
-                                        .shadow(color: .black.opacity(0.10), radius: 9, y: 8)
+                                        .elevation(.resting)
                                         // Lands as the add sheet clears; leaves the same way. A card
                                         // the add card is about to land on appears under it instead.
                                         .transition(addFlow.hiddenEventID == event.id ? .identity : cardTransition)
@@ -138,8 +136,8 @@ struct EventListView: View {
                                         }
                                         // Where to look, after a widget tap
                                         .overlay {
-                                            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                                                .strokeBorder(Color.black.opacity(0.85), lineWidth: 2.5)
+                                            RoundedRectangle(cornerRadius: Radius.large + 5, style: .continuous)
+                                                .strokeBorder(Color.ink, lineWidth: 2.5)
                                                 .padding(-5)
                                                 .opacity(ringedEventID == event.id ? 1 : 0)
                                                 .allowsHitTesting(false)
@@ -147,20 +145,18 @@ struct EventListView: View {
                                         .contentShape(Rectangle())
                                         .scaleEffect(draggingEvent?.id == event.id ? 0.96 : 1.0)
                                         .zIndex(draggingEvent?.id == event.id ? 1 : 0)
-                                        .animation(.interactiveSpring(response: 0.24, dampingFraction: 0.86), value: draggingEvent?.id)
+                                        .animation(.layout, value: draggingEvent?.id)
                                         .onTapGesture {
-                                            HapticManager.shared.light()
                                             privacy.whenUnlocked(event) { selectedEvent = event }
                                         }
                                         .onDrag {
                                             draggingEvent = event
-                                            HapticManager.shared.light()
                                             return NSItemProvider(object: event.id.uuidString as NSString)
                                         } preview: {
                                             HomeEventCardView(event: privacy.display(event))
                                                 .frame(height: cardHeight)
-                                                .clipShape(RoundedRectangle(cornerRadius: 24))
-                                                .shadow(color: .black.opacity(0.18), radius: 18, y: 10)
+                                                .clipShape(RoundedRectangle(cornerRadius: Radius.large))
+                                                .elevation(.floating)
                                                 .background(Color.clear)
                                         }
                                         .onDrop(
@@ -203,7 +199,6 @@ struct EventListView: View {
                                 }
                             
                                 Button {
-                                    HapticManager.shared.medium()
                                     addFlow.present()
                                 } label: {
                                     AddEventPlaceholderCard()
@@ -235,7 +230,7 @@ struct EventListView: View {
                     let rect = flight.landed ? flight.to : flight.from
                     HomeEventCardView(event: privacy.display(first))
                         .frame(width: flight.from.width, height: flight.from.height)
-                        .shadow(color: .black.opacity(0.2), radius: 12, y: 8)
+                        .elevation(.floating)
                         .scaleEffect(rect.width / flight.from.width)
                         .position(x: rect.midX, y: rect.midY)
                         .allowsHitTesting(false)
@@ -303,7 +298,7 @@ struct EventListView: View {
                     .deviceCornerSheet()
                     .presentationDragIndicator(.visible)
             }
-            .animation(.spring(duration: 0.4, bounce: 0), value: showsGuideCard)
+            .animation(.layout, value: showsGuideCard)
             .onAppear {
                 addFlow.onFinish = offerGuideAfterFirstEvent
                 openRequestedGuide()
@@ -314,9 +309,9 @@ struct EventListView: View {
                 guard let id = viewModel.focusedEventID else { return }
                 selectedEvent = nil
                 try? await Task.sleep(for: .seconds(0.35))
-                withAnimation(.easeOut(duration: 0.24)) { ringedEventID = id }
+                withAnimation(.enter) { ringedEventID = id }
                 try? await Task.sleep(for: .seconds(0.5))
-                withAnimation(.easeOut(duration: 0.24)) { ringedEventID = nil }
+                withAnimation(.exit) { ringedEventID = nil }
                 viewModel.focusedEventID = nil
             }
             .onChange(of: guideRouter.isRequested) { openRequestedGuide() }
@@ -362,11 +357,10 @@ struct EventListView: View {
     }
 
     /// Cards coming and going. A short delay lets the sheet that caused it
-    /// get out of the way first. Reordering keeps its own quicker spring,
+    /// get out of the way first. Reordering doesn't wait,
     /// since it doesn't change the count.
     private var cardCountAnimation: Animation {
-        (reduceMotion ? Animation.easeOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0))
-            .delay(0.12)
+        (reduceMotion ? Animation.enter : .layout).delay(0.12)
     }
 
     /// Right after the first event is saved is when a widget makes the most sense
@@ -392,21 +386,18 @@ struct EventListView: View {
         }
         nudgeWidgetPlaced = false
         nudgeFlight = NudgeFlight(from: from, to: to)
-        HapticManager.shared.light()
         DispatchQueue.main.async {
-            // Moving across the screen: a strong ease-in-out
-            withAnimation(.timingCurve(0.77, 0, 0.175, 1, duration: 0.7)) {
+            withAnimation(.layout, completionCriteria: .removed) {
                 nudgeFlight?.landed = true
-            }
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.72) {
-            // The copy has landed exactly on the spot: swap it for the widget in the
-            // same frame, so the spot never blinks empty between the two
-            var swap = Transaction()
-            swap.disablesAnimations = true
-            withTransaction(swap) {
-                nudgeWidgetPlaced = true
-                nudgeFlight = nil
+            } completion: {
+                // The copy has landed exactly on the spot: swap it for the widget in the
+                // same frame, so the spot never blinks empty between the two
+                var swap = Transaction()
+                swap.disablesAnimations = true
+                withTransaction(swap) {
+                    nudgeWidgetPlaced = true
+                    nudgeFlight = nil
+                }
             }
         }
     }
@@ -439,7 +430,7 @@ private struct NudgeFlight {
 }
 
 private struct AddEventPlaceholderCard: View {
-    private let cornerRadius: CGFloat = 24
+    private let cornerRadius: CGFloat = Radius.large
     
     var body: some View {
         ZStack {
@@ -448,13 +439,13 @@ private struct AddEventPlaceholderCard: View {
             
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(
-                    Color.black.opacity(0.18),
+                    Color.outline,
                     style: StrokeStyle(lineWidth: 1, dash: [4, 4])
                 )
             
             Image(systemName: "plus")
-                .font(.system(size: 32, weight: .regular))
-                .foregroundColor(.black.opacity(0.85))
+                .font(.icon(.plus, weight: .regular))
+                .foregroundColor(.ink)
         }
         .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
@@ -465,7 +456,7 @@ private struct AddPlaceholderButtonStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
             .opacity(configuration.isPressed ? 0.88 : 1.0)
-            .animation(.spring(response: 0.2, dampingFraction: 0.8), value: configuration.isPressed)
+            .animation(.press, value: configuration.isPressed)
     }
 }
 
@@ -487,16 +478,15 @@ private struct EventReorderDropDelegate: DropDelegate {
             return false
         }
 
-        withAnimation(.interactiveSpring(response: 0.24, dampingFraction: 0.86)) {
+        withAnimation(.layout) {
             viewModel.moveEvent(
                 fromOffsets: IndexSet(integer: fromIndex),
                 toOffset: toIndex > fromIndex ? toIndex + 1 : toIndex
             )
         }
         viewModel.persistActiveEventOrder()
-        HapticManager.shared.medium()
 
-        withAnimation(.interactiveSpring(response: 0.24, dampingFraction: 0.86)) {
+        withAnimation(.layout) {
             draggingEvent = nil
         }
         return true
@@ -515,7 +505,7 @@ struct HomeEventCardView: View {
     @State private var currentTime = Date()
     
     private let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
-    private let cardCornerRadius: CGFloat = 24
+    private let cardCornerRadius: CGFloat = Radius.large
     /// About the width of a card on home, where the classic text is sized
     private static let homeSide: CGFloat = 170
     
@@ -700,14 +690,14 @@ private struct UndoResetPill: View {
         Button(action: onUndo) {
             HStack(spacing: 4) {
                 Image(systemName: "arrow.uturn.backward")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.icon(.small, weight: .bold))
                 Text("Undo reset")
-                    .font(.allo(11, weight: .semibold))
+                    .font(.text(.tiny, weight: .semibold))
             }
             .foregroundStyle(.white)
             .padding(.horizontal, 9)
             .frame(height: 24)
-            .background(Capsule().fill(Color.black.opacity(0.32)))
+            .background(Capsule().fill(Color.scrim))
             .contentShape(Capsule())
         }
         .buttonStyle(PressableButtonStyle())
@@ -725,10 +715,10 @@ private struct PrivateBadge: View {
 
     var body: some View {
         Image(systemName: locked ? "lock.fill" : "lock.open.fill")
-            .font(.system(size: 11, weight: .bold))
+            .font(.icon(.small, weight: .bold))
             .foregroundStyle(.white)
             .frame(width: 26, height: 22)
-            .background(Capsule().fill(Color.black.opacity(0.28)))
+            .background(Capsule().fill(Color.scrim))
             .contentTransition(.symbolEffect(.replace))
             .padding(10)
             .accessibilityLabel(locked ? "Private, locked" : "Private")

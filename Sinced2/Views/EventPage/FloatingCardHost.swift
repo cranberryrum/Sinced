@@ -17,7 +17,7 @@ typealias FloatingCardClose = (_ then: (() -> Void)?) -> Void
 struct FloatingCardHost<Content: View>: View {
     /// What the card grows out of, in window coordinates
     let source: CGRect
-    var sourceRadius: CGFloat = 20
+    var sourceRadius: CGFloat = Radius.medium
     let onDismissed: () -> Void
     @ViewBuilder let content: (_ close: @escaping FloatingCardClose) -> Content
 
@@ -32,7 +32,6 @@ struct FloatingCardHost<Content: View>: View {
     @State private var closing = false
 
     private let inset: CGFloat = 8
-    private static func easeOut(_ d: Double) -> Animation { .timingCurve(0.23, 1, 0.32, 1, duration: d) }
 
     var body: some View {
         GeometryReader { proxy in
@@ -57,15 +56,16 @@ struct FloatingCardHost<Content: View>: View {
                         .frame(width: width, alignment: .topLeading)
                         .fixedSize(horizontal: false, vertical: true)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { new in
-                            if open { withAnimation(.spring(duration: 0.38, bounce: 0.06)) { height = new } } else { height = new }
+                            if open { withAnimation(.layout) { height = new } } else { height = new }
                         }
                         .opacity(contentShown ? 1 : 0)
-                        .blur(radius: contentShown || reduceMotion ? 0 : 6)
                 }
                 .frame(width: frame.width, height: frame.height, alignment: .top)
                 .clipShape(RoundedRectangle(cornerRadius: open ? DisplayCorners.concentric(inset: inset) : sourceRadius, style: .continuous))
-                .shadow(color: .black.opacity(contentShown ? 0.16 : 0), radius: 30, y: 16)
+                .elevation(contentShown ? .floating : .flat)
                 .opacity(shellOpacity)
+                // Everything on the card moves with it
+                .geometryGroup()
                 .offset(x: frame.minX, y: frame.minY + dragY)
                 .gesture(dismissDrag)
                 .accessibilityAddTraits(.isModal)
@@ -77,7 +77,7 @@ struct FloatingCardHost<Content: View>: View {
         .onAppear(perform: appear)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
             guard let end = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
-            withAnimation(.spring(duration: 0.38, bounce: 0)) { keyboard = max(0, AddEventOverlay.windowBounds.height - end.minY) }
+            withAnimation(.layout) { keyboard = max(0, AddEventOverlay.windowBounds.height - end.minY) }
         }
     }
 
@@ -94,16 +94,15 @@ struct FloatingCardHost<Content: View>: View {
     private func appear() {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(20))
-            HapticManager.shared.light()
             if reduceMotion {
                 open = true
-                withAnimation(.easeOut(duration: 0.2)) { shellOpacity = 1; contentShown = true; scrimShown = true }
+                withAnimation(.enter) { shellOpacity = 1; contentShown = true; scrimShown = true }
                 return
             }
-            withAnimation(.spring(duration: 0.46, bounce: 0.14)) { open = true }
-            withAnimation(Self.easeOut(0.18)) { shellOpacity = 1 }
-            withAnimation(Self.easeOut(0.3).delay(0.08)) { contentShown = true }
-            withAnimation(Self.easeOut(0.3)) { scrimShown = true }
+            withAnimation(.layout) { open = true }
+            withAnimation(.enter) { shellOpacity = 1 }
+            withAnimation(.enter) { contentShown = true }
+            withAnimation(.enter) { scrimShown = true }
         }
     }
 
@@ -111,10 +110,10 @@ struct FloatingCardHost<Content: View>: View {
         guard !closing else { return }
         closing = true
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        withAnimation(Self.easeOut(0.12)) { contentShown = false }
-        withAnimation(Self.easeOut(0.25)) { scrimShown = false }
-        withAnimation(Self.easeOut(0.22).delay(reduceMotion ? 0 : 0.08)) { shellOpacity = 0 }
-        withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.38, bounce: 0)) {
+        withAnimation(.exit) { contentShown = false }
+        withAnimation(.exit) { scrimShown = false }
+        withAnimation(.exit.delay(reduceMotion ? 0 : 0.08)) { shellOpacity = 0 }
+        withAnimation(reduceMotion ? .enter : .layout) {
             if !reduceMotion { open = false }
             dragY = 0
         } completion: {
@@ -133,7 +132,7 @@ struct FloatingCardHost<Content: View>: View {
                 if value.translation.height > 110 || (value.velocity.height > 700 && value.translation.height > 16) {
                     close(nil)
                 } else {
-                    withAnimation(.spring(duration: 0.4, bounce: 0.25)) { dragY = 0 }
+                    withAnimation(.layout) { dragY = 0 }
                 }
             }
     }
@@ -143,12 +142,8 @@ struct FloatingCardHost<Content: View>: View {
 
 /// The add card's sentence styling
 enum CardText {
-    static let connector = Color(hex: "a3a1a3")
-    static let word = Color(hex: "1a1a1a")
-    static let label = Color(hex: "8a888a")
-    static let fill = Color(hex: "F2F2F4")
-    static var connectorFont: Font { .allo(26, weight: .medium) }
-    static var wordFont: Font { .allo(26, weight: .semibold) }
+    static var connectorFont: Font { .text(.sentence, weight: .medium) }
+    static var wordFont: Font { .text(.sentence, weight: .semibold) }
 }
 
 /// −/+ pill, borrowed from GO
@@ -160,22 +155,21 @@ struct StepperPill: View {
     var body: some View {
         HStack(spacing: 0) {
             button("minus", step: -1, enabled: canDecrease)
-            Rectangle().fill(Color.black.opacity(0.08)).frame(width: 1)
+            Rectangle().fill(Color.line).frame(width: 1)
             button("plus", step: 1, enabled: canIncrease)
         }
         .frame(height: 40)
-        .background(Capsule().fill(CardText.fill))
+        .background(Capsule().fill(Color.fieldFill))
         .clipShape(Capsule())
     }
 
     private func button(_ icon: String, step: Int, enabled: Bool) -> some View {
         Button {
-            HapticManager.shared.selection()
             onChange(step)
         } label: {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(CardText.word.opacity(enabled ? 1 : 0.25))
+                .font(.icon(.medium, weight: .bold))
+                .foregroundStyle(Color.ink.opacity(enabled ? 1 : 0.25))
                 .frame(width: 46, height: 40)
                 .contentShape(Rectangle())
         }
@@ -202,13 +196,13 @@ struct HoldToConfirmButton: View {
         ZStack {
             Capsule().fill(color)
             Text(title)
-                .font(.allo(16, weight: .semibold))
+                .font(.text(.body, weight: .semibold))
                 .foregroundStyle(.white)
             // The filled copy, revealed from the leading edge
             ZStack {
                 Capsule().fill(color.mix(with: .black, by: 0.32))
                 Text(holdingTitle)
-                    .font(.allo(16, weight: .semibold))
+                    .font(.text(.body, weight: .semibold))
                     .foregroundStyle(.white)
             }
             .mask(alignment: .leading) {
@@ -223,7 +217,6 @@ struct HoldToConfirmButton: View {
         .onLongPressGesture(minimumDuration: duration, maximumDistance: 60) {
             done = true
             ticks?.cancel()
-            HapticManager.shared.success()
             onConfirm()
         } onPressingChanged: { pressing in
             guard !done else { return }
@@ -247,7 +240,7 @@ struct HoldToConfirmButton: View {
                 }
             } else {
                 ticks?.cancel()
-                withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.22)) { progress = 0 }
+                withAnimation(.exit) { progress = 0 }
             }
         }
         .accessibilityElement()
@@ -264,11 +257,11 @@ struct GhostPillButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.allo(16, weight: .semibold))
-                .foregroundStyle(CardText.word)
+                .font(.text(.body, weight: .semibold))
+                .foregroundStyle(Color.ink)
                 .padding(.horizontal, 22)
                 .frame(height: 52)
-                .background(Capsule().fill(CardText.fill))
+                .background(Capsule().fill(Color.fieldFill))
         }
         .buttonStyle(PressableButtonStyle())
     }

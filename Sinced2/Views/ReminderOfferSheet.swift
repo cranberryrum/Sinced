@@ -143,22 +143,20 @@ struct ReminderOfferSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             (Text("Want a nudge for ")
-                + Text(title).font(.allo(26, weight: .semibold)).foregroundColor(CardText.word)
+                + Text(title).font(.text(.sentence, weight: .semibold)).foregroundColor(Color.ink)
                 + Text("?"))
-                .font(.allo(26, weight: .medium))
-                .foregroundStyle(CardText.connector)
+                .font(.text(.sentence, weight: .medium))
+                .foregroundStyle(Color.connector)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 10)
                 .accessibilityAddTraits(.isHeader)
-                .sheetEntrance(1)
 
             Text("A short reminder now and then to check in on it. Change it or turn it off any time on the counter’s page.")
-                .font(.allo(16))
-                .foregroundStyle(CardText.label)
+                .font(.text(.body))
+                .foregroundStyle(Color.label)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 24)
-                .sheetEntrance(2)
 
             HStack(spacing: 8) {
                 choiceButton("Every day", detail: "at 9 am", choice: .daily)
@@ -166,23 +164,20 @@ struct ReminderOfferSheet: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.bottom, 16)
-            .sheetEntrance(3)
 
             Button {
-                HapticManager.shared.light()
                 ReminderOffer.shared.choose(.notNow, for: offer.event, viewModel: viewModel) { _ in }
                 dismiss()
             } label: {
                 Text("Not now")
-                    .font(.allo(17, weight: .semibold))
-                    .foregroundStyle(CardText.word)
+                    .font(.text(.body, weight: .semibold))
+                    .foregroundStyle(Color.ink)
                     .frame(maxWidth: .infinity)
                     .frame(height: 52)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(CardText.fill))
+                    .background(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous).fill(Color.fieldFill))
             }
             .buttonStyle(PressableButtonStyle())
             .disabled(asking)
-            .sheetEntrance(4)
         }
         .padding(.horizontal, 20)
         .padding(.top, 32)
@@ -197,12 +192,11 @@ struct ReminderOfferSheet: View {
 
     private func choiceButton(_ label: String, detail: String, choice: ReminderOffer.Choice) -> some View {
         Button {
-            HapticManager.shared.medium()
             asking = true
             ReminderOffer.shared.choose(choice, for: offer.event, viewModel: viewModel) { on in
                 asking = false
                 if on {
-                    HapticManager.shared.success()
+                    Haptics.saved()
                     ToastManager.shared.show("Reminder on", subtitle: "\(label) for \(title).",
                                              icon: "bell.fill", kind: .success)
                 }
@@ -211,15 +205,15 @@ struct ReminderOfferSheet: View {
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(label)
-                    .font(.allo(17, weight: .semibold))
+                    .font(.text(.body, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(detail)
-                    .font(.allo(13, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .font(.text(.note, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.75))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.primaryGreen))
+            .background(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous).fill(Color.primaryGreen))
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(asking)

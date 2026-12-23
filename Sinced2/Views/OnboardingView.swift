@@ -71,12 +71,11 @@ struct OnboardingView: View {
         .overlay(alignment: .topTrailing) {
             if !showName {
                 Button {
-                    HapticManager.shared.light()
                     Analytics.track("onboarding_intro_skipped")
                     revealName()
                 } label: {
                     Text("Skip")
-                        .font(.roundedBody.weight(.medium))
+                        .font(.scaledText(.body, weight: .medium))
                         .foregroundColor(.secondary)
                         .padding(.horizontal, 20)
                         .frame(minHeight: 44)
@@ -90,7 +89,7 @@ struct OnboardingView: View {
         }
         .task {
             try? await Task.sleep(for: .seconds(1))
-            withAnimation(.easeOut(duration: 0.3)) { showSkip = true }
+            withAnimation(.enter) { showSkip = true }
         }
         .task {
             // Reduce Motion skips the animation; otherwise move on even if
@@ -107,10 +106,10 @@ struct OnboardingView: View {
 
     private func revealName() {
         guard !showName else { return }
-        withAnimation(.easeInOut(duration: 0.45)) {
+        withAnimation(.enter) {
             lottieOpacity = 0
         }
-        withAnimation(.easeInOut(duration: 0.45).delay(0.1)) {
+        withAnimation(.enter) {
             nameOpacity = 1
             showName = true
         }
@@ -122,11 +121,11 @@ struct OnboardingView: View {
             
             VStack(spacing: 12) {
                 Text("What should we call you?")
-                    .font(.roundedTitle2)
+                    .font(.scaledText(.sentence, weight: .medium))
                     .multilineTextAlignment(.center)
                 
                 Text("Some reminders use your name.")
-                    .font(.roundedBody)
+                    .font(.scaledText(.body))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -134,13 +133,13 @@ struct OnboardingView: View {
             
             VStack(spacing: 12) {
                 TextField("Your name", text: $nameInput)
-                    .font(.roundedBody)
+                    .font(.scaledText(.body))
                     .textInputAutocapitalization(.words)
                     .disableAutocorrection(true)
                     .padding(.horizontal, 16)
                     .frame(height: 50)
                     .background(
-                        RoundedRectangle(cornerRadius: 14)
+                        RoundedRectangle(cornerRadius: Radius.small)
                             .fill(Color(UIColor.secondarySystemBackground))
                     )
                     .focused($nameFieldFocused)
@@ -162,7 +161,7 @@ struct OnboardingView: View {
                     Analytics.track("onboarding_name_skipped")
                     viewModel.completeOnboarding()
                 }
-                .font(.roundedBody)
+                .font(.scaledText(.body))
                 .foregroundColor(.secondary)
                 .frame(height: 44)
             }

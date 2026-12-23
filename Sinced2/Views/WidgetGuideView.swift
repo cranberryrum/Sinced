@@ -36,9 +36,9 @@ enum WidgetGuidePlace: String, CaseIterable, Identifiable {
     var tip: String {
         switch self {
         case .homeScreen:
-            return "To choose which event it shows, touch and hold the widget and tap Edit Widget."
+            return "To choose which counter it shows, touch and hold the widget and tap Edit Widget."
         case .lockScreen:
-            return "Tap the widget while customizing to choose which event it shows."
+            return "Tap the widget while customizing to choose which counter it shows."
         }
     }
 }
@@ -78,17 +78,16 @@ struct WidgetGuideView: View {
             VStack(spacing: 20) {
                 VStack(spacing: 6) {
                     Text("Add a widget")
-                        .font(.roundedTitle2)
+                        .font(.scaledText(.sentence, weight: .medium))
                         .multilineTextAlignment(.center)
 
                     Text("See your count without opening the app.")
-                        .font(.roundedBody)
+                        .font(.scaledText(.body))
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 12)
-                .sheetEntrance(0)
 
                 Picker("Where", selection: $place) {
                     ForEach(WidgetGuidePlace.allCases) { place in
@@ -96,25 +95,21 @@ struct WidgetGuideView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .sheetEntrance(1)
 
                 WidgetGuideStage(place: place, step: step, event: event)
-                    .sheetEntrance(2)
 
                 VStack(spacing: 2) {
                     ForEach(Array(place.steps.enumerated()), id: \.offset) { index, text in
                         stepRow(index: index, text: text)
                     }
                 }
-                .sheetEntrance(3)
 
                 Text(place.tip)
-                    .font(.roundedCaption)
+                    .font(.scaledText(.tiny))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 12)
-                    .sheetEntrance(4)
             }
             .padding(.horizontal, 20)
             .padding(.top, 32)
@@ -125,12 +120,10 @@ struct WidgetGuideView: View {
         .onAppear { Analytics.track("widget_guide_shown", ["place": "\(place)"]) }
         .safeAreaInset(edge: .bottom) {
             Button("Got it") {
-                HapticManager.shared.light()
                 Analytics.track("widget_guide_closed", ["place": "\(place)"])
                 dismiss()
             }
             .buttonStyle(PrimaryButtonStyle())
-            .sheetEntrance(5)
             .padding(.horizontal, 20)
             .padding(.top, 12)
             .padding(.bottom, 8)
@@ -146,7 +139,7 @@ struct WidgetGuideView: View {
         }
         .grainBackground()
         .onChange(of: place) {
-            withAnimation(.easeOut(duration: 0.25)) { step = 0 }
+            withAnimation(.enter) { step = 0 }
             cycle += 1
         }
         // Walk through the steps on a loop. Reduce Motion leaves it to taps.
@@ -155,7 +148,7 @@ struct WidgetGuideView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(duration(for: step)))
                 guard !Task.isCancelled else { return }
-                withAnimation(.easeOut(duration: 0.25)) {
+                withAnimation(.enter) {
                     step = (step + 1) % place.steps.count
                 }
             }
@@ -166,8 +159,7 @@ struct WidgetGuideView: View {
         let isActive = index == step
         return Button {
             guard !isActive else { return }
-            HapticManager.shared.selection()
-            withAnimation(.easeOut(duration: 0.25)) { step = index }
+            withAnimation(.enter) { step = index }
             cycle += 1
         } label: {
             HStack(alignment: .top, spacing: 14) {
@@ -180,7 +172,7 @@ struct WidgetGuideView: View {
                 .id("\(index)-\(isActive ? cycle : -1)")
 
                 Text(text)
-                    .font(.roundedBody)
+                    .font(.scaledText(.body))
                     .foregroundColor(.primary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -208,12 +200,12 @@ private struct StepBadge: View {
 
     var body: some View {
         Text("\(number)")
-            .font(.allo(13, weight: .semibold))
+            .font(.text(.note, weight: .semibold))
             .monospacedDigit()
             .foregroundColor(isActive ? .white : .secondary)
             .frame(width: 26, height: 26)
             .background(
-                Circle().fill(isActive ? Color.primaryGreen : Color.black.opacity(0.06))
+                Circle().fill(isActive ? Color.primaryGreen : Color.line)
             )
             .padding(4)
             .overlay {
@@ -259,7 +251,7 @@ struct WidgetGuideStage: View {
         // Pinned to the top so the phone is cut off at the bottom, not the top
         .frame(maxWidth: .infinity)
         .frame(height: height, alignment: .top)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
         .accessibilityHidden(true)
     }
 
@@ -271,7 +263,7 @@ struct WidgetGuideStage: View {
                 .padding(Self.bezel)
                 .background(
                     RoundedRectangle(cornerRadius: 40, style: .continuous)
-                        .fill(Color(hex: "1A1A1C"))
+                        .fill(Color.ink)
                 )
                 .shadow(color: .black.opacity(0.22), radius: 22, y: 14)
         }
@@ -281,19 +273,16 @@ struct WidgetGuideStage: View {
         let isHome = place == .homeScreen
         return ZStack(alignment: .topLeading) {
             LinearGradient(
-                colors: [Color(hex: "3F7D50"), Color(hex: "1F3F29")],
+                colors: Color.wallpaper,
                 startPoint: .top,
                 endPoint: .bottom
             )
 
-            // Crossfade with a touch of blur so it reads as one screen changing
             GuideHomeScreen(step: step, event: event, isShowing: isHome)
                 .opacity(isHome ? 1 : 0)
-                .blur(radius: isHome || reduceMotion ? 0 : 4)
 
             GuideLockScreen(step: step, event: event, isShowing: !isHome)
                 .opacity(isHome ? 0 : 1)
-                .blur(radius: !isHome || reduceMotion ? 0 : 4)
 
             // Dynamic Island
             Capsule()
@@ -304,7 +293,7 @@ struct WidgetGuideStage: View {
 
             GuideTouch(point: touchPoint, isVisible: step < 2)
         }
-        .animation(.easeInOut(duration: 0.3), value: place)
+        .animation(.enter, value: place)
     }
 
     /// Where the finger is for each step, in screen points
@@ -352,7 +341,7 @@ private struct GuideTouch: View {
         .position(point)
         // Moving across the screen eases both ways; leaving is quicker than arriving
         .animation(.easeInOut(duration: 0.45), value: point)
-        .animation(.easeOut(duration: isVisible ? 0.25 : 0.15), value: isVisible)
+        .animation(isVisible ? .enter : .exit, value: isVisible)
         .allowsHitTesting(false)
     }
 }
@@ -386,7 +375,7 @@ private struct GuideHomeScreen: View {
             .padding(.horizontal, 14)
             .padding(.top, 34)
             .opacity(isEditing ? 1 : 0)
-            .animation(.easeOut(duration: 0.2), value: isEditing)
+            .animation(.enter, value: isEditing)
 
             TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !isJiggling)) { context in
                 grid(time: context.date.timeIntervalSinceReferenceDate)
@@ -409,7 +398,7 @@ private struct GuideHomeScreen: View {
                     iconGrid(rows: 2, columns: 2, firstIndex: 0, time: time)
                         .scaleEffect(widgetPlaced && !reduceMotion ? 0.9 : 1)
                         .opacity(widgetPlaced ? 0 : 1)
-                        .animation(.easeOut(duration: 0.16), value: widgetPlaced)
+                        .animation(.press, value: widgetPlaced)
 
                     widget
                 }
@@ -435,8 +424,8 @@ private struct GuideHomeScreen: View {
             .opacity(widgetPlaced ? 1 : 0)
             .animation(
                 widgetPlaced
-                    ? .spring(duration: 0.5, bounce: 0.28).delay(0.08)
-                    : .easeOut(duration: 0.15),
+                    ? .layout.delay(0.08)
+                    : .exit,
                 value: widgetPlaced
             )
     }
@@ -464,7 +453,7 @@ private struct GuideHomeScreen: View {
             .frame(width: icon, height: icon)
             .rotationEffect(.degrees(angle))
             // Only settles when jiggling stops; each frame of the wobble is set directly
-            .animation(.easeOut(duration: 0.2), value: isJiggling)
+            .animation(.enter, value: isJiggling)
     }
 
     private func pill(_ title: String, highlighted: Bool) -> some View {
@@ -474,7 +463,7 @@ private struct GuideHomeScreen: View {
             .padding(.horizontal, 8)
             .frame(height: 16)
             .background(Capsule().fill(Color.white.opacity(highlighted ? 1 : 0.24)))
-            .animation(.easeOut(duration: 0.2), value: highlighted)
+            .animation(.enter, value: highlighted)
     }
 
     private var addWidgetMenu: some View {
@@ -496,7 +485,7 @@ private struct GuideHomeScreen: View {
         // Opens out of the Edit button it belongs to
         .scaleEffect(showsMenu || reduceMotion ? 1 : 0.9, anchor: .topLeading)
         .opacity(showsMenu ? 1 : 0)
-        .animation(.easeOut(duration: showsMenu ? 0.22 : 0.14).delay(showsMenu ? 0.2 : 0), value: showsMenu)
+        .animation(showsMenu ? .enter.delay(0.2) : .exit, value: showsMenu)
     }
 }
 
@@ -544,7 +533,7 @@ private struct GuideLockScreen: View {
                 .opacity(showsCustomize ? 1 : 0)
                 // Arrives a beat after the press that summons it
                 .animation(
-                    .easeOut(duration: showsCustomize ? 0.25 : 0.14).delay(showsCustomize && isShowing ? 0.55 : 0),
+                    showsCustomize ? .enter.delay(isShowing ? 0.55 : 0) : .exit,
                     value: showsCustomize
                 )
 
@@ -568,7 +557,7 @@ private struct GuideLockScreen: View {
                     .strokeBorder(Color.white.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
             )
             .opacity(showsEmptySlot ? 1 : 0)
-            .animation(.easeOut(duration: showsEmptySlot ? 0.22 : 0.14), value: showsEmptySlot)
+            .animation(showsEmptySlot ? .enter : .exit, value: showsEmptySlot)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(dayCount)
@@ -590,8 +579,8 @@ private struct GuideLockScreen: View {
             .opacity(widgetPlaced ? 1 : 0)
             .animation(
                 widgetPlaced
-                    ? .spring(duration: 0.5, bounce: 0.28).delay(0.08)
-                    : .easeOut(duration: 0.15),
+                    ? .layout.delay(0.08)
+                    : .exit,
                 value: widgetPlaced
             )
         }

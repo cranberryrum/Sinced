@@ -71,14 +71,8 @@ final class ToastManager: ObservableObject {
         installWindowIfNeeded()
         dismissTask?.cancel()
 
-        switch toast.kind {
-        case .success: HapticManager.shared.success()
-        case .error: HapticManager.shared.warning()
-        case .destructive: HapticManager.shared.light()
-        case .info: break
-        }
 
-        withAnimation(current == nil ? Self.enter : .spring(duration: 0.3, bounce: 0)) {
+        withAnimation(.layout) {
             current = toast
         }
         // A toast with an action stays a little longer, so there's time to use it
@@ -99,7 +93,7 @@ final class ToastManager: ObservableObject {
     func dismiss() {
         dismissTask?.cancel()
         toastFrame = .null
-        withAnimation(Self.exit) { current = nil }
+        withAnimation(.exit) { current = nil }
     }
 
     /// A finger resting on the toast stops the clock
@@ -122,10 +116,6 @@ final class ToastManager: ObservableObject {
             self?.dismiss()
         }
     }
-
-    // Slides down from the top and back up, quicker out than in, no bounce
-    static let enter = Animation.spring(duration: 0.45, bounce: 0)
-    static let exit = Animation.spring(duration: 0.32, bounce: 0)
 
     private static func defaultIcon(for kind: Toast.Kind) -> String {
         switch kind {
@@ -195,12 +185,11 @@ private struct ToastView: View {
     let toast: Toast
     @State private var dragY: CGFloat = 0
     @State private var pressed = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var tint: Color {
         switch toast.kind {
         case .success: return Color(hex: "34C759")
-        case .info: return Color(hex: "8E8E93")
+        case .info: return Color.label
         case .destructive: return Color(hex: "FF453A")
         case .error: return Color(hex: "FF9F0A")
         }
@@ -209,20 +198,20 @@ private struct ToastView: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: toast.icon)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.icon(.medium, weight: .semibold))
                 .foregroundStyle(tint)
                 .frame(width: 24, height: 30)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(toast.title)
-                    .font(.allo(15, weight: .semibold))
+                    .font(.text(.body, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(2)
                 if let subtitle = toast.subtitle {
                     Text(subtitle)
-                        .font(.allo(13))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .font(.text(.note))
+                        .foregroundStyle(.white.opacity(0.75))
                         .lineLimit(2)
                 }
             }
@@ -230,13 +219,12 @@ private struct ToastView: View {
 
             if let action = toast.action {
                 Button {
-                    HapticManager.shared.light()
                     action.handler()
                     ToastManager.shared.dismiss()
                 } label: {
                     Text(action.title)
-                        .font(.allo(14, weight: .semibold))
-                        .foregroundStyle(Color(hex: "141417"))
+                        .font(.text(.note, weight: .semibold))
+                        .foregroundStyle(Color.ink)
                         .padding(.horizontal, 14)
                         .frame(height: 32)
                         .background(Capsule().fill(.white))
@@ -251,14 +239,14 @@ private struct ToastView: View {
         .frame(maxWidth: 420)
         .background(
             Capsule(style: .continuous)
-                .fill(Color(hex: "1C1C1E"))
+                .fill(Color.ink)
                 .overlay(Capsule(style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 1))
-                .shadow(color: .black.opacity(0.14), radius: 12, y: 6)
+                .elevation(.floating)
         )
         .environment(\.colorScheme, .dark)
         // A finger on it gives a little; pulling down stretches like taffy
         .scaleEffect(x: pressed ? 0.98 : 1, y: pressed ? 0.98 + min(max(dragY, 0), 40) * 0.002 : 1, anchor: .top)
-        .animation(.spring(duration: 0.3, bounce: 0), value: pressed)
+        .animation(.press, value: pressed)
         // Swipe up to dismiss
         .offset(y: dragY)
         .gesture(
@@ -274,7 +262,7 @@ private struct ToastView: View {
                     if value.translation.height < -24 || (value.translation.height < -8 && value.predictedEndTranslation.height < -60) {
                         ToastManager.shared.dismiss()
                     } else {
-                        withAnimation(.spring(duration: 0.3, bounce: 0)) { dragY = 0 }
+                        withAnimation(.layout) { dragY = 0 }
                         ToastManager.shared.setHeld(false)
                     }
                 }

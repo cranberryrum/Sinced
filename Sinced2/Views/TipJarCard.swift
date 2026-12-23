@@ -26,14 +26,13 @@ struct TipJarCard: View {
                 HStack(spacing: 8) {
                     ForEach(TipJar.tiers) { tier in
                         TipTile(tier: tier, product: jar.products[tier.id], purchasing: jar.purchasing) {
-                            HapticManager.shared.light()
                             Task { await jar.tip(tier) }
                         }
                     }
                 }
             }
             .padding(16)
-            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white))
+            .background(RoundedRectangle(cornerRadius: Radius.large, style: .continuous).fill(Color.white))
             .task { await jar.loadProducts() }
             .sheet(item: Binding(
                 get: { jar.thanks?.source == .settings ? jar.thanks : nil },
@@ -47,29 +46,29 @@ struct TipJarCard: View {
     private var header: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: jar.hasTipped ? "heart.fill" : "heart")
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(jar.hasTipped ? Color(hex: "E0605E") : CardText.word)
+                .font(.icon(.medium, weight: .medium))
+                .foregroundStyle(jar.hasTipped ? Color.danger : Color.ink)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 22)
                 .padding(.top, 1)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(jar.hasTipped ? "Thanks for supporting Sinced" : "Support Sinced")
-                    .font(.allo(16, weight: .medium))
-                    .foregroundStyle(CardText.word)
+                    .font(.text(.body, weight: .medium))
+                    .foregroundStyle(Color.ink)
                     .contentTransition(.opacity)
                 Text(jar.hasTipped
                      ? "Thank you. Tip again anytime."
                      : "Sinced is free, with no ads, made by one person. A tip helps keep it that way.")
-                    .font(.allo(13))
-                    .foregroundStyle(CardText.label)
+                    .font(.text(.note))
+                    .foregroundStyle(Color.label)
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
             }
         }
         .padding(.horizontal, 0)
         .padding(.top, 4)
-        .animation(.easeOut(duration: 0.25), value: jar.hasTipped)
+        .animation(.enter, value: jar.hasTipped)
         .accessibilityElement(children: .combine)
     }
 }
@@ -87,8 +86,8 @@ struct TipTile: View {
         Button(action: action) {
             ZStack {
                 Text(product?.displayPrice ?? TipJar.previewPrice(tier) ?? "00.00")
-                    .font(.allo(17, weight: .semibold))
-                    .foregroundStyle(CardText.word)
+                    .font(.text(.body, weight: .semibold))
+                    .foregroundStyle(Color.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .redacted(reason: product == nil && TipJar.previewPrice(tier) == nil ? .placeholder : [])
@@ -98,15 +97,15 @@ struct TipTile: View {
             .frame(maxWidth: .infinity)
             .frame(height: 52)
             .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(CardText.fill)
+                RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
+                    .fill(Color.fieldFill)
             )
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
         }
         .buttonStyle(TipTileStyle())
         .disabled(product == nil || purchasing != nil)
         .opacity(isDimmed ? 0.45 : 1)
-        .animation(.easeOut(duration: 0.2), value: purchasing)
+        .animation(.enter, value: purchasing)
         .accessibilityLabel(product.map { "Tip \($0.displayPrice)" } ?? "Tip")
     }
 }
@@ -116,6 +115,6 @@ private struct TipTileStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+            .animation(.press, value: configuration.isPressed)
     }
 }

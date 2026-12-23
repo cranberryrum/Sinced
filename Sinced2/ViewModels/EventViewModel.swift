@@ -129,7 +129,6 @@ class EventViewModel: ObservableObject {
         let saved = storageManager.addEvent(event)
         loadEvents()
         guard saved else { return false }
-        triggerHaptic()
         // A backdated event shouldn't celebrate the milestones it starts past
         MilestoneLedger.setBaseline(for: event)
         
@@ -216,7 +215,6 @@ class EventViewModel: ObservableObject {
     func unarchiveEvent(_ event: SinceEvent) {
         guard event.isArchived else { return }
         archiveEvent(event)
-        triggerHaptic()
     }
 
     /// Reorder active events
@@ -242,7 +240,7 @@ class EventViewModel: ObservableObject {
         loadEvents()
         // A reset made here replaces any from outside that was on offer
         checkOutsideResets()
-        triggerHaptic()
+        Haptics.reset()
         
         // Reschedule notifications after reset (day counts start over)
         refreshAllNotifications()
@@ -255,7 +253,7 @@ class EventViewModel: ObservableObject {
         guard storageManager.undoRecentReset(eventID: event.id, requiringWindow: false) else { return false }
         Analytics.track("reset_undone", event: event, ["source": source])
         loadEvents()
-        triggerHaptic()
+        Haptics.reset()
         refreshAllNotifications()
         // Nothing left to offer for this event
         OutsideResets.forget(eventID: event.id)
@@ -268,7 +266,7 @@ class EventViewModel: ObservableObject {
         guard !hasCompletedOnboarding else { return }
         Analytics.track("onboarding_completed", ["has_name": !userName.trimmingCharacters(in: .whitespaces).isEmpty])
         // Fades from the name step into the app
-        withAnimation(.easeOut(duration: 0.3)) {
+        withAnimation(.enter) {
             hasCompletedOnboarding = true
         }
         UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
@@ -302,11 +300,6 @@ class EventViewModel: ObservableObject {
         }
     }
     
-    /// Trigger light haptic feedback
-    private func triggerHaptic() {
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.impactOccurred()
-    }
     
     /// Refresh all notification schedules
     func refreshAllNotifications() {
@@ -336,7 +329,7 @@ class EventViewModel: ObservableObject {
             )
         }
         guard offers != outsideResets else { return }
-        withAnimation(.spring(duration: 0.35, bounce: 0)) { outsideResets = offers }
+        withAnimation(.layout) { outsideResets = offers }
     }
 
     /// "Undo reset" on a home card: put the run back
@@ -344,7 +337,7 @@ class EventViewModel: ObservableObject {
         guard let offer = outsideResets[eventID],
               let event = events.first(where: { $0.id == eventID }) else { return }
         // The card's count rolls back up
-        let restored = withAnimation(.spring(duration: 0.6, bounce: 0)) { undoReset(event, source: "home_card") }
+        let restored = withAnimation(.layout) { undoReset(event, source: "home_card") }
         if restored {
             ToastManager.shared.show(
                 "Streak restored",
@@ -380,7 +373,7 @@ class EventViewModel: ObservableObject {
                 "is_comeback": found.isComeback,
             ])
         }
-        withAnimation(.easeOut(duration: 0.35)) { celebration = found }
+        withAnimation(.enter) { celebration = found }
     }
 
     #if DEBUG
@@ -393,7 +386,7 @@ class EventViewModel: ObservableObject {
     func closeCelebration() {
         // Remembered for the next app open, when a tip might be welcome
         if let celebration { SupportPrompter.shared.noteCelebration(celebration) }
-        withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.3)) {
+        withAnimation(.enter) {
             spotlightShowing = false
             celebration = nil
         }

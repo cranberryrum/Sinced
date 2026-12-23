@@ -26,8 +26,8 @@ struct ArchivedEventsView: View {
                 SettingsCard {
                     if viewModel.archivedEvents.isEmpty {
                         Text("Long-press a counter on your home screen and choose Archive to keep it here, out of the way.")
-                            .font(.allo(15))
-                            .foregroundStyle(CardText.label)
+                            .font(.text(.body))
+                            .foregroundStyle(Color.label)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.vertical, 18)
                     } else {
@@ -41,8 +41,8 @@ struct ArchivedEventsView: View {
 
                 if !viewModel.archivedEvents.isEmpty {
                     Text("Archived counters keep counting, but stay off your home screen, widgets and reminders. Long-press one to delete it for good.")
-                        .font(.allo(13))
-                        .foregroundStyle(CardText.label)
+                        .font(.text(.note))
+                        .foregroundStyle(Color.label)
                         .padding(.horizontal, 6)
                         .padding(.top, 4)
                 }
@@ -52,7 +52,7 @@ struct ArchivedEventsView: View {
             .padding(.bottom, 130)
         }
         .background(GrainBackground().ignoresSafeArea())
-        .animation(.smooth(duration: 0.3), value: viewModel.archivedEvents.map(\.id))
+        .animation(.layout, value: viewModel.archivedEvents.map(\.id))
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
@@ -66,7 +66,6 @@ struct ArchivedEventsView: View {
             Button("Delete", role: .destructive) {
                 if let event = eventPendingDelete {
                     viewModel.deleteEvent(event)
-                    HapticManager.shared.medium()
                 }
                 eventPendingDelete = nil
             }
@@ -91,23 +90,22 @@ private struct ArchivedEventRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(PrivacyLock.shared.display(event).title)
-                    .font(.allo(16, weight: .medium))
-                    .foregroundStyle(CardText.word)
+                    .font(.text(.body, weight: .medium))
+                    .foregroundStyle(Color.ink)
                     .lineLimit(1)
                 Text("\(event.relativeTimeString) · since \(event.smartFormattedStartDate)")
-                    .font(.allo(13))
-                    .foregroundStyle(CardText.label)
+                    .font(.text(.note))
+                    .foregroundStyle(Color.label)
                     .lineLimit(1)
             }
 
             Spacer(minLength: 8)
 
             Button {
-                HapticManager.shared.light()
                 onRestore()
             } label: {
                 Text("Restore")
-                    .font(.allo(14, weight: .semibold))
+                    .font(.text(.note, weight: .semibold))
                     .foregroundStyle(Color.primaryGreen)
                     .padding(.horizontal, 13)
                     .frame(height: 32)

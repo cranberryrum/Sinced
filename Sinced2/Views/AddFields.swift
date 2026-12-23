@@ -22,12 +22,6 @@ enum AddFields {
         "Watered the plants", "Car service", "Started journaling", "Reading daily"
     ]
 
-    /// Secondary text that stays readable on the glass sheet
-    static let labelColor = Color(hex: "8a888a")
-    /// Fields, pills and chips on the white sheet: a soft grey, so they read
-    /// as tappable without needing a border to show up
-    static let fieldFill = Color(hex: "F2F2F4")
-
     static let maxTitleLength = 40
 }
 
@@ -41,7 +35,7 @@ struct PressableButtonStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1.0)
             .opacity(configuration.isPressed && reduceMotion ? 0.85 : 1.0)
-            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
+            .animation(.press, value: configuration.isPressed)
     }
 }
 
@@ -115,6 +109,6 @@ struct ThemeCardButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.92 : 1.0)
-            .animation(.spring(response: 0.2, dampingFraction: 0.8), value: configuration.isPressed)
+            .animation(.press, value: configuration.isPressed)
     }
 }

@@ -11,17 +11,10 @@
 import SwiftUI
 
 private enum Style {
-    static let size: CGFloat = 26
-    static let connector = Color(hex: "a3a1a3")
-    static let word = Color(hex: "1a1a1a")
-    static let placeholder = Color(hex: "c4c2c4")
-    static let label = Color(hex: "8a888a")
-    static let fill = Color(hex: "F2F2F4")
-
-    static var connectorFont: Font { .allo(size, weight: .medium) }
+    static var connectorFont: Font { .text(.sentence, weight: .medium) }
     /// Same weight as the connectors, as on the cards: colour alone sets
     /// the words apart, so the sentence reads like the app, not a form
-    static var wordFont: Font { .allo(size, weight: .medium) }
+    static var wordFont: Font { .text(.sentence, weight: .medium) }
 
     /// One copy per line, so the sentence and its editors always say the same thing
     static func connector(_ step: AddStep) -> String {
@@ -41,9 +34,18 @@ private struct Connector: View {
     var body: some View {
         Text(Style.connector(step))
             .font(Style.connectorFont)
-            .foregroundStyle(Style.connector)
+            .foregroundStyle(Color.connector)
             .fixedSize()
             .matchedGeometryEffect(id: "connector-\(step)", in: words)
+    }
+}
+
+private extension View {
+    /// The word a line opens with flies between the sentence and its editor.
+    /// Lined up by its leading edge, not its middle: the name's text field is
+    /// wider than the name, and centred copies would show the word twice.
+    func fliesAsWord(_ step: AddStep, in words: Namespace.ID) -> some View {
+        matchedGeometryEffect(id: "word-\(step)", in: words, properties: .position, anchor: .leading)
     }
 }
 
@@ -58,17 +60,17 @@ private struct NameWord: View {
             if draft.name.isEmpty {
                 Text("something")
                     .font(Style.wordFont)
-                    .foregroundStyle(Style.placeholder)
+                    .foregroundStyle(Color.faint)
                     .overlay(alignment: .bottom) {
                         Line()
-                            .stroke(Style.placeholder, style: StrokeStyle(lineWidth: 2, dash: [4, 4]))
+                            .stroke(Color.faint, style: StrokeStyle(lineWidth: 2, dash: [4, 4]))
                             .frame(height: 2)
                             // Below the descenders, so the g stays clear
                             .offset(y: 4)
                     }
                     .fixedSize()
             } else {
-                MorphText(text: draft.trimmedName, font: Style.wordFont, color: Style.word)
+                MorphText(text: draft.trimmedName, font: Style.wordFont, color: Color.ink)
             }
         }
     }
@@ -79,10 +81,10 @@ private struct DateWord: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "calendar")
-                .font(.system(size: 19, weight: .regular))
-            MorphText(text: draft.dateWord, font: Style.wordFont, color: Style.word)
+                .font(.icon(.large, weight: .regular))
+            MorphText(text: draft.dateWord, font: Style.wordFont, color: Color.ink)
         }
-        .foregroundStyle(Style.word)
+        .foregroundStyle(Color.ink)
     }
 }
 
@@ -91,10 +93,10 @@ private struct GoalWord: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "flag")
-                .font(.system(size: 18, weight: .regular))
-            MorphText(text: draft.goalWord, font: Style.wordFont, color: Style.word)
+                .font(.icon(.large, weight: .regular))
+            MorphText(text: draft.goalWord, font: Style.wordFont, color: Color.ink)
         }
-        .foregroundStyle(Style.word)
+        .foregroundStyle(Color.ink)
     }
 }
 
@@ -104,7 +106,7 @@ private struct ThemeWord: View {
         HStack(spacing: 7) {
             ThemeSwatch(draft: draft)
                 .frame(width: 21, height: 21)
-            MorphText(text: draft.themeWord, font: Style.wordFont, color: Style.word)
+            MorphText(text: draft.themeWord, font: Style.wordFont, color: Color.ink)
         }
     }
 }
@@ -122,10 +124,10 @@ private struct ThemeSwatch: View {
                 }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color.black.opacity(0.08), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.small / 2, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.small / 2, style: .continuous).strokeBorder(Color.line, lineWidth: 1))
         .id(draft.resolvedTheme.rawValue + (draft.imageData == nil ? "" : "-photo"))
-        .transition(.opacity.combined(with: .scale(scale: 0.8)))
+        .transition(.opacity)
     }
 }
 
@@ -135,13 +137,13 @@ private struct WordButtonStyle: ButtonStyle {
         configuration.label
             .padding(.horizontal, 6)
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Style.fill)
+                RoundedRectangle(cornerRadius: Radius.small, style: .continuous)
+                    .fill(Color.fieldFill)
                     .opacity(configuration.isPressed ? 1 : 0)
             )
             .padding(.horizontal, -6)
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+            .animation(.press, value: configuration.isPressed)
     }
 }
 
@@ -170,11 +172,11 @@ struct SentenceStep: View {
         let flies = anchor == step
         return WrapLayout(spacing: 7, lineSpacing: 2) {
             Connector(step: step, words: words)
-                .stepEntrance(index * 2, enabled: !flies)
+                .fadesIn(!flies)
             Button { onOpen(step) } label: { word() }
                 .buttonStyle(WordButtonStyle())
-                .matchedGeometryEffect(id: "word-\(step)", in: words)
-                .stepEntrance(index * 2 + 1, enabled: !flies)
+                .fliesAsWord(step, in: words)
+                .fadesIn(!flies)
                 .accessibilityLabel(accessibilityLabel(step))
                 .accessibilityHint("Double tap to change")
         }
@@ -206,15 +208,14 @@ struct NameStep: View {
 
     @FocusState private var focused: Bool
     @State private var ideas: [String] = NameIdeas.pick(6, avoiding: [])
-    @State private var shuffles = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 Connector(step: .name, words: words)
-                TextField("", text: $draft.name, prompt: Text("something").foregroundColor(Style.placeholder))
+                TextField("", text: $draft.name, prompt: Text("something").foregroundColor(Color.faint))
                     .font(Style.wordFont)
-                    .foregroundStyle(Style.word)
+                    .foregroundStyle(Color.ink)
                     .tint(.primaryGreen)
                     .textInputAutocapitalization(.sentences)
                     .submitLabel(.done)
@@ -225,30 +226,30 @@ struct NameStep: View {
                             draft.name = String(value.prefix(AddFields.maxTitleLength))
                         }
                     }
-                    .matchedGeometryEffect(id: "word-\(AddStep.name)", in: words)
+                    .fliesAsWord(AddStep.name, in: words)
                     .accessibilityLabel("Counter name")
             }
 
             Rectangle()
-                .fill(Color.black.opacity(0.08))
+                .fill(Color.line)
                 .frame(height: 1)
                 .padding(.top, 8)
                 .padding(.bottom, 14)
-                .stepEntrance(0)
+                .fadesIn()
 
             HStack {
                 Text("Need an idea?")
-                    .font(.allo(14))
-                    .foregroundStyle(Style.label)
+                    .font(.text(.note))
+                    .foregroundStyle(Color.label)
                 Spacer()
                 shuffleButton
             }
-            .stepEntrance(1)
+            .fadesIn()
 
             WrapLayout(spacing: 8, lineSpacing: 8) {
                 ForEach(ideas.indices, id: \.self) { i in
                     ideaChip(ideas[i])
-                        .stepEntrance(2 + i)
+                        .fadesIn()
                 }
             }
             .padding(.top, 10)
@@ -262,11 +263,10 @@ struct NameStep: View {
     private var shuffleButton: some View {
         Button(action: shuffle) {
             Image(systemName: "shuffle")
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(Color(hex: "4a484a"))
-                .symbolEffect(.bounce.down, value: shuffles)
+                .font(.icon(.medium, weight: .bold))
+                .foregroundStyle(Color.ink)
                 .frame(width: 34, height: 34)
-                .background(Circle().fill(Style.fill))
+                .background(Circle().fill(Color.fieldFill))
                 .contentShape(Circle())
         }
         .buttonStyle(PressableButtonStyle())
@@ -276,19 +276,18 @@ struct NameStep: View {
     private func ideaChip(_ idea: String) -> some View {
         let selected = draft.trimmedName == idea
         return Button {
-            HapticManager.shared.light()
             draft.name = idea
             Analytics.track("name_idea_tapped", ["idea": idea])
             // A beat to see it land in the field, then back to the sentence
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.14, execute: onDone)
         } label: {
-            MorphText(text: idea, font: .allo(14), color: selected ? .primaryGreen : Color(hex: "4a484a"))
+            MorphText(text: idea, font: .text(.note), color: selected ? .primaryGreen : Color.ink)
                 .padding(.horizontal, 14)
                 .frame(height: 34)
                 .background(Capsule().fill(selected ? Color.primaryGreen.opacity(0.08) : Color.white))
                 .overlay(
                     Capsule().strokeBorder(
-                        selected ? Color.primaryGreen : Color.black.opacity(0.28),
+                        selected ? Color.primaryGreen : Color.outline,
                         style: StrokeStyle(lineWidth: 1, dash: [4, 3])
                     )
                 )
@@ -298,19 +297,10 @@ struct NameStep: View {
         .accessibilityLabel(idea)
     }
 
-    /// New ideas roll in chip by chip, each morphing out of the one before
-    /// it, with a tick per chip like a slot machine settling
+    /// New ideas, all at once, each morphing out of the one before it
     private func shuffle() {
-        HapticManager.shared.light()
         let next = NameIdeas.pick(ideas.count, avoiding: Set(ideas + [draft.trimmedName]))
-        shuffles += 1
-        for i in next.indices {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.045 * Double(i)) {
-                guard i < ideas.count else { return }
-                withAnimation(MorphText.animation) { ideas[i] = next[i] }
-                HapticManager.shared.selection()
-            }
-        }
+        withAnimation(.layout) { ideas = next }
     }
 }
 
@@ -334,38 +324,37 @@ struct DateStep: View {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 Connector(step: .date, words: words)
                 DateWord(draft: draft)
-                    .matchedGeometryEffect(id: "word-\(AddStep.date)", in: words)
+                    .fliesAsWord(AddStep.date, in: words)
             }
 
             HStack(spacing: 8) {
                 ForEach(quick, id: \.1) { label, days in
                     let on = daysAgo == days
                     Button {
-                        HapticManager.shared.selection()
                         let now = Date()
-                        withAnimation(.spring(duration: 0.3, bounce: 0)) {
+                        withAnimation(.layout) {
                             draft.start = Calendar.current.date(byAdding: .day, value: -days, to: now) ?? now
                         }
                     } label: {
                         Text(label)
-                            .font(.allo(14, weight: .medium))
-                            .foregroundStyle(on ? Color.white : Color(hex: "3a383a"))
+                            .font(.text(.note, weight: .medium))
+                            .foregroundStyle(on ? Color.white : Color.ink)
                             .padding(.horizontal, 13)
                             .frame(height: 34)
-                            .background(Capsule().fill(on ? Style.word : Style.fill))
-                            .animation(.easeOut(duration: 0.18), value: on)
+                            .background(Capsule().fill(on ? Color.ink : Color.fieldFill))
+                            .animation(.press, value: on)
                     }
                     .buttonStyle(PressableButtonStyle())
                 }
             }
-            .stepEntrance(0)
+            .fadesIn()
 
             DatePicker("Started", selection: $draft.start, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                 .datePickerStyle(.graphical)
                 .labelsHidden()
                 .tint(.primaryGreen)
-                .font(.allo(16))
-                .stepEntrance(1)
+                .font(.text(.body))
+                .fadesIn()
         }
     }
 
@@ -390,12 +379,12 @@ struct GoalStep: View {
             HStack(alignment: .center, spacing: 10) {
                 Connector(step: .goal, words: words)
                 GoalWheel(goal: $draft.goal, suggestion: suggests ? draft.suggestedGoal : nil, onSuggested: onSuggested)
-                    .stepEntrance(0)
+                    .fadesIn()
             }
             .frame(height: GoalWheel.height)
 
-            MorphText(text: draft.goalNote, font: .allo(14), color: Style.label)
-                .stepEntrance(1)
+            MorphText(text: draft.goalNote, font: .text(.note), color: Color.label)
+                .fadesIn()
         }
     }
 }
@@ -415,9 +404,9 @@ private struct GoalWheel: View {
         self._goal = goal
         self.suggestion = suggestion
         self.onSuggested = onSuggested
-        let start = Milestones.goalStops.contains(goal.wrappedValue) ? goal.wrappedValue : 0
-        self._position = State(initialValue: start)
     }
+
+    private var start: Int { Milestones.goalStops.contains(goal) ? goal : 0 }
 
     var body: some View {
         ScrollView(.vertical) {
@@ -425,12 +414,12 @@ private struct GoalWheel: View {
                 ForEach(Milestones.goalStops, id: \.self) { stop in
                     Text(EventDraft.goalWord(stop))
                         .font(Style.wordFont)
-                        .foregroundStyle(Style.word)
+                        .foregroundStyle(Color.ink)
                         .frame(height: Self.row)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                         .onTapGesture {
-                            withAnimation(.spring(duration: 0.35, bounce: 0)) { position = stop }
+                            withAnimation(.layout) { position = stop }
                         }
                         .visualEffect { content, proxy in
                             // The wheel's middle, in this row's own coordinates
@@ -458,16 +447,20 @@ private struct GoalWheel: View {
                 startPoint: .top, endPoint: .bottom
             )
         )
-        .sensoryFeedback(.selection, trigger: position)
         .onChange(of: position) { _, stop in
             if let stop { goal = stop }
         }
         .task {
+            // Set once the wheel is laid out. As a starting value it's ignored,
+            // and the wheel shows one goal while the note below names another.
+            let start = start
+            try? await Task.sleep(for: .milliseconds(20))
+            position = start
             guard let suggestion else { return }
             // Once the editor has built up, so the roll reads as a hint
             try? await Task.sleep(for: .seconds(0.35))
             onSuggested()
-            withAnimation(.spring(duration: 0.7, bounce: 0.12)) { position = suggestion }
+            withAnimation(.layout) { position = suggestion }
         }
     }
 }
@@ -502,22 +495,21 @@ private struct StyleCarousel: View {
             .frame(height: side)
 
             HStack(spacing: 8) {
-                MorphText(text: draft.style.name, font: .allo(14, weight: .medium), color: Style.word)
+                MorphText(text: draft.style.name, font: .text(.note, weight: .medium), color: Color.ink)
                 HStack(spacing: 4) {
                     ForEach(CardStyle.allCases) { style in
                         Capsule()
-                            .fill(style == draft.style ? Style.word : Color.black.opacity(0.15))
+                            .fill(style == draft.style ? Color.ink : Color.outline)
                             .frame(width: style == draft.style ? 12 : 5, height: 5)
                     }
                 }
-                .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.25), value: draft.style)
+                .animation(.enter, value: draft.style)
             }
             .accessibilityHidden(true)
         }
         .onAppear { position = draft.style }
         .onChange(of: position) { _, new in
             guard let new, new != draft.style else { return }
-            HapticManager.shared.selection()
             draft.style = new
         }
     }
@@ -535,7 +527,7 @@ private struct StyleCarousel: View {
             }
             .onTapGesture {
                 guard style != draft.style else { return }
-                withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.35)) { position = style }
+                withAnimation(.layout) { position = style }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(style.name) card")
@@ -555,16 +547,16 @@ struct ThemeStep: View {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 Connector(step: .theme, words: words)
                 ThemeWord(draft: draft)
-                    .matchedGeometryEffect(id: "word-\(AddStep.theme)", in: words)
+                    .fliesAsWord(AddStep.theme, in: words)
             }
 
             StyleCarousel(draft: $draft)
-                .stepEntrance(0)
+                .fadesIn()
 
             LazyVGrid(columns: columns, spacing: 10) {
-                photoTile.stepEntrance(1)
+                photoTile.fadesIn()
                 ForEach(Array(CardTheme.displayThemes.enumerated()), id: \.element) { i, theme in
-                    tile(theme).stepEntrance(2 + i)
+                    tile(theme).fadesIn()
                 }
             }
         }
@@ -573,8 +565,7 @@ struct ThemeStep: View {
     private func tile(_ theme: CardTheme) -> some View {
         Button {
             guard draft.theme != theme else { return }
-            HapticManager.shared.light()
-            withAnimation(.spring(duration: 0.35, bounce: 0.2)) { draft.theme = theme }
+            withAnimation(.layout) { draft.theme = theme }
         } label: {
             ZStack {
                 theme.backgroundColor
@@ -583,7 +574,7 @@ struct ThemeStep: View {
                 }
             }
             .aspectRatio(1, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
             .overlay(selectionRing(draft.resolvedTheme == theme))
         }
         .buttonStyle(ThemeCardButtonStyle())
@@ -593,9 +584,8 @@ struct ThemeStep: View {
 
     private var photoTile: some View {
         Button {
-            HapticManager.shared.light()
             if draft.imageData != nil, draft.theme != .custom {
-                withAnimation(.spring(duration: 0.35, bounce: 0.2)) { draft.theme = .custom }
+                withAnimation(.layout) { draft.theme = .custom }
             } else {
                 onPickPhoto()
             }
@@ -606,14 +596,14 @@ struct ThemeStep: View {
                 } else {
                     Color.white
                     Image(systemName: "photo.badge.plus")
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(Style.word)
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Color.black.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                        .font(.icon(.medium, weight: .medium))
+                        .foregroundStyle(Color.ink)
+                    RoundedRectangle(cornerRadius: Radius.small, style: .continuous)
+                        .strokeBorder(Color.outline, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                 }
             }
             .aspectRatio(1, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
             .overlay(selectionRing(draft.resolvedTheme == .custom))
         }
         .buttonStyle(ThemeCardButtonStyle())
@@ -621,13 +611,13 @@ struct ThemeStep: View {
     }
 
     private func selectionRing(_ on: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .strokeBorder(Style.word, lineWidth: on ? 3 : 0)
+        RoundedRectangle(cornerRadius: Radius.small, style: .continuous)
+            .strokeBorder(Color.ink, lineWidth: on ? 3 : 0)
             .overlay(
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.small - 3, style: .continuous)
                     .strokeBorder(Color.white, lineWidth: on ? 2 : 0)
                     .padding(3)
             )
-            .animation(.spring(duration: 0.3, bounce: 0.3), value: on)
+            .animation(.layout, value: on)
     }
 }

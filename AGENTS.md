@@ -18,7 +18,9 @@ An iOS app (SwiftUI + WidgetKit) that counts time since moments people track. Th
 | If | Go to |
 |---|---|
 | you are about to change code and need to know what it touches | [map/AGENTS.md](map/AGENTS.md) |
-| you need what is planned or open | `TODO.md` |
+| you need what is planned or open | `LEDGER.md` |
 | you need analytics event names | `ANALYTICS.md` |
+| you are animating something | the four curves in `Sinced2/Utilities/Motion.swift`; don't add new ones |
+| you need a text size, corner, grey, shadow or haptic | `Sinced2/Utilities/Tokens.swift` and `Haptics.swift`; artwork and widgets keep their own numbers |
 
 `README.md` is out of date (old file names and app-group ID); trust the map and the code over it.

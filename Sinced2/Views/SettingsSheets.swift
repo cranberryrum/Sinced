@@ -2,41 +2,10 @@
 //  SettingsSheets.swift
 //  Sinced2
 //
-//  The sheets opened from Settings: About Sinced and About the developer,
-//  plus the entrance motion their content shares.
+//  The sheets opened from Settings: About Sinced and About the developer.
 //
 
 import SwiftUI
-
-// MARK: - Entrance
-
-extension View {
-    /// Rises into place as the sheet arrives, one beat after the item above.
-    /// Sheets open occasionally, so the content gets a gentle settle: 10pt,
-    /// a strong ease-out, items 50ms apart. Reduce Motion keeps only the fade.
-    func sheetEntrance(_ order: Int) -> some View {
-        modifier(SheetEntrance(order: order))
-    }
-}
-
-private struct SheetEntrance: ViewModifier {
-    let order: Int
-    @State private var shown = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(shown ? 1 : 0)
-            .offset(y: shown || reduceMotion ? 0 : 10)
-            .onAppear {
-                // Starts while the sheet is still sliding up, so the two read as one motion
-                let delay = 0.1 + Double(order) * 0.05
-                withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: reduceMotion ? 0.2 : 0.5).delay(delay)) {
-                    shown = true
-                }
-            }
-    }
-}
 
 // MARK: - About Sinced
 
@@ -48,24 +17,24 @@ struct AboutSincedSheet: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 68, height: 68)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
                     .accessibilityHidden(true)
                     .padding(.bottom, 18)
 
                 Text("Sinced")
-                    .font(.allo(26, weight: .semibold))
+                    .font(.text(.sentence, weight: .semibold))
                     .foregroundColor(.primary)
                     .padding(.bottom, 8)
 
                 Text("Sinced counts the days since anything: a habit you quit, one you started, or a day you want to remember. Put a counter on your Home Screen or Lock Screen, set a goal if you like, and reset when you need to. Every run is kept. There’s no account and no ads, and your counters stay on your phone and in your own iCloud.")
-                    .font(.allo(16))
+                    .font(.text(.body))
                     .foregroundColor(.secondary)
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 22)
 
                 Text(AppVersion.label)
-                    .font(.allo(13))
+                    .font(.text(.note))
                     .foregroundColor(Color(UIColor.tertiaryLabel))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -104,47 +73,43 @@ struct DeveloperSheet: View {
                     .resizable()
                     .scaledToFill()
                     .frame(width: 88, height: 88)
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .cardEdge(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+                    .cardEdge(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
                     .accessibilityLabel("Illustrated portrait of Aditya Kolte")
                     .padding(.bottom, 22)
-                    .sheetEntrance(0)
 
                 Text("Made by Aditya Kolte")
-                    .font(.rounded(24, weight: .semibold))
+                    .font(.scaledText(.sentence, weight: .semibold))
                     .foregroundColor(.primary)
                     .padding(.bottom, 8)
-                    .sheetEntrance(1)
 
                 Text("I make Sinced on my own. If it helps you, say hi.")
-                    .font(.roundedBody)
+                    .font(.scaledText(.body))
                     .foregroundColor(.secondary)
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 24)
-                    .sheetEntrance(2)
 
                 VStack(spacing: 0) {
                     ForEach(Array(links.enumerated()), id: \.element.id) { index, link in
                         Button {
-                            HapticManager.shared.light()
                             openURL(link.url)
                         } label: {
                             HStack(spacing: 14) {
                                 Image(systemName: link.icon)
-                                    .font(.system(size: 16, weight: .regular))
+                                    .font(.icon(.medium, weight: .regular))
                                     .foregroundColor(.primary)
                                     .frame(width: 22)
                                 Text(link.title)
-                                    .font(.roundedBody)
+                                    .font(.scaledText(.body))
                                     .foregroundColor(.primary)
                                 Spacer(minLength: 8)
                                 Text(link.value)
-                                    .font(.roundedBody)
+                                    .font(.scaledText(.body))
                                     .foregroundColor(.secondary)
                                     .lineLimit(1)
                                 Image(systemName: "arrow.up.right")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.icon(.small, weight: .semibold))
                                     .foregroundColor(.secondary)
                             }
                             .padding(.horizontal, 16)
@@ -160,18 +125,16 @@ struct DeveloperSheet: View {
                     }
                 }
                 .background(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(AddFields.fieldFill)
+                    RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
+                        .fill(Color.fieldFill)
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .sheetEntrance(3)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
 
                 Text(AppVersion.label)
-                    .font(.roundedCaption)
+                    .font(.scaledText(.tiny))
                     .foregroundColor(Color(UIColor.tertiaryLabel))
                     .padding(.top, 16)
                     .padding(.leading, 4)
-                    .sheetEntrance(4)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 24)
@@ -189,7 +152,7 @@ private struct RowPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(Color.black.opacity(configuration.isPressed ? 0.05 : 0))
-            .animation(.easeOut(duration: configuration.isPressed ? 0.08 : 0.2), value: configuration.isPressed)
+            .animation(.press, value: configuration.isPressed)
     }
 }
 

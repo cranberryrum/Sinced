@@ -14,7 +14,7 @@ import SwiftUI
 // MARK: - Widget Configuration Intent
 struct SelectEventIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Select Counter"
-    static var description: IntentDescription = "Choose which event to display on the widget"
+    static var description: IntentDescription = "Choose which counter to display on the widget"
     
     @Parameter(title: "Counter")
     var selectedEvent: EventEntity?

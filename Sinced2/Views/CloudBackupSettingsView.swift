@@ -39,9 +39,9 @@ struct CloudBackupSettingsView: View {
                 SettingsCard {
                     Toggle(isOn: $syncOn) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Sync with iCloud").font(.allo(16, weight: .medium)).foregroundStyle(CardText.word)
+                            Text("Sync with iCloud").font(.text(.body, weight: .medium)).foregroundStyle(Color.ink)
                             Text("Keeps your counters, resets and photos in your private iCloud, and on every iPhone signed in to it. Only you can see them.")
-                                .font(.allo(13)).foregroundStyle(CardText.label)
+                                .font(.text(.note)).foregroundStyle(Color.label)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -51,8 +51,8 @@ struct CloudBackupSettingsView: View {
                     if let line = statusLine {
                         Hairline()
                         Text(line)
-                            .font(.allo(14))
-                            .foregroundStyle(CardText.label)
+                            .font(.text(.note))
+                            .foregroundStyle(Color.label)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.vertical, 14)
                             .contentTransition(.opacity)
@@ -60,8 +60,8 @@ struct CloudBackupSettingsView: View {
                 }
 
                 Text("A copy of your own")
-                    .font(.allo(14, weight: .medium))
-                    .foregroundStyle(CardText.label)
+                    .font(.text(.note, weight: .medium))
+                    .foregroundStyle(Color.label)
                     .padding(.horizontal, 6)
                     .padding(.top, 12)
 
@@ -77,8 +77,8 @@ struct CloudBackupSettingsView: View {
                 .buttonStyle(SettingsRowButtonStyle())
 
                 Text("A copy is one file you can keep anywhere. Restoring adds back anything that’s missing and never removes a counter.")
-                    .font(.allo(14))
-                    .foregroundStyle(CardText.label)
+                    .font(.text(.note))
+                    .foregroundStyle(Color.label)
                     .padding(.horizontal, 6)
                     .padding(.top, 4)
             }

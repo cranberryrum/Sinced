@@ -102,7 +102,7 @@ struct EventPageView: View {
         .background(GrainBackground().ignoresSafeArea())
         .overlay {
             if let card {
-                FloatingCardHost(source: cardSource, sourceRadius: 26, onDismissed: { self.card = nil }) { close in
+                FloatingCardHost(source: cardSource, sourceRadius: 52 / 2, onDismissed: { self.card = nil }) { close in
                     switch card {
                     case .reset: ResetCard(event: localEvent, viewModel: viewModel, close: close, onReset: showResetToast)
                     case .reminders: RemindersCard(event: $localEvent, viewModel: viewModel, close: close)
@@ -129,13 +129,13 @@ struct EventPageView: View {
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 280))
                 // With Reduce Motion the count is simply there, without rolling up from 0
-                withAnimation(reduceMotion ? nil : .spring(duration: 0.9, bounce: 0.08)) { arrived = true }
+                withAnimation(reduceMotion ? nil : .layout) { arrived = true }
             }
         }
         .onReceive(timer) { now = $0 }
         .onReceive(viewModel.$events) { events in
             guard let updated = events.first(where: { $0.id == localEvent.id }), updated != localEvent else { return }
-            withAnimation(.spring(duration: 0.45, bounce: 0.05)) { localEvent = updated }
+            withAnimation(.layout) { localEvent = updated }
         }
         .preferredColorScheme(.light)
     }
@@ -148,7 +148,7 @@ struct EventPageView: View {
     private var topNav: some View {
         HStack {
             navButton {
-                Image(systemName: "arrow.left").font(.system(size: 16, weight: .semibold))
+                Image(systemName: "arrow.left").font(.icon(.medium, weight: .semibold))
                     .frame(width: 38, height: 38)
             } action: { dismiss() }
             .accessibilityLabel("Back")
@@ -158,9 +158,8 @@ struct EventPageView: View {
             Spacer()
 
             navButton {
-                Text("Edit").font(.allo(15, weight: .medium)).padding(.horizontal, 14).frame(height: 38)
+                Text("Edit").font(.text(.note, weight: .medium)).padding(.horizontal, 14).frame(height: 38)
             } action: {
-                HapticManager.shared.light()
                 editFlow.presentEdit(localEvent, from: frames["edit"])
             }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frames["edit"] = $0 }
@@ -174,19 +173,19 @@ struct EventPageView: View {
                 ProgressiveBlur(radius: 16)
                     .opacity(min(1, max(0, scrollY / 60)))
                 // Once the card has gone, a whisper of the page colour keeps the controls legible
-                LinearGradient(colors: [Color(hex: "F3F2F0").opacity(0.7 * solid), .clear], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [Color.page.opacity(0.7 * solid), .clear], startPoint: .top, endPoint: .bottom)
             }
             .ignoresSafeArea(edges: .top)
             .allowsHitTesting(false)
         }
-        .animation(.easeOut(duration: 0.2), value: solid > 0.5)
+        .animation(.enter, value: solid > 0.5)
     }
 
     private func navButton<Label: View>(@ViewBuilder label: () -> Label, action: @escaping () -> Void) -> some View {
         let light = solid < 0.5
         return Button(action: action) {
             label()
-                .foregroundStyle(light ? Color.white : CardText.word)
+                .foregroundStyle(light ? Color.white : Color.ink)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -204,26 +203,26 @@ struct EventPageView: View {
             .overlay { EventThemeBackground(event: localEvent) }
             .overlay { heroCount }
             // Runs to the top of the screen, which supplies its own corners
-            .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40, style: .continuous))
+            .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: Radius.large, bottomTrailingRadius: Radius.large, style: .continuous))
     }
 
     private var heroCount: some View {
             VStack(spacing: 4) {
                 Text(heroValue.formatted(.number.precision(.fractionLength(0...1))))
-                    .font(.allo(132, weight: .semibold).monospacedDigit())
+                    .font(.text(.hero, weight: .semibold).monospacedDigit())
                     .tracking(-5)
                     .contentTransition(.numericText(value: heroValue))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                MorphText(text: Self.word(unit, WidgetTimeUnit.pluralCount(heroValue)), font: .allo(23, weight: .medium), color: .white)
+                MorphText(text: Self.word(unit, WidgetTimeUnit.pluralCount(heroValue)), font: .text(.sentence, weight: .medium), color: .white)
                 MorphText(
                     text: shownRun.map { "run · \($0.start.sincedShortDate) – \(($0.end ?? now).sincedShortDate)" } ?? "since \(localEvent.titleAfterSince)",
-                    font: .allo(16, weight: .medium),
+                    font: .text(.body, weight: .medium),
                     color: .white.opacity(0.75)
                 )
             }
             .foregroundStyle(.white)
-            .shadow(color: .black.opacity(0.16), radius: 14, y: 2)
+            .legibleOnArt()
             .padding(.horizontal, Self.gutter)
             .padding(.top, 64)
             .accessibilityElement(children: .ignore)
@@ -245,7 +244,6 @@ struct EventPageView: View {
         let singular = String(unit.rawValue.lowercased().dropLast())
 
         return Button {
-            HapticManager.shared.light()
             editFlow.presentEdit(localEvent, openGoal: true, from: frames["goal"])
         } label: {
             VStack(spacing: 10) {
@@ -254,25 +252,25 @@ struct EventPageView: View {
 
                 HStack {
                     if goal == 0 {
-                        Text("No goal yet").foregroundStyle(CardText.word)
+                        Text("No goal yet").foregroundStyle(Color.ink)
                         Spacer()
-                        Text("Set one").foregroundStyle(CardText.label)
+                        Text("Set one").foregroundStyle(Color.label)
                     } else if leftSeconds <= 0 {
-                        Text("Goal reached").foregroundStyle(CardText.word)
+                        Text("Goal reached").foregroundStyle(Color.ink)
                         Spacer()
-                        Text("Set the next").foregroundStyle(CardText.label)
+                        Text("Set the next").foregroundStyle(Color.label)
                     } else {
                         (Text(left.formatted()) + Text(" \(Self.word(unit, left)) to go"))
-                            .foregroundStyle(CardText.word)
+                            .foregroundStyle(Color.ink)
                             .contentTransition(.numericText(value: Double(left)))
                         Spacer()
                         (Text(goalValue.formatted()) + Text("-\(singular) goal"))
-                            .foregroundStyle(CardText.label)
+                            .foregroundStyle(Color.label)
                             .contentTransition(.numericText(value: Double(goalValue)))
                     }
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold)).foregroundStyle(CardText.label)
+                    Image(systemName: "chevron.right").font(.icon(.small, weight: .bold)).foregroundStyle(Color.label)
                 }
-                .font(.allo(15, weight: .semibold).monospacedDigit())
+                .font(.text(.body, weight: .semibold).monospacedDigit())
             }
             .contentShape(Rectangle())
         }
@@ -302,17 +300,17 @@ struct EventPageView: View {
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frames["remind"] = $0 }
             .accessibilityHint("Changes reminders")
         }
-        .font(.allo(24, weight: .medium))
-        .foregroundStyle(CardText.connector)
+        .font(.text(.heading, weight: .medium))
+        .foregroundStyle(Color.connector)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Self.gutter)
         .padding(.top, 22)
     }
 
-    private func bold(_ s: String) -> Text { Text(s).font(.allo(24, weight: .semibold)).foregroundColor(CardText.word) }
+    private func bold(_ s: String) -> Text { Text(s).font(.text(.heading, weight: .semibold)).foregroundColor(Color.ink) }
 
     /// A bold word that can be tapped, dotted underneath like a link
-    private func link(_ s: String) -> Text { bold(s).underline(true, pattern: .dot, color: CardText.connector) }
+    private func link(_ s: String) -> Text { bold(s).underline(true, pattern: .dot, color: Color.connector) }
 
     private var line1: Text {
         let best = bestBefore
@@ -350,14 +348,14 @@ struct EventPageView: View {
 
     private var actions: some View {
         VStack(spacing: 0) {
-            actionRow("square.and.arrow.up", "Share the card", color: CardText.word, key: "share") { showingShare = true }
+            actionRow("square.and.arrow.up", "Share the card", color: Color.ink, key: "share") { showingShare = true }
             Hairline()
-            actionRow(localEvent.isPrivate ? "lock.open" : "lock", localEvent.isPrivate ? "Stop keeping private" : "Keep private", color: CardText.word, key: "private") { togglePrivate() }
+            actionRow(localEvent.isPrivate ? "lock.open" : "lock", localEvent.isPrivate ? "Stop keeping private" : "Keep private", color: Color.ink, key: "private") { togglePrivate() }
             Hairline()
-            actionRow("trash", "Delete or archive", color: Color(hex: "D8453B"), key: "delete") { open(.delete, from: "delete") }
+            actionRow("trash", "Delete or archive", color: Color.danger, key: "delete") { open(.delete, from: "delete") }
         }
         .padding(.horizontal, Self.gutter)
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white))
+        .background(RoundedRectangle(cornerRadius: Radius.large, style: .continuous).fill(Color.white))
         .padding(.horizontal, Self.gutter)
         .padding(.top, 12)
     }
@@ -378,12 +376,11 @@ struct EventPageView: View {
 
     private func actionRow(_ icon: String, _ title: String, color: Color, key: String, action: @escaping () -> Void) -> some View {
         Button {
-            HapticManager.shared.light()
             action()
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: icon).font(.system(size: 17, weight: .medium)).frame(width: 22)
-                Text(title).font(.allo(16, weight: .medium))
+                Image(systemName: icon).font(.icon(.medium, weight: .medium)).frame(width: 22)
+                Text(title).font(.text(.body, weight: .medium))
                 Spacer()
             }
             .foregroundStyle(color)
@@ -404,25 +401,25 @@ struct EventPageView: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "arrow.counterclockwise")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.icon(.medium, weight: .bold))
                     .foregroundStyle(Color.primaryGreen)
                 Text("Reset")
-                    .font(.allo(16, weight: .semibold))
-                    .foregroundStyle(CardText.word)
+                    .font(.text(.body, weight: .semibold))
+                    .foregroundStyle(Color.ink)
                 Rectangle()
-                    .fill(Color.black.opacity(0.1))
+                    .fill(Color.line)
                     .frame(width: 1.5, height: 18)
                     .padding(.leading, 2)
                 (Text("\(arrived ? days : 0)") + Text("d"))
-                    .font(.allo(16, weight: .medium).monospacedDigit())
-                    .foregroundStyle(CardText.label)
+                    .font(.text(.body, weight: .medium).monospacedDigit())
+                    .foregroundStyle(Color.label)
                     .contentTransition(.numericText(value: Double(arrived ? days : 0)))
             }
             .padding(.leading, 16)
             .padding(.trailing, 18)
             .frame(height: 52)
             .glassCapsule()
-            .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
+            .elevation(.resting)
         }
         .buttonStyle(PressableButtonStyle())
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frames["reset"] = $0 }
@@ -440,8 +437,7 @@ struct EventPageView: View {
 
     private func setUnit(_ new: WidgetTimeUnit) {
         guard new != unit else { return }
-        HapticManager.shared.selection()
-        withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.5, bounce: 0.1)) { localEvent.widgetTimeUnit = new }
+        withAnimation(reduceMotion ? .enter : .layout) { localEvent.widgetTimeUnit = new }
         viewModel.updateEvent(localEvent)
     }
 
@@ -494,17 +490,17 @@ private struct UnitSwitch: View {
             ForEach(order, id: \.0) { u, letter in
                 Button { onChange(u) } label: {
                     Text(letter)
-                        .font(.allo(13, weight: .semibold))
-                        .foregroundStyle(u == unit ? CardText.word : (onLight ? Color.white.opacity(0.8) : CardText.label))
+                        .font(.text(.note, weight: .semibold))
+                        .foregroundStyle(u == unit ? Color.ink : (onLight ? Color.white.opacity(0.75) : Color.label))
                         .lineLimit(1)
                         .fixedSize()
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, 8)
                         .frame(height: 30)
                         .contentShape(Capsule())
                         .background {
                             if u == unit {
                                 Capsule().fill(Color.white)
-                                    .shadow(color: .black.opacity(onLight ? 0 : 0.12), radius: 3, y: 1)
+                                    .elevation(onLight ? .flat : .resting)
                                     .matchedGeometryEffect(id: "knob", in: knob)
                             }
                         }
@@ -516,7 +512,7 @@ private struct UnitSwitch: View {
         }
         .padding(4)
         .glassCapsule()
-        .animation(.spring(duration: 0.35, bounce: 0), value: unit)
+        .animation(.layout, value: unit)
     }
 }
 
@@ -545,7 +541,7 @@ struct Hairline: View {
     @Environment(\.displayScale) private var displayScale
     var body: some View {
         Rectangle()
-            .fill(Color.black.opacity(0.08))
+            .fill(Color.line)
             .frame(width: vertical ? 1 / displayScale : nil, height: vertical ? 40 : 1 / displayScale)
     }
 }
@@ -559,10 +555,9 @@ private struct GoalTicks: View {
         HStack(alignment: .bottom, spacing: 3) {
             ForEach(0..<28, id: \.self) { i in
                 Capsule()
-                    .fill(i < lit ? color : Color.black.opacity(0.09))
+                    .fill(i < lit ? color : Color.line)
                     .frame(height: 40 * (0.26 + 0.74 * Double(i) / 27))
-                    // A wave across the ticks, or all at once with Reduce Motion
-                    .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.4).delay(Double(i) * 0.018), value: lit)
+                    .animation(reduceMotion ? .enter : .layout, value: lit)
             }
         }
         .frame(height: 40)

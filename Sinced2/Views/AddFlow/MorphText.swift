@@ -61,9 +61,6 @@ struct MorphText: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Torph's default curve and length
-    static let animation = Animation.timingCurve(0.19, 1, 0.22, 1, duration: 0.4)
-
     var body: some View {
         WrapLayout(spacing: 0, lineSpacing: 0) {
             ForEach(MorphSegmenter.segments(text)) { segment in
@@ -75,7 +72,7 @@ struct MorphText: View {
                     .transition(reduceMotion ? .opacity : .morphSegment)
             }
         }
-        .animation(reduceMotion ? .easeOut(duration: 0.15) : Self.animation, value: text)
+        .animation(reduceMotion ? .enter : .layout, value: text)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
     }
@@ -87,18 +84,17 @@ private struct MorphSegmentIn: ViewModifier {
         content
             .opacity(shown ? 1 : 0)
             .scaleEffect(shown ? 1 : 0.95)
-            .blur(radius: shown ? 0 : 2)
     }
 }
 
 extension AnyTransition {
-    /// Torph's timing: a new piece waits a quarter of the morph, then fades
-    /// in over half of it; a leaving piece is gone within a quarter
+    /// A new piece waits for the leaving one to be mostly gone, so the two
+    /// never sit on top of each other
     static var morphSegment: AnyTransition {
         .asymmetric(
             insertion: .modifier(active: MorphSegmentIn(shown: false), identity: MorphSegmentIn(shown: true))
-                .animation(.easeOut(duration: 0.2).delay(0.1)),
-            removal: .opacity.animation(.linear(duration: 0.1))
+                .animation(.enter.delay(0.1)),
+            removal: .opacity.animation(.exit)
         )
     }
 }

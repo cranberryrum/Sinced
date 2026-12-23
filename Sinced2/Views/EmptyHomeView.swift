@@ -28,15 +28,13 @@ struct EmptyHomeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 LiveCounterCard(since: Date(timeIntervalSince1970: joinedAt))
                     .opacity(appeared ? 1 : 0)
-                    .scaleEffect(appeared ? 1 : 0.96)
 
-                (Text("That’s a counter. ").foregroundColor(Color(hex: "a3a1a3"))
-                 + Text("What do you want to count?").foregroundColor(Color(hex: "1a1a1a")).fontWeight(.semibold))
-                    .font(.allo(25, weight: .medium))
+                (Text("That’s a counter. ").foregroundColor(Color.connector)
+                 + Text("What do you want to count?").foregroundColor(Color.ink).fontWeight(.semibold))
+                    .font(.text(.sentence, weight: .medium))
                     .padding(.horizontal, 6)
                     .padding(.top, 26)
                     .opacity(appeared ? 1 : 0)
-                    .offset(y: appeared ? 0 : 8)
 
                 WrapLayout(spacing: 8, lineSpacing: 8) {
                     ForEach(ideas + [Self.somethingElse], id: \.self) { idea in
@@ -46,7 +44,6 @@ struct EmptyHomeView: View {
                 .padding(.horizontal, 6)
                 .padding(.top, 16)
                 .opacity(appeared ? 1 : 0)
-                .offset(y: appeared ? 0 : 8)
             }
             .padding(.horizontal, 16)
             .padding(.top, 24)
@@ -54,7 +51,7 @@ struct EmptyHomeView: View {
         }
         .onAppear {
             if joinedAt == 0 { joinedAt = Date().timeIntervalSince1970 }
-            withAnimation(.spring(duration: 0.55, bounce: 0.12).delay(0.1)) { appeared = true }
+            withAnimation(.enter) { appeared = true }
         }
         .onChange(of: addFlow.isPresented) { _, open in
             if !open { tapped = nil }
@@ -64,18 +61,17 @@ struct EmptyHomeView: View {
     private func chip(_ idea: String) -> some View {
         let other = idea == Self.somethingElse
         return Button {
-            HapticManager.shared.light()
             tapped = idea
             if let frame = frames[idea] { addFlow.sourceFrame = frame }
             addFlow.present(name: other ? nil : idea, entry: other ? "empty_home_other" : "empty_home_idea")
         } label: {
             Text(idea)
-                .font(.allo(15, weight: .medium))
-                .foregroundStyle(other ? Color.white : Color(hex: "1a1a1a"))
+                .font(.text(.body, weight: .medium))
+                .foregroundStyle(other ? Color.white : Color.ink)
                 .padding(.horizontal, 15)
                 .frame(height: 38)
-                .background(Capsule().fill(other ? Color(hex: "1a1a1a") : Color.white))
-                .overlay(Capsule().strokeBorder(Color.black.opacity(other ? 0 : 0.06), lineWidth: 1))
+                .background(Capsule().fill(other ? Color.ink : Color.white))
+                .overlay(Capsule().strokeBorder((other ? Color.clear : Color.line), lineWidth: 1))
         }
         .buttonStyle(PressableButtonStyle())
         // The add card grows out of the chip that was tapped
@@ -101,24 +97,23 @@ private struct LiveCounterCard: View {
                 VStack(spacing: 6) {
                     HStack(alignment: .lastTextBaseline, spacing: 3) {
                         Text("\(reading.value)")
-                            .font(.allo(72, weight: .semibold))
+                            .font(.text(.count, weight: .semibold))
                             .contentTransition(.numericText(value: Double(reading.value)))
                         Text(reading.unit)
-                            .font(.allo(26, weight: .semibold))
+                            .font(.text(.sentence, weight: .semibold))
                             .contentTransition(.opacity)
                     }
-                    .animation(.spring(duration: 0.45, bounce: 0.15), value: reading.value)
+                    .animation(.layout, value: reading.value)
                     Text("Since you joined Sinced")
-                        .font(.allo(15, weight: .medium))
+                        .font(.text(.body, weight: .medium))
                         .opacity(0.8)
                 }
                 .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.12), radius: 10, y: 2)
+                .legibleOnArt()
             }
             .frame(height: 220)
             .frame(maxWidth: .infinity)
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: reading.value)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(reading.value) \(reading.spoken) since you joined Sinced")
         }

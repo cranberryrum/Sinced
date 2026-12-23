@@ -65,8 +65,8 @@ struct RunsCalendarCard: View {
                     Text(day).frame(maxWidth: .infinity)
                 }
             }
-            .font(.allo(12, weight: .medium))
-            .foregroundStyle(CardText.connector)
+            .font(.text(.tiny, weight: .medium))
+            .foregroundStyle(Color.connector)
             .padding(.top, 12)
             .accessibilityHidden(true)
 
@@ -80,7 +80,7 @@ struct RunsCalendarCard: View {
             .frame(height: Self.row * 6)
             .padding(.top, 4)
             .clipped()
-            .animation(.easeOut(duration: 0.2), value: selected)
+            .animation(.enter, value: selected)
 
             note(resets)
                 .padding(.top, 8)
@@ -89,7 +89,7 @@ struct RunsCalendarCard: View {
             trio.padding(.top, 14)
         }
         .padding(EventPageView.gutter)
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white))
+        .background(RoundedRectangle(cornerRadius: Radius.large, style: .continuous).fill(Color.white))
         .padding(.horizontal, EventPageView.gutter)
         .padding(.top, 18)
         .onAppear { month = maxMonth }
@@ -100,14 +100,14 @@ struct RunsCalendarCard: View {
     private var header: some View {
         HStack {
             Text("Every run")
-                .font(.allo(16, weight: .semibold))
-                .foregroundStyle(CardText.word)
+                .font(.text(.body, weight: .semibold))
+                .foregroundStyle(Color.ink)
             Spacer(minLength: 8)
             HStack(spacing: 0) {
                 chevron("chevron.left", label: "Previous month", enabled: month > minMonth) { go(-1) }
                 Text(monthTitle)
-                    .font(.allo(15, weight: .semibold))
-                    .foregroundStyle(CardText.word)
+                    .font(.text(.body, weight: .semibold))
+                    .foregroundStyle(Color.ink)
                     .frame(minWidth: 84)
                     .contentTransition(.opacity)
                 chevron("chevron.right", label: "Next month", enabled: month < maxMonth) { go(1) }
@@ -126,8 +126,8 @@ struct RunsCalendarCard: View {
     private func chevron(_ icon: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(enabled ? CardText.word : Color(hex: "dcdadc"))
+                .font(.icon(.medium, weight: .bold))
+                .foregroundStyle(enabled ? Color.ink : Color.faint.opacity(0.5))
                 .frame(width: 32, height: 32)
                 .contentShape(Rectangle())
         }
@@ -139,9 +139,8 @@ struct RunsCalendarCard: View {
     private func go(_ step: Int) {
         let next = month + step
         guard next >= minMonth, next <= maxMonth else { return }
-        HapticManager.shared.selection()
         direction = CGFloat(step)
-        withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.24)) {
+        withAnimation(reduceMotion ? .enter : .layout) {
             selected = nil
             month = next
         }
@@ -205,16 +204,16 @@ struct RunsCalendarCard: View {
             }
 
             Circle()
-                .fill(isPicked ? CardText.word : Color.clear)
+                .fill(isPicked ? Color.ink : Color.clear)
                 .frame(width: 32, height: 32)
 
             Text("\(cal.component(.day, from: day))")
-                .font(.allo(15, weight: isToday ? .bold : inMonth ? .medium : .regular).monospacedDigit())
+                .font(.text(.note, weight: isToday ? .bold : inMonth ? .medium : .regular).monospacedDigit())
                 .foregroundStyle(
                     isPicked ? Color.white
-                    : !inMonth ? Color(hex: "ebe9eb")
-                    : counting ? CardText.word
-                    : Color(hex: "cfcdcf")
+                    : !inMonth ? Color.faint.opacity(0.5)
+                    : counting ? Color.ink
+                    : Color.faint
                 )
 
             if reset != nil {
@@ -247,8 +246,7 @@ struct RunsCalendarCard: View {
     private func tap(_ reset: Reset?) {
         let next: UUID? = reset.flatMap { $0.id == selected ? nil : $0.id }
         guard next != selected else { return }
-        HapticManager.shared.selection()
-        withAnimation(.spring(duration: 0.3, bounce: 0.1)) { selected = next }
+        withAnimation(.layout) { selected = next }
     }
 
     private func dayLabel(_ day: Date, reset: Reset?) -> String {
@@ -268,20 +266,20 @@ struct RunsCalendarCard: View {
                     Circle().fill(tint).frame(width: 7, height: 7)
                 }
                 Text(text.title)
-                    .font(.allo(15, weight: .semibold))
-                    .foregroundStyle(CardText.word)
+                    .font(.text(.body, weight: .semibold))
+                    .foregroundStyle(Color.ink)
                     .lineLimit(1)
             }
             .frame(height: 22)
             Text(text.sub)
-                .font(.allo(13.5, weight: .medium))
-                .foregroundStyle(CardText.label)
+                .font(.text(.note, weight: .medium))
+                .foregroundStyle(Color.label)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
         .padding(.horizontal, 2)
         .id(text.title + text.sub)
-        .transition(.blurReplace)
+        .transition(.opacity)
         .accessibilityElement(children: .combine)
     }
 
@@ -341,12 +339,12 @@ struct RunsCalendarCard: View {
 
     private func stat(_ value: String, unit: String, label: String, first: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            (Text(value).font(.allo(26, weight: .semibold)) + Text(unit).font(.allo(15, weight: .semibold)))
-                .foregroundStyle(CardText.word)
+            (Text(value).font(.text(.sentence, weight: .semibold)) + Text(unit).font(.text(.body, weight: .semibold)))
+                .foregroundStyle(Color.ink)
                 .contentTransition(.numericText())
             Text(label)
-                .font(.allo(12, weight: .medium))
-                .foregroundStyle(CardText.label)
+                .font(.text(.tiny, weight: .medium))
+                .foregroundStyle(Color.label)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }

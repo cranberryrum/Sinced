@@ -61,16 +61,16 @@ struct ResetCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             WrapLayout(spacing: 7, lineSpacing: 0) {
-                Text("Reset").font(CardText.connectorFont).foregroundStyle(CardText.connector)
-                Text(event.title.lowercased()).font(CardText.wordFont).foregroundStyle(CardText.word)
+                Text("Reset").font(CardText.connectorFont).foregroundStyle(Color.connector)
+                Text(event.title.lowercased()).font(CardText.wordFont).foregroundStyle(Color.ink)
             }
 
             HStack(alignment: .center, spacing: 7) {
-                Text("from").font(CardText.connectorFont).foregroundStyle(CardText.connector)
-                MorphText(text: chosen.word, font: CardText.wordFont, color: CardText.word)
+                Text("from").font(CardText.connectorFont).foregroundStyle(Color.connector)
+                MorphText(text: chosen.word, font: CardText.wordFont, color: Color.ink)
                 Spacer(minLength: 8)
                 StepperPill(canDecrease: !picking, canIncrease: step > 0) { s in
-                    withAnimation(.spring(duration: 0.4, bounce: 0.1)) {
+                    withAnimation(.layout) {
                         step = min(options.count, max(0, step - s))
                     }
                 }
@@ -79,7 +79,7 @@ struct ResetCard: View {
 
             if picking {
                 DatePicker("", selection: Binding(get: { custom ?? defaultCustom }, set: { new in
-                    withAnimation(MorphText.animation) { custom = new }
+                    withAnimation(.layout) { custom = new }
                 }), in: pickerRange, displayedComponents: [.date, .hourAndMinute])
                 .datePickerStyle(.graphical)
                 .labelsHidden()
@@ -89,10 +89,10 @@ struct ResetCard: View {
             }
 
             HStack(alignment: .center, spacing: 7) {
-                Text("with").font(CardText.connectorFont).foregroundStyle(CardText.connector)
-                TextField("", text: $note, prompt: Text("a note").foregroundColor(Color(hex: "c4c2c4")))
+                Text("with").font(CardText.connectorFont).foregroundStyle(Color.connector)
+                TextField("", text: $note, prompt: Text("a note").foregroundColor(Color.faint))
                     .font(CardText.wordFont)
-                    .foregroundStyle(CardText.word)
+                    .foregroundStyle(Color.ink)
                     .tint(.primaryGreen)
                     .focused($noteFocused)
                     .submitLabel(.done)
@@ -103,10 +103,10 @@ struct ResetCard: View {
             }
             .padding(.top, 4)
 
-            (Text("Your ") + Text(StreakText.text(for: max(0, chosen.date.timeIntervalSince(event.startedAt)))).foregroundColor(CardText.word).fontWeight(.semibold)
+            (Text("Your ") + Text(StreakText.text(for: max(0, chosen.date.timeIntervalSince(event.startedAt)))).foregroundColor(Color.ink).fontWeight(.semibold)
                 + Text(" run is saved in your history. The first start, \(event.firstStartedAt.sincedShortDate), stays."))
-                .font(.allo(14))
-                .foregroundStyle(CardText.label)
+                .font(.text(.note))
+                .foregroundStyle(Color.label)
                 .contentTransition(.opacity)
                 .padding(.top, 10)
 
@@ -165,8 +165,8 @@ struct RemindersCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             WrapLayout(spacing: 7, lineSpacing: 0) {
-                Text("Remind me").font(CardText.connectorFont).foregroundStyle(CardText.connector)
-                MorphText(text: summary, font: CardText.wordFont, color: CardText.word)
+                Text("Remind me").font(CardText.connectorFont).foregroundStyle(Color.connector)
+                MorphText(text: summary, font: CardText.wordFont, color: Color.ink)
             }
 
             // How often
@@ -198,8 +198,8 @@ struct RemindersCard: View {
                     .padding(.top, 12)
                     .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .top)))
                 Text("At a different time each day, between 9 am and 9 pm.")
-                    .font(.allo(14))
-                    .foregroundStyle(CardText.label)
+                    .font(.text(.note))
+                    .foregroundStyle(Color.label)
                     .padding(.top, 12)
                     .transition(.opacity)
             }
@@ -207,22 +207,21 @@ struct RemindersCard: View {
             // Reminders can't arrive while notifications are off for the app
             if r.isEnabled && !notifications.notificationsEnabled {
                 HStack(spacing: 6) {
-                    Text("Notifications are off for Sinced.").foregroundStyle(CardText.label)
+                    Text("Notifications are off for Sinced.").foregroundStyle(Color.label)
                     Button("Turn on") {
-                        HapticManager.shared.light()
                         notifications.setNotificationsEnabled(true)
                     }
                     .fontWeight(.semibold)
                     .foregroundStyle(Color.primaryGreen)
                 }
-                .font(.allo(14))
+                .font(.text(.note))
                 .padding(.top, 12)
                 .transition(.opacity)
             }
 
             Button { close(nil) } label: {
                 Text("Done")
-                    .font(.allo(16, weight: .semibold))
+                    .font(.text(.body, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 52)
@@ -231,8 +230,8 @@ struct RemindersCard: View {
             .buttonStyle(PressableButtonStyle())
             .padding(.top, 22)
         }
-        .animation(.spring(duration: 0.4, bounce: 0.1), value: often)
-        .animation(.spring(duration: 0.4, bounce: 0.1), value: otherTime)
+        .animation(.layout, value: often)
+        .animation(.layout, value: otherTime)
         .alert("Notifications are off", isPresented: $showingPermissionAlert) {
             Button("Open Settings") { notifications.openSettings() }
             Button("Cancel", role: .cancel) {}
@@ -254,7 +253,6 @@ struct RemindersCard: View {
             }
             // Any other time: shows the time once it's set, and opens a wheel
             chip(preset ? "Other" : Self.timeText(r.dailyHour, r.dailyMinute), on: otherTime || !preset) {
-                HapticManager.shared.selection()
                 otherTime.toggle()
             }
         }
@@ -276,12 +274,12 @@ struct RemindersCard: View {
                     }
                 } label: {
                     Text(String(day.shortName.prefix(1)))
-                        .font(.allo(15, weight: .semibold))
-                        .foregroundStyle(on ? Color.white : Color(hex: "3a383a"))
+                        .font(.text(.body, weight: .semibold))
+                        .foregroundStyle(on ? Color.white : Color.ink)
                         .frame(maxWidth: .infinity)
                         .frame(height: 40)
-                        .background(Circle().fill(on ? CardText.word : CardText.fill))
-                        .animation(.easeOut(duration: 0.18), value: on)
+                        .background(Circle().fill(on ? Color.ink : Color.fieldFill))
+                        .animation(.press, value: on)
                 }
                 .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel(day.fullName)
@@ -292,11 +290,11 @@ struct RemindersCard: View {
 
     private func chip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            MorphText(text: title, font: .allo(14, weight: .medium), color: on ? .white : Color(hex: "3a383a"))
+            MorphText(text: title, font: .text(.note, weight: .medium), color: on ? .white : Color.ink)
                 .padding(.horizontal, 13)
                 .frame(height: 34)
-                .background(Capsule().fill(on ? CardText.word : CardText.fill))
-                .animation(.easeOut(duration: 0.18), value: on)
+                .background(Capsule().fill(on ? Color.ink : Color.fieldFill))
+                .animation(.press, value: on)
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel(title)
@@ -332,7 +330,6 @@ struct RemindersCard: View {
                 if granted { turnOn() } else { showingPermissionAlert = true }
             }
         case .denied:
-            HapticManager.shared.light()
             showingPermissionAlert = true
         default:
             turnOn()
@@ -344,8 +341,7 @@ struct RemindersCard: View {
         var updated = event
         change(&updated.reminderSettings)
         guard updated != event else { return }
-        HapticManager.shared.selection()
-        withAnimation(MorphText.animation) { event = updated }
+        withAnimation(.layout) { event = updated }
         viewModel.updateEvent(updated)
     }
 }
@@ -364,45 +360,43 @@ struct DeleteCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             WrapLayout(spacing: 7, lineSpacing: 0) {
-                MorphText(text: archive ? "Archive" : "Delete", font: CardText.connectorFont, color: CardText.connector)
-                Text(event.title.lowercased() + "?").font(CardText.wordFont).foregroundStyle(CardText.word)
+                MorphText(text: archive ? "Archive" : "Delete", font: CardText.connectorFont, color: Color.connector)
+                Text(event.title.lowercased() + "?").font(CardText.wordFont).foregroundStyle(Color.ink)
             }
 
             let runs = event.history.count + 1
-            (Text("\(runs)").foregroundColor(CardText.word).fontWeight(.semibold) + Text(runs == 1 ? " run" : " runs") + Text(archive ? " and every note stay safe." : " and every note go for good."))
-                .font(.allo(14))
-                .foregroundStyle(CardText.label)
+            (Text("\(runs)").foregroundColor(Color.ink).fontWeight(.semibold) + Text(runs == 1 ? " run" : " runs") + Text(archive ? " and every note stay safe." : " and every note go for good."))
+                .font(.text(.note))
+                .foregroundStyle(Color.label)
                 .contentTransition(.opacity)
                 .padding(.top, 8)
 
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Keep its history").font(.allo(15, weight: .medium)).foregroundStyle(CardText.word)
-                    Text("Archive hides it from home and keeps everything.").font(.allo(13)).foregroundStyle(CardText.label)
+                    Text("Keep its history").font(.text(.body, weight: .medium)).foregroundStyle(Color.ink)
+                    Text("Archive hides it from home and keeps everything.").font(.text(.note)).foregroundStyle(Color.label)
                 }
                 Spacer(minLength: 8)
-                Toggle("Keep its history", isOn: $archive.animation(.spring(duration: 0.35, bounce: 0.1)))
+                Toggle("Keep its history", isOn: $archive.animation(.layout))
                     .labelsHidden()
-                    .tint(CardText.word)
-                    .sensoryFeedback(.selection, trigger: archive)
+                    .tint(Color.ink)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(CardText.fill))
+            .background(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous).fill(Color.fieldFill))
             .padding(.top, 16)
 
             HStack(spacing: 10) {
                 GhostPillButton(title: "Cancel") { close(nil) }
                 Button {
-                    archive ? HapticManager.shared.light() : HapticManager.shared.warning()
                     let keep = archive
                     close { onConfirm(keep) }
                 } label: {
-                    MorphText(text: archive ? "Archive" : "Delete for good", font: .allo(16, weight: .semibold), color: .white)
+                    MorphText(text: archive ? "Archive" : "Delete for good", font: .text(.body, weight: .semibold), color: .white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
-                        .background(Capsule().fill(archive ? Color.primaryGreen : Color(hex: "D8453B")))
-                        .animation(.easeOut(duration: 0.2), value: archive)
+                        .background(Capsule().fill(archive ? Color.primaryGreen : Color.danger))
+                        .animation(.enter, value: archive)
                 }
                 .buttonStyle(PressableButtonStyle())
             }

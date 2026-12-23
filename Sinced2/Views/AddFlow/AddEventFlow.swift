@@ -314,18 +314,12 @@ struct AddEventOverlay: View {
     private let topPadding: CGFloat = 30
     /// Gap above the button, the button, and the gap under it
     private let footerHeight: CGFloat = 20 + 52 + 22
-    private let tileRadius: CGFloat = 24
+    private let tileRadius: CGFloat = Radius.large
     /// Concentric with the screen's own corners, `inset` in from them
     private var openRadius: CGFloat { DisplayCorners.concentric(inset: inset) }
     private var sourceRadius: CGFloat { fromTile ? tileRadius : 14 }
 
-    // Motion. Springs for anything that moves or resizes, so a tap mid-way
-    // retargets from where it is; strong ease-out for fades.
-    private var openSpring: Animation { .spring(duration: 0.46, bounce: 0.14) }
-    private var closeSpring: Animation { .spring(duration: 0.38, bounce: 0) }
-    private var stepSpring: Animation { reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.42, bounce: 0.08) }
-    private var landSpring: Animation { .spring(duration: 0.5, bounce: 0.16) }
-    private static func easeOut(_ duration: Double) -> Animation { .timingCurve(0.23, 1, 0.32, 1, duration: duration) }
+    private var stepMotion: Animation { reduceMotion ? .enter : .layout }
 
     var body: some View {
         GeometryReader { proxy in
@@ -349,7 +343,7 @@ struct AddEventOverlay: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
             guard let end = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
             let height = max(0, Self.windowBounds.height - end.minY)
-            withAnimation(.spring(duration: 0.38, bounce: 0)) { keyboard = height }
+            withAnimation(.layout) { keyboard = height }
         }
         .sheet(isPresented: $pickingPhoto) {
             ImagePicker(image: Binding(
@@ -358,7 +352,7 @@ struct AddEventOverlay: View {
                     guard let data = image?.jpegData(compressionQuality: 0.8) else { return }
                     draft.imageData = data
                     draft.pickedNewImage = true
-                    withAnimation(.spring(duration: 0.35, bounce: 0.2)) { draft.theme = .custom }
+                    withAnimation(.layout) { draft.theme = .custom }
                 }
             ), sourceType: .photoLibrary, requireSquareAspect: true)
         }
@@ -373,7 +367,6 @@ struct AddEventOverlay: View {
             steps
                 .frame(width: contentWidth, alignment: .topLeading)
                 .opacity(contentShown ? 1 : 0)
-                .blur(radius: contentShown || reduceMotion ? 0 : 6)
 
             footer
                 .frame(width: contentWidth - 40)
@@ -388,8 +381,10 @@ struct AddEventOverlay: View {
         }
         .frame(width: frame.width, height: frame.height, alignment: .topLeading)
         .clipShape(RoundedRectangle(cornerRadius: shell == .open ? openRadius : sourceRadius, style: .continuous))
-        .shadow(color: .black.opacity(contentShown ? 0.16 : 0), radius: 30, y: 16)
+        .elevation(contentShown ? .floating : .flat)
         .opacity(shellOpacity)
+        // Everything on the card moves with it; without this, parts lag behind it
+        .geometryGroup()
         .offset(x: frame.minX, y: frame.minY + dragY)
         .gesture(step == .sentence && !saving ? dismissDrag : nil)
         .accessibilityAddTraits(.isModal)
@@ -406,10 +401,10 @@ struct AddEventOverlay: View {
             ZStack {
                 Color.white
                 RoundedRectangle(cornerRadius: tileRadius, style: .continuous)
-                    .strokeBorder(Color.black.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    .strokeBorder(Color.outline, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 Image(systemName: "plus")
-                    .font(.system(size: 32, weight: .regular))
-                    .foregroundColor(.black.opacity(0.85))
+                    .font(.icon(.plus, weight: .regular))
+                    .foregroundColor(.ink)
             }
         case .card(let event):
             HomeEventCardView(event: event)
@@ -455,22 +450,21 @@ struct AddEventOverlay: View {
         .padding(.horizontal, 26)
     }
 
-    /// The old editor blurs away quickly; the new one brings its own parts in
-    /// one by one (see `stepEntrance`), so its anchored words can fly in crisp
+    /// The old editor fades away quickly; the new one fades its own parts in
+    /// (see `fadesIn`), so the word that was tapped can fly over at full strength
     private var stepTransition: AnyTransition {
         .asymmetric(
             insertion: .identity,
             removal: .modifier(active: StepExit(gone: true), identity: StepExit(gone: false))
-                .animation(Self.easeOut(0.16))
+                .animation(.exit)
         )
     }
 
     private var footer: some View {
         Button(action: primaryTapped) {
             ZStack {
-                MorphText(text: step == .sentence ? "Save" : "Done", font: .allo(16, weight: .semibold), color: .white)
+                MorphText(text: step == .sentence ? "Save" : "Done", font: .text(.body, weight: .semibold), color: .white)
                     .opacity(saving ? 0 : 1)
-                    .blur(radius: saving ? 4 : 0)
                 TickShape()
                     .trim(from: 0, to: saving ? 1 : 0)
                     .stroke(Color.white, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
@@ -478,8 +472,8 @@ struct AddEventOverlay: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: 52)
-            .background(Capsule().fill(canSave || step != .sentence ? Color.primaryGreen : Color.mutedGreen))
-            .animation(.easeOut(duration: 0.2), value: canSave)
+            .background(Capsule().fill(canSave || step != .sentence ? Color.primaryGreen : Color.label))
+            .animation(.enter, value: canSave)
             .contentShape(Capsule())
         }
         .buttonStyle(PressableButtonStyle())
@@ -517,10 +511,10 @@ struct AddEventOverlay: View {
 
     private func set(height: CGFloat, for measuredStep: AddStep) {
         guard heights[measuredStep] != height else { return }
-        if heights[measuredStep] == nil || shell != .open {
+        if shell != .open {
             heights[measuredStep] = height
         } else {
-            withAnimation(stepSpring) { heights[measuredStep] = height }
+            withAnimation(stepMotion) { heights[measuredStep] = height }
         }
     }
 
@@ -541,14 +535,14 @@ struct AddEventOverlay: View {
                 shellOpacity = 0
                 shell = .open
                 face = .none
-                withAnimation(.easeOut(duration: 0.2)) { shellOpacity = 1; contentShown = true; scrimShown = true }
+                withAnimation(.enter) { shellOpacity = 1; contentShown = true; scrimShown = true }
                 return
             }
-            withAnimation(openSpring) { shell = .open }
-            withAnimation(.easeOut(duration: 0.14)) { faceOpacity = 0 }
-            withAnimation(Self.easeOut(0.2)) { shellOpacity = 1 }
-            withAnimation(Self.easeOut(0.3).delay(0.08)) { contentShown = true }
-            withAnimation(Self.easeOut(0.3)) { scrimShown = true }
+            withAnimation(.layout) { shell = .open }
+            withAnimation(.exit) { faceOpacity = 0 }
+            withAnimation(.enter) { shellOpacity = 1 }
+            withAnimation(.enter) { contentShown = true }
+            withAnimation(.enter) { scrimShown = true }
         }
     }
 
@@ -568,7 +562,7 @@ struct AddEventOverlay: View {
         }
         dismissKeyboard()
         if reduceMotion {
-            withAnimation(.easeOut(duration: 0.18)) { shellOpacity = 0; scrimShown = false } completion: { finish() }
+            withAnimation(.exit) { shellOpacity = 0; scrimShown = false } completion: { finish() }
             return
         }
         foldIntoSource(face: original.map { Face.card($0) } ?? .plus, then: finish)
@@ -576,16 +570,16 @@ struct AddEventOverlay: View {
 
     /// Back into the tile, card or button it came out of
     private func foldIntoSource(face newFace: Face, then completion: @escaping () -> Void) {
-        withAnimation(Self.easeOut(0.12)) { contentShown = false }
-        withAnimation(Self.easeOut(0.25)) { scrimShown = false }
+        withAnimation(.exit) { contentShown = false }
+        withAnimation(.exit) { scrimShown = false }
         if fromTile {
             face = newFace
-            withAnimation(Self.easeOut(0.18).delay(0.1)) { faceOpacity = 1 }
+            withAnimation(.enter.delay(0.1)) { faceOpacity = 1 }
         } else {
             // A button has no face to become, so the card fades as it shrinks into it
-            withAnimation(Self.easeOut(0.22).delay(0.08)) { shellOpacity = 0 }
+            withAnimation(.exit.delay(0.08)) { shellOpacity = 0 }
         }
-        withAnimation(closeSpring) {
+        withAnimation(.layout) {
             shell = .source
             dragY = 0
         } completion: {
@@ -604,7 +598,7 @@ struct AddEventOverlay: View {
         }
         if added {
             // The + tile has moved along to the next slot; it fades in there
-            withAnimation(.spring(duration: 0.4, bounce: 0.2).delay(0.05)) { flow.hidesSource = false }
+            withAnimation(.layout) { flow.hidesSource = false }
         }
     }
 
@@ -612,9 +606,8 @@ struct AddEventOverlay: View {
         guard !saving, next != step else { return }
         if next != .sentence { stepsVisited.insert("\(next)") }
         if next != .name { dismissKeyboard() }
-        HapticManager.shared.light()
         anchor = next == .sentence ? step : nil
-        withAnimation(stepSpring) { step = next }
+        withAnimation(stepMotion) { step = next }
     }
 
     private func primaryTapped() {
@@ -627,7 +620,6 @@ struct AddEventOverlay: View {
 
     private func save() {
         guard canSave else {
-            HapticManager.shared.warning()
             withAnimation(.linear(duration: 0.36)) { nameShakes += 1 }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.38) { go(.name) }
             return
@@ -637,8 +629,7 @@ struct AddEventOverlay: View {
             close()
             return
         }
-        HapticManager.shared.medium()
-        withAnimation(Self.easeOut(0.32)) { saving = true }
+        withAnimation(.enter) { saving = true }
 
         Task { @MainActor in
             // Let the tick draw before the card moves
@@ -658,7 +649,7 @@ struct AddEventOverlay: View {
             if isEditing && !fromTile {
                 // Back into the Edit button; the page underneath shows the change
                 foldIntoSource(face: .none) {
-                    HapticManager.shared.success()
+                    Haptics.saved()
                     finish()
                 }
                 return
@@ -694,25 +685,25 @@ struct AddEventOverlay: View {
     /// The app shows why; the card stays open with everything kept
     private func failSave() {
         if !isEditing { flow.hiddenEventID = nil }
-        HapticManager.shared.warning()
-        withAnimation(Self.easeOut(0.2)) { saving = false }
+        Haptics.saveFailed()
+        withAnimation(.exit) { saving = false }
     }
 
     private func land(on target: CGRect?) {
         let bounds = Self.windowBounds
         guard !reduceMotion, let target, bounds.insetBy(dx: -20, dy: -20).contains(target) else {
             // Card scrolled out of view: settle away in place instead
-            withAnimation(.easeOut(duration: 0.22)) { shellOpacity = 0; scrimShown = false } completion: {
-                HapticManager.shared.success()
+            withAnimation(.exit) { shellOpacity = 0; scrimShown = false } completion: {
+                Haptics.saved()
                 finish()
             }
             return
         }
-        withAnimation(Self.easeOut(0.16)) { contentShown = false }
-        withAnimation(.easeOut(duration: 0.2)) { faceOpacity = 1 }
-        withAnimation(Self.easeOut(0.3)) { scrimShown = false }
-        withAnimation(landSpring) { shell = .landing(target) } completion: {
-            HapticManager.shared.success()
+        withAnimation(.exit) { contentShown = false }
+        withAnimation(.enter) { faceOpacity = 1 }
+        withAnimation(.exit) { scrimShown = false }
+        withAnimation(.layout) { shell = .landing(target) } completion: {
+            Haptics.saved()
             finish()
         }
     }
@@ -729,7 +720,7 @@ struct AddEventOverlay: View {
                 if value.translation.height > 110 || flicked {
                     close()
                 } else {
-                    withAnimation(.spring(duration: 0.4, bounce: 0.25)) { dragY = 0 }
+                    withAnimation(.layout) { dragY = 0 }
                 }
             }
     }
@@ -779,39 +770,27 @@ private struct StepExit: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(gone ? 0 : 1)
-            .blur(radius: gone ? 6 : 0)
             .scaleEffect(gone ? 0.97 : 1, anchor: .top)
     }
 }
 
-/// A part of an editor arriving: faded, blurred and a touch low, then in
-/// place. Staggered by `index` so the editor builds up rather than popping.
-private struct StepEntrance: ViewModifier {
-    let index: Int
+/// An editor's parts fade in together, once the old editor's are mostly gone
+/// so the two never sit on top of each other. The word that was tapped is left out:
+/// it flies to its new place instead.
+private struct FadesIn: ViewModifier {
     let enabled: Bool
     @State private var shown = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        if !enabled {
-            content
-        } else {
-            content
-                .opacity(shown ? 1 : 0)
-                .blur(radius: shown || reduceMotion ? 0 : 6)
-                .offset(y: shown || reduceMotion ? 0 : 8)
-                .scaleEffect(shown || reduceMotion ? 1 : 0.98, anchor: .topLeading)
-                .onAppear {
-                    let delay = 0.06 + min(Double(index) * 0.025, 0.26)
-                    withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.34).delay(delay)) { shown = true }
-                }
-        }
+        content
+            .opacity(shown || !enabled ? 1 : 0)
+            .onAppear { withAnimation(.enter.delay(0.1)) { shown = true } }
     }
 }
 
 extension View {
-    func stepEntrance(_ index: Int, enabled: Bool = true) -> some View {
-        modifier(StepEntrance(index: index, enabled: enabled))
+    func fadesIn(_ enabled: Bool = true) -> some View {
+        modifier(FadesIn(enabled: enabled))
     }
 
     fileprivate func measured(_ action: @escaping (CGFloat) -> Void) -> some View {

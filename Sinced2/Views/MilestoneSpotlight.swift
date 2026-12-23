@@ -51,11 +51,10 @@ struct MilestoneSpotlight: View {
                 )
                 .frame(width: card.width, height: card.height)
                 .scaleEffect(lifted ? 1.04 : 1)
-                .shadow(color: .black.opacity(lifted ? 0.18 : 0.1), radius: lifted ? 20 : 9, y: lifted ? 12 : 8)
+                .elevation(lifted ? .floating : .resting)
                 // Only the card itself opens the event; the rest closes
-                .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
                 .onTapGesture {
-                    HapticManager.shared.light()
                     finish(onOpen)
                 }
                 .accessibilityElement(children: .ignore)
@@ -87,17 +86,17 @@ struct MilestoneSpotlight: View {
 
     private func play() async {
         // Home dims and the card lifts, its number dropping to 0 to start
-        withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.45)) { dimmed = true }
-        withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.5, bounce: 0.1)) {
+        withAnimation(.enter) { dimmed = true }
+        withAnimation(reduceMotion ? .enter : .layout) {
             lifted = !reduceMotion
         }
-        withAnimation(.snappy(duration: 0.3)) { count = 0 }
+        withAnimation(.layout) { count = 0 }
         try? await Task.sleep(for: .seconds(0.45))
         guard !Task.isCancelled else { return }
 
         let days = celebration.days
         if reduceMotion {
-            withAnimation(.easeOut(duration: 0.2)) { count = days }
+            withAnimation(.enter) { count = days }
         } else {
             // Quick at first, slowing into the milestone. Long milestones
             // count in jumps, so it's never more than 40 steps.
@@ -110,23 +109,23 @@ struct MilestoneSpotlight: View {
                 try? await Task.sleep(for: .seconds(max(0, at - elapsed)))
                 elapsed = at
                 guard !Task.isCancelled else { return }
-                withAnimation(.snappy(duration: 0.22)) { count = Int((Double(days) * p).rounded()) }
+                withAnimation(.press) { count = Int((Double(days) * p).rounded()) }
             }
         }
 
         // Land: one firm tap and the words
         guard !Task.isCancelled else { return }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        withAnimation(.easeOut(duration: 0.25)) { showsWords = true }
+        Haptics.milestone()
+        withAnimation(.enter) { showsWords = true }
         AccessibilityNotification.Announcement("\(event.title) reached \(Milestones.label(days)). \(words)").post()
 
         try? await Task.sleep(for: .seconds(3.6))
         guard !Task.isCancelled else { return }
-        withAnimation(.easeOut(duration: 0.25)) { showsWords = false }
+        withAnimation(.exit) { showsWords = false }
     }
 
     private func finish(_ action: () -> Void) {
-        withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.3)) {
+        withAnimation(.enter) {
             lifted = false
             dimmed = false
             count = celebration.days

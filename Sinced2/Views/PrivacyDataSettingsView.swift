@@ -46,8 +46,8 @@ struct PrivacyDataSettingsView: View {
                 }
 
                 Text("Your counters, notes and photos stay on your iPhone and your own iCloud. Turning usage data off stops anything from being sent.")
-                    .font(.allo(14))
-                    .foregroundStyle(CardText.label)
+                    .font(.text(.note))
+                    .foregroundStyle(Color.label)
                     .padding(.horizontal, 6)
                     .padding(.top, 4)
 
@@ -55,8 +55,8 @@ struct PrivacyDataSettingsView: View {
                     openURL(URL(string: "https://adityakolte.com/sinced/privacy")!)
                 } label: {
                     Text("Read the privacy policy")
-                        .font(.allo(14, weight: .medium))
-                        .foregroundStyle(CardText.word)
+                        .font(.text(.note, weight: .medium))
+                        .foregroundStyle(Color.ink)
                         .underline()
                 }
                 .buttonStyle(.plain)
@@ -88,8 +88,8 @@ struct PrivacyDataSettingsView: View {
 
     private func label(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.allo(16, weight: .medium)).foregroundStyle(CardText.word)
-            Text(detail).font(.allo(13)).foregroundStyle(CardText.label)
+            Text(title).font(.text(.body, weight: .medium)).foregroundStyle(Color.ink)
+            Text(detail).font(.text(.note)).foregroundStyle(Color.label)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

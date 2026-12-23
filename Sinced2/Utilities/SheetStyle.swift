@@ -63,7 +63,7 @@ private struct FittedSheet: ViewModifier {
                 guard abs(old - new) > 0.5 else { return }
                 height = new
                 detents = [.height(old), .height(new)]
-                withAnimation(.smooth(duration: 0.3)) { selection = .height(new) }
+                withAnimation(.layout) { selection = .height(new) }
                 // Once it's there, take the old height away so it can't be dragged to
                 settle?.cancel()
                 settle = Task { @MainActor in

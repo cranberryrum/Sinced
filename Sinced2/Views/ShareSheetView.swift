@@ -12,7 +12,6 @@ import Photos
 struct ShareSheetView: View {
     let event: SinceEvent
     @Environment(\.dismiss) var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("share.design") private var designRaw = ShareDesign.stamp.rawValue
     @State private var isSharing = false
     @State private var showingSaveSuccess = false
@@ -46,7 +45,7 @@ struct ShareSheetView: View {
             actions.padding(.top, 20)
         }
         .padding(.bottom, 12)
-        .background(GrainBackground(color: Color(hex: "F3F2F0")).ignoresSafeArea())
+        .background(GrainBackground(color: Color.page).ignoresSafeArea())
         .presentationDetents([.large])
         .deviceCornerSheet()
         .presentationDragIndicator(.hidden)
@@ -88,15 +87,15 @@ struct ShareSheetView: View {
     private var topBar: some View {
         ZStack {
             Text("Share the card")
-                .font(.allo(17, weight: .semibold))
-                .foregroundStyle(CardText.word)
+                .font(.text(.body, weight: .semibold))
+                .foregroundStyle(Color.ink)
             HStack {
                 Button { dismiss() } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(CardText.word)
+                        .font(.icon(.medium, weight: .bold))
+                        .foregroundStyle(Color.ink)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(Color.white).shadow(color: .black.opacity(0.06), radius: 8, y: 2))
+                        .background(Circle().fill(Color.white).elevation(.resting))
                 }
                 .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel("Close")
@@ -114,11 +113,11 @@ struct ShareSheetView: View {
             ShareCard(event: event, design: design, format: format)
                 .scaleEffect(k)
                 .frame(width: size.width * k, height: size.height * k)
-                .clipShape(RoundedRectangle(cornerRadius: 28 * k, style: .continuous))
-                .shadow(color: .black.opacity(0.28), radius: 24, y: 18)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.large * k, style: .continuous))
+                .elevation(.floating)
                 .scaleEffect(isSharing ? 0.97 : 1)
                 .id(designRaw)
-                .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace).combined(with: .scale(scale: 0.97)))
+                .transition(.opacity)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(design.name) card")
@@ -132,25 +131,24 @@ struct ShareSheetView: View {
                 let on = d == design
                 Button {
                     guard !on else { return }
-                    HapticManager.shared.selection()
-                    withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.28)) { designRaw = d.rawValue }
+                    withAnimation(.enter) { designRaw = d.rawValue }
                 } label: {
                     VStack(spacing: 6) {
                         ShareCard(event: event, design: d, format: .square)
                             .scaleEffect(64 / 360)
                             .frame(width: 64, height: 64)
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.black.opacity(0.06)))
+                            .clipShape(RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).strokeBorder(Color.line))
                             .padding(4)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .strokeBorder(CardText.word, lineWidth: 2)
+                                RoundedRectangle(cornerRadius: Radius.small + 4, style: .continuous)
+                                    .strokeBorder(Color.ink, lineWidth: 2)
                                     .opacity(on ? 1 : 0)
                                     .scaleEffect(on ? 1 : 0.92)
                             )
                         Text(d.name)
-                            .font(.allo(13, weight: .semibold))
-                            .foregroundStyle(on ? CardText.word : CardText.label)
+                            .font(.text(.note, weight: .semibold))
+                            .foregroundStyle(on ? Color.ink : Color.label)
                     }
                 }
                 .buttonStyle(PressableButtonStyle())
@@ -165,16 +163,16 @@ struct ShareSheetView: View {
             Button(action: saveToPhotos) {
                 HStack(spacing: 8) {
                     Image(systemName: showingSaveSuccess ? "checkmark" : "arrow.down.to.line")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.icon(.medium, weight: .semibold))
                         .contentTransition(.symbolEffect(.replace))
                     Text(showingSaveSuccess ? "Saved" : "Save")
-                        .font(.allo(17, weight: .semibold))
+                        .font(.text(.body, weight: .semibold))
                         .contentTransition(.opacity)
                 }
-                .foregroundStyle(showingSaveSuccess ? Color.primaryGreen : CardText.word)
+                .foregroundStyle(showingSaveSuccess ? Color.primaryGreen : Color.ink)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .background(Capsule().fill(Color.white).shadow(color: .black.opacity(0.05), radius: 8, y: 2))
+                .background(Capsule().fill(Color.white).elevation(.resting))
             }
             .buttonStyle(PressableButtonStyle())
             .disabled(isSharing || showingSaveSuccess)
@@ -182,13 +180,13 @@ struct ShareSheetView: View {
             Button(action: shareImage) {
                 HStack(spacing: 8) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 17, weight: .semibold))
-                    Text("Share").font(.allo(17, weight: .semibold))
+                        .font(.icon(.medium, weight: .semibold))
+                    Text("Share").font(.text(.body, weight: .semibold))
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .background(Capsule().fill(CardText.word))
+                .background(Capsule().fill(Color.ink))
             }
             .buttonStyle(PressableButtonStyle())
             .disabled(isSharing)
@@ -327,13 +325,11 @@ struct ShareSheetView: View {
                 await MainActor.run {
                     Analytics.track("card_saved_to_photos", event: event, ["design": design.rawValue, "moment": momentName])
                     // Show success feedback
-                    withAnimation(.spring(duration: 0.3, bounce: 0)) {
+                    withAnimation(.layout) {
                         showingSaveSuccess = true
                     }
                     
-                    // Haptic feedback
-                    let generator = UINotificationFeedbackGenerator()
-                    generator.notificationOccurred(.success)
+                    Haptics.saved()
                     
                     isSharing = false
                     didShareOrSave = true
@@ -341,7 +337,7 @@ struct ShareSheetView: View {
                     // Reset after delay
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                         // Quieter on the way back than on arrival
-                        withAnimation(.easeOut(duration: 0.2)) {
+                        withAnimation(.enter) {
                             showingSaveSuccess = false
                         }
                     }

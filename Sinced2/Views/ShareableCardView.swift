@@ -75,12 +75,12 @@ struct ShareCard: View {
                         .padding(.horizontal, 20)
                     Text("\(word.prefix(1).uppercased() + word.dropFirst()) since")
                         .font(.allo(story ? 18 : 15, weight: .medium))
-                        .foregroundStyle(CardText.connector)
+                        .foregroundStyle(Color.connector)
                         .padding(.top, 6)
                     Text(title)
                         .font(.allo(story ? 32 : 24, weight: .semibold))
                         .tracking(-0.4)
-                        .foregroundStyle(CardText.word)
+                        .foregroundStyle(Color.ink)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                         .minimumScaleFactor(0.6)
@@ -88,7 +88,7 @@ struct ShareCard: View {
                         .padding(.top, 4)
                     Text("From \(event.startedAt.sincedShortDate)" + (longestYet ? ", the longest yet" : ""))
                         .font(.allo(story ? 15 : 12.5, weight: .medium))
-                        .foregroundStyle(CardText.label)
+                        .foregroundStyle(Color.label)
                         .padding(.top, 12)
                 }
                 .padding(.bottom, story ? 40 : 30)
@@ -111,20 +111,20 @@ struct ShareCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     (Text("\(days)").font(.allo(story ? 84 : 56, weight: .semibold)) + Text("d").font(.allo(story ? 30 : 22, weight: .semibold)))
                         .tracking(-2)
-                        .foregroundStyle(CardText.word)
+                        .foregroundStyle(Color.ink)
                     Text("since \(title)")
                         .font(.allo(story ? 16 : 14, weight: .medium))
-                        .foregroundStyle(CardText.label)
+                        .foregroundStyle(Color.label)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(now.formatted(.dateTime.month(.wide)))
                         .font(.allo(story ? 18 : 15, weight: .semibold))
-                        .foregroundStyle(CardText.word)
+                        .foregroundStyle(Color.ink)
                     Text(resets == 0 ? "No resets" : "\(resets) \(resets == 1 ? "reset" : "resets")")
                         .font(.allo(story ? 16 : 14, weight: .medium))
-                        .foregroundStyle(CardText.label)
+                        .foregroundStyle(Color.label)
                 }
             }
 
@@ -135,7 +135,7 @@ struct ShareCard: View {
             HStack {
                 Text(longestYet ? "My longest run yet" : "Since \(event.startedAt.sincedShortDate)")
                     .font(.allo(story ? 15 : 12, weight: .medium))
-                    .foregroundStyle(CardText.label)
+                    .foregroundStyle(Color.label)
                 Spacer(minLength: 8)
                 ShareWatermark(large: story)
             }
@@ -169,7 +169,7 @@ struct ShareCard: View {
 
     private var sentence: some View {
         ZStack(alignment: .top) {
-            Color(hex: "F3F2F0")
+            Color.page
             GrainOverlay(intensity: 0.12)
             // The theme washing down from the top
             themeWash
@@ -183,16 +183,16 @@ struct ShareCard: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 Spacer(minLength: 0)
-                (Text("It’s been ") + Text("\(value.formatted()) \(word)").foregroundColor(CardText.word).fontWeight(.semibold)
-                 + Text(" since ") + Text(title).foregroundColor(CardText.word).fontWeight(.semibold) + Text("."))
+                (Text("It’s been ") + Text("\(value.formatted()) \(word)").foregroundColor(Color.ink).fontWeight(.semibold)
+                 + Text(" since ") + Text(title).foregroundColor(Color.ink).fontWeight(.semibold) + Text("."))
                     .font(.allo(story ? 46 : 33, weight: .medium))
                     .tracking(-0.6)
                     .lineSpacing(-2)
-                    .foregroundStyle(CardText.connector)
+                    .foregroundStyle(Color.connector)
                     .minimumScaleFactor(0.6)
                 Text("Since \(event.startedAt.sincedShortDate)" + (longestYet ? ", my longest yet" : ""))
                     .font(.allo(story ? 17 : 14, weight: .medium))
-                    .foregroundStyle(CardText.label)
+                    .foregroundStyle(Color.label)
                     .padding(.top, 8)
                 Hairline().padding(.top, 18)
                 ShareWatermark(large: story).padding(.top, 14)
@@ -222,7 +222,7 @@ struct ShareWatermark: View {
             .shadow(color: .black.opacity(0.12), radius: 1.5, y: 1)
             Text("Sinced")
                 .font(.allo(large ? 14 : 12, weight: .semibold))
-                .foregroundStyle(CardText.label)
+                .foregroundStyle(Color.label)
                 .lineLimit(1)
                 .fixedSize()
         }
@@ -259,7 +259,7 @@ private struct ShareMonthGrid: View {
                 }
             }
             .font(.allo(large ? 12 : 10, weight: .semibold))
-            .foregroundStyle(CardText.connector)
+            .foregroundStyle(Color.connector)
             .padding(.bottom, 2)
 
             ForEach(0..<6, id: \.self) { week in
@@ -289,7 +289,7 @@ private struct ShareMonthGrid: View {
                                 }
                                 Text("\(n)")
                                     .font(.allo(font, weight: isToday ? .bold : .medium))
-                                    .foregroundStyle(isToday ? Color.white : (day >= start && day <= today) ? CardText.word : Color(hex: "d4d2d4"))
+                                    .foregroundStyle(isToday ? Color.white : (day >= start && day <= today) ? Color.ink : Color(hex: "d4d2d4"))
                                 if resetDays.contains(day) {
                                     Circle().fill(tint).frame(width: 4, height: 4).offset(y: row / 2 - 3)
                                 }

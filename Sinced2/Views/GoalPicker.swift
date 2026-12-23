@@ -31,31 +31,30 @@ struct GoalPicker: View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
                 Text("Goal")
-                    .font(.allo(16))
-                    .foregroundColor(AddFields.labelColor)
+                    .font(.text(.body))
+                    .foregroundColor(Color.label)
 
                 Spacer()
 
                 Button {
-                    HapticManager.shared.light()
-                    withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0)) {
+                    withAnimation(reduceMotion ? .enter : .layout) {
                         isOpen.toggle()
                     }
                 } label: {
                     Text(summary)
-                        .font(.allo(15))
-                        .foregroundColor(goal == 0 && !isOpen ? AddFields.labelColor : Color(hex: "1a1a1a"))
+                        .font(.text(.body))
+                        .foregroundColor(goal == 0 && !isOpen ? Color.label : Color.ink)
                         .contentTransition(.numericText())
-                        .animation(.easeOut(duration: 0.16), value: goal)
+                        .animation(.press, value: goal)
                         .lineLimit(1)
                         .fixedSize()
                         .padding(.horizontal, 12)
                         .frame(height: 34)
-                        .background(Capsule().fill(AddFields.fieldFill))
+                        .background(Capsule().fill(Color.fieldFill))
                         // Open: an accent outline marks the pill the ruler belongs to
                         .overlay(
                             Capsule().strokeBorder(
-                                isOpen ? Color.primaryGreen : Color.black.opacity(0.08),
+                                isOpen ? Color.primaryGreen : Color.line,
                                 lineWidth: isOpen ? 1.5 : 1
                             )
                         )
@@ -135,13 +134,12 @@ private struct GoalRuler: View {
             }
             .frame(height: 42)
             // A tick on the finger at each stop, like a physical dial
-            .sensoryFeedback(.selection, trigger: centered)
 
             Text(caption)
-                .font(.allo(12))
-                .foregroundColor(AddFields.labelColor)
+                .font(.text(.tiny))
+                .foregroundColor(Color.label)
                 .contentTransition(.opacity)
-                .animation(.easeOut(duration: 0.16), value: caption)
+                .animation(.press, value: caption)
                 .accessibilityHidden(true)
         }
         .onAppear {
@@ -156,7 +154,7 @@ private struct GoalRuler: View {
             } else {
                 // Landed on a stop already passed: move on to the next useful one
                 let next = stops.first { $0 > daysSoFar } ?? 0
-                withAnimation(.spring(duration: 0.3, bounce: 0)) { centered = next }
+                withAnimation(.layout) { centered = next }
             }
         }
         .accessibilityElement()
@@ -166,7 +164,7 @@ private struct GoalRuler: View {
             let allowed = stops.filter(isAllowed)
             guard let index = allowed.firstIndex(of: goal) else { return }
             let next = direction == .increment ? min(index + 1, allowed.count - 1) : max(index - 1, 0)
-            withAnimation { centered = allowed[next] }
+            withAnimation(.layout) { centered = allowed[next] }
         }
     }
 
@@ -174,12 +172,12 @@ private struct GoalRuler: View {
         let isCurrent = stop == goal
         return VStack(spacing: 6) {
             Capsule()
-                .fill(Color(hex: "BDBDC2"))
+                .fill(Color.faint)
                 .frame(width: 2, height: 14)
             Text(stop == 0 ? "None" : stop == 365 ? "1y" : stop == 730 ? "2y" : "\(stop)")
-                .font(.allo(11, weight: .medium).monospacedDigit())
-                .foregroundColor(isCurrent ? Color(hex: "1a1a1a") : Color(hex: "9A9AA0"))
-                .animation(.easeOut(duration: 0.16), value: isCurrent)
+                .font(.text(.tiny, weight: .medium).monospacedDigit())
+                .foregroundColor(isCurrent ? Color.ink : Color.label)
+                .animation(.press, value: isCurrent)
         }
         .frame(maxHeight: .infinity, alignment: .top)
         // Minor ticks between stops, for the feel of a scale
@@ -187,7 +185,7 @@ private struct GoalRuler: View {
             if stop != stops.last {
                 HStack(spacing: 7) {
                     ForEach(0..<3, id: \.self) { _ in
-                        Capsule().fill(Color(hex: "D6D6DA")).frame(width: 1.5, height: 7)
+                        Capsule().fill(Color.faint).frame(width: 1.5, height: 7)
                     }
                 }
                 .offset(x: 13, y: 4)

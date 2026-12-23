@@ -35,46 +35,41 @@ struct TipThankYouSheet: View {
                 .accessibilityHidden(true)
 
             (Text("Thank you") + Text(firstName.isEmpty ? "." : ", \(firstName).")
-                .foregroundColor(CardText.word))
-                .font(.allo(28, weight: .semibold))
-                .foregroundStyle(CardText.word)
+                .foregroundColor(Color.ink))
+                .font(.text(.sentence, weight: .semibold))
+                .foregroundStyle(Color.ink)
                 .multilineTextAlignment(.center)
                 .padding(.bottom, 10)
-                .sheetEntrance(1)
 
             Text(thanks.count > 1
                  ? "Your \(ordinal) tip. It means a lot, and I read every note."
                  : "It means a lot, and I read every note.")
-                .font(.allo(16))
-                .foregroundStyle(CardText.label)
+                .font(.text(.body))
+                .foregroundStyle(Color.label)
                 .multilineTextAlignment(.center)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
                 .padding(.bottom, 20)
-                .sheetEntrance(2)
 
             VStack(spacing: 6) {
                 Button("Done") {
-                    HapticManager.shared.light()
                     dismiss()
                 }
-                .buttonStyle(PrimaryButtonStyle(color: CardText.word))
+                .buttonStyle(PrimaryButtonStyle(color: Color.ink))
 
                 Button {
-                    HapticManager.shared.light()
                     openURL(Self.noteURL)
                 } label: {
                     Text("Send Aditya a note")
-                        .font(.allo(16, weight: .medium))
-                        .foregroundStyle(CardText.label)
+                        .font(.text(.body, weight: .medium))
+                        .foregroundStyle(Color.label)
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-            .sheetEntrance(4)
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 12)
@@ -82,6 +77,5 @@ struct TipThankYouSheet: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .fittedSheet(estimate: 520)
         .presentationDragIndicator(.visible)
-        .onAppear { HapticManager.shared.success() }
     }
 }
