@@ -91,7 +91,10 @@ struct EventListView: View {
 
                             LazyVGrid(columns: columns, spacing: 16) {
                                 ForEach(viewModel.events) { event in
-                                    HomeEventCardView(event: privacy.display(event))
+                                    HomeEventCardView(
+                                        event: privacy.display(event),
+                                        hasPills: event.isPrivate || event.isOnBestRun() || viewModel.outsideResets[event.id] != nil
+                                    )
                                         .frame(height: cardHeight)
                                         .overlay(alignment: .topLeading) {
                                             if event.isPrivate {
@@ -507,6 +510,8 @@ struct HomeEventCardView: View {
     var countOverride: Int? = nil
     /// Words to show instead of "Since …"
     var subtitleOverride: String? = nil
+    /// Home puts Best, Undo or a lock over the top corners
+    var hasPills = false
     @State private var currentTime = Date()
     
     private let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
@@ -535,6 +540,7 @@ struct HomeEventCardView: View {
                     count: countOverride.map(Double.init) ?? countParts(for: currentTime).value,
                     subtitleOverride: subtitleOverride,
                     daysOverride: countOverride.map(Double.init),
+                    hasPills: hasPills,
                     now: currentTime
                 )
                 .accessibilityElement(children: .ignore)

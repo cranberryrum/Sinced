@@ -4,6 +4,7 @@ What changed in each App Store release of Sinced, newest first. Written from the
 
 ## Unreleased (next: 2.2, build 10 or higher)
 
+- Three new styles for home cards and widgets: Halftone (the count fills with ink as the next milestone nears), Beads (a bead for every day) and Puffy (big inflated digits).
 - Long-press a notification to act on it: "Still going", "I slipped, reset", "Later" and others, depending on the counter.
 - A counter iCloud refused because storage was full is tried again the next time the app opens, and the iCloud backup page says how to fix it.
 - Closing the add card after typing a name keeps the draft for 15 minutes.

@@ -55,7 +55,7 @@ private struct PromoWidget: View {
                 }
                 .padding(.horizontal, side * 0.09)
             } else if style.isPlayful {
-                PlayfulCardFace(event: event, style: style, value: event.shownValue(), hasCornerButton: true)
+                PlayfulCardFace(event: event, style: style, value: event.shownValue(), top: .button)
             } else {
                 StyledCardFace(event: event, style: style, count: event.shownValue())
             }

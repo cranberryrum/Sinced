@@ -226,7 +226,7 @@ struct SmallWidgetView: View {
                 RingWidgetView(event: event, currentDate: currentDate, size: geometry.size)
             case .halftone, .beads, .puffy:
                 PlayfulCardFace(event: event, style: style.cardStyle, value: event.shownValue(at: currentDate),
-                                now: currentDate, hasCornerButton: hasCornerButton)
+                                now: currentDate, top: hasCornerButton ? .button : .clear)
             case .classic:
                 classic(size: geometry.size)
             }

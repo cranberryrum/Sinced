@@ -622,10 +622,11 @@ struct PlayfulStyleTests {
 
     /// Every milestone's tray fits, and no bead hides under the reset button
     @Test func everyTrayFits() {
-        let size = CGSize(width: 146, height: 100), corner = CGSize(width: 28, height: 28)
+        let button = CGSize(width: 28, height: 28)
         for days in [0, 1, 7, 14, 30, 60, 90, 100, 180, 364, 365, 500, 730, 1204, 5000] {
             let total = BeadTray(target: Milestones.next(after: days), days: Double(days)).total
-            for corner in [CGSize.zero, corner] {
+            for (height, corner) in [(100.0, CGSize.zero), (100, button), (74, .zero)] {
+                let size = CGSize(width: 146, height: height)
                 let layout = BeadTray.layout(count: total, in: size, corner: corner)
                 #expect(layout.centers.count == total)
                 let r = layout.cell / 2

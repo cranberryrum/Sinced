@@ -26,7 +26,7 @@ Widgets run in their own process with no Face ID, so they read counters through 
 
 ## Connected to
 
-- **owns:** widget styles and themes (`WidgetStyles.swift`, `WidgetTheme.swift`, theme SVGs)
+- **owns:** widget styles and themes (`WidgetStyles.swift`, `WidgetTheme.swift`, theme SVGs), except Halftone, Beads and Puffy, which are shared with home cards (`Shared/PlayfulStyles.swift`)
 - **owned-by:** the extension target
 - **joins:** [events-file](../data/events-file.md); [counter](../data/counter.md); [app-intents](app-intents.md) (the reset button); [elapsed-time](../services/elapsed-time.md)
 - **looks-like-but-is-not:** `Sinced2/Views/WidgetGuideView.swift` and `WidgetNudge` are app screens that teach widgets, not widgets
@@ -34,7 +34,7 @@ Widgets run in their own process with no Face ID, so they read counters through 
 ## If you change this
 
 - **Hits:** a `kind` string → every widget people already placed disappears; a configuration intent's parameters → placed widgets lose their chosen counter; the URL format → `Sinced2/Sinced2App.swift:96` (deep-link handler).
-- **Does not hit:** the app's home cards (`Sinced2/Views/HomeCardStyles.swift` draws those separately); iCloud.
+- **Does not hit:** the app's home cards (`Sinced2/Views/HomeCardStyles.swift` draws those separately), except through `Shared/PlayfulStyles.swift`, which draws both; iCloud.
 
 ## Surfaces
 

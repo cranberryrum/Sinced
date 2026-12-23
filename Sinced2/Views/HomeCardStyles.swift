@@ -45,6 +45,7 @@ struct StyledCardFace: View {
     var subtitleOverride: String? = nil
     /// Days counted so far, while a milestone counts up
     var daysOverride: Double? = nil
+    var hasPills = false
     var now = Date()
 
     var body: some View {
@@ -56,7 +57,8 @@ struct StyledCardFace: View {
             case .ring: ring(side)
             case .halftone, .beads, .puffy:
                 PlayfulCardFace(event: event, style: style, value: count,
-                                subtitleOverride: subtitleOverride, daysOverride: daysOverride, now: now)
+                                subtitleOverride: subtitleOverride, daysOverride: daysOverride, now: now,
+                                top: hasPills ? .pills : .clear)
             case .classic: EmptyView()
             }
         }

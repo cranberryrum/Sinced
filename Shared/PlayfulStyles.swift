@@ -100,8 +100,16 @@ struct PlayfulCardFace: View {
     /// Days to fill towards the milestone, while a celebration counts up
     var daysOverride: Double? = nil
     var now = Date()
-    /// A widget's reset button sits in the top right corner
-    var hasCornerButton = false
+    var top: TopSpace = .clear
+
+    /// What sits over the top of the card, for the drawing to stay clear of
+    enum TopSpace {
+        case clear
+        /// A widget's reset button, in the right corner
+        case button
+        /// Home's Best, Undo and lock pills, in either corner
+        case pills
+    }
 
     @Environment(\.widgetRenderingMode) private var renderingMode
 
@@ -132,7 +140,8 @@ struct PlayfulCardFace: View {
     private var countText: String { WidgetTimeUnit.text(value) }
     private var unitWord: String {
         let one = WidgetTimeUnit.pluralCount(value) == 1
-        return switch event.widgetTimeUnit {
+        // Milestones count up in days, whatever the counter's unit
+        return switch daysOverride == nil ? event.widgetTimeUnit : .days {
         case .hours: one ? "hour" : "hours"
         case .days: one ? "day" : "days"
         case .months: one ? "month" : "months"
@@ -163,8 +172,8 @@ struct PlayfulCardFace: View {
     /// The count printed in dots, with solid ink rising through it as the
     /// next milestone gets closer
     private var halftone: some View {
-        let center: CGFloat = hasCornerButton ? 80 : 68
-        let glyphs = DigitGlyphs(countText, weight: .heavy, width: 148, maxHeight: hasCornerButton ? 82 : 104)
+        let center: CGFloat = top == .clear ? 68 : 80
+        let glyphs = DigitGlyphs(countText, weight: .heavy, width: 148, maxHeight: top == .clear ? 104 : 82)
         let digits = glyphs.path.offsetBy(dx: Self.side / 2 - glyphs.size.width / 2, dy: center - glyphs.size.height / 2)
         let box = digits.boundingRect
         let previous = Milestones.previous(before: target)
@@ -204,8 +213,8 @@ struct PlayfulCardFace: View {
         let tray = BeadTray(target: target, days: filledDays)
         let layout = BeadTray.layout(
             count: tray.total,
-            in: CGSize(width: 146, height: 100),
-            corner: hasCornerButton ? CGSize(width: 28, height: 28) : .zero
+            in: CGSize(width: 146, height: top == .pills ? 74 : 100),
+            corner: top == .button ? CGSize(width: 28, height: 28) : .zero
         )
         let last = tray.filled - 1
         let line = StrokeStyle(lineWidth: layout.cell * 0.86, lineCap: .round)
@@ -218,7 +227,7 @@ struct PlayfulCardFace: View {
                     Path.dots(layout.centers[last...last]).stroke(palette.second, style: line).widgetAccentable()
                 }
             }
-            .offset(x: 12, y: 12)
+            .offset(x: 12, y: top == .pills ? 38 : 12)
 
             HStack(alignment: .lastTextBaseline, spacing: 6) {
                 Text(verbatim: countText)
@@ -242,8 +251,8 @@ struct PlayfulCardFace: View {
 
     /// Inflated digits, squeezed together until they overlap
     private var puffy: some View {
-        let glyphs = DigitGlyphs(countText, weight: .black, width: 140, maxHeight: hasCornerButton ? 68 : 78, squeeze: 0.86)
-        let origin = CGPoint(x: Self.side / 2 - glyphs.size.width / 2, y: (hasCornerButton ? 78 : 67) - glyphs.size.height / 2)
+        let glyphs = DigitGlyphs(countText, weight: .black, width: 140, maxHeight: top == .clear ? 78 : 68, squeeze: 0.86)
+        let origin = CGPoint(x: Self.side / 2 - glyphs.size.width / 2, y: (top == .clear ? 67 : 78) - glyphs.size.height / 2)
         let outline = glyphs.fontSize * 0.17
 
         return ZStack(alignment: .topLeading) {
