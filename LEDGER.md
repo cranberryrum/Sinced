@@ -38,11 +38,13 @@ Nothing open. F1–F5 are done (see **Done**).
 
 ## Refine (make what exists work better)
 
-- [ ] **R2 · Ship and test the notification actions (S).** They're on `main`. Try every button on a real iPhone (the simulator doesn't deliver Sinced's notifications), then include them in the next build.
-- [ ] **R3b · Try the outside-reset undo on a real iPhone (S).** Reset from the widget, Control Center and a notification, then undo from each place (widget within 10 minutes, Control Center, the home card pill).
+- [x] **R2 · Ship and test the notification actions (S).** They're on `main`. Try every button on a real iPhone (the simulator doesn't deliver Sinced's notifications), then include them in the next build. _Confirmed on a real iPhone 2026-12-23._
+- [x] **R3b · Try the outside-reset undo on a real iPhone (S).** Reset from the widget, Control Center and a notification, then undo from each place (widget within 10 minutes, Control Center, the home card pill). _Confirmed on a real iPhone 2026-12-23._
 - [ ] **R8 · New widget styles on tinted and clear Home Screens (S).** Look at Halftone, Beads and Puffy in both on a real iPhone. (Picking a style in Edit Widget was confirmed on an iPhone 17 on 2026-12-23; unsigned simulator builds ignore that setting.)
 - [ ] **R4 · Goal progress on the home card (M, design call).** 18% set a goal, but it's only visible on the event page.
 
+
+- [ ] **R9 · Try quiet big-day notes on a real iPhone (S).** A note should reach Notification Center with no prompt, sound or banner, offer Keep and Turn Off, and turning on a reminder afterwards should still bring up the iOS prompt.
 
 ## Accessibility (polish that is also App Store quality)
 
@@ -120,6 +122,8 @@ _D1–D6 and D8–D10 done on 2026-12-22 (not released). Left as they were on pu
 - **Chore reminders (2026-12-22, not released).** The long-press button is "Did it today" with a tick, no longer red; quit counters keep the red "I slipped, reset".
 
 - **R5 · Widget-only people counted (2026-12-22, not released).** The widget now sends a `widget_heartbeat` (widget_kind, active_events, days_since_app_opened) at most once a day while refreshing its timeline, and sends the queue with it, so widget resets also arrive without the app being opened. Checked end to end in the simulator. Once 2.2 is out, "retained" = any event on a later day, including heartbeats; `days_since_app_opened` ≥ 7 marks people who live on the widget.
+
+- **Quiet big-day notes (2026-12-26, not released).** Most people were never asked about notifications, so their milestones passed in silence. Now anyone with a counter who hasn't been asked gets the next milestone or goal as a quiet note (iOS provisional permission): no prompt, no sound, straight to Notification Center with Keep and Turn Off. Only big days: reminders and the widget note still need a real yes, and picking a reminder still brings up the iOS prompt. New counters queue their first big day on saving, not on the next open. Watch `notifications` in `daily_snapshot` move from `provisional` to `authorized` or `denied`, and `notification_opened` with `quiet`. Device check is R9. Rejected on the way: a reminder line in the add card (more friction), four ideas on the event page.
 
 - **R1 · Reminder offer (2026-12-22, not released).** Once, ever: on a visit at least 20 hours after first seeing Sinced, someone with a counter, no reminders and notifications never asked gets a sheet: "Want a nudge for No caffeine?" with Every day (9 am) / Once a week / Not now. iOS asks for permission only after a choice. Not shown right after the first save, since that moment belongs to the widget nudge. Watch `reminder_offer_shown` → `reminder_offer_answered` → `notification_permission_answered`. Try it with `-SincedDemoReminderOffer` in a debug build.
 

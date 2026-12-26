@@ -914,3 +914,36 @@ struct TipLetterTests {
         #expect(TipLetterText.paragraphs(tipCount: 1) != TipLetterText.paragraphs(tipCount: 2))
     }
 }
+
+/// Big-day notes for people iOS never asked about notifications
+struct QuietNotesTests {
+    @Test func startOnlyForSomeoneNeverAsked() {
+        #expect(NotificationManager.shouldStartQuietNotes(status: .notDetermined, enabled: true, hasCounters: true))
+        for status in [UNAuthorizationStatus.denied, .authorized, .provisional] {
+            #expect(!NotificationManager.shouldStartQuietNotes(status: status, enabled: true, hasCounters: true))
+        }
+    }
+
+    @Test func waitForACounterAndRespectTheSwitch() {
+        #expect(!NotificationManager.shouldStartQuietNotes(status: .notDetermined, enabled: true, hasCounters: false))
+        #expect(!NotificationManager.shouldStartQuietNotes(status: .notDetermined, enabled: false, hasCounters: true))
+    }
+
+    @Test func remindersNeverGoOutQuietly() {
+        #expect(!NotificationManager.sendsReminders(status: .provisional))
+        #expect(NotificationManager.sendsReminders(status: .authorized))
+    }
+
+    @Test func bigDaysReadLikeTheRestOfTheApp() {
+        #expect(SinceEvent(title: "No caffeine", startedAt: Date()).publicTitleInSentence == "no caffeine")
+        #expect(SinceEvent(title: "Berlin", startedAt: Date()).publicTitleInSentence == "Berlin")
+    }
+
+    /// Otherwise turning on a reminder would never bring up the iOS prompt
+    @Test func quietStillCountsAsNeverAsked() {
+        #expect(UNAuthorizationStatus.provisional.isNeverAsked)
+        #expect(UNAuthorizationStatus.notDetermined.isNeverAsked)
+        #expect(!UNAuthorizationStatus.authorized.isNeverAsked)
+        #expect(!UNAuthorizationStatus.denied.isNeverAsked)
+    }
+}

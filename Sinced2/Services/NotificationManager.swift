@@ -17,6 +17,9 @@ class NotificationManager: NSObject, ObservableObject {
     
     @Published var isAuthorized: Bool = false
     @Published var authorizationStatus: UNAuthorizationStatus = .notDetermined
+    /// Allowed, but with banners and the Lock Screen off (what "Keep" on a
+    /// quiet note can lead to): reminders only reach Notification Center
+    @Published private(set) var arrivesQuietly = false
     @Published var notificationsEnabled: Bool = UserDefaults.standard.object(forKey: NotificationManager.notificationsEnabledKey) as? Bool ?? true
     
     private let notificationCenter = UNUserNotificationCenter.current()
@@ -52,10 +55,37 @@ class NotificationManager: NSObject, ObservableObject {
             DispatchQueue.main.async {
                 self?.authorizationStatus = settings.authorizationStatus
                 self?.isAuthorized = settings.authorizationStatus == .authorized
+                self?.arrivesQuietly = settings.authorizationStatus == .authorized
+                    && settings.alertSetting != .enabled && settings.lockScreenSetting != .enabled
             }
         }
     }
     
+    // MARK: Quiet notes
+
+    /// Someone never asked about notifications still gets big-day notes, the
+    /// quiet way: iOS shows no prompt, and puts them in Notification Center
+    /// without a sound or banner, with its own Keep and Turn Off buttons.
+    /// The real question waits until they turn on a reminder.
+    static func shouldStartQuietNotes(status: UNAuthorizationStatus, enabled: Bool, hasCounters: Bool) -> Bool {
+        status == .notDetermined && enabled && hasCounters
+    }
+
+    /// Only big days go out quietly. A reminder is something they ask for, so
+    /// one synced from another iPhone waits here until they've said yes.
+    static func sendsReminders(status: UNAuthorizationStatus) -> Bool {
+        status != .provisional
+    }
+
+    /// Starts quiet notes if they're due, then says where permission stands
+    private func currentStatus(hasCounters: Bool) async -> UNAuthorizationStatus {
+        let status = await notificationCenter.notificationSettings().authorizationStatus
+        guard Self.shouldStartQuietNotes(status: status, enabled: notificationsEnabled, hasCounters: hasCounters) else { return status }
+        _ = try? await notificationCenter.requestAuthorization(options: [.provisional, .alert, .sound, .badge])
+        checkAuthorizationStatus()
+        return await notificationCenter.notificationSettings().authorizationStatus
+    }
+
     /// Open app settings for notification permissions
     func openSettings() {
         if let settingsURL = URL(string: UIApplication.openSettingsURLString) {
@@ -198,24 +228,30 @@ class NotificationManager: NSObject, ObservableObject {
         // Events are read when the rebuild runs, so it never uses a stale list.
         pendingRefresh?.cancel()
         let work = DispatchWorkItem { [weak self] in
-            self?.rebuildSchedule(events: StorageManager.shared.loadEvents())
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let hasCounters = StorageManager.shared.loadEvents().contains { !$0.isArchived }
+                let status = await self.currentStatus(hasCounters: hasCounters)
+                self.rebuildSchedule(events: StorageManager.shared.loadEvents(), status: status)
+            }
         }
         pendingRefresh = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: work)
     }
     
-    private func rebuildSchedule(events: [SinceEvent]) {
+    private func rebuildSchedule(events: [SinceEvent], status: UNAuthorizationStatus) {
         notificationCenter.removeAllPendingNotificationRequests()
         // Clearing everything also took the widget guide nudge, so put it back if it's still due
         defer { WidgetNudge.sync(hasEvents: events.contains { !$0.isArchived }) }
         
         guard notificationsEnabled else { return }
         
-        let reminderEvents = events.filter { !$0.isArchived && $0.reminderSettings.isEnabled }
+        let reminderEvents = Self.sendsReminders(status: status)
+            ? events.filter { !$0.isArchived && $0.reminderSettings.isEnabled } : []
         let now = Date()
 
         // One note for each event's next milestone or goal, for everyone who
-        // allows notifications. These come first; reminders share what's left.
+        // hasn't turned notifications off (quietly if never asked). These come first; reminders share what's left.
         let milestones = scheduleMilestoneNotifications(for: events.filter { !$0.isArchived }, from: now)
         let reminderBudget = max(0, Self.maxPendingNotifications - milestones)
         
@@ -364,7 +400,10 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
         let identifier = response.notification.request.identifier
         let kind = userInfo[WidgetNudge.userInfoKey] as? String == WidgetNudge.userInfoValue ? "widget_nudge"
             : identifier.hasPrefix("milestone-") ? "milestone" : "reminder"
-        Analytics.track("notification_opened", ["kind": kind])
+        Analytics.track("notification_opened", [
+            "kind": kind,
+            "quiet": authorizationStatus == .provisional,
+        ])
 
         if userInfo[WidgetNudge.userInfoKey] as? String == WidgetNudge.userInfoValue {
             WidgetGuideRouter.shared.isRequested = true
@@ -380,6 +419,12 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
         
         completionHandler()
     }
+}
+
+extension UNAuthorizationStatus {
+    /// iOS hasn't put the question to them yet, so asking still shows the
+    /// prompt. True during quiet notes too.
+    var isNeverAsked: Bool { self == .notDetermined || self == .provisional }
 }
 
 // MARK: - Notification Name Extension

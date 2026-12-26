@@ -288,6 +288,17 @@ struct RemindersCard: View {
                 .font(.text(.note))
                 .padding(.top, 12)
                 .transition(.opacity)
+            } else if r.isEnabled && notifications.arrivesQuietly {
+                HStack(spacing: 6) {
+                    Text("These arrive silently.").foregroundStyle(Color.label)
+                    Button("Change") { notifications.openSettings() }
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.primaryGreen)
+                        .accessibilityLabel("Change in iOS Settings")
+                }
+                .font(.text(.note))
+                .padding(.top, 12)
+                .transition(.opacity)
             }
 
             Button { close(nil) } label: {
@@ -396,7 +407,7 @@ struct RemindersCard: View {
         let turnOn = { update { change(&$0); $0.isEnabled = true } }
         guard !r.isEnabled else { update(change); return }
         switch notifications.authorizationStatus {
-        case .notDetermined:
+        case .notDetermined, .provisional:
             notifications.requestAuthorization { granted in
                 if granted { turnOn() } else { showingPermissionAlert = true }
             }

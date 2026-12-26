@@ -10,6 +10,7 @@ What changed in each App Store release of Sinced, newest first. Written from the
 - Three new styles for home cards and widgets: Halftone (the count fills with ink as the next milestone nears), Beads (a bead for every day) and Puffy (big inflated digits).
 - Settings are grouped in labelled trays, and rating Sinced and telling a friend each have their own row.
 - Undo any reset at any time from the counter's page: "Undo last reset", or tap an older reset on the calendar.
+- People never asked about notifications get their next milestone or goal as a silent note in Notification Center, with Keep and Turn Off. Reminders still ask first.
 - Long-press a notification to act on it: "Still going", "I slipped, reset", "Later" and others, depending on the counter.
 - A counter iCloud refused because storage was full is tried again the next time the app opens, and the iCloud backup page says how to fix it.
 - Closing the add card after typing a name keeps the draft for 15 minutes.

@@ -31,7 +31,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | app_updated | First open of a new version | previous_version |
 | app_opened | App comes to the front | event_count, archived_count, onboarding_completed |
 | app_backgrounded | App goes to the background | |
-| daily_snapshot | Once a day on open | active_events, categories, quit/build/moment_events, events_with_goal/reminder/photo, longest_run_days, widget_count, has_widget, widget_families, notifications, reminders_on_in_app, shares_event_names |
+| daily_snapshot | Once a day on open | active_events, categories, quit/build/moment_events, events_with_goal/reminder/photo, longest_run_days, widget_count, has_widget, widget_families, notifications (`provisional` = never asked, gets quiet big-day notes), reminders_on_in_app, shares_event_names |
 | onboarding_intro_skipped / onboarding_name_skipped | Skips in onboarding | |
 | onboarding_completed | Onboarding finished | has_name |
 | add_flow_opened | Add or edit sheet opened | mode, entry, preset_idea |
@@ -55,7 +55,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | widget_nudge_action | Button on the widget nudge card | action |
 | widget_added_after_nudge | A widget appeared after the nudge | |
 | notification_permission_answered | iOS permission prompt answered | granted |
-| notification_opened | Notification tapped | kind (reminder, milestone, widget_nudge) |
+| notification_opened | Notification tapped | kind (reminder, milestone, widget_nudge), quiet (true while they've never been asked for permission) |
 | notification_action | Button from a long-pressed notification | action (still_going, reset, later, fewer, share, next_goal, widget_guide), kind (the notification's category) |
 | reminders_master_toggled | Reminders switch in Settings | |
 | tip_started / tip_purchased / tip_pending / tip_cancelled / tip_failed | Tip jar | tier, source (settings, support_ask, milestone, app_icon; deferred for one approved later), moment (what the sheet was about; empty from settings), price, currency, previous_tips |

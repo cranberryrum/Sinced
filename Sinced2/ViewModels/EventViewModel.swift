@@ -139,10 +139,9 @@ class EventViewModel: ObservableObject {
         // A backdated event shouldn't celebrate the milestones it starts past
         MilestoneLedger.setBaseline(for: event)
         
-        // Schedule reminders if enabled
-        if event.reminderSettings.isEnabled {
-            refreshAllNotifications()
-        }
+        // Its first big day, and any reminder. Queued now, since they may not
+        // open the app again before it comes.
+        refreshAllNotifications()
         return true
     }
     

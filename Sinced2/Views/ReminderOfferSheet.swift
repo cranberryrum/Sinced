@@ -45,7 +45,7 @@ final class ReminderOffer: ObservableObject {
     func showIfDue(viewModel: EventViewModel, mayAsk: () -> Bool) async -> Bool {
         guard basicRulesHold(viewModel: viewModel) else { return false }
         let settings = await UNUserNotificationCenter.current().notificationSettings()
-        guard settings.authorizationStatus == .notDetermined, mayAsk(),
+        guard settings.authorizationStatus.isNeverAsked, mayAsk(),
               let event = Self.counter(in: viewModel.events) else { return false }
         offer = Offer(event: event)
         return true

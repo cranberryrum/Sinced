@@ -412,7 +412,7 @@ private struct NotificationSettingsView: View {
                     )) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Allow notifications").font(.text(.body, weight: .medium)).foregroundStyle(Color.ink)
-                            Text("Off pauses every reminder from Sinced.").font(.text(.note)).foregroundStyle(Color.label)
+                            Text("Off pauses reminders and big-day notes.").font(.text(.note)).foregroundStyle(Color.label)
                         }
                     }
                     .tint(.primaryGreen)

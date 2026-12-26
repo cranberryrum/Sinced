@@ -21,7 +21,7 @@ extension SinceEvent {
     /// For the middle of a sentence where the name can't show, like
     /// notifications: "30 days since your private counter"
     var publicTitleInSentence: String {
-        isPrivate ? "your private counter" : title.trimmingCharacters(in: .whitespacesAndNewlines)
+        isPrivate ? "your private counter" : titleAfterSince
     }
 
     /// A copy safe to draw anywhere: a private counter loses its name and

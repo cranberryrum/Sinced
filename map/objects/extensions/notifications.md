@@ -16,6 +16,8 @@ Local notifications only (no push content): per-counter reminders and the next m
 
 Notification text is fixed when queued, so each one carries a pre-computed day count. That is why reminders are topped up every time the app becomes active and rewritten after an outside reset.
 
+Someone iOS never asked gets the milestones only, through provisional permission (`shouldStartQuietNotes`, `sendsReminders`). `.provisional` therefore means "not asked yet": use `isNeverAsked`, never `== .notDetermined`.
+
 ## Shape
 
 - Schedule reminders — `Sinced2/Services/NotificationManager.swift:76`
