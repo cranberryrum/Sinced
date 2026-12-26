@@ -286,7 +286,9 @@ const SUPPORT_FAQ: { q: string; a: React.ReactNode }[] = [
         q: "how do I delete my data?",
         a: (
             <>
-                Delete individual events in the app, or delete the Sinced app to remove everything.
+                Delete individual events in the app, or delete the Sinced app to remove everything
+                from your iPhone. If iCloud backup was on, delete the iCloud copy in the iOS
+                Settings app: your name → iCloud → Manage Account Storage → Sinced.
             </>
         ),
     },

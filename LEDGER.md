@@ -85,7 +85,7 @@ _D1–D6 and D8–D10 done on 2026-12-22 (not released). Left as they were on pu
 ## You (only you can do these)
 
 - [ ] **Y1 · App Store privacy label.** Add Product Interaction, Coarse Location, Device ID and Other User Content, each "not linked to you" and "not used for tracking". Analytics shipped in 2.1, so this is overdue if it isn't done yet.
-- [ ] **Y2 · Framer.** Paste `website/SincedPrivacy.tsx` and `website/SincedLanding.tsx`. Once 2.2 is live, also upload the pictures with the Horizon icon: `sinced-icon.png`, `sinced-widgets.jpg` and `sinced-share.jpg` from `website/assets/`, and `website/og/sinced-og.png` as the page's social image.
+- [ ] **Y2 · Framer.** Paste `website/SincedPrivacy.tsx`, `website/SincedSupport.tsx` and `website/SincedLanding.tsx`. Once 2.2 is live, also upload the pictures with the Horizon icon: `sinced-icon.png`, `sinced-widgets.jpg` and `sinced-share.jpg` from `website/assets/`, and `website/og/sinced-og.png` as the page's social image.
 - [ ] **Y3 · Two-iPhone sync test.** Same Apple Account on both; add, edit, reset and delete on each.
 - [ ] **Y4 · Retire GitHub `PRIVACY.md` and `SUPPORT.md`** once most people are on 2.0 or later.
 - [ ] **Y5 · EU consent call.** Usage data is on by default with an opt-out, and each install keeps a lasting ID. Decide whether EU installs should ask first.

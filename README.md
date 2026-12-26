@@ -27,7 +27,8 @@ The design is minimal, calm, and distinctly iOS-native, with elegant typography,
 - **AppIntents**: Widget configuration
 - **Foundation**: Core functionality
 - **UserNotifications**: Milestone notifications (future)
-- **CloudKit**: iCloud sync (future)
+- **CloudKit**: iCloud backup and sync, in the person's private database
+- **PostHog**: Anonymous usage data, sent without an SDK, with an opt-out in Settings
 
 ### Project Structure
 
@@ -61,7 +62,8 @@ SinceWidget/
 ## 💾 Data Storage
 
 - **Local Storage**: Events stored as JSON in AppGroup shared container
-- **Widget Sharing**: Uses AppGroup identifier `group.com.sinced.app`
+- **iCloud**: Each counter is also saved to the person's private CloudKit database when iCloud backup is on
+- **Widget Sharing**: Uses AppGroup identifier `group.com.kolteaditya.sinced2`
 - **Format**: JSON with ISO8601 date encoding
 - **Location**: `FileManager.containerURL(forSecurityApplicationGroupIdentifier:)`
 
@@ -72,7 +74,7 @@ SinceWidget/
 | **Calm UI** | Gentle typography, soft colors, ample spacing |
 | **Native Feel** | Follows Apple HIG, uses system fonts and colors |
 | **Frictionless** | Create event in 3 taps or less |
-| **Private** | No accounts, no analytics, data stays local |
+| **Private** | No accounts. Counters stay on the iPhone and in the person's own iCloud. Usage data is anonymous and can be turned off ([privacy policy](PRIVACY.md)) |
 | **Glanceable** | Widget-first design for quick checks |
 
 ### Typography
@@ -128,7 +130,7 @@ Widget also updates on:
    - Select the main app target
    - Go to Signing & Capabilities
    - Add App Group capability
-   - Create/select `group.com.sinced.app`
+   - Create/select `group.com.kolteaditya.sinced2`
    - Repeat for Widget extension target
 
 3. **Configure Signing**
@@ -166,7 +168,7 @@ Widget also updates on:
 ## 🛠️ Future Enhancements
 
 ### v1.1
-- [ ] iCloud sync via CloudKit
+- [x] iCloud sync via CloudKit
 - [ ] Multiple widget sizes (medium, large)
 - [ ] Lock Screen widgets (iOS 16+)
 - [ ] Interactive widgets (iOS 17+)
