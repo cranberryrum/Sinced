@@ -4,6 +4,7 @@ What changed in each App Store release of Sinced, newest first. Written from the
 
 ## Unreleased (next: 2.2, build 10 or higher)
 
+- Pick your own app icon in Settings: Classic, Growth rings, Pile-up, Bloom, Swirl, Riso, Horizon or Hypno, in a carousel where the icons look around and blink.
 - Three new styles for home cards and widgets: Halftone (the count fills with ink as the next milestone nears), Beads (a bead for every day) and Puffy (big inflated digits).
 - Long-press a notification to act on it: "Still going", "I slipped, reset", "Later" and others, depending on the counter.
 - A counter iCloud refused because storage was full is tried again the next time the app opens, and the iCloud backup page says how to fix it.

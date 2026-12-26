@@ -713,3 +713,73 @@ struct AskBudgetTests {
         #expect(calendar.component(.hour, from: moved) == 10)
     }
 }
+
+@MainActor
+struct AppIconTests {
+    /// A choice with a missing asset fails to switch, or shows an empty tile
+    @Test(arguments: AppIconChoice.allCases)
+    func everyIconIsInTheApp(icon: AppIconChoice) throws {
+        #expect(UIImage(named: icon.previewName) != nil)
+        guard let alternate = icon.alternateName else { return }
+        let icons = try #require(Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") as? [String: Any])
+        let alternates = try #require(icons["CFBundleAlternateIcons"] as? [String: Any])
+        #expect(alternates[alternate] != nil)
+    }
+
+    @Test func anUnknownIconCountsAsClassic() {
+        #expect(AppIconChoice(alternateName: "AppIcon-Retired") == .classic)
+        #expect(AppIconChoice(alternateName: AppIconChoice.bloom.alternateName) == .bloom)
+    }
+}
+
+@MainActor
+struct IconCarouselTests {
+    private func settle(_ carousel: IconCarousel) {
+        for _ in 0..<240 { carousel.advance(1 / 120) }
+    }
+
+    @Test func followsTheFingerExactly() {
+        let carousel = IconCarousel(count: 8, start: 2)
+        carousel.beginDrag()
+        carousel.drag(by: -95)
+        carousel.advance(1 / 120)
+        #expect(carousel.position == 2.5)
+    }
+
+    @Test func aShortQuickFlickStillMovesOn() {
+        let carousel = IconCarousel(count: 8, start: 2)
+        carousel.beginDrag()
+        carousel.drag(by: -20)
+        carousel.endDrag(speed: -400)
+        settle(carousel)
+        #expect(carousel.position == 3)
+    }
+
+    @Test func aSlowShortDragGoesBack() {
+        let carousel = IconCarousel(count: 8, start: 2)
+        carousel.beginDrag()
+        carousel.drag(by: -60)
+        carousel.endDrag(speed: 0)
+        settle(carousel)
+        #expect(carousel.position == 2)
+    }
+
+    @Test func goesRoundPastTheFirstIcon() {
+        let carousel = IconCarousel(count: 8, start: 0)
+        carousel.step(by: -1)
+        settle(carousel)
+        #expect(carousel.front == 7)
+        #expect(carousel.distance(to: 0, from: carousel.position) == 1)
+    }
+
+    @Test func aFingerCatchesTheIconsMidway() {
+        let carousel = IconCarousel(count: 8, start: 0)
+        carousel.step(by: 1)
+        for _ in 0..<12 { carousel.advance(1 / 120) }
+        carousel.hold()
+        let caught = carousel.position
+        carousel.advance(1 / 120)
+        #expect(caught > 0 && caught < 1)
+        #expect(carousel.position == caught)
+    }
+}

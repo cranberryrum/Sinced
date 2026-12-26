@@ -13,11 +13,8 @@ struct AboutSincedSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Image("AppLogo")
-                    .resizable()
-                    .scaledToFit()
+                AppIconImage(icon: .current)
                     .frame(width: 68, height: 68)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
                     .accessibilityHidden(true)
                     .padding(.bottom, 18)
 

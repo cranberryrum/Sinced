@@ -1,0 +1,182 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sinced icon picker prototypes</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#e4e3e0;color:#1a1a1a;font:500 16px/1.4 Allo,system-ui;display:flex;flex-direction:column;align-items:center;gap:18px;padding:22px 16px 28px;-webkit-user-select:none;user-select:none}
+nav{display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(0,0,0,.07);max-width:100%;overflow-x:auto;scrollbar-width:none;flex:none}
+nav button{all:unset;cursor:pointer;padding:9px 16px;border-radius:99px;color:#6d6b6d;white-space:nowrap;transition:color .15s ease-out,background .15s ease-out}
+nav button[aria-pressed=true]{background:#fff;color:#1a1a1a}
+nav button:focus-visible,.go:focus-visible,.stage:focus-visible{outline:2px solid #1a1a1a;outline-offset:2px}
+#about{margin:0;color:#6d6b6d;max-width:46ch;text-align:center;min-height:2.8em;flex:none}
+.phone{position:relative;width:393px;height:790px;flex:none;border-radius:54px;overflow:hidden;background:#f3f2f0;box-shadow:0 0 0 9px #111,0 24px 60px rgba(0,0,0,.18)}
+.wash{position:absolute;inset:0}
+.head{position:absolute;left:24px;top:64px;z-index:20;pointer-events:none}
+.head small{display:block;font-size:20px;color:var(--sub)}
+.head b{font-weight:600;color:var(--ink)}.head p{margin:2px 0 0;font-size:26px;line-height:1.2;color:var(--sub)}
+.phone{--ink:#1a1a1a;--sub:#8a888a}
+.stage{position:absolute;inset:0;touch-action:pan-y;cursor:grab;outline:none;perspective:900px}
+.stage:active{cursor:grabbing}
+.it{position:absolute;left:50%;top:0;will-change:transform;transform-origin:50% 50%}
+.ic{display:block;width:100%;height:100%;border-radius:22.5%;overflow:hidden;background:#ccc;box-shadow:0 0 0 .5px rgba(0,0,0,.12)}
+.ic svg{display:block;width:100%;height:100%}
+.sh{position:absolute;left:8%;right:8%;bottom:-13%;height:22%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.32),transparent);z-index:-1}
+.names{position:absolute;left:0;right:0;height:40px;pointer-events:none}
+.names span{position:absolute;left:0;right:0;text-align:center;font-weight:600;font-size:26px;color:var(--ink)}
+.dots{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.dots i{height:6px;border-radius:3px;background:var(--ink)}
+.go{position:absolute;left:24px;right:24px;bottom:40px;height:56px;border:0;border-radius:28px;background:#1a1a1a;color:#fff;font:600 16px Allo;cursor:pointer;z-index:30;overflow:hidden;transition:transform .15s ease-out,background .3s ease-out,color .3s ease-out}
+.go:active{transform:scale(.97)}
+.go.on{background:rgba(0,0,0,.08);color:var(--ink)}
+.go span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .3s cubic-bezier(.23,1,.32,1),opacity .18s ease-out}
+.go .b{transform:translateY(60%);opacity:0}.go.on .b{transform:none;opacity:1}.go.on .a{transform:translateY(-60%);opacity:0}
+.go path{stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .3s .08s ease-out}.go.on path{stroke-dashoffset:0}
+.app{position:absolute;border-radius:22.5%;background:rgba(255,255,255,.42)}
+.app::after{content:"";position:absolute;left:24%;right:24%;bottom:-17px;height:7px;border-radius:4px;background:rgba(255,255,255,.5)}
+.lab{position:absolute;left:0;right:0;text-align:center;color:#fff;font-size:15px;pointer-events:none}
+.tick{position:absolute;width:2px;border-radius:1px;background:#1a1a1a;transform-origin:50% 0;left:50%}
+@media (max-width:480px){body{padding:10px 0 0;gap:8px;background:#f3f2f0}#about{display:none}.phone{width:100%;flex:1;height:auto;min-height:640px;border-radius:0;box-shadow:none}.head{top:18px}}
+@media (prefers-reduced-motion:reduce){.go span,.go path{transition-duration:.01s}}
+</style>
+<nav aria-label="Prototype"></nav><p id="about"></p>
+<div class="phone" id="phone"></div>
+<script>
+const ART = /*ART*/null;
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2;
+
+/* ---------- The icons, drawn in layers so they can move ----------
+   s: lx, ly = where the eyes look (-1..1), p = carousel position, near = 1 when centred, blink = 0..1, t = seconds */
+const pill = (x, y, w, h, f, c = '') => `<rect class="${c}" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${w / 2}" fill="${f}"/>`;
+const eyePair = (cx, cy, w, h, gap, white, pup, n = '') => `<g class="lids${n}">` + [-1, 1].map(k => { const x = cx + k * (w + gap) / 2; return (white ? pill(x, cy, w, h, white) : '') + pill(x, cy, w * .56, h * .54, pup, 'pu' + n); }).join('') + '</g>';
+const set = (els, v) => els.forEach(e => e.setAttribute('transform', v));
+function look(root, cx, cy, w, h, n = '') {
+  const pu = root.querySelectorAll('.pu' + n), lid = root.querySelectorAll('.lids' + n);
+  return (s, k = 1) => { set(pu, `translate(${s.lx * w * .17 * k} ${s.ly * h * .18 * k})`); set(lid, `translate(0 ${cy}) scale(1 ${1 - .93 * s.blink}) translate(0 ${-cy})`); };
+}
+const ICONS = [
+  { name: 'Classic', tint: '#468c5a', dark: 1, draw: () => `<image href="${ART.classic}" width="1024" height="1024"/>`, move() {} },
+  { name: 'Growth rings', tint: '#ff7a2f', draw: () => `<rect width="1024" height="1024" fill="#7A2408"/>` + ART.rings.map(([d, f]) => `<g class="r"><path d="${d}" fill="${f}"/></g>`).join(''),
+    move(r, s) { r.querySelectorAll('.r').forEach((g, i) => { const k = 1 + .035 * Math.sin(s.t * 1.6 - i * .7) * s.near + s.pop * (.05 + i * .06); g.setAttribute('transform', `translate(${430 + s.lx * i * 17} ${590 + s.ly * i * 17}) rotate(${s.p * 24 * (i % 2 ? -1 : 1)}) scale(${k}) translate(-430 -590)`); }); } },
+  { name: 'Pile-up', tint: '#ffd45e', draw: () => `<rect width="1024" height="1024" fill="#1D1C1E"/>` + [[600, 70, '#FFD45E', '#3B2A00'], [400, 370, '#FF7A2F', '#3E1500'], [560, 670, '#F03234', '#4A0A10']].map(([x, y, c, p], i) => `<g class="m"><circle cx="${x}" cy="${y + 560}" r="560" fill="${c}"/>${eyePair(x, y + 178, 124, 196, 26, '#fff', p, i)}</g>`).join(''),
+    init(r) { r.look = [[600, 248], [400, 548], [560, 848]].map(([x, y], i) => look(r, x, y, 124, 196, i)); },
+    move(r, s) { r.querySelectorAll('.m').forEach((g, i) => { const duck = (1 - s.near) * (230 - i * 30) * (1 + i * .15); g.setAttribute('transform', `translate(${s.lx * (i - 1) * 16} ${duck + Math.sin(s.t * 2 + i * 1.3) * 7 * s.near - s.pop * (90 - i * 20)})`); r.look[i](s); }); } },
+  { name: 'Bloom', tint: '#ff9ec4', draw: () => `<rect width="1024" height="1024" fill="#0B5D3B"/><g class="pet">` + [...Array(8)].map((_, i) => { const a = i * Math.PI / 4 + Math.PI / 8; return `<circle cx="${300 * Math.cos(a)}" cy="${300 * Math.sin(a)}" r="158" fill="#FF9EC4"/>`; }).join('') + `</g><circle class="face" cx="512" cy="512" r="318" fill="#F03234"/><g class="mv">${eyePair(512, 500, 180, 290, 34, '#fff', '#4A0A10')}</g>`,
+    init(r) { r.look = look(r, 512, 500, 180, 290); r.pet = r.querySelector('.pet'); r.mv = r.querySelector('.mv'); },
+    move(r, s) { r.pet.setAttribute('transform', `translate(512 512) rotate(${s.p * 90 + s.t * 5}) scale(${mix(.72, 1, s.near) + s.pop * .25})`); r.mv.setAttribute('transform', `translate(${s.lx * 26} ${s.ly * 26})`); r.look(s); } },
+  { name: 'Swirl', tint: '#ffd45e', draw: () => `<rect width="1024" height="1024" fill="#FFD45E"/><g class="sw">` + ART.swirl.map(d => `<path d="${d}" fill="#FF5A1F"/>`).join('') + `</g><g class="mv"><circle cx="512" cy="512" r="336" fill="#4D4AFD"/>${eyePair(512, 500, 188, 300, 34, '#fff', '#1C1A5E')}</g>`,
+    init(r) { r.look = look(r, 512, 500, 188, 300); r.sw = r.querySelector('.sw'); r.mv = r.querySelector('.mv'); },
+    move(r, s) { r.sw.setAttribute('transform', `rotate(${s.p * 160 + s.t * 9} 512 512)`); r.mv.setAttribute('transform', `translate(${512 + s.lx * 30} ${512 + s.ly * 30}) scale(${1 + s.pop * .18}) translate(-512 -512)`); r.look(s); } },
+  { name: 'Riso', tint: '#ff8fb8', draw: () => `<image href="${ART.riso}" width="1024" height="1024"/>${eyePair(512, 614, 246, 369, 36, '', '#2117CC')}`, init(r) { r.look = look(r, 512, 614, 246, 369); }, move(r, s) { r.look(s); } },
+  { name: 'Horizon', tint: '#2fd2a0', draw: () => `<image href="${ART.horizon}" width="1024" height="1024"/>${eyePair(512, 635, 215, 338, 46, '', '#030F0D')}`, init(r) { r.look = look(r, 512, 635, 215, 338); }, move(r, s) { r.look(s); } },
+  { name: 'Hypno', tint: '#f03234', dark: 1, draw: () => `<rect width="1024" height="1024" fill="#F03234"/><g class="lids">` + [284, 740].map(x => [...Array(6)].map((_, i) => `<g class="h" data-i="${i}">${pill(x, 512, 408 - i * 72, 720 - i * 72, i % 2 ? '#1D1C1E' : '#FFF1F2')}</g>`).join('')).join('') + '</g>',
+    init(r) { r.h = [...r.querySelectorAll('.h')]; r.lid = r.querySelector('.lids'); },
+    move(r, s) { r.h.forEach(g => { const i = +g.dataset.i, b = Math.sin(s.t * 3 - i * .9) * 4 * s.near; g.setAttribute('transform', `translate(${s.lx * i * 17} ${s.ly * i * 19 + b * (i ? 1 : 0)})`); }); r.lid.setAttribute('transform', `translate(0 512) scale(1 ${1 - .9 * s.blink}) translate(0 -512)`); } },
+];
+const N = ICONS.length, wrap = d => ((d + N / 2) % N + N) % N - N / 2, mod = i => ((i % N) + N) % N;
+
+/* ---------- One engine for every variation ----------
+   p is the carousel position. Down: p follows the finger exactly. Up: a spring carries on at the finger's speed. */
+let p = 1, v = 0, target = 1, bounce = false, drag = null, chosen = 0, held = 0, V, items = [], last = 0, clock = 0;
+const eye = { x: .3, y: -.5, vx: 0, vy: 0, tx: .3, ty: -.5, until: 0 }, pop = { x: 0, v: 0 }; let blink = 0, nextBlink = 2, over = null;
+const phone = document.getElementById('phone');
+const spring = (o, to, k, c, dt) => { o.v += ((to - o.x) * k - o.v * c) * dt; o.x += o.v * dt; };
+const at = (el, x, y, size, extra = '') => { el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px) ${extra}`; };
+
+function makeIcon(i, size) {
+  const d = document.createElement('div'); d.className = 'it'; d.style.width = d.style.height = size + 'px';
+  d.innerHTML = `<div class="sh"></div><div class="ic"><svg viewBox="0 0 1024 1024" aria-hidden="true">${ICONS[i].draw()}</svg></div>`;
+  const r = d.querySelector('svg'); ICONS[i].init?.(r); return { el: d, svg: r, sh: d.firstChild, i };
+}
+function state(i, near) { return { lx: eye.x, ly: eye.y, p: p, near, blink, pop: i === mod(Math.round(p)) ? pop.x : 0, t: reduce ? 0 : clock }; }
+const squash = i => i === mod(Math.round(p)) ? `scale(${1 + pop.x * .32},${1 - pop.x * .26})` : '';
+
+const VARIANTS = [
+  { name: 'Spotlight', about: 'One big icon at a time, with its neighbours turned away. The screen takes on its colour.', pitch: 200,
+    mount(st) { items = ICONS.map((_, i) => makeIcon(i, 212)); items.forEach(o => st.append(o.el)); },
+    frame(w, h) { const y = h * .43; items.forEach(o => { const d = wrap(o.i - p), a = Math.abs(d), near = clamp(1 - a, 0, 1), sg = Math.sign(d), e = Math.min(a, 1);
+      const x = sg * (e * 176 + Math.max(a - 1, 0) * 104); o.el.style.visibility = a > 2.4 ? 'hidden' : ''; o.el.style.zIndex = 10 - Math.round(a * 2);
+      at(o.el, x, y, 0, `rotateY(${-sg * e * 42}deg) rotateZ(${clamp(v * -1.1, -7, 7) * near}deg) scale(${mix(1, .66, e)}) ${squash(o.i)}`); if (a < 2.4) ICONS[o.i].move(o.svg, state(o.i, near)); }); },
+    wash: .55, names: .625, dots: .69 },
+  { name: 'Merry-go-round', about: 'A real carousel. All eight ride a ring, and you can flick it round to see who comes to the front.', pitch: 105,
+    mount(st) { items = ICONS.map((_, i) => makeIcon(i, 176)); items.forEach(o => st.append(o.el)); },
+    frame(w, h) { const R = Math.min(w * .4, 160); items.forEach(o => { const ang = wrap(o.i - p) / N * TAU, z = Math.cos(ang), f = (z + 1) / 2, near = clamp(1 - Math.abs(wrap(o.i - p)), 0, 1);
+      const bob = reduce ? 0 : Math.sin(clock * 1.7 + o.i * 2.1) * 5 * (1 - near); o.el.style.zIndex = Math.round(f * 100);
+      at(o.el, Math.sin(ang) * R, h * .47 - (1 - f) * 190 + bob, 0, `scale(${mix(.3, 1, f ** 1.5)}) ${squash(o.i)}`); o.el.style.opacity = 1; o.sh.style.opacity = f;
+      ICONS[o.i].move(o.svg, state(o.i, near)); }); },
+    wash: .22, names: .64, dots: 0 },
+  { name: 'Dial', about: 'Turn the dial at the bottom. The big icon flips like a coin with it, one click at a time.', pitch: 92,
+    mount(st) { items = ICONS.map((_, i) => makeIcon(i, 74)); this.big = ICONS.map((_, i) => makeIcon(i, 204)); this.big.forEach(o => st.append(o.el)); items.forEach(o => { st.append(o.el); o.sh.remove(); });
+      this.ticks = [...Array(41)].map(() => { const t = document.createElement('i'); t.className = 'tick'; st.append(t); return t; }); },
+    frame(w, h) { const R = 330, cy = h * .69 + R, step = 17.5; const n = Math.round(p), fr = p - n;
+      this.big.forEach(o => { const on = o.i === mod(n); o.el.style.visibility = on ? '' : 'hidden'; if (!on) return; at(o.el, 0, h * .365, 0, `rotateY(${fr * 180}deg) scale(${1 - Math.abs(fr) * .24}) ${squash(o.i)}`); ICONS[o.i].move(o.svg, state(o.i, 1 - Math.abs(fr) * .6)); });
+      items.forEach(o => { const d = wrap(o.i - p), a = d * step * Math.PI / 180, near = clamp(1 - Math.abs(d), 0, 1); o.el.style.visibility = Math.abs(d) > 3.2 ? 'hidden' : ''; at(o.el, Math.sin(a) * R, cy - Math.cos(a) * R, 0, `rotate(${d * step}deg) scale(${mix(.74, 1, near)})`); if (Math.abs(d) < 3.2) ICONS[o.i].move(o.svg, state(-1, near)); });
+      this.ticks.forEach((t, k) => { const base = Math.round(p * 5) + k - 20, d = base / 5 - p, major = base % 5 === 0, a = d * step; t.style.height = (major ? 16 : 9) + 'px'; t.style.opacity = (major ? .9 : .28) * clamp(1.5 - Math.abs(d) / 2.6, 0, 1); t.style.top = cy - R - 74 + 'px'; t.style.transformOrigin = `50% ${R + 74}px`; t.style.transform = `translateX(-50%) rotate(${a}deg)`; }); },
+    wash: .22, names: .518, dots: 0 },
+  { name: 'Deck', about: 'A pile of icons. Flick the top one off and it tucks itself back in at the bottom.', pitch: 250,
+    mount(st) { items = ICONS.map((_, i) => makeIcon(i, 236)); items.forEach(o => st.append(o.el)); },
+    frame(w, h) { const y = h * .45; items.forEach(o => { let d = ((o.i - p) % N + N) % N, x = 0, rot, sc, dy, z, near = 0; const depth = k => ({ sc: 1 - Math.min(k, 3.4) * .075, dy: -Math.min(k, 3.4) * 27, rot: [0, 4, -3, 2.5, 0][Math.round(Math.min(k, 4))] });
+      if (d > N - 1) { const f = N - d; x = -Math.sin(f * Math.PI) * 262; const lo = depth(N - 1), k = clamp(f * 2 - 1, 0, 1); rot = -Math.sin(f * Math.PI) * 15; sc = mix(1, lo.sc, k); dy = mix(0, lo.dy, k) - Math.sin(f * Math.PI) * 16; z = f < .5 ? 100 : 1; near = 1 - f; }
+      else { const a = Math.floor(d), f = d - a, A = depth(a), B = depth(a + 1); rot = mix(A.rot, B.rot, f); sc = mix(A.sc, B.sc, f); dy = mix(A.dy, B.dy, f); z = 50 - a; near = clamp(1 - d, 0, 1); }
+      o.el.style.zIndex = z; o.sh.style.opacity = d > 3.6 && d < N - 1 ? 0 : .8; o.el.style.visibility = d > 4.2 && d < N - 1 ? 'hidden' : ''; at(o.el, x, y + dy, 0, `rotate(${rot}deg) scale(${sc}) ${squash(o.i)}`); if (d < 4.2 || d > N - 1) ICONS[o.i].move(o.svg, state(o.i, near)); }); },
+    wash: .4, names: .655, dots: .72 },
+  { name: 'Home Screen', about: 'Pick it where it will live. Touch the row and the other apps step aside while icons slide through Sinced’s spot.', pitch: 128, home: 1,
+    mount(st) { this.apps = []; for (let r = 0; r < 3; r++) for (let c = -1; c < 2; c++) if (r !== 1 || c) { const a = document.createElement('div'); a.className = 'app'; a.style.cssText = `width:92px;height:92px;left:50%`; a.row = r; a.c = c; st.append(a); this.apps.push(a); }
+      items = ICONS.map((_, i) => makeIcon(i, 92)); items.forEach(o => { st.append(o.el); o.sh.remove(); }); const l = document.createElement('div'); l.className = 'lab'; l.textContent = 'Sinced'; st.append(l); this.l = l; },
+    frame(w, h) { const y0 = h * .27, row = 134; this.apps.forEach(a => { const mid = a.row === 1; at(a, a.c * 124 + (mid ? a.c * held * 60 : 0), y0 + a.row * row, 0, `scale(${1 - held * (mid ? .3 : .06)})`); a.style.top = 0; a.style.opacity = mid ? 1 - held : 1 - held * .45; });
+      items.forEach(o => { const d = wrap(o.i - p), a = Math.abs(d), near = clamp(1 - a, 0, 1); o.el.style.zIndex = 10 - Math.round(a); o.el.style.opacity = near > .5 ? 1 : clamp(held * 1.2, 0, 1) * clamp(2.6 - a, 0, 1); at(o.el, d * mix(100, 112, held), y0 + row, 0, `scale(${mix(.8, 1, near) * (1 + held * .22 * near)}) ${squash(o.i)}`); if (a < 2.6) ICONS[o.i].move(o.svg, state(o.i, near)); });
+      this.l.style.top = y0 + row + 53 + 'px'; this.l.style.opacity = 1 - held; },
+    wash: 0, names: .715, dots: 0 },
+];
+
+function open(k) {
+  V = VARIANTS[k]; location.replace('#' + (k + 1)); items = []; v = 0; p = target = Math.round(p); held = 0;
+  document.querySelectorAll('nav button').forEach((b, i) => b.setAttribute('aria-pressed', i === k)); document.getElementById('about').textContent = V.about;
+  phone.innerHTML = `<div class="wash"></div><div class="stage" tabindex="0" role="listbox" aria-label="App icons"></div>${V.home ? '' : '<div class="head"><small>App icon</small></div>'}<div class="names"></div><div class="dots"></div><button class="go"><span class="a">Use this icon</span><span class="b"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 7.2 13.5 15 5"/></svg>On your Home Screen</span></button>`;
+  const st = phone.querySelector('.stage'); V.mount(st);
+  const nm = phone.querySelector('.names'); nm.innerHTML = ICONS.map(i => `<span>${i.name}</span>`).join(''); V.nm = [...nm.children]; V.nmBox = nm;
+  V.dt = phone.querySelector('.dots'); if (V.dots) V.dt.innerHTML = '<i></i>'.repeat(N); V.ws = phone.querySelector('.wash'); V.go = phone.querySelector('.go');
+  if (V.home) phone.style.setProperty('--ink', '#fff'), phone.style.background = 'linear-gradient(#5a7fa8,#8fa9b5 55%,#c9b79c)'; else phone.style.setProperty('--ink', '#1a1a1a'), phone.style.background = '';
+  V.go.onclick = () => { const i = mod(Math.round(p)); if (chosen === i) return; chosen = i; if (!reduce) { pop.v = 9; blink = Math.max(blink, .01); blinkAt = clock; } };
+  bind(st);
+}
+let blinkAt = -9;
+function bind(st) {
+  let px = 0, pt = 0;
+  const rel = e => { const b = phone.getBoundingClientRect(); return [(e.clientX - b.left - b.width / 2) / (b.width / 2), (e.clientY - b.top - b.height * .42) / (b.height * .35)]; };
+  st.onpointerdown = e => { if (e.button) return; st.setPointerCapture(e.pointerId); drag = { x: e.clientX, p0: p, moved: 0, hist: [[performance.now(), e.clientX]] }; v = 0; };
+  st.onpointermove = e => { over = rel(e); eye.until = clock + 1.6; if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) drag.moved = 1; if (!drag.moved) return;
+    const was = p; p = drag.p0 - dx / V.pitch; const n = performance.now(); drag.hist.push([n, e.clientX]); while (drag.hist.length > 2 && n - drag.hist[0][0] > 90) drag.hist.shift(); if (Math.round(was) !== Math.round(p)) navigator.vibrate?.(4); };
+  const up = e => { if (!drag) return; const g = drag; drag = null; const a = g.hist[0], n = performance.now(), dtm = n - g.hist.at(-1)[0];
+    if (!g.moved) { bounce = false; const b = phone.getBoundingClientRect(); let best = null; items.forEach(o => { if (o.el.style.visibility === 'hidden' || o.el.style.opacity === '0') return; const r = o.el.getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom && (!best || +o.el.style.zIndex > +best.el.style.zIndex)) best = o; }); target = Math.round(p) + (best ? wrap(best.i - mod(Math.round(p))) : 0); return; }
+    const z = g.hist.at(-1); v = dtm > 80 || z[0] === a[0] ? 0 : -(z[1] - a[1]) / (z[0] - a[0]) * 1000 / V.pitch; v = clamp(v, -14, 14); bounce = true;
+    const flung = Math.round(p + v * .17); target = Math.abs(v) > 1.2 && flung === Math.round(g.p0) ? flung + Math.sign(v) : flung; target = clamp(target, Math.round(p) - 3, Math.round(p) + 3); };
+  st.onpointerup = up; st.onpointercancel = up; st.onpointerleave = () => { over = null; };
+  st.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { bounce = false; target = Math.round(target) + d; e.preventDefault(); } if (e.key === 'Enter') V.go.click(); };
+}
+function step(dt) {
+  clock += dt;
+  if (!drag) { const s = { x: p, v }; spring(s, target, 170, bounce && !reduce ? 20 : 26.5, dt); p = s.x; v = s.v; if (Math.abs(target - p) < .0005 && Math.abs(v) < .005) { p = target; v = 0; } }
+  const busy = drag || Math.abs(target - p) > .02; held += ((busy ? 1 : 0) - held) * (1 - Math.exp(-dt * (busy ? 16 : 9)));
+  // Eyes: the finger first, then where the carousel is heading, then an idle glance
+  let tx = eye.tx, ty = eye.ty;
+  if (over && clock < eye.until) { tx = clamp(over[0] * 1.3, -1, 1); ty = clamp(over[1] * 1.3, -1, 1); }
+  else if (busy && !drag) { tx = clamp(v * .3, -1, 1); ty = 0; }
+  else if (clock > eye.until + 1.4) { eye.until = clock + Math.random() * 1.8; eye.tx = Math.random() * 1.6 - .8; eye.ty = Math.random() * 1.3 - .8; }
+  const ex = { x: eye.x, v: eye.vx }, ey = { x: eye.y, v: eye.vy }; spring(ex, tx, 260, 26, dt); spring(ey, ty, 260, 26, dt); eye.x = ex.x; eye.vx = ex.v; eye.y = ey.x; eye.vy = ey.v;
+  if (clock > nextBlink && !reduce) { blinkAt = clock; nextBlink = clock + 2.4 + Math.random() * 3; }
+  const b = (clock - blinkAt) / .2; blink = b < 1 ? Math.sin(b * Math.PI) : 0;
+  spring(pop, 0, 320, 15, dt);
+}
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function paint() {
+  const w = phone.clientWidth, h = phone.clientHeight; V.frame(w, h);
+  V.nmBox.style.top = h * V.names + 'px'; V.nm.forEach((s, i) => { const d = wrap(i - p); s.style.opacity = clamp(1 - Math.abs(d) * 2.2, 0, 1); s.style.transform = `translateX(${d * 90}px)`; });
+  if (V.dots) { V.dt.style.top = h * V.dots + 'px'; [...V.dt.children].forEach((o, i) => { const n = clamp(1 - Math.abs(wrap(i - p)), 0, 1); o.style.width = 6 + n * 14 + 'px'; o.style.opacity = .22 + n * .78; }); }
+  const a = Math.floor(p), f = p - a, A = hex(ICONS[mod(a)].tint), B = hex(ICONS[mod(a + 1)].tint); V.ws.style.background = `rgb(${A.map((c, i) => Math.round(mix(c, B[i], f)))})`; V.ws.style.opacity = V.wash;
+  V.go.classList.toggle('on', mod(Math.round(p)) === chosen);
+}
+function loop(now) { let dt = Math.min((now - last) / 1000, .05); last = now; for (; dt > 0; dt -= .008) step(Math.min(dt, .008)); paint(); requestAnimationFrame(loop); }
+const nav = document.querySelector('nav'); VARIANTS.forEach((x, k) => { const b = document.createElement('button'); b.textContent = x.name; b.onclick = () => open(k); nav.append(b); });
+open(clamp((parseInt(location.hash.slice(1)) || 1) - 1, 0, VARIANTS.length - 1)); requestAnimationFrame(t => { last = t; loop(t); });
+</script></html>

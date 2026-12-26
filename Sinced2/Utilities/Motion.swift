@@ -11,6 +11,8 @@
 //
 //  The only exceptions are linear: timers that show time passing (progress
 //  rings), the shake that says no, and the widget guide's demo finger.
+//  And one toy that bounces on purpose: the app icon carousel, which steps its
+//  own springs (Views/AppIcon/IconCarousel.swift).
 //
 
 import SwiftUI

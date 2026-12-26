@@ -12,6 +12,7 @@ struct SettingsView: View {
     @EnvironmentObject private var viewModel: EventViewModel
     @ObservedObject private var notifications = NotificationManager.shared
     @State private var activeSheet: SettingsSheet?
+    @State private var appIcon = AppIconChoice.current
     @ObservedObject private var quickActions = QuickActions.shared
     @Environment(\.openURL) private var openURL
 
@@ -50,6 +51,10 @@ struct SettingsView: View {
                             CloudBackupSettingsView().environmentObject(viewModel)
                         } label: {
                             SettingsRow(icon: "icloud", title: "iCloud backup", value: cloudValue)
+                        }
+                        Hairline()
+                        Button { activeSheet = .appIcon } label: {
+                            SettingsRow(icon: "app", title: "App icon", value: appIcon.name, appIcon: appIcon)
                         }
                         Hairline()
                         NavigationLink {
@@ -99,7 +104,10 @@ struct SettingsView: View {
             }
             .background(GrainBackground().ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
-            .onAppear { Analytics.track("settings_opened") }
+            .onAppear {
+                Analytics.track("settings_opened")
+                appIcon = .current
+            }
             // Request a feature, from the Home Screen long-press menu
             .navigationDestination(isPresented: $quickActions.featureRequestsRequested) {
                 FeatureRequestView()
@@ -110,6 +118,8 @@ struct SettingsView: View {
                     AboutSincedSheet()
                 case .aboutDeveloper:
                     DeveloperSheet()
+                case .appIcon:
+                    AppIconSheet(current: $appIcon)
                 }
             }
         }
@@ -155,11 +165,13 @@ struct SettingsView: View {
 private enum SettingsSheet: Identifiable {
     case aboutApp
     case aboutDeveloper
+    case appIcon
 
     var id: Int {
         switch self {
         case .aboutApp: return 0
         case .aboutDeveloper: return 1
+        case .appIcon: return 2
         }
     }
 }
@@ -179,6 +191,8 @@ struct SettingsRow: View {
     let icon: String
     let title: String
     var value: String? = nil
+    /// Shown small beside the value
+    var appIcon: AppIconChoice? = nil
 
     var body: some View {
         HStack(spacing: 12) {
@@ -197,6 +211,11 @@ struct SettingsRow: View {
                     .foregroundStyle(Color.label)
                     .lineLimit(1)
                     .contentTransition(.numericText())
+            }
+            if let appIcon {
+                AppIconImage(icon: appIcon)
+                    .frame(width: 28, height: 28)
+                    .accessibilityHidden(true)
             }
             Image(systemName: "chevron.right")
                 .font(.icon(.small, weight: .semibold))

@@ -15,16 +15,16 @@ import CoreImage.CIFilterBuiltins
 struct ProgressiveBlur: View {
     /// Blur radius at the strong edge
     var radius: CGFloat = 14
-    /// Strong at the top, clear at the bottom (or the other way round)
-    var strongAtTop = true
+    /// The strong edge. The opposite one is clear.
+    var edge: Edge = .top
 
     var body: some View {
         if VariableBlurView.isSupported {
-            VariableBlurRepresentable(radius: radius, strongAtTop: strongAtTop)
+            VariableBlurRepresentable(radius: radius, edge: edge)
                 .allowsHitTesting(false)
         } else {
             Rectangle().fill(.ultraThinMaterial)
-                .mask(LinearGradient(colors: [.black, .clear], startPoint: strongAtTop ? .top : .bottom, endPoint: strongAtTop ? .bottom : .top))
+                .mask(LinearGradient(colors: [.black, .clear], startPoint: edge.point, endPoint: edge.opposite.point))
                 .allowsHitTesting(false)
         }
     }
@@ -32,8 +32,8 @@ struct ProgressiveBlur: View {
 
 private struct VariableBlurRepresentable: UIViewRepresentable {
     let radius: CGFloat
-    let strongAtTop: Bool
-    func makeUIView(context: Context) -> VariableBlurView { VariableBlurView(radius: radius, strongAtTop: strongAtTop) }
+    let edge: Edge
+    func makeUIView(context: Context) -> VariableBlurView { VariableBlurView(radius: radius, edge: edge) }
     func updateUIView(_ view: VariableBlurView, context: Context) {}
 }
 
@@ -41,11 +41,11 @@ final class VariableBlurView: UIVisualEffectView {
     private static let filterClass: NSObject.Type? = NSClassFromString(String("retliFAC".reversed())) as? NSObject.Type
     static var isSupported: Bool { filterClass != nil }
 
-    init(radius: CGFloat, strongAtTop: Bool) {
+    init(radius: CGFloat, edge: Edge) {
         super.init(effect: UIBlurEffect(style: .regular))
         guard let filterClass = Self.filterClass,
               let filter = filterClass.perform(NSSelectorFromString("filterWithType:"), with: "variableBlur")?.takeUnretainedValue() as? NSObject,
-              let mask = Self.gradientMask(strongAtTop: strongAtTop) else { return }
+              let mask = Self.gradientMask(edge: edge) else { return }
         filter.setValue(radius, forKey: "inputRadius")
         filter.setValue(mask, forKey: "inputMaskImage")
         filter.setValue(true, forKey: "inputNormalizeEdges")
@@ -66,14 +66,35 @@ final class VariableBlurView: UIVisualEffectView {
         // Changing traits would otherwise restore the material's tint
     }
 
-    private static func gradientMask(strongAtTop: Bool) -> CGImage? {
+    private static func gradientMask(edge: Edge) -> CGImage? {
         let gradient = CIFilter.linearGradient()
         gradient.color0 = CIColor.black
         gradient.color1 = CIColor.clear
-        gradient.point0 = CGPoint(x: 0, y: strongAtTop ? 100 : 0)
-        gradient.point1 = CGPoint(x: 0, y: strongAtTop ? 0 : 100)
+        // Core Image counts up from the bottom
+        let from = edge.point, to = edge.opposite.point
+        gradient.point0 = CGPoint(x: from.x * 100, y: (1 - from.y) * 100)
+        gradient.point1 = CGPoint(x: to.x * 100, y: (1 - to.y) * 100)
         guard let image = gradient.outputImage?.cropped(to: CGRect(x: 0, y: 0, width: 100, height: 100)) else { return nil }
         return CIContext().createCGImage(image, from: image.extent)
+    }
+}
+
+private extension Edge {
+    var point: UnitPoint {
+        switch self {
+        case .top: .top
+        case .bottom: .bottom
+        case .leading: .leading
+        case .trailing: .trailing
+        }
+    }
+    var opposite: Edge {
+        switch self {
+        case .top: .bottom
+        case .bottom: .top
+        case .leading: .trailing
+        case .trailing: .leading
+        }
     }
 }
 

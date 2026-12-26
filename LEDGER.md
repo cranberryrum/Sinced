@@ -97,6 +97,8 @@ _D1–D6 and D8–D10 done on 2026-12-22 (not released). Left as they were on pu
 
 ## Done (recent)
 
+- **App icon picker (2026-12-26, not released).** Settings → App icon opens a sheet with eight icons in a carousel (`Sinced2/Views/AppIcon/`). The icons are redrawn in layers so their eyes follow the finger, and it has its own springs, the one place in the app that bounces. The feel was tuned in `design-explorations/app-icons/picker/sheet.html`; the numbers are in `IconCarousel.Tuning`. iOS always shows its own "You have changed the icon" message. Swiping ticks, a new haptic. Checked in the simulator; not yet on a phone, nor with Dark and Tinted Home Screen looks. Open question: should a new icon become the one Sinced installs with?
+
 - **Halftone, Beads and Puffy styles (2026-12-23, not released).** Three new choices in the card style picker, the small widget and the two-counter widget; existing cards and widgets don't change. Drawn once in `Shared/PlayfulStyles.swift`, on their own flat colours per theme. Halftone's ink and Beads' tray both track the next milestone; past 400 days a bead is a week. The drawings leave room for the widget's reset button and for home's Best, Undo and lock pills. An older app version shows these cards as Classic.
 
 - **C5 · Old branches and folders (2026-12-22).** Only `main` is left on GitHub. Releases are tagged instead: `v1.1-5`, `v2.0-6`, `v2.1-9`. Deleted 18 remote branches (incl. unmerged Cursor experiments from March and August), 12 local branches, 2 old worktrees and `design-explorations/` (in git history). Rescued the system map (`AGENTS.md`, `map/`), which had only been on `release-2.1`, and brought it up to date. From now on, tag each release (`vX.Y-build`) when it goes to review.

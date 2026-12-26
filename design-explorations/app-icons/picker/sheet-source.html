@@ -1,0 +1,159 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sinced icon picker: Spotlight sheet</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#e4e3e0;color:#1a1a1a;font:500 16px/1.4 Allo,system-ui;display:flex;justify-content:center;align-items:flex-start;gap:28px;padding:24px;-webkit-user-select:none;user-select:none}
+#fit{flex:none}#fit>.phone{transform-origin:0 0}
+#panel{width:290px;flex:none;height:calc(100vh - 48px);overflow:auto;border-radius:18px;font-size:13px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+#phone :focus-visible{outline:2px solid #1a1a1a;outline-offset:2px}
+.phone{position:relative;width:393px;height:790px;flex:none;border-radius:54px;overflow:hidden;background:#f3f2f0;box-shadow:0 0 0 9px #111,0 24px 60px rgba(0,0,0,.18)}
+.page{position:absolute;inset:0;padding:62px 16px 0;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:28px;padding:0 16px}
+.row{display:flex;align-items:center;gap:12px;height:56px;width:100%;text-align:left}
+.row+.row{box-shadow:inset 0 1px rgba(0,0,0,.08)}
+.row svg.l{width:22px;height:22px;flex:none;fill:none;stroke:#1a1a1a;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.row b{font-weight:500;flex:1}.row em{font-style:normal;color:#8a888a}.row u{text-decoration:none;color:#a3a1a3;font-size:20px;line-height:1}
+button.row:active b,button.row:active em{opacity:.55}
+#thumb{width:28px;height:28px;border-radius:22.5%;overflow:hidden;flex:none}#thumb svg{display:block;width:100%;height:100%}
+.dim{position:absolute;inset:0;background:#000;opacity:0}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:486px;border-radius:54px 54px 0 0;background:#fff;touch-action:none;cursor:grab;outline:none;will-change:transform;visibility:hidden}
+.sheet:active{cursor:grabbing}
+.sheet::after{content:"";position:absolute;left:0;right:0;top:99%;height:200px;background:inherit}
+.clip{position:absolute;inset:0;background:inherit}/* rounded with clip-path in style(): under a rounded overflow, Chromium ignores the side blur's fade */
+.edge{position:absolute;top:40px;height:270px;z-index:20;pointer-events:none}.edge i{position:absolute;inset:0}
+#stage{position:absolute;inset:0;perspective:900px}
+.grab{position:absolute;left:50%;top:7px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(0,0,0,.22)}
+.ttl{position:absolute;top:32px;left:0;right:0;text-align:center;color:rgba(26,26,26,.55)}
+.it{position:absolute;left:50%;top:186px;width:188px;height:188px;will-change:transform}
+.ic{width:100%;height:100%;border-radius:22.5%;overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.12)}.ic svg{display:block;width:100%;height:100%}
+.sh{position:absolute;left:8%;right:8%;bottom:-13%;height:22%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.3),transparent);z-index:-1}
+.badge{position:absolute;right:-9px;bottom:-9px;width:38px;height:38px;border-radius:50%;background:#1a1a1a;box-shadow:0 0 0 3px #fff;display:grid;place-items:center;color:#fff;transform:scale(.4);opacity:0;transition:transform .18s ease-out,opacity .18s ease-out}
+.on>.badge{transform:none;opacity:1;transition:transform .3s cubic-bezier(.23,1,.32,1),opacity .15s ease-out}
+.tk path{stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .3s .08s ease-out}.on .tk path{stroke-dashoffset:0}
+.names{position:absolute;left:0;right:0;top:308px;height:36px;pointer-events:none}
+.names span{position:absolute;left:0;right:0;text-align:center;font-weight:600;font-size:26px}
+.dots{position:absolute;left:0;right:0;top:357px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.dots i{height:6px;border-radius:3px;background:#1a1a1a}
+.go{position:absolute;left:24px;right:24px;bottom:36px;height:56px;border-radius:28px;background:#1a1a1a;color:#fff;font-weight:600;overflow:hidden;transition:transform .15s ease-out,background .3s ease-out,color .3s ease-out}
+.go:active{transform:scale(.97)}.go.on{background:rgba(0,0,0,.07);color:#1a1a1a}
+.go span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .3s cubic-bezier(.23,1,.32,1),opacity .18s ease-out}
+.go .b{transform:translateY(60%);opacity:0}.go.on .b{transform:none;opacity:1}.go.on .a{transform:translateY(-60%);opacity:0}
+@media (max-width:640px){body{flex-direction:column;align-items:center;padding:14px 10px;gap:16px}#panel{width:100%;max-width:420px;height:auto;overflow:visible}}
+@media (prefers-reduced-motion:reduce){.go span,.tk path,.badge{transition-duration:.01s!important}}
+</style>
+<div id="fit"><div class="phone" id="phone">
+  <div class="page" id="page"><div class="card">
+    <div class="row"><svg class="l" viewBox="0 0 22 22"><path d="M5 15.5h12c-1.3-1.4-1.6-2.8-1.6-5.4a4.4 4.4 0 0 0-8.8 0c0 2.6-.3 4-1.6 5.4ZM9.2 18.3a2 2 0 0 0 3.6 0"/></svg><b>Notifications</b><em>On</em><u>›</u></div>
+    <div class="row"><svg class="l" viewBox="0 0 22 22"><path d="M3 5h16v4H3zM4.5 9v8h13V9M9 12.5h4"/></svg><b>Archived</b><em>None</em><u>›</u></div>
+    <div class="row"><svg class="l" viewBox="0 0 22 22"><path d="M6.5 16.5a3.7 3.7 0 0 1-.3-7.4 5 5 0 0 1 9.7 1 3.2 3.2 0 0 1-.4 6.4Z"/></svg><b>iCloud backup</b><em>On</em><u>›</u></div>
+    <button class="row" id="open" aria-haspopup="dialog"><svg class="l" viewBox="0 0 22 22"><rect x="4" y="4" width="14" height="14" rx="4"/></svg><b>App icon</b><em id="val"></em><span id="thumb"></span><u>›</u></button>
+    <div class="row"><svg class="l" viewBox="0 0 22 22"><path d="M11 3 4.500 5.500v5c0 4 2.700 7 6.500 8.500 3.800-1.500 6.500-4.500 6.500-8.500v-5Z"/></svg><b>Privacy &amp; data</b><u>›</u></div>
+  </div><div class="card">
+    <div class="row"><svg class="l" viewBox="0 0 22 22"><path d="M8.500 15.500c0-2-2.500-2.800-2.500-6a5 5 0 0 1 10 0c0 3.200-2.500 4-2.500 6ZM9 18.500h4"/></svg><b>Request a feature</b><u>›</u></div>
+    <div class="row"><svg class="l" viewBox="0 0 22 22"><path d="m11 3.500 2.300 4.800 5.200.7-3.800 3.600.9 5.200-4.600-2.500-4.600 2.500.9-5.200L3.500 9l5.200-.7Z"/></svg><b>Rate or recommend</b><u>›</u></div>
+  </div></div>
+  <div class="dim" id="dim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-label="App icon" tabindex="-1"><div class="clip"><div id="stage"></div><div class="edge" id="eL" style="left:0"></div><div class="edge" id="eR" style="right:0"></div></div>
+    <div class="grab"></div><div class="ttl">App icon</div><div class="names" id="names" aria-live="polite"></div><div class="dots" id="dots"></div>
+    <button class="go" id="go"><span class="a">Use this icon</span><span class="b">On your Home Screen</span></button></div>
+</div></div>
+<aside id="panel"></aside>
+<script>/*DIALKIT*/</script>
+<script>
+/*ICONS*/
+const $ = id => document.getElementById(id), sheet = $('sheet');
+const CONFIG = {
+  sideBlur: { on: true, strength: [5, 0, 30, .5], width: [51, 0, 170, 1], fade: [0, 0, 1, .01] },
+  icons: { size: [170, 120, 230, 1], sideSize: [.81, .3, 1, .01], spacing: [172, 90, 230, 1], turn: [50, 0, 80, 1], cornerPercent: [20, 0, 50, .5], shadow: [0, 0, .8, .01] },
+  swipe: { settle: { type: 'spring', visualDuration: .4, bounce: .23 }, dragDistance: [190, 90, 320, 5], flickReach: [.15, 0, .4, .01], lean: [0, 0, 4, .1] },
+  sheet: { _collapsed: true, height: [486, 440, 640, 1], corners: [54, 0, 64, 1], colourTint: [0, 0, 1, .01], dimBehind: [.28, 0, .7, .01], fanOut: [.7, 0, 1, .01], move: { type: 'spring', visualDuration: .325, bounce: .16 } },
+  character: { _collapsed: true, eyesFollow: [1, 0, 1.6, .05], idleMotion: [1, 0, 3, .05], blinkEvery: [3.9, 1, 10, .1] },
+  choosing: { _collapsed: true, bounce: [9, 0, 20, .5], pushNeighbours: [90, 0, 240, 5], tickBadge: true, playIt: { type: 'action', label: 'Play it' } },
+  show: { _collapsed: true, title: true, name: true, dots: true },
+  replayOpening: { type: 'action', label: 'Replay opening' }, resetAll: { type: 'action', label: 'Reset everything' },
+};
+const panel = DialKit.createDialKit('Spotlight sheet', CONFIG, { id: 'sinced-spotlight-sheet', persist: true, onAction: a => {
+  if (a === 'resetAll') panel.resetValues();
+  if (a === 'choosing.playIt') { if (yTo) openSheet(); boop(V.choosing.bounce); }
+  if (a === 'replayOpening') { y = H(); vy = 0; openSheet(); } } });
+let V = panel.getValues(); const H = () => V.sheet.height;
+// A panel spring as stiffness and damping. Without a finger behind it, nothing bounces.
+const phys = (s, flat) => { const d = s.type === 'easing' ? s.duration : s.visualDuration; if (s.stiffness) return [s.stiffness / (s.mass || 1), flat ? Math.max(s.damping / (s.mass || 1), 2 * Math.sqrt(s.stiffness / (s.mass || 1))) : s.damping / (s.mass || 1)]; const w = TAU / (1.2 * Math.max(d ?? .4, .05)); return [w * w, 2 * w * (flat ? 1 : 1 - (s.bounce ?? 0))]; };
+// Side blur: thin layers of blur stacked up. Each is stronger and reaches less far in, so it builds towards the edge (55 = 1² + … + 5²)
+const STEPS = 5; for (const id of ['eL', 'eR']) $(id).innerHTML = '<i></i>'.repeat(STEPS + 1);
+function style() {
+  const b = V.sideBlur; for (const id of ['eL', 'eR']) { const e = $(id), to = id === 'eL' ? 'right' : 'left'; e.style.width = b.width + 'px'; e.style.display = b.on && b.width ? '' : 'none';
+    [...e.children].forEach((l, i) => { if (i === STEPS) { l.style.background = `linear-gradient(to ${to},rgb(var(--bg)/${b.fade}),rgb(var(--bg)/0))`; return; }
+      const f = b.strength ? `blur(${(b.strength * (i + 1) / Math.sqrt(55)).toFixed(2)}px)` : 'none', m = `linear-gradient(to ${to},#000 ${100 - (i + 1) * 100 / STEPS}%,transparent ${100 - i * 100 / STEPS}%)`; l.style.backdropFilter = l.style.webkitBackdropFilter = f; l.style.maskImage = l.style.webkitMaskImage = m; }); }
+  sheet.style.height = V.sheet.height + 'px'; const rc = `${V.sheet.corners}px ${V.sheet.corners}px 0 0`; sheet.style.borderRadius = rc; document.querySelector('.clip').style.clipPath = `inset(0 round ${rc})`;
+  items.forEach(o => { o.el.style.width = o.el.style.height = V.icons.size + 'px'; o.el.children[1].style.borderRadius = V.icons.cornerPercent + '%'; o.el.children[0].style.opacity = V.icons.shadow / .3; o.el.children[2].style.display = V.choosing.tickBadge ? '' : 'none'; });
+  document.querySelector('.ttl').style.display = V.show.title ? '' : 'none'; $('names').style.display = V.show.name ? '' : 'none'; $('dots').style.display = V.show.dots ? '' : 'none';
+}
+const TICK = '<svg class="tk" width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.500 7.200 13.500 15 5"/></svg>';
+const items = ICONS.map((ic, i) => { const d = document.createElement('div'); d.className = 'it'; d.innerHTML = `<div class="sh"></div><div class="ic"><svg viewBox="0 0 1024 1024" aria-hidden="true">${ic.draw()}</svg></div><div class="badge">${TICK}</div>`; const svg = d.querySelector('.ic svg'); ic.init?.(svg); $('stage').append(d); return { i, el: d, svg }; });
+$('names').innerHTML = ICONS.map(i => `<span>${i.name}</span>`).join(''); $('dots').innerHTML = '<i></i>'.repeat(N);
+const names = [...$('names').children], dots = [...$('dots').children];
+
+/* p = carousel position, y = how far the sheet is pulled down. A drag locks to one of them; the other keeps its spring. */
+let p = 0, v = 0, target = 0, bounce = false, chosen = 0, y = H(), vy = 0, yTo = H(), thrown = false, drag = null, clock = 0, idle = 0, last = 0, blink = 0, blinkAt = -9, nextBlink = 2, over = null;
+const eye = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, until: 0 }, pop = { x: 0, v: 0 };
+const spring = (o, to, k, c, dt) => { o.v += ((to - o.x) * k - o.v * c) * dt; o.x += o.v * dt; };
+const boop = f => { blinkAt = clock; if (!reduce) pop.v = f; };
+function openSheet() { p = target = chosen; v = 0; yTo = 0; thrown = false; eye.until = clock + .5; eye.tx = 0; eye.ty = -.5; $('page').inert = true; sheet.style.visibility = 'visible'; sheet.focus({ preventScroll: true }); }
+function closeSheet(byHand) { yTo = H(); thrown = !!byHand; $('page').inert = false; $('open').focus({ preventScroll: true, focusVisible: false }); }
+function setRow() { $('val').textContent = ICONS[chosen].name; $('thumb').innerHTML = `<svg viewBox="0 0 1024 1024">${ICONS[chosen].draw()}</svg>`; items.forEach(o => o.el.classList.toggle('on', o.i === chosen)); }
+$('open').onclick = openSheet; $('dim').onclick = () => closeSheet();
+$('go').onclick = () => { const i = mod(Math.round(target)); if (i === chosen) return; chosen = i; setRow(); boop(V.choosing.bounce); };
+
+sheet.onpointerdown = e => { if (e.button || e.target.closest('.go')) return; sheet.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, p0: p, y0: y, axis: 0, h: [[performance.now(), e.clientX, e.clientY]] }; if (yTo) { yTo = 0; $('page').inert = true; } v = vy = 0; };
+sheet.onpointermove = e => { const b = sheet.getBoundingClientRect(); over = [(e.clientX - b.left - b.width / 2) / Z / 170, ((e.clientY - b.top) / Z - 186) / 190]; eye.until = clock + 1.4; if (!drag) return;
+  const dx = (e.clientX - drag.x) / Z, dy = (e.clientY - drag.y) / Z; if (!drag.axis && Math.hypot(dx, dy) > 6) { drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; drag.x = e.clientX; drag.y = e.clientY; return; }
+  if (drag.axis === 'x') { const was = Math.round(p); p = drag.p0 - dx / V.swipe.dragDistance; if (was !== Math.round(p)) navigator.vibrate?.(4); }
+  if (drag.axis === 'y') { const to = drag.y0 + dy; y = to < 0 ? to * .16 : to; }
+  const n = performance.now(); drag.h.push([n, e.clientX, e.clientY]); while (drag.h.length > 2 && n - drag.h[0][0] > 90) drag.h.shift(); };
+const up = e => { if (!drag) return; const g = drag; drag = null; const a = g.h[0], z = g.h.at(-1), dt = (z[0] - a[0]) / 1000 * Z, live = performance.now() - z[0] < 80 && dt > 0, sx = live ? (z[1] - a[1]) / dt : 0, sy = live ? (z[2] - a[2]) / dt : 0;
+  if (e.type === 'pointercancel') { target = Math.round(p); return; }
+  if (g.axis === 'y') { vy = y < 0 ? 0 : clamp(sy, -3000, 3000); if (vy > 550 || (y > H() * .4 && vy > -250)) closeSheet(true); else { yTo = 0; thrown = true; } return; }
+  if (g.axis === 'x') { v = clamp(-sx / V.swipe.dragDistance, -13, 13); bounce = true; const f = Math.round(p + v * V.swipe.flickReach); target = clamp(Math.abs(v) > 1.2 && f === Math.round(g.p0) ? f + Math.sign(v) : f, Math.round(p) - 2, Math.round(p) + 2); return; }
+  const b = sheet.getBoundingClientRect(), x = (e.clientX - b.left - b.width / 2) / Z, yy = (e.clientY - b.top) / Z - 186; target = Math.round(p); if (Math.abs(yy) < V.icons.size * .53) { if (Math.abs(x) < V.icons.size * .51) boop(V.choosing.bounce * .55); else { bounce = false; target += Math.sign(x); } } };
+sheet.onpointerup = up; sheet.onpointercancel = up; sheet.onpointerleave = () => { over = null; };
+phone.onkeydown = e => { if (yTo) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { bounce = false; target = Math.round(target) + d; e.preventDefault(); } if (e.key === 'Escape') closeSheet(); };
+
+function step(dt) {
+  clock += dt; idle += dt * V.character.idleMotion;
+  if (!drag || drag.axis === 'y') { const s = { x: p, v }; spring(s, target, ...phys(V.swipe.settle, !bounce || reduce), dt); p = s.x; v = s.v; if (Math.abs(target - p) < .0005 && Math.abs(v) < .005) { p = target; v = 0; } }
+  if (!drag || drag.axis === 'x') { const s = { x: y, v: vy }; spring(s, yTo, ...phys(V.sheet.move, !thrown || yTo || reduce), dt); y = s.x; vy = s.v; if (Math.abs(yTo - y) < .1 && Math.abs(vy) < 2) { y = yTo; vy = 0; } }
+  let tx = eye.tx, ty = eye.ty; const moving = !drag && Math.abs(target - p) > .02;
+  if (drag?.axis === 'y') { tx = 0; ty = clamp(y / 90, -1, 1); }
+  else if (over && clock < eye.until) { tx = clamp(over[0] * 1.2, -1, 1); ty = clamp(over[1] * 1.2, -1, 1); }
+  else if (moving) { tx = clamp(v * .3, -1, 1); ty = 0; }
+  else if (clock > eye.until + 1.4) { eye.until = clock + Math.random() * 1.8; eye.tx = Math.random() * 1.6 - .8; eye.ty = Math.random() * 1.3 - .8; }
+  const ex = { x: eye.x, v: eye.vx }, ey = { x: eye.y, v: eye.vy }; spring(ex, tx, 260, 26, dt); spring(ey, ty, 260, 26, dt); eye.x = ex.x; eye.vx = ex.v; eye.y = ey.x; eye.vy = ey.v;
+  if (clock > nextBlink && !reduce) { blinkAt = clock; nextBlink = clock + V.character.blinkEvery * (.6 + Math.random() * .8); }
+  const b = (clock - blinkAt) / .2; blink = b < 1 ? Math.sin(b * Math.PI) : 0; spring(pop, 0, 320, 15, dt);
+}
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function paint() {
+  const shown = clamp(1 - y / H(), 0, 1), fan = 1 - (1 - shown) ** 2; $('dim').style.opacity = shown * V.sheet.dimBehind; $('dim').style.pointerEvents = yTo ? 'none' : 'auto';
+  if (yTo && y >= H() - .5 && !drag) { sheet.style.visibility = 'hidden'; return; }
+  sheet.style.transform = reduce && !drag ? '' : `translateY(${y}px)`; sheet.style.opacity = reduce && !drag ? shown : 1;
+  const front = mod(Math.round(p));
+  items.forEach(o => { const d = wrap(o.i - p), a = Math.abs(d), near = clamp(1 - a, 0, 1), sg = Math.sign(d), e = Math.min(a, 1); o.el.style.visibility = a > 2.300 ? 'hidden' : ''; if (a > 2.300) return;
+    const me = o.i === front, x = sg * (e * V.icons.spacing + Math.max(a - 1, 0) * V.icons.spacing * .59) * mix(1 - V.sheet.fanOut, 1, fan) + sg * e * pop.x * V.choosing.pushNeighbours;
+    o.el.style.zIndex = 10 - Math.round(a * 2);
+    o.el.style.transform = `translate(-50%,-50%) translateX(${x}px) rotateY(${-sg * e * V.icons.turn}deg) rotateZ(${clamp(v * -V.swipe.lean, -14, 14) * near}deg) scale(${mix(1, V.icons.sideSize, e) * mix(.82, 1, fan)}) ${me ? `scale(${1 + pop.x * .32},${1 - pop.x * .26})` : ''}`;
+    ICONS[o.i].move(o.svg, { lx: eye.x * V.character.eyesFollow, ly: eye.y * V.character.eyesFollow, p, near, blink, pop: me ? pop.x : 0, t: reduce ? 0 : idle }); });
+  names.forEach((s, i) => { const d = wrap(i - p); s.style.opacity = clamp(1 - Math.abs(d) * 2.200, 0, 1); s.style.transform = `translateX(${d * 90}px)`; s.ariaHidden = i !== front; });
+  dots.forEach((o, i) => { const n = clamp(1 - Math.abs(wrap(i - p)), 0, 1); o.style.width = 6 + n * 14 + 'px'; o.style.opacity = .2 + n * .8; });
+  const f0 = Math.floor(p), f = p - f0, A = hex(ICONS[mod(f0)].tint), B = hex(ICONS[mod(f0 + 1)].tint), c = A.map((q, i) => Math.round(mix(q, B[i], f)));
+  const bg = c.map(q => Math.round(mix(255, q, V.sheet.colourTint))); sheet.style.backgroundColor = `rgb(${bg})`; sheet.style.setProperty('--bg', bg.join(' '));
+  $('go').classList.toggle('on', front === chosen);
+}
+function loop(now) { let dt = Math.min((now - last) / 1000, .05); last = now; for (; dt > 0; dt -= .008) step(Math.min(dt, .008)); paint(); requestAnimationFrame(loop); }
+let Z = 1; const fit = () => { const row = innerWidth > 640; Z = row ? clamp(Math.min((innerWidth - 390) / 393, (innerHeight - 66) / 790), .5, 1) : Math.min(1, (innerWidth - 40) / 393); phone.style.transform = `translate(9px,9px) scale(${Z})`; $('fit').style.cssText = `width:${393 * Z + 18}px;height:${790 * Z + 18}px`; }; fit(); addEventListener('resize', fit);
+DialKit.createDialRoot({ target: $('panel'), mode: 'inline', theme: 'light', productionEnabled: true });
+panel.subscribe(n => { const was = H(); V = n; if (yTo) { yTo = H(); if (y >= was - .5) y = yTo; } style(); });
+setRow(); requestAnimationFrame(t => { last = t; loop(t); }); setTimeout(openSheet, 700);
+</script></html>
