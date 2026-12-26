@@ -4,7 +4,8 @@
 //
 //  "Every run" as a month. Each run is a soft stripe in the card's own
 //  colour, broken on the days it was reset; those days carry a small dot.
-//  Tap one to read its note under the month and light up the run it ended.
+//  Tap one to read its note under the month, light up the run it ended, and
+//  undo it if it was a mistake.
 //
 
 import SwiftUI
@@ -16,10 +17,13 @@ struct RunsCalendarCard: View {
     let tint: Color
     /// The reset that's picked, shared with the page so the big number reads that run
     @Binding var selected: UUID?
+    /// Undo the picked reset; the card that confirms it grows out of the frame
+    let onUndo: (Reset, CGRect) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var month = RunsCalendarCard.monthIndex(Date())
     @State private var direction: CGFloat = 0
+    @State private var undoFrame: CGRect = .zero
 
     private let cal = Calendar.current
     private static let row: CGFloat = 44
@@ -260,27 +264,45 @@ struct RunsCalendarCard: View {
 
     private func note(_ resets: [Int: Reset]) -> some View {
         let text = noteText()
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                if selectedReset != nil {
-                    Circle().fill(tint).frame(width: 7, height: 7)
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    if selectedReset != nil {
+                        Circle().fill(tint).frame(width: 7, height: 7)
+                    }
+                    Text(text.title)
+                        .font(.text(.body, weight: .semibold))
+                        .foregroundStyle(Color.ink)
+                        .lineLimit(1)
                 }
-                Text(text.title)
-                    .font(.text(.body, weight: .semibold))
-                    .foregroundStyle(Color.ink)
+                .frame(height: 22)
+                Text(text.sub)
+                    .font(.text(.note, weight: .medium))
+                    .foregroundStyle(Color.label)
                     .lineLimit(1)
             }
-            .frame(height: 22)
-            Text(text.sub)
-                .font(.text(.note, weight: .medium))
-                .foregroundStyle(Color.label)
-                .lineLimit(1)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
+            .accessibilityElement(children: .combine)
+
+            if let reset = selectedReset, reset.previousStart != nil {
+                Button { onUndo(reset, undoFrame) } label: {
+                    Text("Undo")
+                        .font(.text(.note, weight: .semibold))
+                        .foregroundStyle(Color.ink)
+                        .padding(.horizontal, 14)
+                        .frame(height: 34)
+                        .background(Capsule().fill(Color.fieldFill))
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { undoFrame = $0 }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableButtonStyle())
+                .accessibilityLabel("Undo this reset")
+            }
         }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
         .padding(.horizontal, 2)
         .id(text.title + text.sub)
         .transition(.opacity)
-        .accessibilityElement(children: .combine)
     }
 
     private func noteText() -> (title: String, sub: String) {

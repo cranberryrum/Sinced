@@ -267,7 +267,9 @@ const SUPPORT_FAQ: { q: string; a: React.ReactNode }[] = [
         q: "can I undo a reset?",
         a: (
             <>
-                Yes, for two minutes after you reset: tap <b>Undo</b> in the app or on the widget.
+                Yes. Right after a reset, tap <b>Undo</b> in the app or on the widget. From Sinced
+                2.2 you can also undo one at any time: open the counter and tap{" "}
+                <b>Undo last reset</b>, or tap an older reset on the calendar.
             </>
         ),
     },

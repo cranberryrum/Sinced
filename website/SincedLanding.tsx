@@ -103,7 +103,7 @@ const FAQ = [
     },
     {
         q: "can I undo a reset?",
-        a: "yes, for two minutes after you reset. tap undo in the app or on the widget.",
+        a: "yes. tap undo right after, in the app or on the widget. from sinced 2.2 you can also undo any reset later, on the counter's page.",
     },
     {
         q: "how do I move my data to a new phone?",

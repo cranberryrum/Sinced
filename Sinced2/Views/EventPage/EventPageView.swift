@@ -37,8 +37,9 @@ struct EventPageView: View {
 
     private let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
 
-    enum PageCard: Identifiable {
+    enum PageCard: Hashable, Identifiable {
         case reset, reminders, delete
+        case undo(Reset)
         var id: Self { self }
     }
 
@@ -106,6 +107,7 @@ struct EventPageView: View {
                     switch card {
                     case .reset: ResetCard(event: localEvent, viewModel: viewModel, close: close, onReset: showResetToast)
                     case .reminders: RemindersCard(event: $localEvent, viewModel: viewModel, close: close)
+                    case .undo(let reset): UndoResetCard(event: localEvent, reset: reset, close: close, onUndo: { undo(reset) })
                     case .delete: DeleteCard(event: localEvent, close: close, onConfirm: finishDelete)
                     }
                 }
@@ -341,7 +343,10 @@ struct EventPageView: View {
     // MARK: Runs
 
     private var runsBox: some View {
-        RunsCalendarCard(event: localEvent, now: now, tint: themeColor, selected: $selectedReset)
+        RunsCalendarCard(event: localEvent, now: now, tint: themeColor, selected: $selectedReset) { reset, frame in
+            cardSource = frame
+            card = .undo(reset)
+        }
     }
 
     // MARK: Actions
@@ -350,6 +355,13 @@ struct EventPageView: View {
         VStack(spacing: 0) {
             actionRow("square.and.arrow.up", "Share the card", color: Color.ink, key: "share") { showingShare = true }
             Hairline()
+            // For a reset noticed too late for the toast; older ones are on the calendar
+            if let last = localEvent.history.first, last.previousStart != nil {
+                actionRow("arrow.uturn.backward", "Undo last reset", detail: last.at.sincedShortDate, color: Color.ink, key: "undo") {
+                    open(.undo(last), from: "undo")
+                }
+                Hairline()
+            }
             actionRow(localEvent.isPrivate ? "lock.open" : "lock", localEvent.isPrivate ? "Stop keeping private" : "Keep private", color: Color.ink, key: "private") { togglePrivate() }
             Hairline()
             actionRow("trash", "Delete or archive", color: Color.danger, key: "delete") { open(.delete, from: "delete") }
@@ -374,7 +386,7 @@ struct EventPageView: View {
         }
     }
 
-    private func actionRow(_ icon: String, _ title: String, color: Color, key: String, action: @escaping () -> Void) -> some View {
+    private func actionRow(_ icon: String, _ title: String, detail: String? = nil, color: Color, key: String, action: @escaping () -> Void) -> some View {
         Button {
             action()
         } label: {
@@ -382,6 +394,7 @@ struct EventPageView: View {
                 Image(systemName: icon).font(.icon(.medium, weight: .medium)).frame(width: 22)
                 Text(title).font(.text(.body, weight: .medium))
                 Spacer()
+                if let detail { Text(detail).font(.text(.note, weight: .medium)).foregroundStyle(Color.label) }
             }
             .foregroundStyle(color)
             .frame(height: 56)
@@ -456,6 +469,13 @@ struct EventPageView: View {
             },
             duration: 6
         ))
+    }
+
+    /// The count rolls back up behind the closing card
+    private func undo(_ reset: Reset) {
+        withAnimation(.layout) { selectedReset = nil }
+        guard viewModel.undoReset(localEvent, reset, source: "event_page") else { return }
+        ToastManager.shared.show("Reset undone", icon: "arrow.uturn.backward", kind: .success)
     }
 
     private func finishDelete(archive: Bool) {

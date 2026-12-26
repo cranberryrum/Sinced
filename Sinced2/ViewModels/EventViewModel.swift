@@ -246,17 +246,21 @@ class EventViewModel: ObservableObject {
         refreshAllNotifications()
     }
     
-    /// Put back the run that was just reset, if it's still within the undo window
+    /// Put back the run that was just reset, or, from the event page, the one
+    /// that `reset` ended, however long ago
     @discardableResult
-    func undoReset(_ event: SinceEvent, source: String = "app") -> Bool {
+    func undoReset(_ event: SinceEvent, _ reset: Reset? = nil, source: String = "app") -> Bool {
         // Offered right after a reset, which may be backdated, and on the home card
-        guard storageManager.undoRecentReset(eventID: event.id, requiringWindow: false) else { return false }
-        Analytics.track("reset_undone", event: event, ["source": source])
+        let undone = reset.map { storageManager.undoReset($0.id, eventID: event.id) }
+            ?? storageManager.undoRecentReset(eventID: event.id, requiringWindow: false)
+        guard undone else { return false }
+        var details: [String: Any] = ["source": source]
+        if let at = (reset ?? event.history.first)?.at { details["days_later"] = max(0, Int(Date().timeIntervalSince(at) / 86400)) }
+        Analytics.track("reset_undone", event: event, details)
         loadEvents()
         Haptics.reset()
         refreshAllNotifications()
-        // Nothing left to offer for this event
-        OutsideResets.forget(eventID: event.id)
+        // Drops the home card's offer if this was the reset it was for
         checkOutsideResets()
         return true
     }

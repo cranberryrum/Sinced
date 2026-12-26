@@ -258,6 +258,9 @@ struct SinceEvent: Identifiable, Codable, Hashable {
     /// Hidden behind Face ID: its name and photo never show on widgets,
     /// notifications or Siri, and home hides them until Face ID unlocks
     var isPrivate: Bool
+    /// Resets that were undone, so a merge with a copy that still has one
+    /// doesn't bring it back. Nil until there is one.
+    var undoneResets: [UUID]? = nil
     
     /// Computed property for time elapsed since the event started
     var elapsedTime: TimeInterval {
@@ -383,7 +386,7 @@ struct SinceEvent: Identifiable, Codable, Hashable {
     
     private enum CodingKeys: String, CodingKey {
         case id, title, startedAt, goalDays, history, isArchived
-        case imageData, widgetTimeUnit, reminderSettings, cardTheme, cardStyle, isPrivate
+        case imageData, widgetTimeUnit, reminderSettings, cardTheme, cardStyle, isPrivate, undoneResets
     }
     
     // Tolerant decoding: only id/title/startedAt are required. Anything else
@@ -411,6 +414,7 @@ struct SinceEvent: Identifiable, Codable, Hashable {
         let styleRaw = (try? container.decodeIfPresent(String.self, forKey: .cardStyle)) ?? nil
         cardStyle = styleRaw.flatMap(CardStyle.init(rawValue:)) ?? .classic
         isPrivate = (try? container.decodeIfPresent(Bool.self, forKey: .isPrivate)) ?? false
+        undoneResets = (try? container.decodeIfPresent([UUID].self, forKey: .undoneResets)) ?? nil
     }
     
     /// Generate notification title (e.g., "10 days")

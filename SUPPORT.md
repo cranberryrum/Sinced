@@ -15,7 +15,9 @@ Check that notifications for Sinced are allowed in **Settings → Notifications 
 Sinced**, and that reminders are turned on for the event in the app.
 
 **Can I undo a reset?**
-Yes, for two minutes after you reset: tap **Undo** in the app or on the widget.
+Yes. Right after a reset, tap **Undo** in the app or on the widget. From Sinced 2.2 you
+can also undo one at any time: open the counter and tap **Undo last reset**, or tap an
+older reset on the calendar.
 
 **Where is my data stored? Can I move it to a new phone?**
 Your counters are kept on your iPhone. From Sinced 2.1, with **iCloud backup** on

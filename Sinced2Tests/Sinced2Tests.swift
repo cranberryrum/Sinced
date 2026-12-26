@@ -109,6 +109,79 @@ struct UndoResetTests {
         #expect(event.undoableReset(at: second, requiringWindow: false)?.at == second)
         #expect(OutsideResets.undoWithin == 24 * 3600)
     }
+
+    private func day(_ n: Double) -> Date { Date(timeIntervalSince1970: n * 86400) }
+
+    /// Started on day 0, reset on days 10, 30 and 60
+    private var threeResets: SinceEvent {
+        var event = SinceEvent(title: "Coffee", startedAt: day(60))
+        event.history = [Reset(at: day(60), previousStart: day(30)), Reset(at: day(30), previousStart: day(10)), Reset(at: day(10), previousStart: day(0))]
+        return event
+    }
+
+    /// From the event page the latest reset can be undone at any time
+    @Test func undoingTheLatestPutsTheCountBack() {
+        var event = threeResets
+        let undone = event.undoReset(event.history[0].id)
+        #expect(undone)
+        #expect(event.startedAt == day(30))
+        #expect(event.history.map(\.at) == [day(30), day(10)])
+    }
+
+    /// An older one joins the runs on either side and leaves the count alone
+    @Test func undoingAnOlderResetJoinsItsRuns() {
+        var event = threeResets
+        let undone = event.undoReset(event.history[1].id)
+        #expect(undone)
+        #expect(event.startedAt == day(60))
+        #expect(event.pastRuns.map(\.start) == [day(10), day(0)])
+        #expect(event.pastRuns.map(\.end) == [day(60), day(10)])
+    }
+
+    @Test func undoingTheFirstKeepsTheOriginalStart() {
+        var event = threeResets
+        let undone = event.undoReset(event.history[2].id)
+        #expect(undone)
+        #expect(event.firstStartedAt == day(0))
+        let missing = event.undoReset(UUID())
+        #expect(!missing)
+    }
+
+    /// iCloud or a backup file may still have the reset; it stays undone
+    @Test func anUndoneResetDoesNotComeBackInAMerge() {
+        let old = threeResets
+        for index in old.history.indices {
+            var undone = old
+            undone.undoReset(old.history[index].id)
+            for merged in [EventMerge.merge(local: undone, remote: old), EventMerge.merge(local: old, remote: undone)] {
+                #expect(merged.history == undone.history)
+                #expect(merged.startedAt == undone.startedAt)
+                #expect(merged.undoneResets == undone.undoneResets)
+            }
+        }
+    }
+
+    /// The other phone was reset again before it heard about the undo
+    @Test func aNewerResetElsewhereSurvivesAnUndo() {
+        let old = threeResets
+        var undone = old
+        undone.undoReset(old.history[0].id)
+        var other = old
+        other.history.insert(Reset(at: day(80), previousStart: day(60)), at: 0)
+        other.startedAt = day(80)
+        let merged = EventMerge.merge(local: undone, remote: other)
+        #expect(merged.startedAt == day(80))
+        #expect(merged.pastRuns.first?.start == day(30))
+        #expect(merged.history.count == 3)
+    }
+
+    @Test func undoneResetsAreSavedOnlyOnceThereAreSome() throws {
+        var event = threeResets
+        #expect(!String(decoding: try JSONEncoder().encode(event), as: UTF8.self).contains("undoneResets"))
+        event.undoReset(event.history[0].id)
+        let read = try JSONDecoder().decode(SinceEvent.self, from: JSONEncoder().encode(event))
+        #expect(read.undoneResets?.count == 1)
+    }
 }
 
 /// The rules that keep people's history safe on disk

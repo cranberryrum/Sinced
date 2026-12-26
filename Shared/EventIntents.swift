@@ -268,10 +268,15 @@ extension StorageManager {
         var events = loadEvents()
         guard let index = events.firstIndex(where: { $0.id == eventID }),
               let reset = events[index].undoableReset(at: now, requiringWindow: requiringWindow),
-              let previousStart = reset.previousStart else { return false }
+              events[index].undoReset(reset.id) else { return false }
+        return saveEvents(events)
+    }
 
-        events[index].history.removeFirst()
-        events[index].startedAt = previousStart
+    /// Reverts any one reset, however long ago it was
+    func undoReset(_ resetID: UUID, eventID: UUID) -> Bool {
+        var events = loadEvents()
+        guard let index = events.firstIndex(where: { $0.id == eventID }),
+              events[index].undoReset(resetID) else { return false }
         return saveEvents(events)
     }
 }

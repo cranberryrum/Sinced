@@ -2,7 +2,7 @@
 //  EventPageCards.swift
 //  Sinced2
 //
-//  What the event page's floating card shows: reset, reminders, and delete
+//  What the event page's floating card shows: reset, undo, reminders, and delete
 //  or archive. Each reads as a sentence, like the add card.
 //
 
@@ -122,6 +122,77 @@ struct ResetCard: View {
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
         viewModel.resetEvent(event, at: min(chosen.date, Date()), note: trimmed.isEmpty ? nil : trimmed)
         close { onReset() }
+    }
+}
+
+// MARK: - Undo a reset
+
+/// "Undo the reset from 3 Dec", saying what the count goes back to. Any reset
+/// can be undone, so this asks first: it may have been weeks ago.
+struct UndoResetCard: View {
+    /// As it was when the card opened, so the words hold still while it closes
+    @State private var event: SinceEvent
+    let reset: Reset
+    let close: FloatingCardClose
+    let onUndo: () -> Void
+
+    init(event: SinceEvent, reset: Reset, close: @escaping FloatingCardClose, onUndo: @escaping () -> Void) {
+        _event = State(initialValue: event)
+        self.reset = reset
+        self.close = close
+        self.onUndo = onUndo
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            WrapLayout(spacing: 7, lineSpacing: 0) {
+                Text("Undo").font(CardText.connectorFont).foregroundStyle(Color.connector)
+                Text("the reset").font(CardText.wordFont).foregroundStyle(Color.ink)
+                Text("from").font(CardText.connectorFont).foregroundStyle(Color.connector)
+                Text(reset.at.sincedShortDate).font(CardText.wordFont).foregroundStyle(Color.ink)
+            }
+
+            outcome
+                .font(.text(.note))
+                .foregroundStyle(Color.label)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+
+            HStack(spacing: 10) {
+                GhostPillButton(title: "Cancel") { close(nil) }
+                Button {
+                    onUndo()
+                    close(nil)
+                } label: {
+                    Text("Undo reset")
+                        .font(.text(.body, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 52)
+                        .background(Capsule().fill(Color.primaryGreen))
+                }
+                .buttonStyle(PressableButtonStyle())
+            }
+            .padding(.top, 22)
+        }
+    }
+
+    private var outcome: Text {
+        var after = event
+        after.undoReset(reset.id)
+        let note = reset.note.flatMap { $0.isEmpty ? nil : Text(" The reset’s note goes too.") } ?? Text("")
+        // The run this reset cut short, once it's whole again
+        let index = event.history.firstIndex { $0.id == reset.id } ?? 0
+        guard index > 0, let whole = after.pastRuns.first(where: { $0.id == event.history[index - 1].id }) else {
+            return Text("Your count goes back to ") + strong(Date().timeIntervalSince(after.startedAt))
+                + Text(", since \(after.startedAt.sincedShortDate).") + note
+        }
+        return Text("Two runs become one of ") + strong(whole.duration())
+            + Text(", \(whole.start.sincedShortDate) – \((whole.end ?? Date()).sincedShortDate). Today’s count doesn’t change.") + note
+    }
+
+    private func strong(_ length: TimeInterval) -> Text {
+        Text(StreakText.text(for: max(0, length))).foregroundColor(Color.ink).fontWeight(.semibold)
     }
 }
 

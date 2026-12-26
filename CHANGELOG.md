@@ -7,6 +7,7 @@ What changed in each App Store release of Sinced, newest first. Written from the
 - A new app icon, Horizon. The green one is still there as Classic.
 - Pick your own app icon in Settings: Horizon, Growth rings, Pile-up, Bloom, Swirl, Riso, Hypno or Classic, in a carousel where the icons look around and blink.
 - Three new styles for home cards and widgets: Halftone (the count fills with ink as the next milestone nears), Beads (a bead for every day) and Puffy (big inflated digits).
+- Undo any reset at any time from the counter's page: "Undo last reset", or tap an older reset on the calendar.
 - Long-press a notification to act on it: "Still going", "I slipped, reset", "Later" and others, depending on the counter.
 - A counter iCloud refused because storage was full is tried again the next time the app opens, and the iCloud backup page says how to fix it.
 - Closing the add card after typing a name keeps the draft for 15 minutes.

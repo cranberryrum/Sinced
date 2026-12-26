@@ -25,11 +25,11 @@ Outside resets can be mis-taps that cost a long run, so the app asks about each 
 2. Outside the app: widget button / control / Siri → `ResetEventIntent.reset(source:)` — `Shared/EventIntents.swift:108` (widget: `:134`, control: `:151`).
 3. That calls `StorageManager.shared.resetEvent` of the process it runs in (widget copy: `WidgetSinced2/StorageManager.swift:125`), tracks `event_reset`, records `OutsideResets`, then `ExternalEventChanges.didChange` — `Shared/EventIntents.swift:275`.
 4. The app, if running, hears the Darwin ping and reloads — `Sinced2/Sinced2App.swift:37`, `:83`; on next open it asks about outside resets — `Sinced2/ViewModels/EventViewModel.swift:318`.
-5. Undo: `StorageManager.undoRecentReset` — `Shared/EventIntents.swift:236`.
+5. Undo: `StorageManager.undoRecentReset` for the latest (toast, widget, control, home card) or `undoReset` for any one from the event page, both in `Shared/EventIntents.swift`; each calls `SinceEvent.undoReset` in `Shared/EventRuns.swift`, which joins the runs and notes the reset's id in `undoneResets`.
 
 ## If you change this
 
-- **Hits:** the `Reset` fields → undo, runs, best run, merge (`Shared/EventMerge.swift:15`) and tests at `Sinced2Tests/Sinced2Tests.swift:76`; the order of history (newest first) → `undoRecentReset` removes `history.first`.
+- **Hits:** the `Reset` fields → undo, runs, best run, merge (`Shared/EventMerge.swift:15`) and tests at `Sinced2Tests/Sinced2Tests.swift:76`; the order of history (newest first) → `undoReset` treats index 0 as the current run; `undoneResets` → without it a merge brings an undone reset back.
 - **Does not hit:** milestone notifications beyond deleting the pending one (the app reschedules on open).
 
 ## Surfaces

@@ -11,9 +11,18 @@ import Foundation
 enum EventMerge {
     /// Merge two versions of the same counter. `local` is the one changed on
     /// this phone most recently, so its name, goal, look and reminders win.
-    /// Resets from both are kept, and the run starts at the newest reset.
+    /// Resets from both are kept, except ones either side has undone, and the
+    /// run starts at the newest reset.
     static func merge(local: SinceEvent, remote: SinceEvent) -> SinceEvent {
+        var local = local, remote = remote
+        let undone = Set((local.undoneResets ?? []) + (remote.undoneResets ?? []))
+        for id in undone {
+            local.undoReset(id)
+            remote.undoReset(id)
+        }
         var merged = local
+        // Sorted, so both phones end up with the same counter
+        merged.undoneResets = undone.isEmpty ? nil : undone.sorted { $0.uuidString < $1.uuidString }
 
         var resets: [UUID: Reset] = [:]
         for reset in remote.history { resets[reset.id] = reset }

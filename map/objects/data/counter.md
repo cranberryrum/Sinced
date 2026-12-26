@@ -18,7 +18,7 @@ Every field except `id`, `title` and `startedAt` decodes with a fallback, so a f
 
 ## Shape
 
-- `SinceEvent`: `id`, `title`, `startedAt`, `colorHex`, `goalDays`, `history: [Reset]`, `isArchived`, `imageData`, `widgetTimeUnit`, `reminderSettings`, `cardTheme`, `cardStyle`, `isPrivate`
+- `SinceEvent`: `id`, `title`, `startedAt`, `colorHex`, `goalDays`, `history: [Reset]`, `isArchived`, `imageData`, `widgetTimeUnit`, `reminderSettings`, `cardTheme`, `cardStyle`, `isPrivate`, `undoneResets` (ids of undone resets, nil until there is one)
 - Tolerant decoder; only three keys are required
 - `Reset`: `id`, `at`, `note`, `previousStart` (nil on old entries; migrated on load)
 - Enums stored as raw strings: `CardTheme`, `CardStyle`, `WidgetTimeUnit`, `ReminderType`

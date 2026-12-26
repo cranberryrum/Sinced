@@ -39,6 +39,24 @@ extension SinceEvent {
         }
     }
 
+    /// Take back any reset, however old: the run it ended carries on, as if
+    /// it never happened. The latest one puts the count back; an older one
+    /// joins the runs on either side of it.
+    @discardableResult
+    mutating func undoReset(_ id: UUID) -> Bool {
+        guard let index = history.firstIndex(where: { $0.id == id }),
+              let start = history[index].previousStart else { return false }
+        if index == 0 {
+            // The start may have been edited to even earlier since
+            startedAt = min(startedAt, start)
+        } else {
+            history[index - 1].previousStart = min(history[index - 1].previousStart ?? start, start)
+        }
+        history.remove(at: index)
+        undoneResets = (undoneResets ?? []) + [id]
+        return true
+    }
+
     /// The longest stretch so far, including the current run
     func bestRunDuration(at now: Date = Date()) -> TimeInterval {
         let current = max(0, now.timeIntervalSince(startedAt))
