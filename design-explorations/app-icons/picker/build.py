@@ -11,7 +11,7 @@ art = {
     "rings": re.findall(r'<path d="([^"]+)" fill="([^"]+)"', build.rings()),
     "swirl": re.findall(r'<path d="([^"]+)"', eyes.swirl()),
     "riso": jpg(build.root / "Sinced2/Assets.xcassets/IconArt-Riso.imageset/Riso.jpg"), "horizon": jpg(build.root / "Sinced2/Assets.xcassets/IconArt-Horizon.imageset/Horizon.jpg"),
-    "classic": jpg(here.parent.parent.parent / "Sinced2/Assets.xcassets/AppIcon.appiconset/AppIcon.png"),
+    "classic": jpg(here.parent.parent.parent / "Sinced2/Assets.xcassets/AppIcon-Classic.appiconset/Classic.png"),
 }
 fonts = "".join(f"@font-face{{font-family:Allo;font-weight:{w};src:url(data:font/otf;base64,{base64.b64encode((build.root / f'Shared/Fonts/Allo-{n}.otf').read_bytes()).decode()})}}" for n, w in [("Medium", 500), ("SemiBold", 600)])
 full = (here / "source.html").read_text()

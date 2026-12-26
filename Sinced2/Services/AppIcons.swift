@@ -11,46 +11,51 @@
 import UIKit
 
 enum AppIconChoice: String, CaseIterable, Identifiable {
-    /// The icon Sinced installs with
+    /// In the carousel's order. It loops, so Classic sits right before Horizon.
+    case horizon, growthRings, pileUp, bloom, swirl, riso, hypno
+    /// The green icon Sinced had up to 2.1
     case classic
-    case growthRings, pileUp, bloom, swirl, riso, horizon, hypno
 
     var id: String { rawValue }
 
     var name: String {
         switch self {
-        case .classic: "Classic"
+        case .horizon: "Horizon"
         case .growthRings: "Growth rings"
         case .pileUp: "Pile-up"
         case .bloom: "Bloom"
         case .swirl: "Swirl"
         case .riso: "Riso"
-        case .horizon: "Horizon"
         case .hypno: "Hypno"
+        case .classic: "Classic"
         }
     }
+
+    /// What the icon's assets are called, after AppIcon- and IconPreview-
+    private var asset: String {
+        switch self {
+        case .horizon: "Horizon"
+        case .growthRings: "GrowthRings"
+        case .pileUp: "PileUp"
+        case .bloom: "Bloom"
+        case .swirl: "Swirl"
+        case .riso: "Riso"
+        case .hypno: "Hypno"
+        case .classic: "Classic"
+        }
+    }
+
+    /// The icon Sinced installs with, kept in the plain AppIcon asset
+    static let standard = AppIconChoice.horizon
 
     /// The asset iOS switches to. Nil is the icon the app came with.
-    var alternateName: String? {
-        switch self {
-        case .classic: nil
-        case .growthRings: "AppIcon-GrowthRings"
-        case .pileUp: "AppIcon-PileUp"
-        case .bloom: "AppIcon-Bloom"
-        case .swirl: "AppIcon-Swirl"
-        case .riso: "AppIcon-Riso"
-        case .horizon: "AppIcon-Horizon"
-        case .hypno: "AppIcon-Hypno"
-        }
-    }
+    var alternateName: String? { self == .standard ? nil : "AppIcon-\(asset)" }
 
-    var previewName: String {
-        alternateName?.replacingOccurrences(of: "AppIcon-", with: "IconPreview-") ?? "AppLogo"
-    }
+    var previewName: String { "IconPreview-\(asset)" }
 
-    /// An icon dropped in a later version counts as Classic, which is what iOS shows
+    /// An icon that's no longer an alternate counts as the standard one, which is what iOS shows
     init(alternateName: String?) {
-        self = Self.allCases.first { $0.alternateName == alternateName } ?? .classic
+        self = Self.allCases.first { $0.alternateName == alternateName } ?? .standard
     }
 
     static var current: AppIconChoice {

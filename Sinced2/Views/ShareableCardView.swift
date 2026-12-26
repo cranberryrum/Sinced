@@ -210,15 +210,9 @@ struct ShareWatermark: View {
 
     var body: some View {
         HStack(spacing: large ? 8 : 7) {
-            Group {
-                if let logo = UIImage(named: "AppLogo") {
-                    Image(uiImage: logo).resizable().scaledToFill()
-                } else {
-                    Color.primaryGreen
-                }
-            }
-            .frame(width: large ? 24 : 20, height: large ? 24 : 20)
-            .clipShape(RoundedRectangle(cornerRadius: large ? 7 : 6, style: .continuous))
+            // Always the App Store icon, so whoever gets the card can recognise it there
+            AppIconImage(icon: .standard)
+                .frame(width: large ? 24 : 20, height: large ? 24 : 20)
             .shadow(color: .black.opacity(0.12), radius: 1.5, y: 1)
             Text("Sinced")
                 .font(.allo(large ? 14 : 12, weight: .semibold))

@@ -85,7 +85,7 @@ _D1–D6 and D8–D10 done on 2026-12-22 (not released). Left as they were on pu
 ## You (only you can do these)
 
 - [ ] **Y1 · App Store privacy label.** Add Product Interaction, Coarse Location, Device ID and Other User Content, each "not linked to you" and "not used for tracking". Analytics shipped in 2.1, so this is overdue if it isn't done yet.
-- [ ] **Y2 · Framer.** Paste `website/SincedPrivacy.tsx` and `website/SincedLanding.tsx`.
+- [ ] **Y2 · Framer.** Paste `website/SincedPrivacy.tsx` and `website/SincedLanding.tsx`. Once 2.2 is live, also upload the pictures with the Horizon icon: `sinced-icon.png`, `sinced-widgets.jpg` and `sinced-share.jpg` from `website/assets/`, and `website/og/sinced-og.png` as the page's social image.
 - [ ] **Y3 · Two-iPhone sync test.** Same Apple Account on both; add, edit, reset and delete on each.
 - [ ] **Y4 · Retire GitHub `PRIVACY.md` and `SUPPORT.md`** once most people are on 2.0 or later.
 - [ ] **Y5 · EU consent call.** Usage data is on by default with an opt-out, and each install keeps a lasting ID. Decide whether EU installs should ask first.
@@ -97,7 +97,7 @@ _D1–D6 and D8–D10 done on 2026-12-22 (not released). Left as they were on pu
 
 ## Done (recent)
 
-- **App icon picker (2026-12-26, not released).** Settings → App icon opens a sheet with eight icons in a carousel (`Sinced2/Views/AppIcon/`). The icons are redrawn in layers so their eyes follow the finger, and it has its own springs, the one place in the app that bounces. The feel was tuned in `design-explorations/app-icons/picker/sheet.html`; the numbers are in `IconCarousel.Tuning`. iOS always shows its own "You have changed the icon" message. Swiping ticks, a new haptic. Checked in the simulator, and the feel was confirmed on an iPhone 17 on 2026-12-26. Not yet confirmed with Dark and Tinted Home Screen looks. Open question: should a new icon become the one Sinced installs with?
+- **App icon picker (2026-12-26, not released).** Settings → App icon opens a sheet with eight icons in a carousel (`Sinced2/Views/AppIcon/`). The icons are redrawn in layers so their eyes follow the finger, and it has its own springs, the one place in the app that bounces. The feel was tuned in `design-explorations/app-icons/picker/sheet.html`; the numbers are in `IconCarousel.Tuning`. iOS always shows its own "You have changed the icon" message. Swiping ticks, a new haptic. Checked in the simulator, and the feel was confirmed on an iPhone 17 on 2026-12-26. Not yet confirmed with Dark and Tinted Home Screen looks. Horizon is the icon Sinced installs with (`AppIconChoice.standard`); the green one stays as Classic. Anyone updating from 2.1 gets Horizon until they pick another. Share cards always show Horizon, and the website pictures were updated to match (`website/swap-icon.swift`).
 
 - **Halftone, Beads and Puffy styles (2026-12-23, not released).** Three new choices in the card style picker, the small widget and the two-counter widget; existing cards and widgets don't change. Drawn once in `Shared/PlayfulStyles.swift`, on their own flat colours per theme. Halftone's ink and Beads' tray both track the next milestone; past 400 days a bead is a week. The drawings leave room for the widget's reset button and for home's Best, Undo and lock pills. An older app version shows these cards as Classic.
 

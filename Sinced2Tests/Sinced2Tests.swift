@@ -726,8 +726,11 @@ struct AppIconTests {
         #expect(alternates[alternate] != nil)
     }
 
-    @Test func anUnknownIconCountsAsClassic() {
-        #expect(AppIconChoice(alternateName: "AppIcon-Retired") == .classic)
+    @Test func anUnknownIconCountsAsTheStandardOne() {
+        #expect(AppIconChoice(alternateName: nil) == .horizon)
+        #expect(AppIconChoice(alternateName: "AppIcon-Horizon") == .horizon)
+        #expect(AppIconChoice(alternateName: "AppIcon-Retired") == .horizon)
+        #expect(AppIconChoice(alternateName: "AppIcon-Classic") == .classic)
         #expect(AppIconChoice(alternateName: AppIconChoice.bloom.alternateName) == .bloom)
     }
 }

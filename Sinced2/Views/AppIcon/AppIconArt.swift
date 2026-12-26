@@ -21,7 +21,7 @@ struct AppIconArt: View {
         Canvas { context, size in
             context.scaleBy(x: size.width / 1024, y: size.height / 1024)
             switch icon {
-            case .classic: image("AppLogo", context)
+            case .classic: image("IconArt-Classic", context)
             case .growthRings: growthRings(context)
             case .pileUp: pileUp(context)
             case .bloom: bloom(context)

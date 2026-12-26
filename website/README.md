@@ -24,6 +24,10 @@ Each page has its own file, so there's nothing to set in Framer:
 
 Both files are generated from `SincedDoc.tsx`. To change the wording, edit `SincedDoc.tsx` and run `node build-docs.mjs`. The wording matches `PRIVACY.md` and `SUPPORT.md` in the repo; if you change the policy, update those too and bump `PRIVACY_UPDATED`.
 
+## When the app icon changes
+
+Replace `assets/sinced-icon.png`, paint the new icon into the screenshots that show it with `swap-icon.swift` (`og/home.png` at 708 1585 206, `assets/sinced-widgets.jpg` at 51.5 842.3 111, `assets/sinced-share.jpg` at 102.3 879 34), then redraw the social image with `og/render.swift`.
+
 ## Editing
 
 - Copy lives in the `HIGHLIGHTS`, `THEMES`, `MILESTONES`, `PROMISES` and `FAQ` arrays near the top of the file.

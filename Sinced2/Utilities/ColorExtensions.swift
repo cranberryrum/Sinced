@@ -8,9 +8,9 @@
 import SwiftUI
 
 extension Color {
-    // MARK: - Green Color Scheme (from the app icon)
+    // MARK: - Green Color Scheme (from the Classic app icon)
     
-    /// Primary green, the logo's colour - main actions and highlights
+    /// Primary green, main actions and highlights
     static let primaryGreen = Color(hex: "488B5A")
     
     /// The green Home Screen behind the widget previews
