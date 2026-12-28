@@ -5,10 +5,10 @@ What changed in each App Store release of Sinced, newest first. Written from the
 ## Unreleased (next: 2.2, build 10 or higher)
 
 - A new app icon, Horizon. The green one is still there as Classic.
-- Pick your own app icon in Settings: Horizon, Growth rings, Pile-up, Bloom, Swirl, Riso, Hypno or Classic, in a carousel where the icons look around and blink.
+- Pick your own app icon in Settings: Horizon, four furry ones (Ember, Cloud, Daisy, Stripes), Growth rings, Pile-up, Bloom, Swirl, Riso, Hypno or Classic, in a carousel where the icons look around and blink.
 - Seven new share cards: Look, Horizon, Rings, Pile, Spiral, Receipt and Bloom, in the counter's own colours. In Rings, Pile and Bloom there's a ring, face or petal for every day. Swipe through them in a sheet that remembers the last one used. They replace Stamp, Month and Sentence.
 - Three new styles for home cards and widgets: Halftone (the count fills with ink as the next milestone nears), Beads (a bead for every day) and Puffy (big inflated digits).
-- Settings are grouped in labelled trays, and rating Sinced and telling a friend each have their own row.
+- Settings are grouped in labelled trays, and rating Sinced and telling a friend each have their own row. "Privacy & data" is now "Data", at the bottom beside Support.
 - Undo any reset at any time from the counter's page: "Undo last reset", or tap an older reset on the calendar.
 - People never asked about notifications get their next milestone or goal as a silent note in Notification Center, with Keep and Turn Off. Reminders still ask first.
 - Long-press a notification to act on it: "Still going", "I slipped, reset", "Later" and others, depending on the counter.

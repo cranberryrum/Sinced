@@ -12,7 +12,7 @@ import UIKit
 
 enum AppIconChoice: String, CaseIterable, Identifiable {
     /// In the carousel's order. It loops, so Classic sits right before Horizon.
-    case horizon, growthRings, pileUp, bloom, swirl, riso, hypno
+    case horizon, ember, cloud, daisy, stripes, growthRings, pileUp, bloom, swirl, riso, hypno
     /// The green icon Sinced had up to 2.1
     case classic
 
@@ -21,6 +21,10 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     var name: String {
         switch self {
         case .horizon: "Horizon"
+        case .ember: "Ember"
+        case .cloud: "Cloud"
+        case .daisy: "Daisy"
+        case .stripes: "Stripes"
         case .growthRings: "Growth rings"
         case .pileUp: "Pile-up"
         case .bloom: "Bloom"
@@ -35,6 +39,10 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     private var asset: String {
         switch self {
         case .horizon: "Horizon"
+        case .ember: "Ember"
+        case .cloud: "Cloud"
+        case .daisy: "Daisy"
+        case .stripes: "Stripes"
         case .growthRings: "GrowthRings"
         case .pileUp: "PileUp"
         case .bloom: "Bloom"

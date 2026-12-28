@@ -22,8 +22,8 @@ final class IconCarousel {
         /// Degrees the neighbours are turned away
         static let turn = 50.0
         static let cornerRatio = 0.2
-        static let blurRadius: CGFloat = 5
-        static let blurWidth: CGFloat = 51
+        static let blurRadius: CGFloat = 2
+        static let blurWidth: CGFloat = 44
         /// Points of drag that move one icon along
         static let dragDistance = 190.0
         /// Seconds of its own speed a flick travels before it settles

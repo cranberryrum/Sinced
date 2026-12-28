@@ -33,6 +33,10 @@ struct AppIconArt: View {
                 image("IconArt-Horizon", context)
                 eyes(context, x: 512, y: 635, width: 215, height: 338, gap: 46, white: nil, pupil: "030F0D")
             case .hypno: hypno(context)
+            case .ember: furry("IconArt-Ember", context, x: 486, y: 445, width: 164, height: 256)
+            case .cloud: furry("IconArt-Cloud", context, x: 522, y: 481, width: 159, height: 251)
+            case .daisy: furry("IconArt-Daisy", context, x: 543, y: 481, width: 154, height: 241)
+            case .stripes: furry("IconArt-Stripes", context, x: 502, y: 492, width: 164, height: 256)
             }
         }
     }
@@ -113,6 +117,12 @@ struct AppIconArt: View {
                 pill(c, x: x + look.x * n * 17, y: 512 + look.y * n * 19 + ripple, width: 408 - n * 72, height: 720 - n * 72, i.isMultiple(of: 2) ? "FFF1F2" : "1D1C1E")
             }
         }
+    }
+
+    /// The furry ones are 3D renders with blank eyes, from design-explorations/app-icons/fur
+    private func furry(_ name: String, _ context: GraphicsContext, x: Double, y: Double, width: Double, height: Double) {
+        image(name, context)
+        eyes(context, x: x, y: y, width: width, height: height, gap: 26, white: nil, pupil: "120D0B")
     }
 
     // MARK: Pieces
