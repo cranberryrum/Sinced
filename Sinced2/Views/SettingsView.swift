@@ -195,7 +195,6 @@ struct SettingsTray<Content: View>: View {
                     // Read as words, not as capitals
                     .accessibilityLabel(label)
                     .font(.system(size: TextSize.tiny.rawValue, weight: .medium, design: .monospaced))
-                    .tracking(1.2)
                     .foregroundStyle(Color.trayLabel)
                     // In line with the rows' icons
                     .padding(.horizontal, 16)
