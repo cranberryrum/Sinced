@@ -787,6 +787,37 @@ struct AskBudgetTests {
     }
 }
 
+/// When a tip may be mentioned (see SupportPrompter)
+@MainActor
+struct TipMomentTests {
+    @Test(arguments: ["Dad passed away", "Grandma died", "Breakup with Sam", "We broke up", "Divorced", "Miscarriage",
+                      "Lost my dog", "Self-harm", "Quit seeing my ex"])
+    func neverNextToAHardSubject(title: String) {
+        #expect(EventCategorizer.isTender(title))
+        #expect(!SupportPrompter.deservesLine(days: 365, isGoal: true, title: title))
+    }
+
+    @Test(arguments: ["No sugar", "Started the gym", "Got married", "Quit smoking", "Exercise daily", "Moved to Berlin"])
+    func everythingElseIsFine(title: String) {
+        #expect(!EventCategorizer.isTender(title))
+    }
+
+    @Test func onlyBigMilestonesAndGoalsGetTheLine() {
+        #expect(!SupportPrompter.deservesLine(days: 14, isGoal: false, title: "No sugar"))
+        #expect(SupportPrompter.deservesLine(days: 14, isGoal: true, title: "No sugar"))
+        #expect(SupportPrompter.deservesLine(days: 30, isGoal: false, title: "No sugar"))
+    }
+
+    @Test func aWeekWithTheWidgetCountsOnce() {
+        let start = Date(timeIntervalSince1970: 1_790_000_000)
+        let day: TimeInterval = 24 * 3600
+        #expect(!SupportPrompter.hasWidgetWeek(since: nil, asked: false, now: start))
+        #expect(!SupportPrompter.hasWidgetWeek(since: start, asked: false, now: start + 6.9 * day))
+        #expect(SupportPrompter.hasWidgetWeek(since: start, asked: false, now: start + 7 * day))
+        #expect(!SupportPrompter.hasWidgetWeek(since: start, asked: true, now: start + 30 * day))
+    }
+}
+
 @MainActor
 struct AppIconTests {
     /// A choice with a missing asset fails to switch, or shows an empty tile
@@ -857,5 +888,29 @@ struct IconCarouselTests {
         carousel.advance(1 / 120)
         #expect(caught > 0 && caught < 1)
         #expect(carousel.position == caught)
+    }
+}
+
+struct TipLetterTests {
+    @Test("Paper too big for the phone to draw stays plain instead of crashing")
+    func oversizedPaper() {
+        let press = LetterPress.shared
+        #expect(press != nil)
+        #expect(press?.art(size: CGSize(width: 48, height: 5425), scale: 3) { _ in } == nil)
+        #expect(press?.art(size: .zero, scale: 3) { _ in } == nil)
+        #expect(press?.art(size: CGSize(width: 84, height: 84), scale: 3) { LetterArt.seal($0, size: CGSize(width: 84, height: 84)) } != nil)
+    }
+
+    @Test func everyTipBringsALetter() {
+        #expect(!TipJar.hasUnreadLetter(tipCount: 0, readAt: 0))
+        #expect(TipJar.hasUnreadLetter(tipCount: 1, readAt: 0))
+        #expect(!TipJar.hasUnreadLetter(tipCount: 1, readAt: 1))
+        #expect(TipJar.hasUnreadLetter(tipCount: 2, readAt: 1))
+    }
+
+    @Test @MainActor func lettersReadRight() {
+        #expect(TipLetterText.greeting("") == "Hi,")
+        #expect(TipLetterText.greeting("Maya") == "Hi Maya,")
+        #expect(TipLetterText.paragraphs(tipCount: 1) != TipLetterText.paragraphs(tipCount: 2))
     }
 }

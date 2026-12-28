@@ -79,7 +79,11 @@ final class IconCarousel {
     @ObservationIgnored private var nextBlink = 2.0
     @ObservationIgnored private var ticker: Ticker?
 
-    init(count: Int, start: Int) {
+    /// Only blinks and glances (the tip tiles), so it can run slower
+    @ObservationIgnored private let isIdle: Bool
+
+    init(count: Int, start: Int, idle: Bool = false) {
+        isIdle = idle
         self.count = count
         position = Double(start)
         front = start
@@ -157,7 +161,7 @@ final class IconCarousel {
 
     func start() {
         guard ticker == nil else { return }
-        ticker = Ticker { [weak self] in self?.advance($0) }
+        ticker = Ticker(rate: isIdle ? 60 : 120) { [weak self] in self?.advance($0) }
     }
 
     func stop() {
@@ -238,17 +242,18 @@ final class IconCarousel {
     }
 }
 
-/// Calls back on every screen refresh with the seconds since the last one
-@MainActor private final class Ticker: NSObject {
+/// Calls back on every screen refresh with the seconds since the last one.
+/// The thank-you letter runs on it too.
+@MainActor final class Ticker: NSObject {
     private let onTick: @MainActor (Double) -> Void
     private var link: CADisplayLink?
     private var last: CFTimeInterval?
 
-    init(onTick: @escaping @MainActor (Double) -> Void) {
+    init(rate: Float, onTick: @escaping @MainActor (Double) -> Void) {
         self.onTick = onTick
         super.init()
         let link = CADisplayLink(target: self, selector: #selector(tick))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: min(rate, 60) / (rate < 120 ? 2 : 1), maximum: rate, preferred: rate)
         link.add(to: .main, forMode: .common)
         self.link = link
     }

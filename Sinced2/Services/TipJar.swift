@@ -39,11 +39,24 @@ final class TipJar: ObservableObject {
     /// The tier being paid for right now, if any
     @Published private(set) var purchasing: String?
     @Published private(set) var tipCount: Int
+    /// Nil if the last tip was before 2.2, which didn't keep the day
+    private(set) var lastTipDate: Date?
+    /// How many tips there were when the letter was last read
+    @Published private var letterReadAt: Int
     /// Set when a tip goes through while the tip jar is on screen; shows the thank-you sheet
     @Published var thanks: Thanks?
 
     struct Thanks: Identifiable {
-        enum Source { case settings, prompt }
+        /// Where the tip came from, as analytics names it
+        enum Source: String {
+            case settings
+            /// The sheet that opens by itself now and then
+            case prompt = "support_ask"
+            /// The tip line under a big milestone
+            case milestone
+            /// The tip line in the app icon sheet
+            case appIcon = "app_icon"
+        }
         let id = UUID()
         let tier: Tier
         let source: Source
@@ -52,13 +65,40 @@ final class TipJar: ObservableObject {
     }
 
     private static let tipCountKey = "tipJar.tipCount"
+    private static let lastTipKey = "tipJar.lastTipDate"
+    private static let letterReadKey = "tipJar.letterReadAt"
     private var updatesTask: Task<Void, Never>?
 
     private init() {
         tipCount = UserDefaults.standard.integer(forKey: Self.tipCountKey)
+        lastTipDate = UserDefaults.standard.object(forKey: Self.lastTipKey) as? Date
+        letterReadAt = UserDefaults.standard.integer(forKey: Self.letterReadKey)
+        #if DEBUG
+        // Launch with -SincedDemoLetter to have tipped once, with the letter
+        // still unread, or -SincedDemoLetters for a third tip. In memory only.
+        if Self.isLetterDemo {
+            tipCount = ProcessInfo.processInfo.arguments.contains("-SincedDemoLetters") ? 3 : 1
+            lastTipDate = Date()
+            letterReadAt = 0
+        }
+        #endif
     }
 
     var hasTipped: Bool { tipCount > 0 }
+
+    /// Each tip brings a letter. People who tipped before letters have one waiting too.
+    var hasUnreadLetter: Bool { Self.hasUnreadLetter(tipCount: tipCount, readAt: letterReadAt) }
+
+    nonisolated static func hasUnreadLetter(tipCount: Int, readAt: Int) -> Bool { tipCount > readAt }
+
+    func letterRead() {
+        guard hasUnreadLetter else { return }
+        letterReadAt = tipCount
+        #if DEBUG
+        if Self.isLetterDemo { return }
+        #endif
+        UserDefaults.standard.set(tipCount, forKey: Self.letterReadKey)
+    }
 
     /// Call once at launch: finishes purchases that complete outside the
     /// purchase sheet (Ask to Buy, interrupted payments, other devices)
@@ -73,6 +113,10 @@ final class TipJar: ObservableObject {
     }
 
     #if DEBUG
+    private static var isLetterDemo: Bool {
+        !Set(ProcessInfo.processInfo.arguments).isDisjoint(with: ["-SincedDemoLetter", "-SincedDemoLetters"])
+    }
+
     /// Launch with -SincedTipPreview to show the tip jar with its App Store
     /// prices when no store is available (for the App Review screenshot)
     static var previewMode: Bool { ProcessInfo.processInfo.arguments.contains("-SincedTipPreview") }
@@ -103,13 +147,14 @@ final class TipJar: ObservableObject {
         }
     }
 
-    func tip(_ tier: Tier, from source: Thanks.Source = .settings) async {
+    func tip(_ tier: Tier, from source: Thanks.Source = .settings, moment: String? = nil) async {
         guard purchasing == nil, let product = products[tier.id] else { return }
         purchasing = tier.id
         defer { purchasing = nil }
         let tipProps: [String: Any?] = [
             "tier": tier.name.lowercased(),
-            "source": source == .prompt ? "support_ask" : "settings",
+            "source": source.rawValue,
+            "moment": moment,
             "price": NSDecimalNumber(decimal: product.price).doubleValue,
             "currency": product.priceFormatStyle.currencyCode,
             "previous_tips": tipCount,
@@ -148,6 +193,8 @@ final class TipJar: ObservableObject {
         guard transaction.revocationDate == nil else { return false }
         tipCount += 1
         UserDefaults.standard.set(tipCount, forKey: Self.tipCountKey)
+        lastTipDate = transaction.purchaseDate
+        UserDefaults.standard.set(lastTipDate, forKey: Self.lastTipKey)
         if toast {
             // Arrived later: Ask to Buy, or a payment finished outside the sheet
             let product = products[transaction.productID]
@@ -158,7 +205,7 @@ final class TipJar: ObservableObject {
                 "currency": product?.priceFormatStyle.currencyCode,
                 "previous_tips": tipCount - 1,
             ])
-            ToastManager.shared.show("Thank you for the tip", subtitle: "It keeps Sinced going.", icon: "heart.fill", kind: .success)
+            ToastManager.shared.show("Thank you for the tip", subtitle: "There’s a letter for you in Settings.", icon: "heart.fill", kind: .success)
         }
         return true
     }

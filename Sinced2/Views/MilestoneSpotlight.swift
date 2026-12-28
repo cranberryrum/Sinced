@@ -5,8 +5,9 @@
 //  A milestone celebrated where the counter lives. Home dims and steps back,
 //  the card that reached it lifts a little and counts up from 0 to the
 //  milestone, then lands with one firm tap and a line of words. No confetti:
-//  the number is the celebration. Tap the card to open the counter; tap
-//  anywhere else to carry on.
+//  the number is the celebration. A big one also gets a quiet "Leave a tip"
+//  under the card. Tap the card to open the counter; tap anywhere else to
+//  carry on.
 //
 
 import SwiftUI
@@ -18,7 +19,10 @@ struct MilestoneSpotlight: View {
     let event: SinceEvent
     /// Where the card sits on home, in window coordinates
     let cardFrame: CGRect?
+    /// Whether this one gets the tip line; asked once, when the count lands
+    let offersTip: () -> Bool
     let onOpen: () -> Void
+    let onTip: () -> Void
     let onDismiss: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -26,6 +30,7 @@ struct MilestoneSpotlight: View {
     @State private var lifted = false
     @State private var count = 0
     @State private var showsWords = false
+    @State private var showsTip = false
 
     private var words: String {
         Milestones.words(for: celebration.days, isGoal: celebration.isGoal, isComeback: celebration.isComeback)
@@ -62,6 +67,24 @@ struct MilestoneSpotlight: View {
                 .accessibilityHint("Opens the counter")
                 .accessibilityAddTraits(.isButton)
                 .position(x: card.midX - screen.minX, y: card.midY - screen.minY)
+
+                if showsTip {
+                    Button { finish(onTip) } label: {
+                        Text("Leave a tip")
+                            .font(.text(.note, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 16)
+                            .frame(height: 36)
+                            .background(Capsule().fill(Color.ink))
+                            // Easier to hit than it looks
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Shows the tip amounts")
+                    .position(x: card.midX - screen.minX, y: card.maxY - screen.minY + 38)
+                    .transition(.opacity)
+                }
             }
         }
         .ignoresSafeArea()
@@ -116,7 +139,10 @@ struct MilestoneSpotlight: View {
         // Land: one firm tap and the words
         guard !Task.isCancelled else { return }
         Haptics.milestone()
-        withAnimation(.enter) { showsWords = true }
+        withAnimation(.enter) {
+            showsWords = true
+            showsTip = offersTip()
+        }
         AccessibilityNotification.Announcement("\(event.title) reached \(Milestones.label(days)). \(words)").post()
 
         try? await Task.sleep(for: .seconds(3.6))
@@ -128,6 +154,7 @@ struct MilestoneSpotlight: View {
         withAnimation(.enter) {
             lifted = false
             dimmed = false
+            showsTip = false
             count = celebration.days
         }
         action()

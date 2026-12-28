@@ -235,7 +235,8 @@ enum Analytics {
     static var isSuppressed: Bool {
         let args = ProcessInfo.processInfo.arguments
         let demo = ["-SincedScreenshots", "-SincedTipPreview", "-SincedPromoWidgets", "-SincedExportWidgets",
-                    "-SincedDemoHistory", "-SincedDemoMilestone", "-SincedDemoSupportAsk"]
+                    "-SincedDemoHistory", "-SincedDemoMilestone", "-SincedDemoSupportAsk", "-SincedDemoWidgetAsk",
+                    "-SincedDemoLetter", "-SincedDemoLetters"]
         return demo.contains(where: args.contains) || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 

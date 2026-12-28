@@ -20,10 +20,32 @@ enum EventCategorizer {
     }
 
     static func categorize(_ title: String) -> Result {
-        let text = " " + title.lowercased()
-            .replacingOccurrences(of: "[^\\p{L}\\p{N}' ]", with: " ", options: .regularExpression) + " "
+        let text = padded(title)
         let category = rules.first { rule in rule.words.contains { text.contains($0) } }?.category ?? "other"
         return Result(category: category, intent: intent(of: text, category: category), language: language(of: title))
+    }
+
+    // MARK: Hard subjects
+
+    /// A loss, a breakup or something as heavy. Sinced never asks for money
+    /// next to one of these. English only, like the categories; it would
+    /// rather skip an ask than make a wrong one.
+    static func isTender(_ title: String) -> Bool {
+        if categorize(title).category == "grief" { return true }
+        let text = padded(title)
+        return tenderWords.contains { text.contains($0) }
+    }
+
+    private static let tenderWords = [
+        " lost dad", " lost mom", " lost mum", " we lost ", " he left", " she left", " they left", " last saw",
+        " breakup", " break up", " broke up", " ex ", " divorc", " separat", " heartbr", " no contact",
+        " miscarr", " stillb", " cancer", " chemo", " self harm", " selfharm", " suicid", " overdos", " abus",
+    ]
+
+    /// Lowercase, punctuation as spaces, with a space at each end so whole words can be matched
+    private static func padded(_ title: String) -> String {
+        " " + title.lowercased()
+            .replacingOccurrences(of: "[^\\p{L}\\p{N}' ]", with: " ", options: .regularExpression) + " "
     }
 
     // MARK: Categories, most specific first

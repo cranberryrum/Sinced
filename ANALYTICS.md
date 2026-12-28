@@ -43,7 +43,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | event_reset | Counter reset | source (app, widget, control_center, shortcuts, notification), run_days, has_note, backdated_hours |
 | reset_undone | Reset undone | source (app, widget, control_center, home_card, event_page), days_later (from the app only) |
 | goal_reached / milestone_reached | Celebration shown | milestone_days, is_comeback |
-| celebration_action | Button in the celebration | action (set_next_goal, open_event) |
+| celebration_action | Button in the celebration | action (set_next_goal, open_event, leave_tip) |
 | event_archived / event_unarchived / event_deleted | | counter props |
 | event_page_viewed | Counter page opened | counter props |
 | share_opened | Share sheet opened | moment, design (look, horizon, rings, pile, spiral, receipt, bloom; up to 2.1: stamp, month, sentence) |
@@ -58,8 +58,11 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | notification_opened | Notification tapped | kind (reminder, milestone, widget_nudge) |
 | notification_action | Button from a long-pressed notification | action (still_going, reset, later, fewer, share, next_goal, widget_guide), kind (the notification's category) |
 | reminders_master_toggled | Reminders switch in Settings | |
-| tip_started / tip_purchased / tip_pending / tip_cancelled / tip_failed | Tip jar | tier, source, price, currency, previous_tips |
-| support_ask_shown / support_ask_opted_out | Tip ask card | ask_number |
+| tip_started / tip_purchased / tip_pending / tip_cancelled / tip_failed | Tip jar | tier, source (settings, support_ask, milestone, app_icon; deferred for one approved later), moment (what the sheet was about; empty from settings), price, currency, previous_tips |
+| tip_line_shown | A quiet tip line appeared | place (milestone, app_icon), milestone_days |
+| tip_line_tapped | That line was tapped, which opens the tip sheet | place |
+| tip_letter_read / tip_letter_reply | The thank-you letter was opened, or read again / "Write back" in it | place (after_tip, settings), tips (read only) |
+| support_ask_shown / support_ask_opted_out | The tip sheet opened by itself / "Don’t ask again" in it | shown: ask_number, moment (milestone, goal, share, widget); opted out: source, moment (also icon) |
 | reminder_offer_shown | One-time reminder offer sheet (never asked about notifications, no reminders) | |
 | reminder_offer_answered | Answer to that sheet | choice: daily, weekly, not_now |
 | review_prompt_requested | App Store review prompt requested | |

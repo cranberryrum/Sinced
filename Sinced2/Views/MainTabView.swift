@@ -20,11 +20,6 @@ struct MainTabView: View {
     @ObservedObject private var support = SupportPrompter.shared
     @ObservedObject private var reminderOffer = ReminderOffer.shared
 
-    private var firstName: String {
-        viewModel.userName.trimmingCharacters(in: .whitespacesAndNewlines)
-            .split(separator: " ").first.map(String.init) ?? ""
-    }
-
     var body: some View {
         TabView(selection: $selectedTab) {
             EventListView()
@@ -46,14 +41,14 @@ struct MainTabView: View {
         // The selected tab in the app's ink, not the system's blue
         .tint(Color.ink)
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        // Now and then, after a milestone or a share: a gentle ask for a tip
+        // Now and then, or from the tip line under a milestone: a gentle ask for a tip
         .sheet(item: $support.ask, onDismiss: support.askDidClose) { ask in
-            SupportAskSheet(ask: ask, firstName: firstName)
+            SupportAskSheet(ask: ask, firstName: viewModel.firstName, onTipped: support.queueThanks)
         }
         .background {
             // The thank-you after tipping from that ask, once it has closed
-            Color.clear.sheet(item: $support.thanks) { thanks in
-                TipThankYouSheet(thanks: thanks, firstName: firstName)
+            Color.clear.sheet(item: $support.thanks) { _ in
+                TipLetterSheet(firstName: viewModel.firstName, place: "after_tip")
             }
         }
         .onChange(of: selectedTab, initial: true) { _, tab in
@@ -124,7 +119,9 @@ struct MainTabView: View {
                     celebration: celebration,
                     event: PrivacyLock.shared.display(event),
                     cardFrame: addFlow.cardFrames[event.id],
+                    offersTip: { support.showsLine(for: celebration, events: viewModel.events) },
                     onOpen: viewModel.openCelebratedEvent,
+                    onTip: viewModel.tipFromCelebration,
                     onDismiss: viewModel.closeCelebration
                 )
                 .zIndex(10)

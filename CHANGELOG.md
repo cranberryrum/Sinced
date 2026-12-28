@@ -21,6 +21,9 @@ What changed in each App Store release of Sinced, newest first. Written from the
 - The widget sends anonymous usage data once a day (if usage data is on), so people who only use the widget are counted.
 - VoiceOver can close the add card, floating cards and milestone moment with the escape gesture, and Reduce Motion now also calms the event page.
 - Request a feature: three votes each, an Out now list, your sent ideas kept on the page, and an easier idea box.
+- A quiet "Leave a tip" under goals and milestones of 30 days or more, and in the app icon sheet after picking one. The occasional tip sheet can also come after a week with a widget. None of them show next to a counter about a loss or a breakup.
+- The tip amounts are now tiles with the little monsters from the Pile-up icon: one, two or three of them. They blink, look at the tile you press and climb up while a tip goes through.
+- Every tip gets a letter, in an envelope with your name on it in foil, closed by a monster in red wax. Tap the monster or pull it up to open it. The paper has a pattern pressed into it that shows as you tilt the phone. It stays in Settings to read again, and anyone who tipped before has one waiting.
 - At most one ask a week, across the widget card and notification, the reminder offer, the App Store review and the tip sheet.
 - Removed old screens and fonts that were no longer used.
 

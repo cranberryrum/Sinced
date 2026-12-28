@@ -2,7 +2,8 @@
 //  SupportAskSheet.swift
 //  Sinced2
 //
-//  The occasional ask for a tip: opens on the moment that earned it, then
+//  The ask for a tip, by itself now and then or from a tip line (see
+//  SupportPrompter): opens on the moment that earned it, then
 //  the three tiers, ready to pay with one tap.
 //
 
@@ -11,6 +12,8 @@ import SwiftUI
 struct SupportAskSheet: View {
     let ask: SupportPrompter.Ask
     let firstName: String
+    /// A tip went through; the sheet closes itself, then its owner says thanks
+    let onTipped: (TipJar.Thanks) -> Void
 
     @ObservedObject private var jar = TipJar.shared
     @Environment(\.dismiss) private var dismiss
@@ -29,6 +32,10 @@ struct SupportAskSheet: View {
             return Text("You reached your ") + Self.bold("\(m.days)-day goal") + Text(" for ") + Self.bold(m.title) + Text(".")
         case .share:
             return Text("Thanks for sharing ") + Self.bold("Sinced") + name
+        case .widget:
+            return Text("Your ") + Self.bold("Sinced widget") + Text(" has been up for over a week") + name
+        case .icon:
+            return Text("Enjoy your ") + Self.bold("new icon") + name
         }
     }
 
@@ -56,16 +63,10 @@ struct SupportAskSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 24)
 
-            HStack(spacing: 8) {
-                ForEach(TipJar.tiers) { tier in
-                    TipTile(tier: tier, product: jar.products[tier.id], purchasing: jar.purchasing) {
-                        Task { await jar.tip(tier, from: .prompt) }
-                    }
-                }
+            TipTiles { tier in
+                Task { await jar.tip(tier, from: ask.source, moment: ask.moment.kind.rawValue) }
             }
-            // Full height, so the prices never shrink to fit the sheet
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.bottom, 16)
+            .padding(.bottom, 12)
 
             VStack(spacing: 0) {
                 Button {
@@ -75,13 +76,13 @@ struct SupportAskSheet: View {
                         .font(.text(.body, weight: .semibold))
                         .foregroundStyle(Color.ink)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 52)
-                        .background(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous).fill(Color.fieldFill))
+                        .frame(height: 48)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(TipAskButtonStyle())
 
                 Button {
-                    SupportPrompter.shared.optOut()
+                    SupportPrompter.shared.optOut(from: ask)
                     dismiss()
                 } label: {
                     Text("Don’t ask again")
@@ -100,16 +101,16 @@ struct SupportAskSheet: View {
         .padding(.bottom, 8)
         .sheetHeightPart()
         .frame(maxHeight: .infinity, alignment: .top)
-        .fittedSheet(estimate: 470)
+        .fittedSheet(estimate: 540)
         .presentationDragIndicator(.visible)
         // Stay put while Apple's payment sheet is up
         .interactiveDismissDisabled(jar.purchasing != nil)
-        .onAppear { SupportPrompter.shared.recordAsk() }
+        .onAppear { SupportPrompter.shared.recordAsk(ask) }
         .onChange(of: jar.thanks?.id) { _, _ in
             // Tipped from here: close, and the thank-you rises once this is gone
-            guard let thanks = jar.thanks, thanks.source == .prompt else { return }
+            guard let thanks = jar.thanks, thanks.source == ask.source else { return }
             jar.thanks = nil
-            SupportPrompter.shared.queueThanks(thanks)
+            onTipped(thanks)
             dismiss()
         }
     }

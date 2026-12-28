@@ -117,6 +117,7 @@ struct SettingsView: View {
                     DeveloperSheet()
                 case .appIcon:
                     AppIconSheet(current: $appIcon)
+                        .environmentObject(viewModel)
                 }
             }
         }

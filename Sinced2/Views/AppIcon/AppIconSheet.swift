@@ -17,6 +17,13 @@ struct AppIconSheet: View {
     @State private var carousel: IconCarousel
     @State private var isChanging = false
     @State private var failed = false
+    /// The quiet tip line, once an icon has been picked
+    @State private var showsTip = false
+    @State private var tipAsk: SupportPrompter.Ask?
+    /// A tip went through: the thank-you waits for the tip sheet to close
+    @State private var queuedThanks: TipJar.Thanks?
+    @State private var thanks: TipJar.Thanks?
+    @EnvironmentObject private var viewModel: EventViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let icons = AppIconChoice.allCases
@@ -55,6 +62,19 @@ struct AppIconSheet: View {
             ChooseButton(isChosen: icons[carousel.front] == chosen) { choose(icons[carousel.front]) }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 12)
+
+            if showsTip {
+                Button { tipAsk = SupportPrompter.shared.iconAsk() } label: {
+                    (Text("Every icon is free. ") + Text("Leave a tip?").foregroundColor(Color.ink).fontWeight(.semibold))
+                        .font(.text(.note))
+                        .foregroundStyle(Color.label)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.bottom, 4)
+                .transition(.opacity)
+            }
         }
         .frame(maxWidth: .infinity)
         .sheetHeightPart()
@@ -68,11 +88,28 @@ struct AppIconSheet: View {
         }
         .onDisappear { carousel.stop() }
         .onChange(of: reduceMotion) { carousel.reduceMotion = reduceMotion }
+        .sheet(item: $tipAsk, onDismiss: tipSheetClosed) { ask in
+            SupportAskSheet(ask: ask, firstName: viewModel.firstName) { queuedThanks = $0 }
+        }
+        .background {
+            Color.clear.sheet(item: $thanks) { _ in
+                TipLetterSheet(firstName: viewModel.firstName, place: "after_tip")
+            }
+        }
         .alert("The icon didn’t change", isPresented: $failed) {
             Button("OK", role: .cancel) { }
         } message: {
             Text("Your iPhone couldn’t switch it just now. Try again in a moment.")
         }
+    }
+
+    /// Tipped, or asked not to be asked again: the line has done its job
+    private func tipSheetClosed() {
+        if TipJar.shared.hasTipped || SupportPrompter.shared.hasOptedOut {
+            withAnimation(.exit) { showsTip = false }
+        }
+        thanks = queuedThanks
+        queuedThanks = nil
     }
 
     private func choose(_ icon: AppIconChoice) {
@@ -87,6 +124,9 @@ struct AppIconSheet: View {
             do {
                 try await icon.apply()
                 current = icon
+                if !showsTip, SupportPrompter.shared.showsIconLine(events: viewModel.events) {
+                    withAnimation(.enter) { showsTip = true }
+                }
             } catch {
                 chosen = current
                 Haptics.saveFailed()

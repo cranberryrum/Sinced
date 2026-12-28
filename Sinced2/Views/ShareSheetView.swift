@@ -78,7 +78,7 @@ struct ShareSheetView: View {
             // Asked once this sheet is gone, so the two never stack
             if didShareOrSave {
                 ReviewPrompter.considerAfterShare(events: [event])
-                SupportPrompter.shared.noteShare(title: event.publicTitle)
+                SupportPrompter.shared.noteShare(event)
             }
         }
         .alert(item: $saveError) { error in

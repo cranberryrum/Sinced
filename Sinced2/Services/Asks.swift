@@ -7,7 +7,8 @@
 //  Together they get one ask a week. Each keeps its own rules about whether
 //  it's worth asking; this file only decides whose turn it is.
 //
-//  The tip jar in Settings isn't an ask: people go there themselves.
+//  The tip jar in Settings isn't an ask: people go there themselves. Nor are
+//  the quiet tip lines (see SupportPrompter), which only open when tapped.
 //
 //  Everything is stored on this device only.
 //
@@ -99,7 +100,7 @@ final class Asks {
                 if isClear() { ReminderOffer.shared.showDemo(viewModel: viewModel) }
                 return
             }
-            if arguments.contains("-SincedDemoSupportAsk") {
+            if arguments.contains("-SincedDemoSupportAsk") || arguments.contains("-SincedDemoWidgetAsk") {
                 if isClear() { SupportPrompter.shared.showDemo(viewModel: viewModel) }
                 return
             }

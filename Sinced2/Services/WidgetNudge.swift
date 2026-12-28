@@ -20,6 +20,11 @@ final class WidgetStatus: ObservableObject {
 
     private static let sawNoWidgetKey = "widgetGuide.sawNoWidget"
     private static let celebratedKey = "widgetGuide.celebrated"
+    private static let widgetSinceKey = "widgetGuide.widgetSince"
+
+    /// When Sinced first noticed the widget that's there now. For people who
+    /// had one before this was kept, that's their first open after updating.
+    static var widgetSince: Date? { UserDefaults.standard.object(forKey: widgetSinceKey) as? Date }
 
     private init() {}
 
@@ -40,6 +45,7 @@ final class WidgetStatus: ObservableObject {
     private func apply(_ installed: Bool) {
         let defaults = UserDefaults.standard
         if installed {
+            if Self.widgetSince == nil { defaults.set(Date(), forKey: Self.widgetSinceKey) }
             // Someone who had none and now has one just followed the guide
             if defaults.bool(forKey: Self.sawNoWidgetKey), !defaults.bool(forKey: Self.celebratedKey) {
                 defaults.set(true, forKey: Self.celebratedKey)
@@ -49,6 +55,7 @@ final class WidgetStatus: ObservableObject {
             }
         } else {
             defaults.set(true, forKey: Self.sawNoWidgetKey)
+            defaults.removeObject(forKey: Self.widgetSinceKey)
         }
 
         guard hasWidget != installed else { return }

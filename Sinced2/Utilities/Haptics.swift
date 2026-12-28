@@ -21,6 +21,12 @@ enum Haptics {
     /// Kept, since ticks come quickly one after another
     private static let ticker = UISelectionFeedbackGenerator()
 
+    /// The thank-you letter: it lands on its back, the seal lets go, and a
+    /// poke at the monster
+    static func letterLands() { UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.8) }
+    static func sealOpens() { UIImpactFeedbackGenerator(style: .rigid).impactOccurred() }
+    static func poke() { UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.7) }
+
     private static func notify(_ type: UINotificationFeedbackGenerator.FeedbackType) {
         UINotificationFeedbackGenerator().notificationOccurred(type)
     }

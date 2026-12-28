@@ -15,6 +15,13 @@ class EventViewModel: ObservableObject {
     @Published var archivedEvents: [SinceEvent] = []
     @Published var hasCompletedOnboarding: Bool = false
     @Published var userName: String = ""
+
+    /// "" when they skipped giving a name
+    var firstName: String {
+        userName.trimmingCharacters(in: .whitespacesAndNewlines)
+            .split(separator: " ").first.map(String.init) ?? ""
+    }
+
     /// Event to open from a notification tap or widget tap
     @Published var eventToOpen: SinceEvent?
     /// Resets made from a widget, Control Center, Siri or a notification in
@@ -359,8 +366,10 @@ class EventViewModel: ObservableObject {
     func checkMilestones() {
         guard hasCompletedOnboarding, celebration == nil else { return }
         #if DEBUG
-        // Launch with -SincedDemoMilestone to see the celebration on the first counter
-        if ProcessInfo.processInfo.arguments.contains("-SincedDemoMilestone"), !demoMilestoneShown, let first = events.first {
+        // Launch with -SincedDemoMilestone to see the celebration on the first counter,
+        // and -SincedDemoTipLine too for one old enough to offer a tip
+        if ProcessInfo.processInfo.arguments.contains("-SincedDemoMilestone"), !demoMilestoneShown,
+           let first = ProcessInfo.processInfo.arguments.contains("-SincedDemoTipLine") ? events.first(where: { $0.daysElapsed() >= 30 }) : events.first {
             demoMilestoneShown = true
             // The last milestone this counter really passed, so the count lands on the truth
             let reached = max(1, Milestones.previous(before: first.daysElapsed() + 1))
@@ -389,7 +398,9 @@ class EventViewModel: ObservableObject {
 
     func closeCelebration() {
         // Remembered for the next app open, when a tip might be welcome
-        if let celebration { SupportPrompter.shared.noteCelebration(celebration) }
+        if let celebration {
+            SupportPrompter.shared.noteCelebration(celebration, event: events.first { $0.id == celebration.eventID })
+        }
         withAnimation(.enter) {
             spotlightShowing = false
             celebration = nil
@@ -404,6 +415,16 @@ class EventViewModel: ObservableObject {
         closeCelebration()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) { [weak self] in
             self?.eventToOpen = self?.events.first { $0.id == id }
+        }
+    }
+
+    /// "Leave a tip" under the card: close the moment, then the tip sheet
+    func tipFromCelebration() {
+        guard let celebration else { return }
+        Analytics.track("celebration_action", ["action": "leave_tip"])
+        closeCelebration()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            SupportPrompter.shared.openLine(for: celebration)
         }
     }
 

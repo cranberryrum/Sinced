@@ -118,9 +118,15 @@ struct AppIconArt: View {
     // MARK: Pieces
 
     private func eyes(_ context: GraphicsContext, x: Double, y: Double, width: Double, height: Double, gap: Double, white: String?, pupil: String) {
+        Self.eyes(context, x: x, y: y, width: width, height: height, gap: gap, white: white, pupil: pupil, look: look, blink: frame.blink)
+    }
+
+    /// A pair of eyes around `x`, `y`. The tip tiles draw theirs with it too.
+    static func eyes(_ context: GraphicsContext, x: Double, y: Double, width: Double, height: Double, gap: Double,
+                     white: String?, pupil: String, look: CGPoint, blink: Double) {
         var c = context
         c.translateBy(x: 0, y: y)
-        c.scaleBy(x: 1, y: 1 - 0.93 * frame.blink)
+        c.scaleBy(x: 1, y: 1 - 0.93 * blink)
         c.translateBy(x: 0, y: -y)
         for side in [-1.0, 1.0] {
             let eye = x + side * (width + gap) / 2
@@ -130,6 +136,10 @@ struct AppIconArt: View {
     }
 
     private func pill(_ context: GraphicsContext, x: Double, y: Double, width: Double, height: Double, _ color: String) {
+        Self.pill(context, x: x, y: y, width: width, height: height, color)
+    }
+
+    private static func pill(_ context: GraphicsContext, x: Double, y: Double, width: Double, height: Double, _ color: String) {
         let rect = CGRect(x: x - width / 2, y: y - height / 2, width: width, height: height)
         context.fill(Path(roundedRect: rect, cornerRadius: width / 2, style: .circular), with: .color(Color(hex: color)))
     }
