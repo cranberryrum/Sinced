@@ -74,6 +74,9 @@ struct MainTabView: View {
             if PromoWidgetExporter.requested { PromoWidgetExporter.run() }
             #endif
         }
+        #if DEBUG
+        .onReceive(DebugStates.shared.goHome) { selectedTab = .home }
+        #endif
         .onReceive(WidgetGuideRouter.shared.$isRequested.filter { $0 }) { _ in
             // So does the widget guide
             selectedTab = .home

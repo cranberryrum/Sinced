@@ -28,12 +28,21 @@ final class WidgetStatus: ObservableObject {
 
     private init() {}
 
+    #if DEBUG
+    /// Said instead of what iOS says, from the debug page
+    var debugAnswer: Bool?
+    #endif
+
     /// Ask iOS which widgets are installed. Call when the app becomes active.
     func refresh(then completion: (() -> Void)? = nil) {
         WidgetCenter.shared.getCurrentConfigurations { result in
             // On failure keep the last answer rather than guessing
-            let installed = (try? result.get()).map { !$0.isEmpty }
+            let answer = (try? result.get()).map { !$0.isEmpty }
             DispatchQueue.main.async {
+                var installed = answer
+                #if DEBUG
+                installed = self.debugAnswer ?? answer
+                #endif
                 if let installed {
                     self.apply(installed)
                 }
@@ -131,6 +140,9 @@ enum WidgetNudge {
     /// often; rebuilding reminders clears every pending notification, so
     /// that calls this too.
     static func sync(hasEvents: Bool) {
+        #if DEBUG
+        if StorageManager.usesStandIn { return }
+        #endif
         let center = UNUserNotificationCenter.current()
         recordIfDelivered()
         guard !defaults.bool(forKey: finishedKey) else { return }

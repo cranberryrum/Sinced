@@ -40,7 +40,7 @@ The widget extension may not do network work reliably, so it only queues; the ap
 | Surface | Role |
 |---|---|
 | PostHog project 792146 | receives |
-| Settings → Privacy & data | opt-ins |
+| Settings → Data | opt-ins |
 
 ## See
 

@@ -18,7 +18,7 @@ struct CloudBackupSettingsView: View {
     @State private var backup: BackupDocument?
 
     private var headerLine: Text {
-        switch sync.status {
+        switch sync.shownStatus {
         case .off:
             return Text("iCloud backup is ") + SettingsPageHeader.bold("off") + Text(".")
         case .noAccount:
@@ -99,7 +99,7 @@ struct CloudBackupSettingsView: View {
     }
 
     private var statusLine: String? {
-        switch sync.status {
+        switch sync.shownStatus {
         case .off:
             return nil
         case .noAccount:

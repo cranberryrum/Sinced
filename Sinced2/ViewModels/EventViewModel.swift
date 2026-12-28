@@ -37,7 +37,7 @@ class EventViewModel: ObservableObject {
     /// "Share it" on a milestone notification: the event page opens its share sheet
     @Published var shareRequest: UUID?
     
-    private let storageManager = StorageManager.shared
+    private var storageManager: StorageManager { .shared }
     private let notificationManager = NotificationManager.shared
     private var timer: Timer?
     
@@ -76,7 +76,7 @@ class EventViewModel: ObservableObject {
         // Launch with -SincedScreenshots for App Store screenshots: a full,
         // believable home in memory only (nothing is saved over real data)
         if Self.screenshotMode {
-            events = Self.screenshotEvents()
+            events = Self.sampleEvents()
             archivedEvents = []
             hasCompletedOnboarding = true
             if userName.isEmpty { userName = "Maya" }
@@ -87,7 +87,8 @@ class EventViewModel: ObservableObject {
     #if DEBUG
     static var screenshotMode: Bool { ProcessInfo.processInfo.arguments.contains("-SincedScreenshots") }
 
-    private static func screenshotEvents() -> [SinceEvent] {
+    /// Also the debug page's sample counters
+    static func sampleEvents() -> [SinceEvent] {
         let day: TimeInterval = 86400
         let now = Date()
         func ago(_ days: Double) -> Date { now.addingTimeInterval(-days * day - 3 * 3600) }
@@ -390,6 +391,33 @@ class EventViewModel: ObservableObject {
 
     #if DEBUG
     private var demoMilestoneShown = false
+
+    // MARK: Debug page
+
+    /// Plays the moment on a counter old enough for a tip line, if there is one
+    func debugCelebrate(goal: Bool) {
+        guard celebration == nil,
+              let event = events.first(where: { $0.daysElapsed() >= 30 }) ?? events.first else { return }
+        let reached = max(1, Milestones.previous(before: event.daysElapsed() + 1))
+        withAnimation(.enter) {
+            celebration = MilestoneCelebration(eventID: event.id, title: event.publicTitle, theme: event.cardTheme,
+                                               days: reached, isGoal: goal, isComeback: false)
+        }
+    }
+
+    /// The welcome screen with no name yet. In memory only, so quitting undoes it.
+    func debugShowOnboarding() {
+        userName = ""
+        withAnimation(.enter) { hasCompletedOnboarding = false }
+    }
+
+    /// After the debug page put the saved settings back
+    func debugReload() {
+        loadOnboardingState()
+        loadUserName()
+        loadEvents()
+        checkOutsideResets()
+    }
     #endif
 
     /// True while home is playing the milestone on its card

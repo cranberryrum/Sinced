@@ -23,6 +23,7 @@ The app and the widget extension are separate processes; a shared file in the Ap
 - Save: `Shared/EventsFile.swift:61` (refuses if existing file unreadable; writes `events.previous.json` first)
 - Side files: `events.previous.json`, `events.unreadable.json`, `events.damaged-<hash>.json` — `Shared/EventsFile.swift:108`
 - App save also reloads widgets, controls, Siri names and tells iCloud — `Sinced2/Services/StorageManager.swift:57`
+- Debug builds can swap in stand-in counters, a separate file the widget and iCloud never read: `StorageManager.shared` then gives `standIn`, while `CloudSync` always uses `StorageManager.own` — `Sinced2/Services/StorageManager.swift:16`
 - Widget save only reloads widgets — `WidgetSinced2/StorageManager.swift:50`
 
 ## Connected to

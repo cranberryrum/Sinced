@@ -10,17 +10,37 @@ import Foundation
 
 /// Manages persistent storage of events using JSON in AppGroup container
 class StorageManager {
-    static let shared = StorageManager()
+    /// The person's own counters. iCloud only ever reads and writes these.
+    static let own = StorageManager()
+
+    #if DEBUG
+    /// Stand-in counters for the debug page, in a folder of their own that
+    /// neither iCloud nor the widgets look at. Quitting goes back to `own`.
+    static let standIn = StorageManager(folder: FileManager.default.temporaryDirectory.appendingPathComponent("StandIn", isDirectory: true))
+    static var usesStandIn = false
+    static var shared: StorageManager { usesStandIn ? standIn : own }
+    #else
+    static var shared: StorageManager { own }
+    #endif
     
     // AppGroup identifier for sharing data with widget
     private let appGroupIdentifier = "group.com.kolteaditya.sinced2"
     
     private let fileName = "events.json"
     
-    private init() {}
+    /// nil for the App Group
+    private let folder: URL?
+
+    private init(folder: URL? = nil) {
+        self.folder = folder
+    }
     
     /// Returns the file URL for storing events
     private var fileURL: URL {
+        if let folder {
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            return folder.appendingPathComponent(fileName)
+        }
         // Try to use AppGroup container for widget sharing
         if let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier) {
             

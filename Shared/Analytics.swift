@@ -60,12 +60,20 @@ enum Analytics {
         return now
     }
 
+    #if DEBUG
+    /// Set by the debug page until the app is quit: pretend states aren't real use
+    nonisolated(unsafe) static var isMuted = false
+    #endif
+
     // MARK: Tracking
 
     /// Queue an event. Values should be String, Int, Double, Bool or arrays of them.
     /// `evenIfOff` is only for things the person sends on purpose (a feature
     /// request or a vote), which go even with usage data turned off.
     static func track(_ name: String, _ properties: [String: Any?] = [:], evenIfOff: Bool = false) {
+        #if DEBUG
+        if isMuted { return }
+        #endif
         guard isEnabled || evenIfOff, !isSuppressed else { return }
         var props: [String: Any] = properties.compactMapValues { $0.flatMap(jsonSafe) }
         for (key, value) in baseProperties where props[key] == nil {

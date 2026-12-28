@@ -947,3 +947,65 @@ struct QuietNotesTests {
         #expect(!UNAuthorizationStatus.denied.isNeverAsked)
     }
 }
+
+// MARK: - Debug page
+
+#if DEBUG
+struct DebugSnapshotTests {
+    private func defaults() throws -> UserDefaults {
+        try #require(UserDefaults(suiteName: "DebugSnapshotTests.\(UUID().uuidString)"))
+    }
+
+    @Test func `putting back restores what was there and removes what wasn't`() throws {
+        let defaults = try defaults()
+        let tipped = Date(timeIntervalSince1970: 1_000_000)
+        defaults.set(2, forKey: "tipJar.tipCount")
+        defaults.set(tipped, forKey: "tipJar.lastTipDate")
+        let snapshot = DebugSnapshot(defaults: defaults)
+        snapshot.takeIfNeeded()
+
+        defaults.set(0, forKey: "tipJar.tipCount")
+        defaults.removeObject(forKey: "tipJar.lastTipDate")
+        defaults.set(true, forKey: "supportPrompter.optedOut")
+        snapshot.restore()
+
+        #expect(defaults.integer(forKey: "tipJar.tipCount") == 2)
+        #expect(defaults.object(forKey: "tipJar.lastTipDate") as? Date == tipped)
+        #expect(defaults.object(forKey: "supportPrompter.optedOut") == nil)
+        #expect(snapshot.takenAt == nil)
+    }
+
+    @Test func `a second change keeps the first copy`() throws {
+        let defaults = try defaults()
+        let snapshot = DebugSnapshot(defaults: defaults)
+        defaults.set("Maya", forKey: "userName")
+        snapshot.takeIfNeeded()
+        defaults.set("Someone else", forKey: "userName")
+        snapshot.takeIfNeeded()
+        snapshot.restore()
+        #expect(defaults.string(forKey: "userName") == "Maya")
+    }
+
+    @Test func `other settings are left alone`() throws {
+        let defaults = try defaults()
+        let snapshot = DebugSnapshot(defaults: defaults)
+        snapshot.takeIfNeeded()
+        defaults.set(false, forKey: "cloudSync.enabled")
+        snapshot.restore()
+        #expect(defaults.object(forKey: "cloudSync.enabled") as? Bool == false)
+    }
+}
+
+@MainActor
+struct StandInCountersTests {
+    @Test func `stand-in counters never reach the real file`() {
+        let before = StorageManager.own.loadEvents()
+        StorageManager.usesStandIn = true
+        defer { StorageManager.usesStandIn = false }
+        StorageManager.standIn.saveEvents(EventViewModel.sampleEvents())
+        StorageManager.shared.addEvent(SinceEvent(title: "Pretend", startedAt: Date()))
+        #expect(StorageManager.shared.loadEvents().count == 7)
+        #expect(StorageManager.own.loadEvents() == before)
+    }
+}
+#endif

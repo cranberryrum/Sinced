@@ -37,6 +37,17 @@ final class CloudSync: ObservableObject {
     }
 
     @Published private(set) var status: Status = .off
+    /// What Settings says about iCloud
+    var shownStatus: Status {
+        #if DEBUG
+        if let debugStatus { return debugStatus }
+        #endif
+        return status
+    }
+    #if DEBUG
+    /// Shown instead of the real status, from the debug page. Sync carries on as usual.
+    @Published var debugStatus: Status?
+    #endif
     @Published private(set) var lastSynced: Date? = UserDefaults.standard.object(forKey: "cloudSync.lastSynced") as? Date
 
     /// On unless the person turns it off
@@ -128,7 +139,7 @@ final class CloudSync: ObservableObject {
     func noteLocalChanges() {
         guard let engine else { return }
         // A missing or unreadable file is not "no counters": never turn that into deletions
-        guard let events = StorageManager.shared.loadEventsIfReadable() else { return }
+        guard let events = StorageManager.own.loadEventsIfReadable() else { return }
 
         var current: [String: String] = [:]
         for (position, event) in events.enumerated() {
@@ -205,7 +216,7 @@ final class CloudSync: ObservableObject {
         // both sides" below instead of being overwritten
         noteLocalChanges()
         // No file yet (a new phone) is fine; a damaged one falls back to its last good copy
-        var events = StorageManager.shared.loadEventsIfReadable() ?? StorageManager.shared.loadEvents()
+        var events = StorageManager.own.loadEventsIfReadable() ?? StorageManager.own.loadEvents()
         let pending = pendingSaveNames
         var placed: [(id: UUID, position: Int)] = []
         var changed = false
@@ -247,7 +258,7 @@ final class CloudSync: ObservableObject {
         if changed {
             // Couldn't be saved (the file is locked or unreadable): leave
             // the fingerprints alone so nothing here is taken as synced
-            guard StorageManager.shared.saveEvents(events, fromCloud: true) else { saveMeta(); return }
+            guard StorageManager.own.saveEvents(events, fromCloud: true) else { saveMeta(); return }
             NotificationCenter.default.post(name: .eventsChangedExternally, object: nil)
         }
         // Now in step, except what's still waiting to go up
@@ -266,12 +277,12 @@ final class CloudSync: ObservableObject {
         meta.systemFields[name] = Self.systemFields(of: server)
         saveMeta()
         guard let (remote, _) = Self.event(from: server) else { return }
-        var events = StorageManager.shared.loadEvents()
+        var events = StorageManager.own.loadEvents()
         guard let index = events.firstIndex(where: { $0.id == remote.id }) else { return }
         let merged = EventMerge.merge(local: events[index], remote: remote)
         if merged != events[index] {
             events[index] = merged
-            if StorageManager.shared.saveEvents(events, fromCloud: true) {
+            if StorageManager.own.saveEvents(events, fromCloud: true) {
                 NotificationCenter.default.post(name: .eventsChangedExternally, object: nil)
             }
         }
@@ -386,7 +397,7 @@ final class CloudSync: ObservableObject {
     }
 
     fileprivate func recordsToSend(for changes: [CKSyncEngine.PendingRecordZoneChange]) -> [CKRecord.ID: CKRecord] {
-        let events = StorageManager.shared.loadEvents()
+        let events = StorageManager.own.loadEvents()
         var records: [CKRecord.ID: CKRecord] = [:]
         for change in changes {
             guard case .saveRecord(let id) = change else { continue }

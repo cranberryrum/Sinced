@@ -207,6 +207,10 @@ final class SupportPrompter: ObservableObject {
     }
 
     #if DEBUG
+    func debugShow(_ kind: Moment.Kind, title: String) {
+        ask = Ask(moment: Moment(kind: kind, title: title, days: 30, recordedAt: .distantPast))
+    }
+
     func showDemo(viewModel: EventViewModel) {
         guard ask == nil else { return }
         let title = viewModel.events.first?.title ?? "No sugar"

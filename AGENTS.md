@@ -20,6 +20,7 @@ An iOS app (SwiftUI + WidgetKit) that counts time since moments people track. Th
 | you are about to change code and need to know what it touches | [map/AGENTS.md](map/AGENTS.md) |
 | you need what is planned or open | `LEDGER.md` |
 | you need analytics event names | `ANALYTICS.md` |
+| you need the app in a state that's hard to get back to (tipped, new install, iCloud full, an ask on screen) | tap the version number in Settings five times in a debug build; `Sinced2/Debug/` |
 | you are animating something | the four curves in `Sinced2/Utilities/Motion.swift`; don't add new ones |
 | you need a text size, corner, grey, shadow or haptic | `Sinced2/Utilities/Tokens.swift` and `Haptics.swift`; artwork and widgets keep their own numbers |
 

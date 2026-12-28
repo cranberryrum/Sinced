@@ -2,7 +2,7 @@
 //  PrivacyDataSettingsView.swift
 //  Sinced2
 //
-//  Settings → Privacy & data: anonymous usage data (on unless turned off)
+//  Settings → Data: anonymous usage data (on unless turned off)
 //  and sharing event names (off unless turned on).
 //
 
@@ -22,7 +22,7 @@ struct PrivacyDataSettingsView: View {
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 16) {
-                SettingsPageHeader(label: "Privacy & data", line: headerLine)
+                SettingsPageHeader(label: "Data", line: headerLine)
                     .padding(.bottom, 10)
 
                 SettingsCard("What you share") {

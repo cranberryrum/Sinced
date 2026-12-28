@@ -38,6 +38,10 @@ class NotificationManager: NSObject, ObservableObject {
         notificationCenter.requestAuthorization(options: [.alert, .sound, .badge]) { [weak self] granted, error in
             DispatchQueue.main.async {
                 self?.isAuthorized = granted
+                #if DEBUG
+                // A pretend "never asked" has now been answered
+                if self?.debugStatus != nil { self?.debugStatus = granted ? .authorized : .denied }
+                #endif
                 self?.checkAuthorizationStatus()
                 Analytics.track("notification_permission_answered", ["granted": granted])
                 completion(granted)
@@ -49,13 +53,23 @@ class NotificationManager: NSObject, ObservableObject {
         }
     }
     
+    #if DEBUG
+    /// Shown instead of the real permission, from the debug page. What goes
+    /// out still follows the real one.
+    var debugStatus: UNAuthorizationStatus?
+    #endif
+
     /// Check current authorization status
     func checkAuthorizationStatus() {
         notificationCenter.getNotificationSettings { [weak self] settings in
             DispatchQueue.main.async {
-                self?.authorizationStatus = settings.authorizationStatus
-                self?.isAuthorized = settings.authorizationStatus == .authorized
-                self?.arrivesQuietly = settings.authorizationStatus == .authorized
+                var status = settings.authorizationStatus
+                #if DEBUG
+                status = self?.debugStatus ?? status
+                #endif
+                self?.authorizationStatus = status
+                self?.isAuthorized = status == .authorized
+                self?.arrivesQuietly = status == .authorized
                     && settings.alertSetting != .enabled && settings.lockScreenSetting != .enabled
             }
         }
@@ -224,6 +238,10 @@ class NotificationManager: NSObject, ObservableObject {
     /// its own delivery date, so call this whenever the app becomes active to
     /// keep the schedule topped up.
     func refreshAllReminders() {
+        #if DEBUG
+        // Stand-in counters shouldn't push out the real reminders
+        if StorageManager.usesStandIn { return }
+        #endif
         // Coalesce bursts of calls (e.g. update + settings save) into one rebuild.
         // Events are read when the rebuild runs, so it never uses a stale list.
         pendingRefresh?.cancel()

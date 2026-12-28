@@ -69,6 +69,15 @@ final class IdeaBoard: ObservableObject {
         ideas = Self.read(Self.cacheURL) ?? Self.read(Bundle.main.url(forResource: "ideas", withExtension: "json")) ?? []
     }
 
+    #if DEBUG
+    /// After the debug page changed what's saved
+    func debugReload() {
+        voted = Set(defaults.stringArray(forKey: "ideas.voted") ?? [])
+        sent = defaults.data(forKey: Self.sentKey)
+            .flatMap { try? JSONDecoder().decode([SentIdea].self, from: $0) } ?? []
+    }
+    #endif
+
     /// Fetch the latest list; keeps what's shown if that fails
     func refresh() async {
         var request = URLRequest(url: Self.remoteURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)

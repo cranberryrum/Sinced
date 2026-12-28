@@ -14,6 +14,9 @@ struct SettingsView: View {
     @State private var activeSheet: SettingsSheet?
     @State private var appIcon = AppIconChoice.current
     @ObservedObject private var quickActions = QuickActions.shared
+    #if DEBUG
+    @State private var showsDebug = false
+    #endif
     @Environment(\.openURL) private var openURL
 
     private static let privacyPolicyURL = URL(string: "https://adityakolte.com/sinced/privacy")!
@@ -22,7 +25,7 @@ struct SettingsView: View {
 
     @ObservedObject private var cloud = CloudSync.shared
     private var cloudValue: String {
-        switch cloud.status {
+        switch cloud.shownStatus {
         case .off: return "Off"
         case .noAccount: return "Not signed in"
         case .storageFull: return "iCloud full"
@@ -34,7 +37,7 @@ struct SettingsView: View {
         NavigationStack {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
-                    SettingsCard("Your counters") {
+                    SettingsCard("Your Sinced") {
                         NavigationLink {
                             NotificationSettingsView().environmentObject(viewModel)
                         } label: {
@@ -52,17 +55,9 @@ struct SettingsView: View {
                         } label: {
                             SettingsRow(icon: "archivebox", title: "Archived", value: viewModel.archivedEvents.isEmpty ? "None" : "\(viewModel.archivedEvents.count)")
                         }
-                    }
-
-                    SettingsCard("This app") {
+                        SettingsDivider()
                         Button { activeSheet = .appIcon } label: {
                             SettingsRow(icon: "app", title: "App icon", value: appIcon.name, appIcon: appIcon)
-                        }
-                        SettingsDivider()
-                        NavigationLink {
-                            PrivacyDataSettingsView()
-                        } label: {
-                            SettingsRow(icon: "hand.raised", title: "Privacy & data")
                         }
                     }
 
@@ -109,6 +104,11 @@ struct SettingsView: View {
             .navigationDestination(isPresented: $quickActions.featureRequestsRequested) {
                 FeatureRequestView()
             }
+            #if DEBUG
+            .navigationDestination(isPresented: $showsDebug) {
+                DebugView().environmentObject(viewModel)
+            }
+            #endif
             .sheet(item: $activeSheet) { sheet in
                 switch sheet {
                 case .aboutApp:
@@ -141,6 +141,8 @@ struct SettingsView: View {
                         if !accepted { openURL(Self.supportPageURL) }
                     }
                 }
+                Text("·").accessibilityHidden(true)
+                NavigationLink("Data") { PrivacyDataSettingsView() }
             }
             .font(.text(.note, weight: .medium))
             .foregroundStyle(Color.label)
@@ -148,6 +150,13 @@ struct SettingsView: View {
 
             HStack(spacing: 4) {
                 Text(AppVersion.label)
+                    #if DEBUG
+                    // Small print, full-size target
+                    .padding(.vertical, 14)
+                    .contentShape(Rectangle())
+                    .onTapGesture(count: 5) { showsDebug = true }
+                    .padding(.vertical, -14)
+                    #endif
                 Text("·").accessibilityHidden(true)
                 Button("Made by Aditya Kolte") { activeSheet = .aboutDeveloper }
                     .buttonStyle(.plain)
