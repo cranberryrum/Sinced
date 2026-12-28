@@ -102,7 +102,8 @@ struct SinceWidgetEntryView: View {
 }
 
 // MARK: - Reset Button
-/// Resets the event in place; for a short while afterwards it becomes Undo
+/// Opens the reset card in the app; for a short while after a reset it's Undo,
+/// which works in place
 struct WidgetResetButton: View {
     let event: SinceEvent
     let currentDate: Date
@@ -137,6 +138,7 @@ struct WidgetResetButton: View {
             .buttonStyle(.plain)
             .foregroundStyle(badgeText)
             .accessibilityLabel("Reset \(event.title)")
+            .accessibilityHint("Opens Sinced to confirm")
         }
     }
 }

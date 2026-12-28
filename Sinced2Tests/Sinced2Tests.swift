@@ -9,6 +9,7 @@ import Foundation
 import SwiftUI
 import Testing
 import UserNotifications
+import Combine
 @testable import Sinced2
 
 struct EventsFileTests {
@@ -993,6 +994,25 @@ struct DebugSnapshotTests {
         defaults.set(false, forKey: "cloudSync.enabled")
         snapshot.restore()
         #expect(defaults.object(forKey: "cloudSync.enabled") as? Bool == false)
+    }
+}
+
+@MainActor
+struct WidgetResetTests {
+    @Test func `the widget's reset button resets nothing, only asks for the card`() async throws {
+        let before = StorageManager.own.loadEvents()
+        let event = SinceEvent(title: "No coffee", startedAt: Date(timeIntervalSinceNow: -90 * 86400))
+        // The running app may answer the request at once, so look as it's made
+        var asked: [UUID] = []
+        let watching = ResetRequest.shared.$eventID.sink { if let id = $0 { asked.append(id) } }
+        defer { watching.cancel(); ResetRequest.shared.eventID = nil }
+
+        _ = try await WidgetResetEventIntent(event: EventEntity(event: event)).perform()
+
+        #expect(asked == [event.id])
+        #expect(StorageManager.own.loadEvents() == before)
+        // Without this iOS runs it in the widget, where there's no card to open
+        #expect(WidgetResetEventIntent.openAppWhenRun)
     }
 }
 

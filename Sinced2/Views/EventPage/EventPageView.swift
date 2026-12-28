@@ -105,7 +105,7 @@ struct EventPageView: View {
             if let card {
                 FloatingCardHost(source: cardSource, sourceRadius: 52 / 2, onDismissed: { self.card = nil }) { close in
                     switch card {
-                    case .reset: ResetCard(event: localEvent, viewModel: viewModel, close: close, onReset: showResetToast)
+                    case .reset: ResetCard(event: localEvent, viewModel: viewModel, close: close, onReset: { viewModel.showResetToast(for: localEvent) })
                     case .reminders: RemindersCard(event: $localEvent, viewModel: viewModel, close: close)
                     case .undo(let reset): UndoResetCard(event: localEvent, reset: reset, close: close, onUndo: { undo(reset) })
                     case .delete: DeleteCard(event: localEvent, close: close, onConfirm: finishDelete)
@@ -452,23 +452,6 @@ struct EventPageView: View {
         guard new != unit else { return }
         withAnimation(reduceMotion ? .enter : .layout) { localEvent.widgetTimeUnit = new }
         viewModel.updateEvent(localEvent)
-    }
-
-    private func showResetToast() {
-        let updated = viewModel.events.first { $0.id == localEvent.id } ?? localEvent
-        let kept = updated.pastRuns.first.map { "Saved your run of \(StreakText.text(for: $0.duration()))" }
-        ToastManager.shared.show(Toast(
-            title: "Counter reset",
-            subtitle: kept,
-            icon: "arrow.counterclockwise",
-            kind: .info,
-            action: .init(title: "Undo") { [viewModel] in
-                if viewModel.undoReset(updated) {
-                    ToastManager.shared.show("Reset undone", icon: "arrow.uturn.backward", kind: .success)
-                }
-            },
-            duration: 6
-        ))
     }
 
     /// The count rolls back up behind the closing card

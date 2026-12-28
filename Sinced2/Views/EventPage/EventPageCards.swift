@@ -15,6 +15,8 @@ import SwiftUI
 struct ResetCard: View {
     let event: SinceEvent
     @ObservedObject var viewModel: EventViewModel
+    /// Where the reset came from, for analytics only
+    var source = "app"
     let close: FloatingCardClose
     let onReset: () -> Void
 
@@ -120,7 +122,7 @@ struct ResetCard: View {
 
     private func reset() {
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        viewModel.resetEvent(event, at: min(chosen.date, Date()), note: trimmed.isEmpty ? nil : trimmed)
+        viewModel.resetEvent(event, at: min(chosen.date, Date()), note: trimmed.isEmpty ? nil : trimmed, source: source)
         close { onReset() }
     }
 }

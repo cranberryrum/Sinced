@@ -122,7 +122,7 @@ final class Asks {
     private func isClear(_ viewModel: EventViewModel) -> Bool {
         viewModel.hasCompletedOnboarding
             && viewModel.celebration == nil && viewModel.eventToOpen == nil
-            && !AddFlow.shared.isPresented && AddFlow.shared.deleting == nil
+            && !AddFlow.shared.isPresented && AddFlow.shared.deleting == nil && AddFlow.shared.resetting == nil
             && homeVisible && !arrivedWithPurpose
             && !Self.somethingPresented
     }
@@ -136,5 +136,14 @@ final class Asks {
     /// A sheet or alert is up (reset, share, permission)
     static var somethingPresented: Bool {
         activeScene?.windows.first(where: \.isKeyWindow)?.rootViewController?.presentedViewController != nil
+    }
+
+    /// Closes whatever is over the tabs. The scene may still be on its way to
+    /// the foreground, so this doesn't ask for an active one.
+    static func dismissPresented() {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let root = scenes.flatMap(\.windows).first(where: \.isKeyWindow)?.rootViewController
+        guard root?.presentedViewController != nil else { return }
+        root?.dismiss(animated: true)
     }
 }

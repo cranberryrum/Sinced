@@ -40,7 +40,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | event_created | Counter saved | counter props, entry, idea, name_source, started, days_backdated, steps_visited, event_count_after, is_first_event, restored_draft |
 | event_edited | Counter changed | fields_changed, previous_goal_days, previous_category |
 | reminder_changed | Reminder for a counter changed | enabled, was_enabled, weekly_day_count, hour; source = reminder_offer when turned on from the offer |
-| event_reset | Counter reset | source (app, widget, control_center, shortcuts, notification), run_days, has_note, backdated_hours |
+| event_reset | Counter reset | source (app, widget_card = the reset card opened from a widget, control_center, shortcuts, notification; widget = the one-tap widget reset up to 2.1), run_days, has_note, backdated_hours |
 | reset_undone | Reset undone | source (app, widget, control_center, home_card, event_page), days_later (from the app only) |
 | goal_reached / milestone_reached | Celebration shown | milestone_days, is_comeback |
 | celebration_action | Button in the celebration | action (set_next_goal, open_event, leave_tip) |
@@ -49,7 +49,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | share_opened | Share sheet opened | moment, design (look, horizon, rings, pile, spiral, receipt, bloom; up to 2.1: stamp, month, sentence) |
 | share_completed / share_cancelled | Share finished | destination, design, moment |
 | card_saved_to_photos | Card saved | |
-| widget_tapped | App opened from a widget | target |
+| widget_tapped | App opened from a widget | target (reset = the widget's reset button, from 2.2) |
 | widget_heartbeat | A widget refreshed; at most once a day per install, sent by the widget itself | widget_kind (small, pair, lock_screen), active_events, days_since_app_opened |
 | widget_guide_requested / widget_guide_shown / widget_guide_closed | Widget guide | place |
 | widget_nudge_action | Button on the widget nudge card | action |

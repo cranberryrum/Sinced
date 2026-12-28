@@ -104,7 +104,7 @@ struct ResetEventIntent: AppIntent {
         return .result(dialog: "\(dialog)")
     }
 
-    /// Shared by Siri and Shortcuts, the Home Screen widget and Control Center.
+    /// Shared by Siri and Shortcuts and Control Center.
     /// `source` only goes to analytics.
     static func reset(_ event: EventEntity, source: String) async throws -> String {
         let storage = StorageManager.shared
@@ -129,11 +129,13 @@ struct ResetEventIntent: AppIntent {
     }
 }
 
-/// The reset button on the Home Screen widget. Hidden from Shortcuts; it
-/// exists so analytics can tell a widget tap from Siri.
+/// The reset button on the Home Screen widgets. Resets nothing itself: it opens
+/// the app on the reset card, where it's held to confirm. Hidden from Shortcuts.
 struct WidgetResetEventIntent: AppIntent {
     static let title: LocalizedStringResource = "Reset Counter from Widget"
     static let isDiscoverable = false
+    /// Also makes iOS run this in the app, which is where the card is
+    static let openAppWhenRun = true
 
     @Parameter(title: "Counter")
     var event: EventEntity
@@ -141,8 +143,9 @@ struct WidgetResetEventIntent: AppIntent {
     init() {}
     init(event: EventEntity) { self.event = event }
 
+    @MainActor
     func perform() async throws -> some IntentResult {
-        _ = try await ResetEventIntent.reset(event, source: "widget")
+        ResetRequest.shared.eventID = UUID(uuidString: event.id)
         return .result()
     }
 }

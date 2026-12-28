@@ -56,6 +56,9 @@ final class AddFlow: ObservableObject {
     /// The counter whose delete-or-archive card is open over home
     @Published var deleting: SinceEvent?
 
+    /// The counter whose reset card is open over home, from a widget's reset button
+    @Published var resetting: SinceEvent?
+
     func present(name: String? = nil, entry: String = "plus_tile") {
         guard !isPresented else { return }
         presetName = name

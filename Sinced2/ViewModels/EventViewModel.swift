@@ -235,10 +235,10 @@ class EventViewModel: ObservableObject {
     }
     
     /// Reset an event
-    func resetEvent(_ event: SinceEvent, at date: Date = Date(), note: String? = nil) {
+    func resetEvent(_ event: SinceEvent, at date: Date = Date(), note: String? = nil, source: String = "app") {
         // Described before the reset, so it carries the run that just ended
         Analytics.track("event_reset", event: event, [
-            "source": "app",
+            "source": source,
             "run_days": max(0, Int(date.timeIntervalSince(event.startedAt) / 86400)),
             "has_note": !(note?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true),
             "backdated_hours": max(0, Int(Date().timeIntervalSince(date) / 3600)),
@@ -253,6 +253,24 @@ class EventViewModel: ObservableObject {
         refreshAllNotifications()
     }
     
+    /// "Counter reset", with the run it saved and a way back
+    func showResetToast(for event: SinceEvent) {
+        let updated = events.first { $0.id == event.id } ?? event
+        let kept = updated.pastRuns.first.map { "Saved your run of \(StreakText.text(for: $0.duration()))" }
+        ToastManager.shared.show(Toast(
+            title: "Counter reset",
+            subtitle: kept,
+            icon: "arrow.counterclockwise",
+            kind: .info,
+            action: .init(title: "Undo") { [self] in
+                if undoReset(updated) {
+                    ToastManager.shared.show("Reset undone", icon: "arrow.uturn.backward", kind: .success)
+                }
+            },
+            duration: 6
+        ))
+    }
+
     /// Put back the run that was just reset, or, from the event page, the one
     /// that `reset` ended, however long ago
     @discardableResult
@@ -365,6 +383,8 @@ class EventViewModel: ObservableObject {
     /// across all events. One moment per open, and never during onboarding.
     func checkMilestones() {
         guard hasCompletedOnboarding, celebration == nil else { return }
+        // Not over the reset card, or on the way to it; asked again when it closes
+        guard AddFlow.shared.resetting == nil, ResetRequest.shared.eventID == nil else { return }
         #if DEBUG
         // Launch with -SincedDemoMilestone to see the celebration on the first counter,
         // and -SincedDemoTipLine too for one old enough to offer a tip

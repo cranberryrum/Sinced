@@ -19,6 +19,7 @@ struct MainTabView: View {
     @ObservedObject private var addFlow = AddFlow.shared
     @ObservedObject private var support = SupportPrompter.shared
     @ObservedObject private var reminderOffer = ReminderOffer.shared
+    @ObservedObject private var resetRequest = ResetRequest.shared
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -113,6 +114,23 @@ struct MainTabView: View {
                 .id(event.id)
             }
         }
+        // Reset, from a widget's reset button: the same card as the event page's
+        .onChange(of: resetRequest.eventID, initial: true) { _, id in
+            if let id { openResetCard(for: id) }
+        }
+        .overlay {
+            if let event = addFlow.resetting {
+                FloatingCardHost(source: addFlow.cardFrames[event.id] ?? .zero, sourceRadius: Radius.large, onDismissed: {
+                    addFlow.resetting = nil
+                    viewModel.checkMilestones()
+                }) { close in
+                    ResetCard(event: event, viewModel: viewModel, source: "widget_card", close: close) {
+                        viewModel.showResetToast(for: event)
+                    }
+                }
+                .id(event.id)
+            }
+        }
         // A milestone or goal reached since the app last looked: home dims and
         // that card counts up to it, then confetti
         .overlay {
@@ -129,6 +147,31 @@ struct MainTabView: View {
                 )
                 .zIndex(10)
             }
+        }
+    }
+
+    /// Home first, with anything open over it out of the way, then the card
+    private func openResetCard(for id: UUID) {
+        Asks.shared.noteArrivedWithPurpose()
+        Analytics.track("widget_tapped", ["target": "reset"])
+        viewModel.loadEvents()
+        guard let event = viewModel.events.first(where: { $0.id == id }) else {
+            resetRequest.eventID = nil
+            return
+        }
+        selectedTab = .home
+        addFlow.dismissImmediately()
+        addFlow.deleting = nil
+        addFlow.resetting = nil
+        if viewModel.celebration != nil { viewModel.closeCelebration() }
+        Asks.dismissPresented()
+
+        Task {
+            // Home has to be laid out for the card to grow out of the counter
+            try? await Task.sleep(for: .milliseconds(450))
+            guard resetRequest.eventID == id else { return }
+            PrivacyLock.shared.whenUnlocked(event) { addFlow.resetting = event }
+            resetRequest.eventID = nil
         }
     }
 }

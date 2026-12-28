@@ -22,7 +22,7 @@ Outside resets can be mis-taps that cost a long run, so the app asks about each 
 ## Steps
 
 1. In the app: `EventViewModel.resetEvent` → `StorageManager.resetEvent` — `Sinced2/ViewModels/EventViewModel.swift:231`, `Sinced2/Services/StorageManager.swift:188`.
-2. Outside the app: widget button / control / Siri → `ResetEventIntent.reset(source:)` — `Shared/EventIntents.swift:108` (widget: `:134`, control: `:151`).
+2. The widget button resets nothing: `WidgetResetEventIntent` opens the app and leaves the counter in `ResetRequest` (`Shared/ResetRequest.swift`); `MainTabView.openResetCard` then opens the `ResetCard` over Home, and step 1 follows. Outside the app: control / Siri → `ResetEventIntent.reset(source:)` — `Shared/EventIntents.swift:108` (control: `ControlResetEventIntent`).
 3. That calls `StorageManager.shared.resetEvent` of the process it runs in (widget copy: `WidgetSinced2/StorageManager.swift:125`), tracks `event_reset`, records `OutsideResets`, then `ExternalEventChanges.didChange` — `Shared/EventIntents.swift:275`.
 4. The app, if running, hears the Darwin ping and reloads — `Sinced2/Sinced2App.swift:37`, `:83`; on next open it asks about outside resets — `Sinced2/ViewModels/EventViewModel.swift:318`.
 5. Undo: `StorageManager.undoRecentReset` for the latest (toast, widget, control, home card) or `undoReset` for any one from the event page, both in `Shared/EventIntents.swift`; each calls `SinceEvent.undoReset` in `Shared/EventRuns.swift`, which joins the runs and notes the reset's id in `undoneResets`.

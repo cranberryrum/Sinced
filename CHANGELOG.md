@@ -14,6 +14,7 @@ What changed in each App Store release of Sinced, newest first. Written from the
 - Long-press a notification to act on it: "Still going", "I slipped, reset", "Later" and others, depending on the counter.
 - A counter iCloud refused because storage was full is tried again the next time the app opens, and the iCloud backup page says how to fix it.
 - Closing the add card after typing a name keeps the draft for 15 minutes.
+- The reset button on a widget opens Sinced on the reset card, so nothing resets until you hold to confirm, and you can pick when it happened and add a note.
 - The two-counter widget can show reset buttons (off unless turned on).
 - The Lock Screen widget only asks for the counter in its settings. Widgets are named "Counter", "Two Counters" and "Lock Screen counter".
 - "Lock with Face ID" is marked as out now on the feature request page.

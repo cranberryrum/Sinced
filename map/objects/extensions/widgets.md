@@ -40,7 +40,7 @@ Widgets run in their own process with no Face ID, so they read counters through 
 
 | Surface | Role |
 |---|---|
-| Home Screen, StandBy, Lock Screen, Control Center, Action button | show; control and button reset |
+| Home Screen, StandBy, Lock Screen, Control Center, Action button | show; control resets, button opens the reset card in the app |
 
 ## See
 

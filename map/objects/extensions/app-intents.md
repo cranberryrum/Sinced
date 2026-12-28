@@ -14,7 +14,7 @@ The actions that run outside the app's UI: reset, undo reset, "time since". Shar
 
 ## Why this shape
 
-One `ResetEventIntent.reset` serves every outside entry point so they behave the same; a `source` string only tells analytics which one it was. It lives in `Shared/` because both the app and the widget extension can run it.
+One `ResetEventIntent.reset` serves Siri, Shortcuts and the control so they behave the same (the widget button only opens the app on the reset card, through `ResetRequest`); a `source` string only tells analytics which one it was. It lives in `Shared/` because both the app and the widget extension can run it.
 
 ## Shape
 
@@ -33,7 +33,7 @@ One `ResetEventIntent.reset` serves every outside entry point so they behave the
 
 ## If you change this
 
-- **Hits:** intent type names or parameters → users' saved Shortcuts and Siri phrases break; the Darwin name `ExternalEventChanges.darwinName` → the observer in `Sinced2/Sinced2App.swift:37`; reset behaviour → the widget button and control too.
+- **Hits:** intent type names or parameters → users' saved Shortcuts and Siri phrases break; the Darwin name `ExternalEventChanges.darwinName` → the observer in `Sinced2/Sinced2App.swift:37`; reset behaviour → the control too.
 - **Does not hit:** the in-app reset (the floating reset card goes through `EventViewModel`).
 
 ## Surfaces
