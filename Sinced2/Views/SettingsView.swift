@@ -198,8 +198,7 @@ struct SettingsTray<Content: View>: View {
                     .foregroundStyle(Color.trayLabel)
                     // In line with the rows' icons
                     .padding(.horizontal, 16)
-                    // With the rim, about the same space above as below
-                    .padding(.top, 4)
+                    .padding(.top, 8)
                     .padding(.bottom, 11)
                     .accessibilityAddTraits(.isHeader)
             }
