@@ -2,8 +2,9 @@
 //  ShareSheetView.swift
 //  Sinced2
 //
-//  Share the card: the counter in one of three square designs (Stamp,
-//  Month, Sentence), always in its own theme. Save or share.
+//  Share the card: swipe through the designs, or tap one in the row below,
+//  then save or share it. Each card is drawn once when the sheet opens, and
+//  that picture is what's shown, saved and sent.
 //
 
 import SwiftUI
@@ -12,11 +13,20 @@ import Photos
 struct ShareSheetView: View {
     let event: SinceEvent
     @Environment(\.dismiss) var dismiss
-    @AppStorage("share.design") private var designRaw = ShareDesign.stamp.rawValue
+    @AppStorage("share.design") private var designRaw = ShareDesign.look.rawValue
     @State private var isSharing = false
     @State private var showingSaveSuccess = false
-    @State private var renderedImage: UIImage?
-    @State private var optimizedImageData: Data?
+    /// Every design as a picture, filled in as each is drawn
+    @State private var pictures: [ShareDesign: UIImage] = [:]
+    /// The card in the middle
+    @State private var shown: ShareDesign?
+    /// The last one picked
+    @State private var opensOn: ShareDesign
+    @State private var width: CGFloat = 0
+    @State private var savedReset: Task<Void, Never>?
+    /// The moment the sheet opened, so every card says the same
+    @State private var now = Date()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var saveError: SaveError?
     @State private var didShareOrSave = false
 
@@ -31,28 +41,40 @@ struct ShareSheetView: View {
     init(event: SinceEvent, moment: ShareMessage.Moment? = nil) {
         self.event = event
         self.moment = moment
+        let saved = UserDefaults.standard.string(forKey: "share.design").flatMap(ShareDesign.init)
+        _shown = State(initialValue: saved ?? .look)
+        _opensOn = State(initialValue: saved ?? .look)
     }
 
-    private var design: ShareDesign { ShareDesign(rawValue: designRaw) ?? .stamp }
-    /// Square only: it works in chats, posts and stories alike
-    private let format = ShareFormat.square
+    private var design: ShareDesign { shown ?? .look }
 
     var body: some View {
         VStack(spacing: 0) {
             topBar
-            preview
-            designPicker.padding(.top, 18)
+            Group {
+                carousel
+                designPicker
+            }
+            // The card being saved or sent stays put
+            .allowsHitTesting(!isSharing)
             actions.padding(.top, 20)
         }
         .padding(.bottom, 12)
-        .background(GrainBackground(color: Color.page).ignoresSafeArea())
-        .presentationDetents([.large])
-        .deviceCornerSheet()
-        .presentationDragIndicator(.hidden)
-        .task { await renderImage() }
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .sheetHeightPart()
+        .frame(maxHeight: .infinity, alignment: .top)
+        .fittedSheet(estimate: 620)
+        .task { await drawAll() }
         .onAppear { Analytics.track("share_opened", event: event, ["moment": momentName, "design": design.rawValue]) }
-        .onChange(of: designRaw) { _, _ in Task { await renderImage() } }
+        .onChange(of: shown) { _, new in
+            guard let new else { return }
+            designRaw = new.rawValue
+            showingSaveSuccess = false
+            Haptics.tick()
+        }
         .onDisappear {
+            savedReset?.cancel()
             // Asked once this sheet is gone, so the two never stack
             if didShareOrSave {
                 ReviewPrompter.considerAfterShare(events: [event])
@@ -95,7 +117,7 @@ struct ShareSheetView: View {
                         .font(.icon(.medium, weight: .bold))
                         .foregroundStyle(Color.ink)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(Color.white).elevation(.resting))
+                        .background(Circle().fill(Color.fieldFill))
                 }
                 .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel("Close")
@@ -106,55 +128,120 @@ struct ShareSheetView: View {
         .padding(.top, 16)
     }
 
-    private var preview: some View {
-        GeometryReader { proxy in
-            let size = format.size
-            let k = min((proxy.size.width - 64) / size.width, (proxy.size.height - 24) / size.height)
-            ShareCard(event: event, design: design, format: format)
-                .scaleEffect(k)
-                .frame(width: size.width * k, height: size.height * k)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.large * k, style: .continuous))
-                .elevation(.floating)
-                .scaleEffect(isSharing ? 0.97 : 1)
-                .id(designRaw)
-                .transition(.opacity)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(design.name) card")
+    /// Leaves a little of the cards either side in view. Smaller on short screens, where the sheet would run out of room.
+    private var cardSide: CGFloat {
+        guard width > 0 else { return 310 }
+        return min(width - 104, width < 380 ? 250 : 310)
+    }
+    private let cardGap: CGFloat = 14
+
+    private var carousel: some View {
+        // Waits for the sheet's width, which decides where the last picked card sits
+        Group {
+            if width > 0 { cards } else { Color.clear }
         }
-        .frame(maxHeight: .infinity)
+        .frame(height: cardSide)
+        .padding(.top, 14)
+        .padding(.bottom, 26)
+    }
+
+    private var cards: some View {
+        let side = cardSide, step = side + cardGap, middle = width / 2, calm = reduceMotion
+        return ScrollView(.horizontal) {
+            HStack(spacing: cardGap) {
+                // By the design itself, which is what `shown` holds
+                ForEach(ShareDesign.allCases, id: \.self) { d in
+                    picture(d)
+                        .frame(width: side, height: side)
+                        .clipShape(RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
+                        .elevation(.floating)
+                        .scaleEffect(isSharing && d == design ? 0.97 : 1)
+                        // Follows the finger: smaller and softer the further from the middle
+                        .visualEffect { content, proxy in
+                            let away = min(1, abs(proxy.frame(in: .named("cards")).midX - middle) / step)
+                            return content
+                                .scaleEffect(calm ? 1 : 1 - away * 0.1)
+                                .blur(radius: away * 2.5)
+                                .opacity(1 - away * 0.3)
+                        }
+                        .onTapGesture { show(d) }
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .contentMargins(.horizontal, max(0, (width - side) / 2), for: .scrollContent)
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
+        .scrollPosition(id: $shown, anchor: .center)
+        // `scrollPosition` alone opens on the first card, whatever `shown` says
+        .defaultScrollAnchor(UnitPoint(x: place(of: opensOn), y: 0.5), for: .initialOffset)
+        .scrollIndicators(.hidden)
+        .scrollClipDisabled()
+        .coordinateSpace(.named("cards"))
+        // One thing to swipe up and down on, rather than seven
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Card")
+        .accessibilityValue("\(design.name). \(ShareMessage.streak(for: event, at: now)) since \(event.title)")
+        .accessibilityAdjustableAction { direction in
+            let all = ShareDesign.allCases, i = (all.firstIndex(of: design) ?? 0) + (direction == .increment ? 1 : -1)
+            if all.indices.contains(i) { show(all[i]) }
+        }
+    }
+
+    /// How far along the row a card is, 0 for the first and 1 for the last
+    private func place(of d: ShareDesign) -> CGFloat {
+        CGFloat(ShareDesign.allCases.firstIndex(of: d) ?? 0) / CGFloat(ShareDesign.allCases.count - 1)
+    }
+
+    @ViewBuilder private func picture(_ d: ShareDesign) -> some View {
+        if let image = pictures[d] {
+            Image(uiImage: image).resizable().interpolation(.high).transition(.opacity)
+        } else {
+            SharePalette.of(event).background
+        }
+    }
+
+    private func show(_ d: ShareDesign) {
+        guard d != shown else { return }
+        withAnimation(reduceMotion ? .enter : .layout) { shown = d }
     }
 
     private var designPicker: some View {
-        HStack(spacing: 14) {
-            ForEach(ShareDesign.allCases) { d in
-                let on = d == design
-                Button {
-                    guard !on else { return }
-                    withAnimation(.enter) { designRaw = d.rawValue }
-                } label: {
-                    VStack(spacing: 6) {
-                        ShareCard(event: event, design: d, format: .square)
-                            .scaleEffect(64 / 360)
-                            .frame(width: 64, height: 64)
-                            .clipShape(RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).strokeBorder(Color.line))
-                            .padding(4)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: Radius.small + 4, style: .continuous)
-                                    .strokeBorder(Color.ink, lineWidth: 2)
-                                    .opacity(on ? 1 : 0)
-                                    .scaleEffect(on ? 1 : 0.92)
-                            )
-                        Text(d.name)
-                            .font(.text(.note, weight: .semibold))
-                            .foregroundStyle(on ? Color.ink : Color.label)
+        ScrollViewReader { reader in
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(ShareDesign.allCases) { d in
+                        let on = d == design
+                        Button { show(d) } label: {
+                            VStack(spacing: 6) {
+                                picture(d)
+                                    .frame(width: 62, height: 62)
+                                    .clipShape(RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).strokeBorder(Color.line))
+                                    .padding(4)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: Radius.small + 4, style: .continuous)
+                                            .strokeBorder(Color.ink, lineWidth: 2)
+                                            .opacity(on ? 1 : 0)
+                                            .scaleEffect(on ? 1 : 0.92)
+                                    )
+                                Text(d.name)
+                                    .font(.text(.note, weight: .semibold))
+                                    .foregroundStyle(on ? Color.ink : Color.label)
+                            }
+                            .frame(minWidth: 72)
+                            .animation(.enter, value: on)
+                        }
+                        .buttonStyle(PressableButtonStyle())
+                        .accessibilityLabel(d.name)
+                        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+                        .id(d)
                     }
                 }
-                .buttonStyle(PressableButtonStyle())
-                .accessibilityLabel(d.name)
-                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+                .padding(.horizontal, 16)
             }
+            .scrollIndicators(.hidden)
+            .onAppear { reader.scrollTo(design, anchor: .center) }
+            .onChange(of: shown) { withAnimation(reduceMotion ? .enter : .layout) { reader.scrollTo(design, anchor: .center) } }
         }
     }
 
@@ -172,7 +259,7 @@ struct ShareSheetView: View {
                 .foregroundStyle(showingSaveSuccess ? Color.primaryGreen : Color.ink)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .background(Capsule().fill(Color.white).elevation(.resting))
+                .background(Capsule().fill(Color.fieldFill))
             }
             .buttonStyle(PressableButtonStyle())
             .disabled(isSharing || showingSaveSuccess)
@@ -196,16 +283,28 @@ struct ShareSheetView: View {
 
     // MARK: Rendering
 
-    @MainActor
-    private func renderImage() async {
-        let card = ShareCard(event: event, design: design, format: format)
-        renderedImage = card.renderToImage(size: format.size, scale: 3)
-        optimizedImageData = renderedImage?.jpegData(compressionQuality: 0.9)
+    /// The card in the middle first, then its neighbours outwards, letting the sheet move in between
+    private func drawAll() async {
+        let all = ShareDesign.allCases, start = all.firstIndex(of: design) ?? 0
+        for d in all.enumerated().sorted(by: { abs($0.offset - start) < abs($1.offset - start) }).map(\.element) {
+            guard !Task.isCancelled else { return }
+            _ = draw(d)
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+    }
+
+    /// The finished picture, drawn now if it hasn't been yet
+    private func draw(_ d: ShareDesign) -> UIImage? {
+        if let done = pictures[d] { return done }
+        let side = ShareCard.side
+        let image = ShareCard(event: event, design: d, now: now).renderToImage(size: CGSize(width: side, height: side), scale: 3)
+        withAnimation(.enter) { pictures[d] = image }
+        return image
     }
 
     /// The streak, the event and a link to Sinced, sent along with the card
     private var shareText: String {
-        ShareMessage.text(for: event, moment: moment)
+        ShareMessage.text(for: event, moment: moment, at: now)
     }
 
     /// Why the share card was opened, for analytics
@@ -222,12 +321,7 @@ struct ShareSheetView: View {
         isSharing = true
         
         Task {
-            // Ensure image is rendered
-            if renderedImage == nil {
-                await renderImage()
-            }
-            
-            guard let image = renderedImage else {
+            guard let image = draw(design) else {
                 isSharing = false
                 return
             }
@@ -237,7 +331,7 @@ struct ShareSheetView: View {
                 let activityViewController = UIActivityViewController(
                     activityItems: [
                         image,
-                        ShareMessageItem(message: shareText, subject: "\(ShareMessage.streak(for: event)) since \(event.title)", image: image)
+                        ShareMessageItem(message: shareText, subject: "\(ShareMessage.streak(for: event, at: now)) since \(event.title)", image: image)
                     ],
                     applicationActivities: nil
                 )
@@ -291,12 +385,7 @@ struct ShareSheetView: View {
         isSharing = true
         
         Task {
-            // Ensure image is rendered
-            if optimizedImageData == nil {
-                await renderImage()
-            }
-            
-            guard let imageData = optimizedImageData else {
+            guard let imageData = draw(design)?.jpegData(compressionQuality: 0.92) else {
                 isSharing = false
                 saveError = .failed
                 return
@@ -335,11 +424,12 @@ struct ShareSheetView: View {
                     didShareOrSave = true
                     
                     // Reset after delay
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    savedReset?.cancel()
+                    savedReset = Task {
+                        try? await Task.sleep(for: .seconds(2))
+                        guard !Task.isCancelled else { return }
                         // Quieter on the way back than on arrival
-                        withAnimation(.enter) {
-                            showingSaveSuccess = false
-                        }
+                        withAnimation(.enter) { showingSaveSuccess = false }
                     }
                 }
             } catch {

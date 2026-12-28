@@ -1,0 +1,173 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sinced share cards</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box;margin:0}
+body{font-family:Allo,system-ui;background:#F3F3F1;color:#1D1C1E;padding:40px 32px 120px;-webkit-font-smoothing:antialiased}
+main{max-width:1240px;margin:auto}
+h1{font-size:34px;font-weight:600;letter-spacing:-.8px}
+.sub{color:#6d6c70;font-size:16px;font-weight:500;margin-top:6px;max-width:62ch;line-height:1.4}
+.bar{position:sticky;top:0;z-index:5;background:#F3F3F1;padding:20px 0 16px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.set{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{font:600 14px Allo;color:inherit;border:0;cursor:pointer;min-height:40px;padding:0 16px;border-radius:20px;background:#fff;transition:transform .15s ease-out}
+button:active{transform:scale(.97)}button:focus-visible{outline:2px solid #1D1C1E;outline-offset:2px}
+button[aria-pressed=true]{background:#1D1C1E;color:#fff}
+.dot{width:40px;padding:0;display:grid;place-items:center;background:none!important}
+.dot i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px #F3F3F1,0 0 0 4px transparent}
+.dot[aria-pressed=true] i{box-shadow:0 0 0 2px #F3F3F1,0 0 0 4px #1D1C1E}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:36px 24px;margin-top:12px}
+.art{display:block;width:100%;aspect-ratio:1;padding:0;border-radius:28px;overflow:hidden;box-shadow:0 1px 2px #0001,0 12px 32px #0000001a;background:#fff}
+.art svg{display:block;width:100%;height:100%}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-top:14px}
+h2{font-size:18px;font-weight:600}.row p{font-size:14px;font-weight:500;color:#6d6c70;line-height:1.35;margin-top:3px}
+.row button{flex:none}
+.tray{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:#1D1C1E;color:#fff;border-radius:28px;padding:8px 8px 8px 22px;display:flex;gap:16px;align-items:center;font-weight:600;font-size:15px;max-width:calc(100vw - 32px);box-shadow:0 12px 32px #0003}
+.tray button{color:#1D1C1E;background:#fff}.tray[hidden]{display:none}
+@media(max-width:640px){body{padding:24px 16px 110px}.bar{position:static}}
+</style>
+<main>
+<h1>Share cards</h1>
+<p class="sub">Twelve directions at the size the app shares. Change the counter and colour to see how each one holds up, then pick the ones you like. Where a picture counts days, long runs count weeks or months instead.</p>
+<div class="bar"><div class="set" id="counters" role="group" aria-label="Counter"></div><div class="set" id="themes" role="group" aria-label="Colour"></div></div>
+<div class="grid" id="grid"></div>
+</main>
+<div class="tray" id="tray" hidden><span id="picked"></span><button id="copy">Copy names</button></div>
+<script>
+const ICON="/*ICON*/", ART=/*ART*/null;
+const TODAY=new Date(2026,11,28), DAY=864e5;
+const COUNTERS=[["No caffeine",23,"waves"],["Started the gym",112,"mosaic"],["Moved to Berlin",383,"clouds"],["Called grandma",1,"eyes"],["Stopped biting my nails for good",1240,"puffs"]];
+// bg: the theme's colour, on: text on it, pop: its accent, deep: its dark, pale: its paper
+const THEMES={
+ waves:{bg:"#0E7C7B",on:"#fff",pop:"#8FE3CF",deep:"#063B3C",pale:"#E8F8F3"},
+ mosaic:{bg:"#F1622A",on:"#fff",pop:"#FFC66B",deep:"#243721",pale:"#FFF0E6"},
+ clouds:{bg:"#4B800E",on:"#fff",pop:"#BDD47E",deep:"#1E3606",pale:"#F3F8E4"},
+ eyes:{bg:"#FA96A1",on:"#4A0C12",pop:"#F03234",deep:"#4A0C12",pale:"#FFF1F2"},
+ puffs:{bg:"#C09CF9",on:"#2A1C57",pop:"#6E45D8",deep:"#2A1C57",pale:"#F5EFFF"},
+ circles:{bg:"#4D4AFD",on:"#fff",pop:"#A9B8FF",deep:"#1B1A3A",pale:"#EEEEFF"},
+ blooms:{bg:"#D23C77",on:"#fff",pop:"#FFD45E",deep:"#5E0F31",pale:"#FFF0F5"},
+ steps:{bg:"#1F1F24",on:"#fff",pop:"#FF7A2F",deep:"#43434E",pale:"#FFF1E4"}};
+const S=360, P=Math.PI;
+let uid=0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const ctx=document.createElement("canvas").getContext("2d");
+const width=(s,size,w=600,ls=0)=>{ctx.font=`${w} ${size}px Allo`;return ctx.measureText(s).width+ls*size*s.length};
+const fit=(s,max,size,w=600,ls=0)=>Math.min(size,size*max/width(s,size,w,ls));
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-family="Allo" font-size="${o.s||14}" font-weight="${o.w||600}" fill="${o.f||"#1D1C1E"}" text-anchor="${o.a||"start"}" letter-spacing="${(o.ls||0)*(o.s||14)}" ${o.x||""}>${esc(s)}</text>`;
+// One line if it fits, two if not, then smaller; y is the last baseline
+function title(x,y,s,max,o){const size=o.s;if(width(s,size,600,-.01)<=max)return T(x,y,s,{...o,ls:-.01});
+ const w=s.split(" ");let best=[s,""],b=1e9;for(let i=1;i<w.length;i++){const l=[w.slice(0,i).join(" "),w.slice(i).join(" ")],m=Math.max(...l.map(t=>width(t,size,600,-.01)));if(m<b){b=m;best=l}}
+ const z=Math.min(size,size*max/b);return T(x,y-z*1.08,best[0],{...o,s:z,ls:-.01})+T(x,y,best[1],{...o,s:z,ls:-.01})}
+// "days since" sitting right above the title, whether that takes one line or two
+const two=(s,max,size)=>width(s,size,600,-.01)>max;
+const lead=(x,y,e,max,o)=>{let z=o.s;if(two(e.t,max,z)){const g=title(x,y,e.t,max,o).match(/font-size="([\d.]+)"/);z=+g[1]*2.08}return T(x,y-z-(o.gap||4),o.word||`${e.word} since`,{s:o.k||13,f:o.kf||o.f,a:o.a})+title(x,y,e.t,max,o)};
+const mark=(x,y,f,a="start")=>{const w=20+6+width("Sinced",12),l=a=="middle"?x-w/2:a=="end"?x-w:x,id="m"+uid++;
+ return `<clipPath id="${id}"><rect x="${l}" y="${y-14.5}" width="20" height="20" rx="5"/></clipPath><image href="${ICON}" x="${l}" y="${y-14.5}" width="20" height="20" clip-path="url(#${id})"/>`+T(l+26,y,"Sinced",{s:12,f})};
+const R=(x,y,w,h,r,f,m="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${m}/>`;
+const C=(x,y,r,f,m="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${m}/>`;
+const date=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+// One mark per day while they can be told apart, then weeks, then months
+function marks(n,cap=60){if(n<=cap)return{k:Math.max(1,n),u:"day"};if(n/7<=cap)return{k:Math.floor(n/7),u:"week"};return{k:Math.floor(n/30.44),u:"month"}}
+
+const CARDS=[
+["Look","The digits are the eyes. Works for any number.",(e,t)=>{
+ const d=[...String(e.n)],g=10,w=Math.min(132,(312-g*(d.length-1))/d.length),h=Math.min(two(e.t,300,26)?176:190,w*1.75),x0=(S-(w*d.length+g*(d.length-1)))/2,y0=32+(190-h)/2;
+ return R(0,0,S,S,0,t.bg)+d.map((c,i)=>{const x=x0+i*(w+g),pw=w*.74,ph=h*.74,px=x+(w-pw)*.72,py=y0+(h-ph)*.3;
+  return R(x,y0,w,h,w/2,"#fff")+R(px,py,pw,ph,pw/2,"#1D1C1E")+T(px+pw/2,py+ph/2+pw*.31,c,{s:pw*.88,w:700,f:"#fff",a:"middle"})}).join("")
+ +lead(180,two(e.t,300,26)?308:298,e,300,{s:26,f:t.on,a:"middle",k:15})+mark(180,336,t.on,"middle")}],
+["Horizon","The app icon's glow, in the counter's colour.",(e,t)=>{
+ const i="h"+uid++,c=t.bg=="#1F1F24"?t.pop:t.bg,s=fit(e.v,270,136,600,-.04);
+ return `<defs><radialGradient id="${i}" cx="180" cy="440" r="430" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#050506"/><stop offset=".4" stop-color="${c}" stop-opacity=".18"/><stop offset=".66" stop-color="${c}" stop-opacity=".42"/><stop offset=".81" stop-color="${c}"/><stop offset=".86" stop-color="#fff" stop-opacity=".9"/><stop offset=".91" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+ <linearGradient id="${i}t" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#fff"/><stop offset="1" stop-color="${dark(t.pop)||t.bg=="#F1622A"?t.pale:t.pop}"/></linearGradient>
+ <filter id="${i}g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter><filter id="${i}n"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .5 0 0 0 -.13"/></filter></defs>`
+ +R(0,0,S,S,0,"#050506")+C(180,440,430,`url(#${i})`)
+ +T(177,232,e.v,{s,f:c,a:"middle",ls:-.04,x:`filter="url(#${i}g)"`})+T(177,232,e.v,{s,f:`url(#${i}t)`,a:"middle",ls:-.04})
+ +title(180,286,`${e.word} since ${e.t}`,290,{s:19,f:"#fff",a:"middle"})+mark(180,334,"#ffffffcc","middle")
+ +`<rect width="360" height="360" filter="url(#${i}n)" opacity=".22" style="mix-blend-mode:overlay"/>`}],
+["Riso","Two grainy inks, printed slightly out of line.",(e,t)=>{
+ const a=t.bg=="#1F1F24"?"#FF7A2F":t.bg,b=a==t.pop?"#2B2BD6":t.deep,s=fit(e.v,300,210,900,-.04),i="r"+uid++;
+ const y=60+s*.74;
+ return R(0,0,S,S,0,t.pale)+`<image href="${grain(a,(x,y)=>{const d=Math.hypot(x-.5,y-1.12);return d<.86?Math.min(1,.18+(.86-d)*1.25):Math.max(0,(.32-y)*.55)},7)}" width="360" height="360"/>`
+ +`<g style="mix-blend-mode:multiply">`+T(173,y+5,e.v,{s,w:900,f:a,a:"middle",ls:-.04})+`</g><g style="mix-blend-mode:multiply">`+T(168,y,e.v,{s,w:900,f:b,a:"middle",ls:-.04,x:'opacity=".92"'})+`</g>`
+ +R(0,262,S,98,0,b)+lead(22,336,e,220,{s:two(e.t,220,23)?20:23,f:t.pale})+mark(338,336,t.pale,"end")}],
+["Rings","Like a tree: one ring for every day.",(e,t)=>{
+ const m=marks(e.n,52),r=rng(e.n+4),ph=[r()*6,r()*6,r()*6];let o=R(0,0,S,S,0,t.bg);const cx=232,cy=140,max=214;
+ for(let i=m.k;i>=1;i--){const q=max*Math.sqrt(i/m.k)*.55+max*(i/m.k)*.45+(m.k<4?0:0);let p="";for(let a=0;a<72;a++){const g=a/72*2*P,w=q*(1+.05*Math.sin(2*g+ph[0])+.028*Math.sin(3*g+ph[1]+i*.05)+.012*Math.sin(7*g+ph[2]));p+=(a?"L":"M")+(cx+w*Math.cos(g)).toFixed(1)+" "+(cy+w*Math.sin(g)).toFixed(1)}
+  o+=`<path d="${p}Z" fill="${i%2?t.pop:t.bg}" ${i==m.k?`stroke="${t.pale}" stroke-width="4"`:""}/>`}
+ const s=fit(e.v,170,70,600,-.03),tw=two(e.t,200,18),h=tw?172:150,y=S-16-h,w=Math.min(236,Math.max(width(e.v,s,600,-.03),tw?200:width(e.t,18),width("One ring for each month",12))+36);
+ return o+R(16,y,w,h,24,t.pale)+T(33,y+20+s*.72,e.v,{s,f:t.deep,ls:-.03})+lead(34,y+(tw?135:114),e,200,{s:18,f:t.deep})+T(34,y+h-15,`One ring for each ${m.u}`,{s:11.5,w:500,f:t.deep,x:'opacity=".75"'})+R(262,316,82,28,14,t.pale)+mark(303,334.5,t.deep,"middle")}],
+["Pile","One little face lands for every day.",(e,t)=>{
+ const m=marks(e.n,60),b=pile(m.k),cs=[t.pop,t.pale,t.deep],s=fit(e.v,190,86,600,-.03);
+ return R(0,0,S,S,0,t.bg)+T(22,26+s*.72,e.v,{s,f:t.on,ls:-.03})+title(22,t0(e,s),`${e.word} since ${e.t}`,250,{s:18,f:t.on})+mark(340,40,t.on,"end")
+ +b.map(([x,y,r,a],i)=>{const f=cs[i%3],w=f==t.deep?t.pale:t.deep;return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)}) scale(${r/20})">${C(0,0,19.6,f)}${R(-9,-8,7,13,3.5,w)}${R(2,-8,7,13,3.5,w)}</g>`}).join("")}],
+["Spiral","The sentence winds in to the number.",(e,t)=>{
+ const i="s"+uid++;let p="";const turns=4.6,N=260;for(let k=0;k<=N;k++){const f=k/N,a=-P/2+f*turns*2*P,r=212-f*132;p+=(k?"L":"M")+(180+r*Math.cos(a)).toFixed(2)+" "+(180+r*Math.sin(a)).toFixed(2)}
+ const line=`${e.v} ${e.word} since ${e.t.toLowerCase()}   `,s=fit(e.v,118,72,600,-.03);
+ return R(0,0,S,S,0,t.bg)+`<path id="${i}" d="${p}" fill="none"/><text font-family="Allo" font-weight="700" font-size="22" fill="${t.on}" letter-spacing=".2" xml:space="preserve"><textPath href="#${i}">${esc(line.repeat(Math.ceil(4300/width(line,22,700,.01))))}</textPath></text>`
+ +C(180,180,69,t.pop)+T(180,180+s*.26,e.v,{s,f:dark(t.pop)?"#fff":t.deep,a:"middle",ls:-.03})+T(180,180+s*.26+19,e.word,{s:13,f:dark(t.pop)?"#fff":t.deep,a:"middle"})
+ +R(250,322,96,28,14,t.bg)+mark(298,340.5,t.on,"middle")}],
+["Postage","A real stamp, postmarked today.",(e,t)=>{
+ const i="p"+uid++,X=62,Y=26,W=236,H=286,n=13,q=16;let holes="";for(let k=0;k<=n;k++){const x=X+W*k/n;holes+=C(x,Y,5.4,"#000")+C(x,Y+H,5.4,"#000")}for(let k=0;k<=q;k++){const y=Y+H*k/q;holes+=C(X,y,5.4,"#000")+C(X+W,y,5.4,"#000")}
+ const s=fit(e.v,150,66,700,-.03),ink=t.deep;
+ return R(0,0,S,S,0,t.pale)+`<defs><mask id="${i}"><rect width="360" height="360" fill="#fff"/>${holes}</mask><clipPath id="${i}c"><rect x="${X+16}" y="${Y+16}" width="${W-32}" height="${W-32}"/></clipPath><filter id="${i}f"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-opacity=".2"/></filter></defs>
+ <g transform="rotate(-4 180 170)"><g filter="url(#${i}f)"><g mask="url(#${i})">${R(X,Y,W,H,0,"#fff")}</g></g><image href="${ART[e.theme]}" x="${X+16}" y="${Y+16}" width="${W-32}" height="${W-32}" preserveAspectRatio="xMidYMid slice"/>
+ ${T(180,Y+16+(W-32)/2+s*.34,e.v,{s,w:700,f:t.on,a:"middle",ls:-.03})}${lead(X+18,Y+270,e,W-36,{s:two(e.t,W-36,17)?14:17,f:"#1D1C1E",k:11.5,kf:"#6d6c70",gap:3})}</g>
+ <g fill="none" stroke="${ink}" stroke-width="2.4" opacity=".78" transform="rotate(12 282 92)" style="mix-blend-mode:multiply"><circle cx="288" cy="84" r="42"/><circle cx="288" cy="84" r="28"/>${[0,1,2,3].map(k=>`<path d="M246 ${66+k*12}q-11 -9 -22 0t-22 0t-22 0t-22 0"/>`).join("")}</g>
+ <g transform="rotate(12 282 92)" opacity=".85">${T(288,82,TODAY.toLocaleDateString("en-GB",{day:"numeric",month:"short"}),{s:13,w:700,f:ink,a:"middle"})}${T(288,97,"2026",{s:12,w:700,f:ink,a:"middle"})}</g>`+mark(180,342,t.deep,"middle")}],
+["Receipt","The run, itemised like shopping.",(e,t)=>{
+ const it=months(e),X=58,W=244;let z=`M${X} 22`;for(let k=0;k<W/8;k++)z+=`l4 -6l4 6`;let y=0,o="";z+=`V360H${X}Z`;
+ const s=fit(e.v,130,58,700,-.03),line=y=>`<path d="M${X+18} ${y}H${X+W-18}" stroke="#1D1C1E" stroke-opacity=".18"/>`;
+ y=58;o+=title(180,y+(width(e.t,20)>200?16:0),e.t,204,{s:20,a:"middle"});y+=width(e.t,20)>200?36:20;o+=T(180,y,`Since ${date(e.start)}`,{s:12,w:500,f:"#6d6c70",a:"middle"});y+=16;o+=line(y);y+=23;
+ it.forEach(([m,d])=>{o+=T(X+18,y,m,{s:14,w:500})+T(X+W-18,y,d,{s:14,a:"end",x:'style="font-variant-numeric:tabular-nums"'});y+=21});y-=6;o+=line(y);
+ o+=T(X+18,y+44,`Total days`,{s:15})+T(X+W-18,y+20+s*.6,e.v,{s,w:700,f:t.bg=="#1F1F24"?t.pop:[THEMES.eyes.bg,THEMES.puffs.bg].includes(t.bg)?t.pop:t.bg,a:"end",ls:-.03});
+ const r=rng(e.n);let bx=X+18;while(bx<X+W-20){const w=1+Math.floor(r()*3.4);o+=R(bx,298,Math.min(w,X+W-18-bx),26,0,"#1D1C1E");bx+=w+1.4+r()*2.6}
+ return R(0,0,S,S,0,t.bg)+`<path d="${z}" fill="#fff"/>`+o+mark(180,346,"#6d6c70","middle")}],
+["Bracelet","Friendship beads, one for every day.",(e,t)=>{
+ const m=marks(e.n,44),L=[...String(e.v),..." "+e.word.toUpperCase()].filter(c=>c!=" "&&c!=","),rr=128,lw=25,free=2*P*rr-L.length*lw,bw=Math.min(26,free/m.k),cs=[t.bg,t.pop,"#fff",t.deep];
+ let o=R(0,0,S,S,0,t.pale)+`<circle cx="180" cy="180" r="${rr}" fill="none" stroke="${t.deep}" stroke-width="2"/>`;
+ const span=L.length*lw/rr,start=P/2+span/2;
+ const rest=2*P-span,gap=rest/m.k;for(let k=0;k<m.k;k++){const a=P/2+span/2+gap*(k+.5),x=180+rr*Math.cos(a),y=180+rr*Math.sin(a),q=bw/2-.4;o+=C(x,y,q,cs[k%4],cs[k%4]=="#fff"?`stroke="${t.deep}" stroke-opacity=".18"`:"")+C(x-q*.32,y-q*.36,q*.24,"#fff",'opacity=".75"')}
+ L.forEach((c,k)=>{const a=start-(k+.5)*lw/rr,x=180+rr*Math.cos(a),y=180+rr*Math.sin(a);o+=`<g transform="translate(${x} ${y}) rotate(${a*180/P-90})">${R(-12,-13,24,26,6,"#fff",`stroke="${t.deep}" stroke-opacity=".28"`)}${T(0,5.8,c,{s:16,w:700,f:t.deep,a:"middle"})}</g>`});
+ const b=two(e.t,176,26);return o+lead(180,b?204:198,e,176,{s:26,f:t.deep,a:"middle",word:"since",k:16})+mark(180,b?238:232,t.deep,"middle")}],
+["Tear-off","A day block, with today on top.",(e,t)=>{
+ const X=50,Y=44,W=260,H=262,s=fit(e.v,214,150,700,-.04),i="t"+uid++;
+ return R(0,0,S,S,0,t.bg)+`<defs><filter id="${i}"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-opacity=".25"/></filter></defs><g filter="url(#${i})">${[3,2,1].map(k=>R(X+k*3,Y+k*5,W-k*6,H,16,["#fff","#f1f0ee","#e4e3e0","#d6d5d1"][k])).join("")}</g>
+ <path d="M${X} ${Y+16}a16 16 0 0 1 16 -16H${X+W-16}a16 16 0 0 1 16 16V${Y+H-54}L${X+W-54} ${Y+H}H${X+16}a16 16 0 0 1 -16 -16Z" fill="#fff"/><path d="M${X} ${Y+50}V${Y+16}a16 16 0 0 1 16 -16H${X+W-16}a16 16 0 0 1 16 16V${Y+50}Z" fill="${t.deep}"/>
+ <path d="M${X+W} ${Y+H-54}L${X+W-54} ${Y+H}Q${X+W-46} ${Y+H-34} ${X+W-42} ${Y+H-44}Q${X+W-22} ${Y+H-44} ${X+W} ${Y+H-54}Z" fill="${t.pop}"/>`
+ +[90,270].map(x=>R(x-5,Y-14,10,30,5,"#fff")).join("")+T(180,Y+33,TODAY.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}),{s:15,f:"#fff",a:"middle"})
+ +T(177,Y+118+s*.36,e.v,{s,w:700,f:t.deep,a:"middle",ls:-.04})+title(X+18,Y+H-20,`${e.word} since ${e.t}`,W-82,{s:16,f:"#1D1C1E"})+mark(180,342,t.on,"middle")}],
+["Bloom","A flower that grows a petal a day.",(e,t)=>{
+ const m=marks(e.n,55),g=2.399963;let o=R(0,0,S,S,0,t.bg);const max=m.k<8?112:150,f=[t.pop,t.pale];
+ for(let k=m.k;k>=1;k--){const q=Math.sqrt(k/m.k),a=k*g,d=54+(max-54)*q*.62,l=(m.k<8?46:40)*(.62+.38*q);o+=`<ellipse cx="${d}" cy="0" rx="${l}" ry="${l*.56}" fill="${f[k%2]}" stroke="${t.bg}" stroke-width="2" transform="translate(180 150) rotate(${(a*180/P)%360})"/>`}
+ const s=fit(e.v,84,56,700,-.03);
+ return o+C(180,150,54,t.deep)+T(179,150+s*.35,e.v,{s,w:700,f:"#fff",a:"middle",ls:-.03})+(l=>`<rect x="0" y="286" width="360" height="74" fill="${t.deep}"/>`+title(22,l?338:328,`${e.word} since ${e.t}`,230,{s:18,f:"#fff"}))(width(`${e.word} since ${e.t}`,18)>230)+mark(338,328,"#fff","end")}],
+["Poster","Only the number, as big as it goes.",(e,t)=>{
+ const s=Math.min(430,400*380/width(e.v,400,900,-.06)),c=t.pop;
+ return R(0,0,S,S,0,t.bg)+T(180-s*.03,Math.max(s*.72-12,180+s*.3),e.v,{s,w:900,f:c,a:"middle",ls:-.06})+R(16,268,328,76,20,t.pale)+lead(34,two(e.t,206,20)?331:323,e,206,{s:two(e.t,206,20)?17:20,f:t.deep,k:12.5,gap:3})+mark(326,312,t.deep,"end")}]
+];
+const t0=(e,s)=>{const two=width(`${e.word} since ${e.t}`,18)>250;return 26+s*.72+(two?48:28)};
+const dark=h=>{const n=parseInt(h.slice(1),16);return(.3*(n>>16)+.59*(n>>8&255)+.11*(n&255))<130};
+// Random dots of one ink, thicker where ink(x, y) is higher
+const gc={};function grain(color,ink,seed){if(gc[color])return gc[color];const N=540,c=document.createElement("canvas");c.width=c.height=N;const g=c.getContext("2d"),d=g.createImageData(N,N),r=rng(seed),n=parseInt(color.slice(1),16);
+ for(let i=0;i<N*N;i++)if(r()<ink((i%N)/N,Math.floor(i/N)/N)){d.data[i*4]=n>>16;d.data[i*4+1]=n>>8&255;d.data[i*4+2]=n&255;d.data[i*4+3]=255}g.putImageData(d,0,0);return gc[color]=c.toDataURL()}
+// Balls dropped into the lower part of the card and left to settle
+const pc={};function pile(n){if(pc[n])return pc[n];const r=rng(n*7+1),q=Math.min(58,Math.sqrt(S*(n<8?150:178)*.8/(n*P))),b=[];
+ for(let i=0;i<n;i++)b.push([q+r()*(S-2*q),-i*q*.9,q*(.86+r()*.2),r()*70-35]);
+ for(let k=0;k<1500;k++){for(const a of b)a[1]+=1.6;for(let z=0;z<4;z++){for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=b[i],c=b[j],dx=c[0]-a[0],dy=c[1]-a[1],m=a[2]+c[2],d=Math.hypot(dx,dy)||.01;if(d<m){const u=(m-d)/2/d;a[0]-=dx*u;a[1]-=dy*u;c[0]+=dx*u;c[1]+=dy*u}}
+  for(const a of b){a[0]=Math.max(a[2],Math.min(S-a[2],a[0]));a[1]=Math.min(S-a[2],a[1])}}}
+ return pc[n]=b}
+// Days of the run in each month, newest three, the rest together; they add up to the total
+function months(e){if(e.n<=28){const w=Math.floor((e.n-1)/7);return[...Array(w)].map((_,i)=>[`Week ${i+1}`,7]).concat([[`Week ${w+1}, so far`,e.n-w*7]])}const o=[];let end=TODAY,left=e.n;while(left>0&&o.length<3){const f=new Date(end.getFullYear(),end.getMonth(),1),d=Math.min(left,o.length?new Date(end.getFullYear(),end.getMonth()+1,0).getDate():end.getDate());o.push([f.toLocaleDateString("en-GB",{month:"long"}),d]);left-=d;end=new Date(f-DAY)}if(left>0)o.push(["Before that",left.toLocaleString("en")]);return o}
+
+let cur=0,theme=null;const picks=new Set();
+const el=(h,on)=>{const d=document.createElement("div");d.innerHTML=h;const n=d.firstElementChild;if(on)n.onclick=on;return n};
+const name={waves:"Waves",mosaic:"Mosaic",clouds:"Clouds",eyes:"Eyes",puffs:"Puffs",circles:"Circles",blooms:"Blooms",steps:"Steps"};
+const ev=()=>{const[t,n,th]=COUNTERS[cur];return{t,n,v:n.toLocaleString("en"),word:n==1?"day":"days",theme:theme||th,start:new Date(TODAY-n*DAY)}};
+function draw(){const e=ev(),t=THEMES[e.theme];CARDS.forEach(([,,f],i)=>{document.querySelectorAll(".art")[i].innerHTML=`<svg viewBox="0 0 360 360" role="img" aria-label="${CARDS[i][0]} card: ${esc(e.v+" "+e.word+" since "+e.t)}">${f(e,t)}</svg>`});
+ counters.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",i==cur));themes.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==e.theme))}
+function pick(i){const n=CARDS[i][0];picks.has(n)?picks.delete(n):picks.add(n);const b=document.querySelectorAll(".pick")[i];b.setAttribute("aria-pressed",picks.has(n));b.textContent=picks.has(n)?"Picked":"Pick";tray.hidden=!picks.size;picked.textContent=[...picks].join(", ")}
+COUNTERS.forEach(([t,n],i)=>counters.append(el(`<button>${t}, ${n.toLocaleString("en")}</button>`,()=>{cur=i;theme=null;draw()})));
+Object.entries(THEMES).forEach(([k,t])=>themes.append(el(`<button class="dot" data-t="${k}" aria-label="${name[k]}" title="${name[k]}"><i style="background:${t.bg}"></i></button>`,()=>{theme=k;draw()})));
+CARDS.forEach(([n,d],i)=>{const a=el(`<article><div class="art"></div><div class="row"><div><h2>${n}</h2><p>${d}</p></div><button class="pick" aria-pressed="false" aria-label="Pick ${n}">Pick</button></div></article>`);a.querySelector(".pick").onclick=()=>pick(i);grid.append(a)});
+copy.onclick=async()=>{await navigator.clipboard.writeText([...picks].join(", "));copy.textContent="Copied";setTimeout(()=>copy.textContent="Copy names",1400)};
+Promise.all([500,600,700,900].map(w=>document.fonts.load(`${w} 20px Allo`))).then(draw);
+</script></html>

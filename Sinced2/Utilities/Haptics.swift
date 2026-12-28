@@ -16,7 +16,7 @@ enum Haptics {
     /// A counter went back to zero, or the reset was undone
     static func reset() { notify(.success) }
     static func milestone() { notify(.success) }
-    /// An icon passed the middle of the app icon carousel, like a dial clicking round
+    /// An app icon or a share card reached the middle of its carousel, like a dial clicking round
     static func tick() { ticker.selectionChanged() }
     /// Kept, since ticks come quickly one after another
     private static let ticker = UISelectionFeedbackGenerator()

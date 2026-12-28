@@ -46,7 +46,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | celebration_action | Button in the celebration | action (set_next_goal, open_event) |
 | event_archived / event_unarchived / event_deleted | | counter props |
 | event_page_viewed | Counter page opened | counter props |
-| share_opened | Share sheet opened | moment, design |
+| share_opened | Share sheet opened | moment, design (look, horizon, rings, pile, spiral, receipt, bloom; up to 2.1: stamp, month, sentence) |
 | share_completed / share_cancelled | Share finished | destination, design, moment |
 | card_saved_to_photos | Card saved | |
 | widget_tapped | App opened from a widget | target |

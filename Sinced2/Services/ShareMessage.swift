@@ -35,17 +35,22 @@ enum ShareMessage {
 
     /// The streak in the unit the card shows: "62 days", "5 hours", "3 months"
     static func streak(for event: SinceEvent, at date: Date = Date()) -> String {
+        let (count, word) = Self.count(for: event, at: date)
+        return "\(count) \(word)"
+    }
+
+    /// The same number and word the share cards draw
+    static func count(for event: SinceEvent, at date: Date = Date()) -> (count: Int, word: String) {
         let elapsed = max(0, date.timeIntervalSince(event.startedAt))
-        let unit = String(event.widgetTimeUnit.rawValue.lowercased().dropLast())
-        let count = event.count(at: date)
-        // "0 days since…" reads oddly in a message; fall back to hours or minutes
+        var (count, unit) = (event.count(at: date), String(event.widgetTimeUnit.rawValue.lowercased().dropLast()))
+        // "0 months since…" reads oddly; fall back to days, hours or minutes
         if count == 0 {
             let hours = Int(elapsed / 3600)
-            if hours > 0 { return "\(hours) \(hours == 1 ? "hour" : "hours")" }
-            let minutes = max(1, Int(elapsed / 60))
-            return "\(minutes) \(minutes == 1 ? "minute" : "minutes")"
+            if hours >= 24 { (count, unit) = (hours / 24, "day") }
+            else if hours > 0 { (count, unit) = (hours, "hour") }
+            else { (count, unit) = (max(1, Int(elapsed / 60)), "minute") }
         }
-        return "\(count) \(count == 1 ? unit : unit + "s")"
+        return (count, count == 1 ? unit : unit + "s")
     }
 }
 

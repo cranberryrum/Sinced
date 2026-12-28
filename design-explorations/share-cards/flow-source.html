@@ -1,0 +1,160 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sinced share flow</title>
+<style>
+/*FONTS*/
+:root{--ink:#1a1a1a;--label:#77757a;--line:rgba(0,0,0,.08);--page:#F3F2F0;--enter:cubic-bezier(.23,1,.32,1);--layout:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Allo,system-ui;color:var(--ink);background:#E4E3E0;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;gap:56px;padding:32px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #2B6BE4;outline-offset:2px}
+.press{transition:transform .15s ease-out}.press:active{transform:scale(.97)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Notes beside the phone */
+aside{width:320px;padding-top:12px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.6px}
+aside h2{font-size:15px;font-weight:600;margin:28px 0 10px}
+.steps button{display:flex;gap:12px;width:100%;padding:10px 12px;margin-left:-12px;border-radius:14px;align-items:baseline}
+.steps button[aria-current=step]{background:#fff}.steps b{font-weight:600;font-size:16px;display:block}.steps span{font-size:14px;font-weight:500;color:#5f5d62;line-height:1.35;display:block;margin-top:2px}
+.steps i{font-style:normal;font-weight:600;color:#5f5d62;width:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:14px;font-weight:600;background:#fff;border-radius:18px;height:36px;padding:0 14px}.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+aside p{font-size:14px;font-weight:500;color:#5f5d62;line-height:1.4;margin-bottom:10px}
+
+/* Phone */
+.phone{width:418px;height:890px;flex:none;border-radius:64px;background:#111;padding:8px;box-shadow:0 24px 60px rgba(0,0,0,.22)}
+.screen{position:relative;width:402px;height:874px;border-radius:56px;overflow:hidden;background:var(--page);isolation:isolate}
+.status{position:absolute;inset:0 0 auto;height:54px;display:flex;justify-content:space-between;align-items:center;padding:8px 32px 0 48px;font-weight:600;font-size:17px;z-index:20;pointer-events:none;transition:color .3s var(--enter)}
+.status:before{content:"";position:absolute;left:50%;top:12px;width:122px;height:35px;border-radius:20px;background:#000;translate:-50% 0}
+.status.light{color:#fff}.bat{width:27px;height:13px;border:1.5px solid currentColor;border-radius:4.5px;padding:1.5px}.bat:before{content:"";display:block;height:100%;border-radius:2px;background:currentColor}
+.app{position:absolute;inset:0;transition:transform .4s var(--layout),border-radius .4s var(--layout);overflow:hidden;background:var(--page)}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-bottom:128px}.scroll::-webkit-scrollbar{display:none}
+.nav{position:absolute;top:60px;inset-inline:16px;display:flex;justify-content:space-between;z-index:5}
+.fade{position:absolute;inset:0 0 auto;height:118px;z-index:4;pointer-events:none;backdrop-filter:blur(10px);background:linear-gradient(var(--page) 45%,#f3f2f000);-webkit-mask:linear-gradient(#000 70%,#0000);mask:linear-gradient(#000 70%,#0000);transition:opacity .3s var(--enter)}
+.pill{height:38px;border-radius:20px;background:#fffffff0;box-shadow:0 1px 4px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.06);display:flex;align-items:center;padding:0 15px;font-weight:600;font-size:15px;color:var(--ink)}
+.pill.round{width:38px;padding:0;justify-content:center}.units{padding:3px;gap:0;font-size:14px}.units span{padding:0 10px;height:32px;line-height:32px;border-radius:16px;color:var(--label)}.units span:first-child{background:#ececea;color:var(--ink)}
+.hero{height:404px;border-radius:0 0 32px 32px;background-size:cover;background-position:center;display:grid;place-content:center;text-align:center;font-weight:600;padding-top:44px}
+.hero b{font-size:112px;letter-spacing:-5px;line-height:.95;font-weight:600}.hero span{font-size:17px;opacity:.85;max-width:260px}
+.goal{display:flex;justify-content:space-between;padding:20px 16px 4px;font-size:16px;font-weight:600}.goal span:last-child{color:var(--label)}
+.say{padding:10px 16px 18px;font-size:20px;font-weight:500;color:#a3a1a3;line-height:1.55;letter-spacing:-.2px}.say b{color:var(--ink);font-weight:600}
+.card{background:#fff;border-radius:28px;margin:0 16px 12px;padding:18px 16px}
+.calh{display:flex;justify-content:space-between;font-weight:600;font-size:16px;margin-bottom:12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:12px;text-align:center;font-weight:500;font-size:15px}.cal span{line-height:32px;color:#d0cfd2}.cal .h{font-size:12px;line-height:16px;color:var(--label)}.cal .on{color:var(--ink);background:var(--tint)}.cal .a{border-radius:16px 0 0 16px}.cal .z{border-radius:0 16px 16px 0}.cal .a.z{border-radius:16px}.cal .now{font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.stats b{display:block;font-size:26px;font-weight:600;letter-spacing:-.5px}.stats span{font-size:13px;font-weight:500;color:var(--label)}
+.acts{padding:0 16px}.acts>*{display:flex;gap:14px;align-items:center;height:56px;width:100%;font-size:17px;font-weight:600;border-top:1px solid var(--line)}.acts>*:first-child{border:0}.acts .r{margin-left:auto;font-size:14px;color:var(--label);font-weight:500}.acts .del{color:#D8453B}
+.reset{position:absolute;bottom:34px;left:50%;translate:-50% 0;height:52px;border-radius:26px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.06),0 12px 28px rgba(0,0,0,.12);display:flex;align-items:center;gap:10px;padding:0 20px;font-weight:600;font-size:17px;white-space:nowrap}.reset svg{color:#3E8A56}.reset span{color:var(--label);border-left:1px solid var(--line);padding-left:10px}
+
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .3s var(--enter);z-index:6}.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;inset-inline:0;bottom:0;transform:translateY(102%);transition:transform .4s var(--layout),visibility 0s .4s;visibility:hidden;z-index:7;background:var(--page);border-radius:38px 38px 56px 56px;display:flex;flex-direction:column}
+.sheet.on{transform:none;visibility:visible;transition:transform .4s var(--layout)}
+
+/* Share the card */
+.top{position:relative;height:76px;display:grid;place-items:center;font-weight:600;font-size:17px;flex:none}.top button{position:absolute;left:16px;top:16px;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.car{display:flex;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:24px calc(50% - 150px) 34px;gap:14px;cursor:grab;touch-action:pan-x}.car::-webkit-scrollbar{display:none}.car.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.big{width:300px;height:300px;flex:none;scroll-snap-align:center;border-radius:28px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.06),0 14px 32px rgba(0,0,0,.13);will-change:transform}
+.big svg,.th svg,.shot svg{display:block;width:100%;height:100%;pointer-events:none}
+.stage.save .big.cur svg{animation:save .4s var(--enter)}@keyframes save{35%{transform:scale(.965)}}
+.thumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 16px 0;flex:none}.thumbs::-webkit-scrollbar{display:none}.thumbs:before,.thumbs:after{content:"";margin:auto}
+.th{flex:none;width:74px;text-align:center;font-size:13px;font-weight:600;color:var(--label);transition:color .15s ease-out}.th div{position:relative;width:62px;height:62px;margin:5px auto 9px}.th svg{border-radius:13px}.th div:after{content:"";position:absolute;inset:-5px;border:2px solid var(--ink);border-radius:18px;opacity:0;transform:scale(.92);transition:opacity .15s ease-out,transform .3s var(--enter)}
+.th[aria-pressed=true]{color:var(--ink)}.th[aria-pressed=true] div:after{opacity:1;transform:none}
+.go{display:flex;gap:10px;padding:22px 16px 36px;flex:none}.go button{flex:1;height:56px;border-radius:28px;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff}.go .main{background:var(--ink);color:#fff}
+#save{transition:transform .15s ease-out,color .3s var(--enter)}#save.ok{color:#3E8A56}#save .sw{display:grid;place-items:center}#save .sw>*{grid-area:1/1;transition:opacity .18s ease-out,transform .3s var(--enter)}#save .sw>:last-child,#save.ok .sw>:first-child{opacity:0;transform:scale(.7)}#save.ok .sw>:last-child{opacity:1;transform:none}
+
+/* The iPhone's own share sheet and Messages, drawn plainly with the system font */
+#ios,#chat{font-family:-apple-system,system-ui}
+.scrim.two{z-index:8}#ios{z-index:9;background:#F2F2F7;padding:18px 0 40px}
+.meta{display:flex;gap:12px;align-items:center;padding:0 16px 16px;border-bottom:1px solid var(--line)}.shot{width:48px;height:48px;border-radius:9px;overflow:hidden;flex:none}.meta b{font-size:15px;font-weight:600;display:block}.meta span{font-size:13px;color:#6d6c70}.meta button{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#e2e2e7;display:grid;place-items:center}.meta svg.i{width:14px;stroke-width:3}
+.apps{display:flex;gap:14px;padding:18px 16px;justify-content:space-between}.apps>*{width:62px;text-align:center;font-size:12px;color:#3a3a3c}.apps i{display:grid;place-items:center;width:60px;height:60px;border-radius:15px;margin:0 auto 6px;color:#fff}.apps svg.i{width:30px;height:30px}
+.rows{background:#fff;border-radius:14px;margin:0 16px;overflow:hidden}.rows>*{display:flex;justify-content:space-between;align-items:center;width:100%;height:50px;padding:0 16px;font-size:16px;border-top:1px solid var(--line)}.rows>*:first-child{border:0}
+#chat{position:absolute;inset:0;z-index:12;background:#fff;transform:translateX(100%);visibility:hidden;transition:transform .4s var(--layout),visibility 0s .4s;display:flex;flex-direction:column}#chat.on{transform:none;visibility:visible;transition:transform .4s var(--layout)}
+.chead{height:120px;padding-top:56px;display:grid;justify-items:center;border-bottom:1px solid var(--line);position:relative;flex:none;background:#fafafa;font-size:12px}.chead i{width:42px;height:42px;border-radius:50%;background:#a5a9b8;color:#fff;font-style:normal;font-weight:600;font-size:19px;display:grid;place-items:center}.chead button{position:absolute;left:10px;top:60px;width:44px;height:44px;color:#0A7AFF;display:grid;place-items:center}
+.msgs{flex:1;padding:18px 14px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}.msgs>*{border-radius:19px}.in{align-self:flex-start;background:#E9E9EB;padding:9px 14px;font-size:16px;margin-bottom:10px}.pic{width:262px;height:262px;overflow:hidden}.out{background:#0A7AFF;color:#fff;padding:9px 14px;font-size:16px;line-height:1.3;max-width:286px}.out u{overflow-wrap:anywhere}.msgs small{font-size:11px;color:#6d6c70;margin-top:3px}
+#chat.on .pic,#chat.on .out,#chat.on small{animation:up .3s var(--enter) .3s both}#chat.on .out{animation-delay:.38s}#chat.on small{animation-delay:.5s}@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.box{height:40px;margin:0 14px 34px;border:1px solid #d1d1d6;border-radius:20px;color:#8e8e93;font-size:16px;line-height:38px;padding:0 15px;flex:none}
+.home{position:absolute;bottom:8px;left:50%;translate:-50% 0;width:140px;height:5px;border-radius:3px;background:#000;z-index:30;pointer-events:none}
+@media(max-width:860px){body{flex-direction:column;align-items:center;padding:20px 0;gap:24px}aside{order:2;width:min(402px,calc(100vw - 32px))}.phone{zoom:var(--z,1)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+<div class="phone"><div class="screen">
+ <div class="status" id="status"><span>9:41</span><i class="bat"></i></div>
+ <div class="app"><div class="scroll" id="scroll"><div id="page"></div></div>
+  <div class="fade" id="fade"></div><div class="nav"><span class="pill round"><svg class="i"><use href="#back"/></svg></span><span class="pill units"><span>Days</span><span>Hours</span><span>Months</span><span>Years</span></span><span class="pill">Edit</span></div>
+  <div class="reset" id="reset"></div></div>
+ <div class="scrim" id="s1"></div>
+ <section class="sheet" id="share" role="dialog" aria-label="Share the card">
+  <div class="top">Share the card<button class="press" data-go="0" aria-label="Close"><svg class="i"><use href="#x"/></svg></button></div>
+  <div class="stage" id="stage"><div class="car" id="car" tabindex="0" aria-label="Cards. Swipe or use the arrow keys"></div></div>
+  <div class="thumbs" id="thumbs"></div>
+  <div class="go"><button class="press" id="save"><span class="sw"><svg class="i"><use href="#down"/></svg><svg class="i"><use href="#ok"/></svg></span><span id="saveT">Save</span></button><button class="press main" data-go="2"><svg class="i"><use href="#up"/></svg>Share</button></div>
+ </section>
+ <div class="scrim two" id="s2"></div>
+ <section class="sheet" id="ios" role="dialog" aria-label="iPhone share sheet">
+  <div class="meta"><div class="shot" id="shot"></div><div><b id="subj"></b><span>JPEG image</span></div><button data-go="1" aria-label="Close"><svg class="i"><use href="#x"/></svg></button></div>
+  <div class="apps"><button class="press" data-go="3"><i style="background:#34C759"><svg class="i"><use href="#msg"/></svg></i>Messages</button><div><i style="background:#0A7AFF"><svg class="i"><use href="#mail"/></svg></i>Mail</div><div><i style="background:#25A35A"><svg class="i"><use href="#call"/></svg></i>WhatsApp</div><div><i style="background:#C13584"><svg class="i"><use href="#cam"/></svg></i>Instagram</div><div><i style="background:#8e8e93"><svg class="i"><use href="#dots"/></svg></i>More</div></div>
+  <div class="rows"><div>Copy</div><button id="iosSave">Save Image</button></div>
+ </section>
+ <section id="chat" aria-label="Messages"><div class="chead"><button data-go="1" aria-label="Back to Sinced"><svg class="i"><use href="#chev"/></svg></button><i>S</i>Sam</div><div class="msgs"><div class="in">How’s it going?</div><div class="pic" id="pic"></div><div class="out" id="out"></div><small>Delivered</small></div><div class="box">iMessage</div></section>
+ <div class="home"></div>
+</div></div>
+<aside>
+ <h1>Share flow</h1>
+ <h2>Steps</h2><div class="steps" id="steps"></div>
+ <h2>Counter</h2><div class="chips" id="cs"></div>
+ <h2>Cards in the picker</h2><p>Starts with my five. Add or remove any to see how the row feels.</p><div class="chips" id="ks"></div>
+</aside>
+<svg hidden style="display:none"><defs>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="chev" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></symbol><symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol><symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"/></symbol><symbol id="ok" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol><symbol id="up" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M8 10H5v11h14V10h-3"/></symbol><symbol id="undo" viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-3"/></symbol><symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol><symbol id="bin" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol><symbol id="spin" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 4-7M10 2 7.500 5.300 11 8"/></symbol><symbol id="msg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4c5 0 9 3 9 7s-4 7-9 7l-5 3 1-4c-3-1-5-3-5-6 0-4 4-7 9-7z"/></symbol><symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="call" viewBox="0 0 24 24"><path d="M4 20l1.300-4A8.500 8.500 0 1 1 8 18.700z"/></symbol><symbol id="cam" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></symbol><symbol id="dots" viewBox="0 0 24 24"><path stroke-width="3" d="M6 12h0m6 0h0m6 0h0"/></symbol>
+</defs></svg>
+<script>
+/*CARDS*/
+const $=id=>document.getElementById(id),calm=matchMedia("(prefers-reduced-motion:reduce)");
+const FIVE=["Look","Horizon","Pile","Receipt","Bloom"];
+const STEPS=[["The counter’s page","“Share the card” stays where it is today."],["Pick a card","Swipe the cards or tap one in the row. It remembers your last pick."],["Share it","The iPhone’s own share sheet. Tap Messages."],["In a chat","The card arrives with the words the app already sends."]];
+let c=0,step=0,on=new Set(FIVE),sel="Look",savedT;
+const ev=()=>{const[t,n,th]=COUNTERS[c];return{t,n,v:n.toLocaleString("en"),word:n==1?"day":"days",theme:th,start:new Date(TODAY-n*DAY)}};
+const list=()=>CARDS.filter(k=>on.has(k[0]));
+const art=n=>{const e=ev();return`<svg viewBox="0 0 360 360" role="img" aria-label="${n} card">${CARDS.find(k=>k[0]==n)[2](e,THEMES[e.theme])}</svg>`};
+const ic=n=>`<svg class="i"><use href="#${n}"/></svg>`;
+function page(){const e=ev(),t=THEMES[e.theme],first=new Date(2026,11,1).getDay(),run=d=>d>=1&&d<=28&&(28-d)<=e.n;let cal="SMTWTFS".split("").map(x=>`<span class="h">${x}</span>`).join("");
+ for(let i=0;i<35;i++){const d=i-first+1,o=run(d);cal+=`<span class="${o?"on ":""}${o&&(i%7==0||!run(d-1))?"a ":""}${o&&(i%7==6||!run(d+1))?"z ":""}${d==28?"now":""}">${d<1?30+d:d>31?d-31:d}</span>`}
+ $("page").innerHTML=`<div class="hero" style="background-image:url(${ART[e.theme]});color:${t.on}"><b>${e.v}</b><span>${e.word} since ${esc(e.t.toLowerCase())}</span></div>
+ <div class="goal"><span>No goal yet</span><span>Set one</span></div><p class="say">Counting since <b>${date(e.start)}</b>. No reminders. <b>Remind me</b>?</p>
+ <div class="card" style="--tint:${t.bg}38"><div class="calh"><span>Every run</span><span>December</span></div><div class="cal">${cal}</div><div class="stats"><div><b>${e.v}d</b><span>Longest, this one</span></div><div></div><div><b>0</b><span>Resets</span></div></div></div>
+ <div class="card acts"><button class="press" data-go="1">${ic("up")}Share the card</button><div>${ic("lock")}Keep private</div><div class="del">${ic("bin")}Delete or archive</div></div>`;
+ $("reset").innerHTML=`${ic("spin")}Reset <span>${e.v}d</span>`;$("scroll").scrollTop=9999}
+function cards(){const L=list();if(!on.has(sel))sel=L[0][0];
+ $("car").innerHTML=L.map(([n])=>`<div class="big" data-n="${n}">${art(n)}</div>`).join("");
+ $("thumbs").innerHTML=L.map(([n])=>`<button class="th press" data-n="${n}"><div>${art(n)}</div>${n}</button>`).join("");
+ place(sel,false);mark2()}
+const bigs=()=>[...$("car").children];
+// The car's scroll offset that puts card i in the middle
+const at=i=>i*314;
+function place(n,smooth=true){const i=bigs().findIndex(b=>b.dataset.n==n);$("car").scrollTo({left:at(i),behavior:smooth&&!calm.matches?"smooth":"instant"});shape()}
+// Neighbours shrink and soften with distance, tied to the finger rather than animated
+function shape(){const x=$("car").scrollLeft/314;bigs().forEach((b,i)=>{const d=Math.min(1,Math.abs(i-x));b.style.transform=`scale(${1-d*.1})`;b.style.filter=d>.02?`blur(${(d*2.5).toFixed(2)}px)`:"";b.style.opacity=1-d*.3});
+ const n=bigs()[Math.max(0,Math.min(bigs().length-1,Math.round(x)))]?.dataset.n;if(n&&n!=sel){sel=n;mark2();unsave()}}
+function mark2(){bigs().forEach(b=>b.classList.toggle("cur",b.dataset.n==sel));[...$("thumbs").children].forEach(b=>{const o=b.dataset.n==sel;b.setAttribute("aria-pressed",o);if(o){const T=$("thumbs");T.scrollTo({left:b.offsetLeft-T.clientWidth/2+37,behavior:calm.matches?"instant":"smooth"})}})}
+function go(s){step=s;const e=ev();
+ if(s>=2){$("shot").innerHTML=art(sel);$("pic").innerHTML=art(sel);$("subj").textContent=`${e.v} ${e.word} since ${e.t}`;$("out").innerHTML=`${e.v} ${e.word} since “${esc(e.t)}”.<br>Counting mine with Sinced: <u>https://apps.apple.com/app/id6799975298</u>`}
+ $("share").classList.toggle("on",s>=1);$("s1").classList.toggle("on",s>=1);$("ios").classList.toggle("on",s==2);$("s2").classList.toggle("on",s==2);$("chat").classList.toggle("on",s==3);
+ [["share",s!=1],["ios",s!=2],["chat",s!=3]].forEach(([i,v])=>$(i).inert=v);document.querySelector(".app").inert=s>0;light();
+ [...$("steps").children].forEach((b,i)=>i==s?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"))}
+const light=()=>{$("fade").style.opacity=$("scroll").scrollTop<290?0:1;$("status").classList.toggle("light",step==0&&$("scroll").scrollTop<290&&THEMES[ev().theme].on=="#fff")};
+function unsave(){clearTimeout(savedT);$("save").classList.remove("ok");$("saveT").textContent="Save"}
+function save(){unsave();$("stage").classList.remove("save");void $("stage").offsetWidth;$("stage").classList.add("save");$("save").classList.add("ok");$("saveT").textContent="Saved";savedT=setTimeout(unsave,2000)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(+b.dataset.go)});
+$("s1").onclick=()=>go(0);$("s2").onclick=()=>go(1);$("save").onclick=save;$("iosSave").onclick=()=>{go(1);setTimeout(save,300)};$("scroll").onscroll=light;
+$("thumbs").onclick=e=>{const b=e.target.closest(".th");if(b)place(b.dataset.n)};
+const car=$("car");car.addEventListener("scroll",shape,{passive:true});
+car.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();const L=list(),n=L[L.findIndex(k=>k[0]==sel)+d];n&&place(n[0])}};
+// Touch scrolls by itself; a mouse needs help. Tapping a neighbour brings it in.
+let g=null;car.onpointerdown=e=>{if(e.pointerType=="mouse"&&!e.button){g={x:e.clientX,s:car.scrollLeft,v:0,p:e.clientX,m:0,i:Math.round(car.scrollLeft/314)};car.setPointerCapture(e.pointerId)}};
+car.onpointermove=e=>{if(!g)return;g.v=.6*g.v+.4*(e.clientX-g.p);g.p=e.clientX;g.m=Math.max(g.m,Math.abs(e.clientX-g.x));if(g.m>4){car.classList.add("drag");car.scrollLeft=g.s-(e.clientX-g.x)}};
+car.onpointerup=car.onpointercancel=e=>{if(!g)return;const q=g,L=list();g=null;let i;if(q.m<=4){const r=car.getBoundingClientRect(),z=r.width/car.clientWidth,x=(e.clientX-r.left)/z-201;i=q.i+(x>150?1:x<-150?-1:0)}else i=Math.abs(q.v)>4?q.i-Math.sign(q.v):Math.round(car.scrollLeft/314);
+ i=Math.max(0,Math.min(L.length-1,i));place(L[i][0]);const done=()=>car.classList.remove("drag");calm.matches?done():setTimeout(done,450)};
+STEPS.forEach(([a,b],i)=>{const d=document.createElement("button");d.innerHTML=`<i>${i+1}</i><div><b>${a}</b><span>${b}</span></div>`;d.dataset.go=i;$("steps").append(d)});
+COUNTERS.forEach(([t,n],i)=>{const b=document.createElement("button");b.textContent=`${t}, ${n.toLocaleString("en")}`;b.onclick=()=>{c=i;all()};$("cs").append(b)});
+CARDS.forEach(([n])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{if(on.has(n)){if(on.size<2)return;on.delete(n)}else{on.add(n);sel=n}all();if(step!=1)go(1)};$("ks").append(b)});
+function all(){page();cards();go(step);[...$("cs").children].forEach((b,i)=>b.setAttribute("aria-pressed",i==c));[...$("ks").children].forEach(b=>b.setAttribute("aria-pressed",on.has(b.textContent)))}
+const zoom=()=>document.documentElement.style.setProperty("--z",Math.min(1,innerWidth/418));zoom();onresize=zoom;
+Promise.all([500,600,700,900].map(w=>document.fonts.load(`${w} 20px Allo`))).then(all);
+</script></html>

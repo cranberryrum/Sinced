@@ -2,299 +2,328 @@
 //  ShareableCardView.swift
 //  Sinced2
 //
-//  The cards people share: Stamp, Month and Sentence, always in the
-//  counter's own theme, each with a small Sinced mark.
-//  Drawn at 360 points wide and saved at 3x, so 1080 pixels.
+//  The cards people share. Seven square designs in the counter's own colours,
+//  each with a small Sinced mark. In Rings, Pile and Bloom the picture is the
+//  count itself. Drawn 360 points wide and saved at 3x, so 1080 pixels.
+//  Designed in design-explorations/share-cards. The drawings are in
+//  ShareCardArt.swift.
 //
 
 import SwiftUI
 
 enum ShareDesign: String, CaseIterable, Identifiable {
-    case stamp, month, sentence
+    case look, horizon, rings, pile, spiral, receipt, bloom
     var id: String { rawValue }
-    var name: String {
-        switch self {
-        case .stamp: return "Stamp"
-        case .month: return "Month"
-        case .sentence: return "Sentence"
-        }
-    }
-}
-
-enum ShareFormat: String, CaseIterable, Identifiable {
-    case square, story
-    var id: String { rawValue }
-    var name: String { self == .square ? "Square" : "Story" }
-    /// The card's size in points; saved at 3x
-    var size: CGSize { self == .square ? CGSize(width: 360, height: 360) : CGSize(width: 360, height: 640) }
+    var name: String { rawValue.capitalized }
 }
 
 struct ShareCard: View {
+    static let side: CGFloat = 360
+
     let event: SinceEvent
     let design: ShareDesign
-    let format: ShareFormat
     var now = Date()
 
-    private var story: Bool { format == .story }
-    private var tint: Color { event.cardTheme == .custom ? .primaryGreen : event.cardTheme.backgroundColor }
-    private var unit: WidgetTimeUnit { event.widgetTimeUnit }
-    private var value: Int { EventPageView.value(max(0, now.timeIntervalSince(event.startedAt)), in: unit) }
-    private var word: String { EventPageView.word(unit, value) }
-    private var days: Int { Int(max(0, now.timeIntervalSince(event.startedAt)) / 86400) }
-    private var title: String { event.title.lowercased() }
-    /// Only said when it's true
-    private var longestYet: Bool { event.hasBeenReset && event.isOnBestRun(at: now) }
+    private var colors: SharePalette { .of(event) }
+    private var streak: (count: Int, word: String) { ShareMessage.count(for: event, at: now) }
+    private var number: String { streak.count.formatted() }
+    private var title: String { event.titleAfterSince }
+    private var sentence: String { "\(streak.word) since \(title)" }
+    private var marks: ShareMarks { ShareMarks(days: WidgetTimeUnit.days.count(from: event.startedAt, to: now)) }
 
     var body: some View {
         Group {
             switch design {
-            case .stamp: stamp
-            case .month: month
-            case .sentence: sentence
+            case .look: look
+            case .horizon: horizon
+            case .rings: rings
+            case .pile: pile
+            case .spiral: spiral
+            case .receipt: receipt
+            case .bloom: bloom
             }
         }
-        .frame(width: format.size.width, height: format.size.height)
+        .frame(width: Self.side, height: Self.side)
         .clipped()
+        // The picture is the same whatever the phone's settings
+        .environment(\.colorScheme, .light)
+        .environment(\.layoutDirection, .leftToRight)
     }
 
-    // MARK: Stamp
+    // MARK: Pieces
 
-    private var stamp: some View {
-        let inset: CGFloat = story ? 34 : 26
-        return ZStack {
-            EventThemeBackground(event: event)
-            ZStack {
-                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.white)
-                VStack(spacing: 0) {
-                    Text(value.formatted())
-                        .font(.allo(story ? 170 : 112, weight: .semibold))
-                        .tracking(story ? -8 : -5)
-                        .foregroundStyle(tint)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.4)
-                        .padding(.horizontal, 20)
-                    Text("\(word.prefix(1).uppercased() + word.dropFirst()) since")
-                        .font(.allo(story ? 18 : 15, weight: .medium))
-                        .foregroundStyle(Color.connector)
-                        .padding(.top, 6)
-                    Text(title)
-                        .font(.allo(story ? 32 : 24, weight: .semibold))
-                        .tracking(-0.4)
-                        .foregroundStyle(Color.ink)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.6)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 4)
-                    Text("From \(event.startedAt.sincedShortDate)" + (longestYet ? ", the longest yet" : ""))
-                        .font(.allo(story ? 15 : 12.5, weight: .medium))
-                        .foregroundStyle(Color.label)
-                        .padding(.top, 12)
-                }
-                .padding(.bottom, story ? 40 : 30)
-                VStack {
-                    Spacer()
-                    ShareWatermark(large: story).padding(.bottom, story ? 26 : 18)
-                }
-            }
-            .padding(inset)
-        }
+    private func figure(_ size: CGFloat, weight: Font.Weight = .semibold) -> some View {
+        Text(number)
+            .font(.allo(size, weight: weight))
+            .tracking(-size * 0.035)
+            .lineLimit(1)
+            .minimumScaleFactor(0.3)
     }
 
-    // MARK: Month
+    private func words(_ text: String, _ size: CGFloat, center: Bool = false) -> some View {
+        Text(text)
+            .font(.allo(size, weight: .semibold))
+            .tracking(-size * 0.01)
+            .multilineTextAlignment(center ? .center : .leading)
+            .lineLimit(2)
+            .minimumScaleFactor(0.6)
+    }
 
-    private var month: some View {
-        let cal = Calendar.current
-        let resets = event.history.filter { cal.isDate($0.at, equalTo: now, toGranularity: .month) }.count
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .bottom) {
-                VStack(alignment: .leading, spacing: 2) {
-                    (Text("\(days)").font(.allo(story ? 84 : 56, weight: .semibold)) + Text("d").font(.allo(story ? 30 : 22, weight: .semibold)))
-                        .tracking(-2)
-                        .foregroundStyle(Color.ink)
-                    Text("since \(title)")
-                        .font(.allo(story ? 16 : 14, weight: .medium))
-                        .foregroundStyle(Color.label)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(now.formatted(.dateTime.month(.wide)))
-                        .font(.allo(story ? 18 : 15, weight: .semibold))
-                        .foregroundStyle(Color.ink)
-                    Text(resets == 0 ? "No resets" : "\(resets) \(resets == 1 ? "reset" : "resets")")
-                        .font(.allo(story ? 16 : 14, weight: .medium))
-                        .foregroundStyle(Color.label)
-                }
-            }
+    private func caption(_ thing: String) -> some View {
+        Text(marks.isFirst ? "The first \(thing)" : "A \(thing) for every \(marks.unit)")
+            .font(.allo(12, weight: .medium))
+            .lineLimit(1)
+            .opacity(0.8)
+    }
 
-            ShareMonthGrid(event: event, now: now, tint: tint, row: story ? 44 : 30, large: story)
-                .padding(.top, story ? 18 : 12)
+    // MARK: Look
 
+    /// Each digit is the pupil of an eye, glancing down at the words
+    private var look: some View {
+        let digits = Array(String(streak.count))
+        let gap: CGFloat = 10
+        let width = min(132, (312 - gap * CGFloat(digits.count - 1)) / CGFloat(digits.count))
+        let height = min(178, width * 1.72)
+        let pupil = CGSize(width: width * 0.76, height: height * 0.74)
+        return VStack(spacing: 0) {
             Spacer(minLength: 0)
-            HStack {
-                Text(longestYet ? "My longest run yet" : "Since \(event.startedAt.sincedShortDate)")
-                    .font(.allo(story ? 15 : 12, weight: .medium))
-                    .foregroundStyle(Color.label)
-                Spacer(minLength: 8)
-                ShareWatermark(large: story)
-            }
-        }
-        .padding(.horizontal, story ? 24 : 20)
-        .padding(.top, story ? 28 : 22)
-        .padding(.bottom, story ? 28 : 22)
-        .background(Color.white)
-    }
-
-    // MARK: Sentence
-
-    /// The theme colour with only the top edge of its pattern, so the fade
-    /// never runs into the pattern's lower half
-    @ViewBuilder private var themeWash: some View {
-        if event.cardTheme == .custom {
-            EventThemeBackground(event: event)
-        } else {
-            ZStack(alignment: .top) {
-                event.cardTheme.backgroundColor
-                if let asset = event.cardTheme.squareSvgAssetName ?? event.cardTheme.svgAssetName {
-                    Image(asset)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: format.size.width, height: format.size.width * 0.42, alignment: .top)
-                        .clipped()
+            HStack(spacing: gap) {
+                ForEach(Array(digits.enumerated()), id: \.offset) { i, digit in
+                    // Outer eyes look in a little, so they all meet on the words
+                    let side = digits.count == 1 ? 0 : 1 - 2 * CGFloat(i) / CGFloat(digits.count - 1)
+                    Capsule().fill(.white)
+                        .frame(width: width, height: height)
+                        .overlay {
+                            Capsule().fill(colors.pupil)
+                                .overlay {
+                                    Text(String(digit))
+                                        .font(.allo(pupil.width * 0.92, weight: .bold))
+                                        .foregroundStyle(.white)
+                                }
+                                .frame(width: pupil.width, height: pupil.height)
+                                .offset(x: side * (width - pupil.width) * 0.28, y: (height - pupil.height) * 0.3)
+                        }
                 }
             }
+            Text("\(streak.word) since")
+                .font(.allo(15, weight: .semibold))
+                .opacity(0.8)
+                .padding(.top, 18)
+            words(title, 27, center: true)
+                .padding(.horizontal, 28)
+                .padding(.top, 2)
+            Spacer(minLength: 12)
+            ShareWatermark(color: colors.on)
+        }
+        .foregroundStyle(colors.on)
+        .padding(.top, 24)
+        .padding(.bottom, 20)
+        .frame(maxWidth: .infinity)
+        .background(colors.background)
+    }
+
+    // MARK: Horizon
+
+    /// The app icon's glow
+    private var horizon: some View {
+        let glow = colors.glow
+        return VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            figure(138)
+                .foregroundStyle(LinearGradient(colors: [.white, colors.glowText], startPoint: UnitPoint(x: 0.5, y: 0.25), endPoint: UnitPoint(x: 0.5, y: 0.85)))
+                .background { figure(138).foregroundStyle(glow).blur(radius: 16) }
+                .frame(height: 122)
+                .padding(.horizontal, 36)
+            words(sentence, 20, center: true)
+                .foregroundStyle(.white)
+                .frame(height: 52, alignment: .top)
+                .padding(.horizontal, 36)
+                .padding(.top, 6)
+            ShareWatermark(color: .white.opacity(0.85))
+                .padding(.top, 14)
+        }
+        .padding(.bottom, 22)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            ZStack {
+                Color(hex: "050506")
+                RadialGradient(stops: [
+                    .init(color: glow.opacity(0), location: 0.12),
+                    .init(color: glow.opacity(0.16), location: 0.42),
+                    .init(color: glow.opacity(0.42), location: 0.66),
+                    .init(color: glow, location: 0.81),
+                    .init(color: .white.opacity(0.92), location: 0.862),
+                    .init(color: glow.opacity(0.55), location: 0.91),
+                    .init(color: glow.opacity(0), location: 1),
+                ], center: UnitPoint(x: 0.5, y: 1.22), startRadius: 0, endRadius: 430)
+                GrainOverlay(intensity: 0.35).blendMode(.overlay)
+            }
         }
     }
 
-    private var sentence: some View {
-        ZStack(alignment: .top) {
-            Color.page
-            GrainOverlay(intensity: 0.12)
-            // The theme washing down from the top
-            themeWash
-                .frame(width: format.size.width, height: format.size.height * (story ? 0.58 : 0.64))
-                .clipped()
-                .mask(LinearGradient(stops: [
-                    .init(color: .black, location: 0),
-                    .init(color: .black.opacity(0.55), location: 0.38),
-                    .init(color: .clear, location: 1),
-                ], startPoint: .top, endPoint: .bottom))
+    // MARK: Rings
 
+    private var rings: some View {
+        ZStack(alignment: .bottomLeading) {
+            RingsArt(marks: marks, colors: colors)
             VStack(alignment: .leading, spacing: 0) {
-                Spacer(minLength: 0)
-                (Text("It’s been ") + Text("\(value.formatted()) \(word)").foregroundColor(Color.ink).fontWeight(.semibold)
-                 + Text(" since ") + Text(title).foregroundColor(Color.ink).fontWeight(.semibold) + Text("."))
-                    .font(.allo(story ? 46 : 33, weight: .medium))
-                    .tracking(-0.6)
-                    .lineSpacing(-2)
-                    .foregroundStyle(Color.connector)
-                    .minimumScaleFactor(0.6)
-                Text("Since \(event.startedAt.sincedShortDate)" + (longestYet ? ", my longest yet" : ""))
-                    .font(.allo(story ? 17 : 14, weight: .medium))
-                    .foregroundStyle(Color.label)
-                    .padding(.top, 8)
-                Hairline().padding(.top, 18)
-                ShareWatermark(large: story).padding(.top, 14)
+                // Kept clear of the trunk
+                figure(74)
+                    .frame(maxWidth: 140, alignment: .leading)
+                    .frame(height: 66)
+                words(sentence, 19).frame(maxWidth: 300, alignment: .leading)
+                HStack {
+                    caption("ring")
+                    Spacer()
+                    ShareWatermark(color: colors.on)
+                }
+                .padding(.top, 10)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, story ? 30 : 28)
-            .padding(.vertical, story ? 34 : 28)
+            .foregroundStyle(colors.on)
+            .padding(.horizontal, 22)
+            .padding(.bottom, 18)
         }
+        .background(colors.background)
+    }
+
+    // MARK: Pile
+
+    private var pile: some View {
+        ZStack(alignment: .topLeading) {
+            PileArt(marks: marks, colors: colors)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top) {
+                    figure(88)
+                        .frame(maxWidth: 220, alignment: .leading)
+                        .frame(height: 78)
+                    Spacer(minLength: 8)
+                    ShareWatermark(color: colors.on).padding(.top, 8)
+                }
+                words(sentence, 19).frame(maxWidth: 300, alignment: .leading)
+                caption("face").padding(.top, 4)
+            }
+            .foregroundStyle(colors.on)
+            .padding(.horizontal, 22)
+            .padding(.top, 14)
+        }
+        .background(colors.background)
+    }
+
+    // MARK: Spiral
+
+    private var spiral: some View {
+        ZStack {
+            SpiralArt(sentence: "\(number) \(sentence)", color: colors.on)
+            VStack(spacing: 0) {
+                figure(68)
+                    .frame(width: 128, height: 62)
+                Text(streak.word)
+                    .font(.allo(14, weight: .semibold))
+                ShareWatermark(color: colors.onAccent)
+                    .padding(.top, 9)
+            }
+            .foregroundStyle(colors.onAccent)
+            .frame(width: 164, height: 164)
+            .background(Circle().fill(colors.accent))
+        }
+        .background(colors.background)
+    }
+
+    // MARK: Receipt
+
+    private var receipt: some View {
+        let lines = ReceiptLine.lines(from: event.startedAt, to: now, unit: streak.word)
+        return VStack(spacing: 0) {
+            ShareWatermark(color: Color.ink)
+                .padding(.top, 16)
+            words(event.title, 20, center: true)
+                .padding(.top, 10)
+            Text("Since \(event.startedAt.sincedShortDate)")
+                .font(.allo(12, weight: .medium))
+                .foregroundStyle(Color.label)
+                .padding(.top, 2)
+            Hairline().padding(.vertical, 9)
+            VStack(spacing: 4) {
+                ForEach(lines.items) { line in
+                    HStack {
+                        Text(line.name)
+                        Spacer()
+                        Text(line.amount.formatted()).monospacedDigit()
+                    }
+                    .font(.allo(14, weight: .medium))
+                }
+            }
+            Hairline().padding(.top, 9)
+            HStack(alignment: .center) {
+                Text("Total \(lines.totalWord)")
+                    .font(.allo(15, weight: .semibold))
+                    .fixedSize()
+                Spacer(minLength: 10)
+                Text(lines.total.formatted())
+                    .font(.allo(56, weight: .bold))
+                    .tracking(-2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .foregroundStyle(colors.onPaper)
+            }
+            .frame(height: 56)
+            Barcode(seed: lines.total)
+                .frame(height: 24)
+                .padding(.top, 14)
+                .padding(.bottom, 20)
+        }
+        .foregroundStyle(Color.ink)
+        .padding(.horizontal, 18)
+        // As long as what's on it, so it grows with the run
+        .frame(width: 250)
+        .background {
+            TornPaper().fill(.white)
+                .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(colors.background)
+    }
+
+    // MARK: Bloom
+
+    private var bloom: some View {
+        ZStack(alignment: .bottom) {
+            BloomArt(marks: marks, colors: colors)
+            figure(48, weight: .bold)
+                .foregroundStyle(colors.onDeep)
+                .frame(width: 72, height: 72)
+                .position(x: BloomArt.center.x, y: BloomArt.center.y)
+            HStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: 3) {
+                    words(sentence, 18)
+                    caption("petal")
+                }
+                Spacer(minLength: 12)
+                ShareWatermark(color: colors.onDeep)
+            }
+            .foregroundStyle(colors.onDeep)
+            .padding(.horizontal, 22)
+            .frame(height: BloomArt.ground)
+        }
+        .background(colors.background)
     }
 }
 
 /// The app icon and its name, small, so the card says where it came from
 struct ShareWatermark: View {
-    var large = false
+    var color = Color.label
 
     var body: some View {
-        HStack(spacing: large ? 8 : 7) {
+        HStack(spacing: 6) {
             // Always the App Store icon, so whoever gets the card can recognise it there
             AppIconImage(icon: .standard)
-                .frame(width: large ? 24 : 20, height: large ? 24 : 20)
-            .shadow(color: .black.opacity(0.12), radius: 1.5, y: 1)
+                .frame(width: 20, height: 20)
             Text("Sinced")
-                .font(.allo(large ? 14 : 12, weight: .semibold))
-                .foregroundStyle(Color.label)
+                .font(.allo(12.5, weight: .semibold))
+                .foregroundStyle(color)
                 .lineLimit(1)
-                .fixedSize()
         }
-    }
-}
-
-/// This month, the way the Runs calendar draws it, small enough for a card
-private struct ShareMonthGrid: View {
-    let event: SinceEvent
-    let now: Date
-    let tint: Color
-    let row: CGFloat
-    let large: Bool
-
-    private let cal = Calendar.current
-
-    var body: some View {
-        let today = cal.startOfDay(for: now)
-        let first = cal.date(from: cal.dateComponents([.year, .month], from: now)) ?? today
-        let count = cal.range(of: .day, in: .month, for: first)?.count ?? 30
-        let lead = (cal.component(.weekday, from: first) - cal.firstWeekday + 7) % 7
-        let start = cal.startOfDay(for: event.firstStartedAt)
-        let resetDays = Set(event.history.map { cal.startOfDay(for: $0.at) })
-        let isBand: (Date) -> Bool = { $0 >= start && $0 <= today && !resetDays.contains($0) }
-        let symbols = cal.veryShortStandaloneWeekdaySymbols
-        let weekdays = Array(symbols[(cal.firstWeekday - 1)...] + symbols[..<(cal.firstWeekday - 1)])
-        let font: CGFloat = large ? 15 : 11.5
-        let circle: CGFloat = large ? 30 : 22
-
-        return VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                ForEach(Array(weekdays.enumerated()), id: \.offset) { _, d in
-                    Text(d).frame(maxWidth: .infinity)
-                }
-            }
-            .font(.allo(large ? 12 : 10, weight: .semibold))
-            .foregroundStyle(Color.connector)
-            .padding(.bottom, 2)
-
-            ForEach(0..<6, id: \.self) { week in
-                HStack(spacing: 0) {
-                    ForEach(0..<7, id: \.self) { col in
-                        let n = week * 7 + col - lead + 1
-                        if n < 1 || n > count {
-                            Color.clear.frame(maxWidth: .infinity)
-                        } else {
-                            let day = cal.date(byAdding: .day, value: n - 1, to: first) ?? first
-                            let band = isBand(day)
-                            let isToday = day == today
-                            let capL = col == 0 || n == 1 || !isBand(cal.date(byAdding: .day, value: -1, to: day) ?? day)
-                            let capR = col == 6 || n == count || isToday || !isBand(cal.date(byAdding: .day, value: 1, to: day) ?? day)
-                            ZStack {
-                                if band {
-                                    let r = circle / 2
-                                    UnevenRoundedRectangle(topLeadingRadius: capL ? r : 0, bottomLeadingRadius: capL ? r : 0,
-                                                           bottomTrailingRadius: capR ? r : 0, topTrailingRadius: capR ? r : 0, style: .continuous)
-                                        .fill(tint.opacity(0.2))
-                                        .frame(height: circle)
-                                        .padding(.leading, capL ? 4 : 0)
-                                        .padding(.trailing, capR ? 4 : 0)
-                                }
-                                if isToday {
-                                    Circle().fill(tint).frame(width: circle, height: circle)
-                                }
-                                Text("\(n)")
-                                    .font(.allo(font, weight: isToday ? .bold : .medium))
-                                    .foregroundStyle(isToday ? Color.white : (day >= start && day <= today) ? Color.ink : Color(hex: "d4d2d4"))
-                                if resetDays.contains(day) {
-                                    Circle().fill(tint).frame(width: 4, height: 4).offset(y: row / 2 - 3)
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                    }
-                }
-                .frame(height: row)
-            }
-        }
+        .fixedSize()
     }
 }
 
@@ -306,13 +335,7 @@ extension View {
     func renderToImage(size: CGSize, scale: CGFloat = 2.0) -> UIImage? {
         let renderer = ImageRenderer(content: self.frame(width: size.width, height: size.height))
         renderer.scale = scale
+        renderer.isOpaque = true
         return renderer.uiImage
-    }
-
-    /// Renders the view to JPEG data
-    @MainActor
-    func renderToJPEGData(size: CGSize, scale: CGFloat = 2.0, compressionQuality: CGFloat = 0.85) -> Data? {
-        guard let image = renderToImage(size: size, scale: scale) else { return nil }
-        return image.jpegData(compressionQuality: compressionQuality)
     }
 }
