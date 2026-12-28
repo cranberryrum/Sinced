@@ -86,8 +86,9 @@ extension Color {
     static let fieldFill = Color(hex: "F2F2F4")
     /// The page behind the cards
     static let page = Color(hex: "F3F2F0")
-    /// The grey tray a group of settings sits in, on the page or on a sheet
-    static let tray = Color.black.opacity(0.06)
+    /// The grey tray a group of settings sits in, on the page or on a sheet.
+    /// Solid, so the page's grain doesn't show through.
+    static let tray = Color(hex: "E6E6E6")
     /// Small text on that tray, dark enough to read there
     static let trayLabel = Color(hex: "676567")
     /// Dividers and outlines
