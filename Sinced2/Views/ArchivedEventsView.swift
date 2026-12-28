@@ -19,7 +19,7 @@ struct ArchivedEventsView: View {
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 16) {
                 SettingsPageHeader(label: "Archived", line: headerLine)
                     .padding(.bottom, 10)
 
@@ -32,7 +32,7 @@ struct ArchivedEventsView: View {
                             .padding(.vertical, 18)
                     } else {
                         ForEach(Array(viewModel.archivedEvents.enumerated()), id: \.element.id) { i, event in
-                            if i > 0 { Hairline() }
+                            if i > 0 { SettingsDivider(inset: 52) }
                             ArchivedEventRow(event: event, onRestore: { restore(event) }, onDelete: { eventPendingDelete = event })
                                 .transition(.opacity)
                         }
@@ -44,7 +44,6 @@ struct ArchivedEventsView: View {
                         .font(.text(.note))
                         .foregroundStyle(Color.label)
                         .padding(.horizontal, 6)
-                        .padding(.top, 4)
                 }
             }
             .padding(.horizontal, 16)

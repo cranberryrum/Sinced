@@ -87,7 +87,7 @@ struct DeveloperSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 24)
 
-                VStack(spacing: 0) {
+                SettingsTray("Find me") {
                     ForEach(Array(links.enumerated()), id: \.element.id) { index, link in
                         Button {
                             openURL(link.url)
@@ -121,11 +121,6 @@ struct DeveloperSheet: View {
                         }
                     }
                 }
-                .background(
-                    RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                        .fill(Color.fieldFill)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
 
                 Text(AppVersion.label)
                     .font(.scaledText(.tiny))

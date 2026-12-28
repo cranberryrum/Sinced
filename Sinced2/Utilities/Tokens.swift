@@ -67,6 +67,8 @@ enum Radius {
     static let medium: CGFloat = 20
     /// Cards
     static let large: CGFloat = 28
+    /// A white group inside a grey tray, 6 in from its edge
+    static let inTray: CGFloat = 22
 }
 
 // MARK: - Colour
@@ -84,6 +86,10 @@ extension Color {
     static let fieldFill = Color(hex: "F2F2F4")
     /// The page behind the cards
     static let page = Color(hex: "F3F2F0")
+    /// The grey tray a group of settings sits in, on the page or on a sheet
+    static let tray = Color.black.opacity(0.06)
+    /// Small text on that tray, dark enough to read there
+    static let trayLabel = Color(hex: "676567")
     /// Dividers and outlines
     static let line = Color.black.opacity(0.08)
     /// Dashed and unselected outlines, where a line has to be seen

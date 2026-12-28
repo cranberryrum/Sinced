@@ -32,11 +32,11 @@ struct CloudBackupSettingsView: View {
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 16) {
                 SettingsPageHeader(label: "iCloud backup", line: headerLine)
                     .padding(.bottom, 10)
 
-                SettingsCard {
+                SettingsCard("Sync") {
                     Toggle(isOn: $syncOn) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Sync with iCloud").font(.text(.body, weight: .medium)).foregroundStyle(Color.ink)
@@ -49,7 +49,7 @@ struct CloudBackupSettingsView: View {
                     .padding(.vertical, 14)
 
                     if let line = statusLine {
-                        Hairline()
+                        SettingsDivider(inset: 0)
                         Text(line)
                             .font(.text(.note))
                             .foregroundStyle(Color.label)
@@ -59,17 +59,11 @@ struct CloudBackupSettingsView: View {
                     }
                 }
 
-                Text("A copy of your own")
-                    .font(.text(.note, weight: .medium))
-                    .foregroundStyle(Color.label)
-                    .padding(.horizontal, 6)
-                    .padding(.top, 12)
-
-                SettingsCard {
+                SettingsCard("A copy of your own") {
                     Button(action: export) {
                         SettingsRow(icon: "square.and.arrow.up", title: "Save a copy to Files")
                     }
-                    Hairline()
+                    SettingsDivider()
                     Button { importing = true } label: {
                         SettingsRow(icon: "arrow.counterclockwise", title: "Restore from a copy")
                     }
@@ -80,7 +74,6 @@ struct CloudBackupSettingsView: View {
                     .font(.text(.note))
                     .foregroundStyle(Color.label)
                     .padding(.horizontal, 6)
-                    .padding(.top, 4)
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)

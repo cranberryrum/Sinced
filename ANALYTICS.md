@@ -63,7 +63,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | reminder_offer_shown | One-time reminder offer sheet (never asked about notifications, no reminders) | |
 | reminder_offer_answered | Answer to that sheet | choice: daily, weekly, not_now |
 | review_prompt_requested | App Store review prompt requested | |
-| settings_opened, share_the_love_opened, rate_tapped, tell_a_friend_tapped, privacy_policy_opened, support_contact_tapped | Settings | |
+| settings_opened, share_the_love_opened (up to 2.1), rate_tapped, tell_a_friend_tapped, privacy_policy_opened, support_contact_tapped | Settings | |
 | app_icons_opened | Settings → App icon | |
 | app_icon_changed | An app icon was picked and iOS switched to it | `icon` |
 | usage_data_turned_on / usage_data_turned_off | Privacy & data switch (off is the last event sent) | |

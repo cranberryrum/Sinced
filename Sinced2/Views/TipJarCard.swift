@@ -21,18 +21,19 @@ struct TipJarCard: View {
     var body: some View {
         // Nothing to offer (e.g. products not set up yet): leave Settings as it was
         if jar.loadState != .unavailable {
-            VStack(alignment: .leading, spacing: 16) {
-                header
-                HStack(spacing: 8) {
-                    ForEach(TipJar.tiers) { tier in
-                        TipTile(tier: tier, product: jar.products[tier.id], purchasing: jar.purchasing) {
-                            Task { await jar.tip(tier) }
+            SettingsCard("Tip jar") {
+                VStack(alignment: .leading, spacing: 16) {
+                    header
+                    HStack(spacing: 8) {
+                        ForEach(TipJar.tiers) { tier in
+                            TipTile(tier: tier, product: jar.products[tier.id], purchasing: jar.purchasing) {
+                                Task { await jar.tip(tier) }
+                            }
                         }
                     }
                 }
+                .padding(.vertical, 16)
             }
-            .padding(16)
-            .background(RoundedRectangle(cornerRadius: Radius.large, style: .continuous).fill(Color.white))
             .task { await jar.loadProducts() }
             .sheet(item: Binding(
                 get: { jar.thanks?.source == .settings ? jar.thanks : nil },
@@ -66,8 +67,7 @@ struct TipJarCard: View {
                     .contentTransition(.opacity)
             }
         }
-        .padding(.horizontal, 0)
-        .padding(.top, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .animation(.enter, value: jar.hasTipped)
         .accessibilityElement(children: .combine)
     }

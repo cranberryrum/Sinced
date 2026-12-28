@@ -21,11 +21,11 @@ struct PrivacyDataSettingsView: View {
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 16) {
                 SettingsPageHeader(label: "Privacy & data", line: headerLine)
                     .padding(.bottom, 10)
 
-                SettingsCard {
+                SettingsCard("What you share") {
                     Toggle(isOn: $usageOn) {
                         label("Share anonymous usage data",
                               "Which features get used, what kind of counters people keep (like “quitting a habit”), and the country you’re in. No names, no account.")
@@ -33,7 +33,7 @@ struct PrivacyDataSettingsView: View {
                     .tint(.primaryGreen)
                     .padding(.vertical, 14)
 
-                    Hairline()
+                    SettingsDivider(inset: 0)
 
                     Toggle(isOn: $namesOn) {
                         label("Also share counter names",
@@ -49,7 +49,6 @@ struct PrivacyDataSettingsView: View {
                     .font(.text(.note))
                     .foregroundStyle(Color.label)
                     .padding(.horizontal, 6)
-                    .padding(.top, 4)
 
                 Button {
                     openURL(URL(string: "https://adityakolte.com/sinced/privacy")!)

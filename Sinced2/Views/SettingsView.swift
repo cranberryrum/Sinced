@@ -33,30 +33,32 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 12) {
-                    SettingsCard {
+                VStack(alignment: .leading, spacing: 16) {
+                    SettingsCard("Your counters") {
                         NavigationLink {
                             NotificationSettingsView().environmentObject(viewModel)
                         } label: {
                             SettingsRow(icon: "bell", title: "Notifications", value: notifications.notificationsEnabled ? "On" : "Off")
                         }
-                        Hairline()
-                        NavigationLink {
-                            ArchivedEventsView().environmentObject(viewModel)
-                        } label: {
-                            SettingsRow(icon: "archivebox", title: "Archived", value: viewModel.archivedEvents.isEmpty ? "None" : "\(viewModel.archivedEvents.count)")
-                        }
-                        Hairline()
+                        SettingsDivider()
                         NavigationLink {
                             CloudBackupSettingsView().environmentObject(viewModel)
                         } label: {
                             SettingsRow(icon: "icloud", title: "iCloud backup", value: cloudValue)
                         }
-                        Hairline()
+                        SettingsDivider()
+                        NavigationLink {
+                            ArchivedEventsView().environmentObject(viewModel)
+                        } label: {
+                            SettingsRow(icon: "archivebox", title: "Archived", value: viewModel.archivedEvents.isEmpty ? "None" : "\(viewModel.archivedEvents.count)")
+                        }
+                    }
+
+                    SettingsCard("This app") {
                         Button { activeSheet = .appIcon } label: {
                             SettingsRow(icon: "app", title: "App icon", value: appIcon.name, appIcon: appIcon)
                         }
-                        Hairline()
+                        SettingsDivider()
                         NavigationLink {
                             PrivacyDataSettingsView()
                         } label: {
@@ -66,32 +68,27 @@ struct SettingsView: View {
 
                     TipJarCard()
 
-                    SettingsCard {
+                    SettingsCard("Help it grow") {
                         NavigationLink {
                             FeatureRequestView()
                         } label: {
                             SettingsRow(icon: "lightbulb", title: "Request a feature")
                         }
-                        Hairline()
-                        // Rating and telling a friend, behind one row
-                        Menu {
-                            Button {
-                                Analytics.track("rate_tapped", ["entry": "settings"])
-                                openURL(AppStoreLinks.writeReview)
-                            } label: {
-                                Label("Rate Sinced", systemImage: "star")
-                            }
-                            ShareLink(
-                                item: AppStoreLinks.listing,
-                                message: Text("I use Sinced to count the days since things. It’s free.")
-                            ) {
-                                Label("Tell a friend", systemImage: "square.and.arrow.up")
-                            }
-                            .simultaneousGesture(TapGesture().onEnded { Analytics.track("tell_a_friend_tapped") })
+                        SettingsDivider()
+                        Button {
+                            Analytics.track("rate_tapped", ["entry": "settings"])
+                            openURL(AppStoreLinks.writeReview)
                         } label: {
-                            SettingsRow(icon: "star", title: "Rate or recommend")
+                            SettingsRow(icon: "star", title: "Rate on the App Store", leavesApp: true)
                         }
-                        .simultaneousGesture(TapGesture().onEnded { Analytics.track("share_the_love_opened") })
+                        SettingsDivider()
+                        ShareLink(
+                            item: AppStoreLinks.listing,
+                            message: Text("I use Sinced to count the days since things. It’s free.")
+                        ) {
+                            SettingsRow(icon: "square.and.arrow.up", title: "Tell a friend", leavesApp: true)
+                        }
+                        .simultaneousGesture(TapGesture().onEnded { Analytics.track("tell_a_friend_tapped") })
                     }
 
                     footer
@@ -176,13 +173,69 @@ private enum SettingsSheet: Identifiable {
     }
 }
 
-/// A white card of rows, like the event page's actions
-struct SettingsCard<Content: View>: View {
-    @ViewBuilder let content: Content
+/// A white group sitting in a grey tray, with its name on the tray's rim.
+/// Without a name the rim is even all round. Rows bring their own padding.
+struct SettingsTray<Content: View>: View {
+    private let label: String?
+    private let content: Content
+
+    init(_ label: String? = nil, @ViewBuilder content: () -> Content) {
+        self.label = label
+        self.content = content()
+    }
+
+    private static var rim: CGFloat { Radius.large - Radius.inTray }
+
     var body: some View {
-        VStack(spacing: 0) { content }
-            .padding(.horizontal, 16)
-            .background(RoundedRectangle(cornerRadius: Radius.large, style: .continuous).fill(Color.white))
+        let group = RoundedRectangle(cornerRadius: Radius.inTray, style: .continuous)
+        VStack(alignment: .leading, spacing: 0) {
+            if let label {
+                Text(label)
+                    .textCase(.uppercase)
+                    // Read as words, not as capitals
+                    .accessibilityLabel(label)
+                    .font(.system(size: TextSize.tiny.rawValue, weight: .medium, design: .monospaced))
+                    .tracking(1.2)
+                    .foregroundStyle(Color.trayLabel)
+                    // In line with the rows' icons
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 11)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            VStack(spacing: 0) { content }
+                .frame(maxWidth: .infinity)
+                .background(Color.white)
+                .clipShape(group)
+        }
+        .padding(Self.rim)
+        .background(RoundedRectangle(cornerRadius: Radius.large, style: .continuous).fill(Color.tray))
+    }
+}
+
+/// A tray whose rows are set in from its sides
+struct SettingsCard<Content: View>: View {
+    private let label: String?
+    private let content: Content
+
+    init(_ label: String? = nil, @ViewBuilder content: () -> Content) {
+        self.label = label
+        self.content = content()
+    }
+
+    var body: some View {
+        SettingsTray(label) {
+            VStack(spacing: 0) { content }.padding(.horizontal, 16)
+        }
+    }
+}
+
+/// The line between two rows: starts under the title, runs off the right edge
+struct SettingsDivider: View {
+    /// Past an icon by default; 0 for rows that are only text
+    var inset: CGFloat = 34
+    var body: some View {
+        Hairline().padding(.leading, inset).padding(.trailing, -16)
     }
 }
 
@@ -193,6 +246,8 @@ struct SettingsRow: View {
     var value: String? = nil
     /// Shown small beside the value
     var appIcon: AppIconChoice? = nil
+    /// Opens something outside Sinced: an arrow out instead of a chevron
+    var leavesApp = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -217,9 +272,9 @@ struct SettingsRow: View {
                     .frame(width: 28, height: 28)
                     .accessibilityHidden(true)
             }
-            Image(systemName: "chevron.right")
+            Image(systemName: leavesApp ? "arrow.up.right" : "chevron.right")
                 .font(.icon(.small, weight: .semibold))
-                .foregroundStyle(Color.connector.opacity(0.8))
+                .foregroundStyle(Color.connector)
                 .accessibilityHidden(true)
         }
         .frame(height: 56)
@@ -346,11 +401,11 @@ private struct NotificationSettingsView: View {
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 16) {
                 SettingsPageHeader(label: "Notifications", line: headerLine)
                     .padding(.bottom, 10)
 
-                SettingsCard {
+                SettingsCard("All reminders") {
                     Toggle(isOn: Binding(
                         get: { notificationManager.notificationsEnabled },
                         set: handleGlobalNotificationsToggle
@@ -364,7 +419,7 @@ private struct NotificationSettingsView: View {
                     .padding(.vertical, 14)
 
                     if notificationManager.authorizationStatus == .denied {
-                        Hairline()
+                        SettingsDivider()
                         Button { notificationManager.openSettings() } label: {
                             SettingsRow(icon: "gear", title: "Turn on in iOS Settings")
                         }
@@ -372,13 +427,7 @@ private struct NotificationSettingsView: View {
                     }
                 }
 
-                Text("Counters with reminders")
-                    .font(.text(.note, weight: .medium))
-                    .foregroundStyle(Color.label)
-                    .padding(.horizontal, 6)
-                    .padding(.top, 12)
-
-                SettingsCard {
+                SettingsCard("Counters with reminders") {
                     if eventsWithNotifications.isEmpty {
                         Text("None yet. Open a counter and tap “Remind me” to set one up.")
                             .font(.text(.body))
@@ -387,7 +436,7 @@ private struct NotificationSettingsView: View {
                             .padding(.vertical, 18)
                     } else {
                         ForEach(Array(eventsWithNotifications.enumerated()), id: \.element.id) { i, event in
-                            if i > 0 { Hairline() }
+                            if i > 0 { SettingsDivider(inset: 48) }
                             Toggle(isOn: Binding(
                                 get: { isReminderEnabled(for: event) },
                                 set: { updateReminder(for: event, isEnabled: $0) }
@@ -406,13 +455,7 @@ private struct NotificationSettingsView: View {
                     }
                 }
 
-                Text("Reminders call you")
-                    .font(.text(.note, weight: .medium))
-                    .foregroundStyle(Color.label)
-                    .padding(.horizontal, 6)
-                    .padding(.top, 12)
-
-                SettingsCard {
+                SettingsCard("Reminders call you") {
                     Button { showingNameEditor = true } label: {
                         SettingsRow(icon: "person", title: "Your name", value: viewModel.userName.isEmpty ? "Add" : viewModel.userName)
                     }

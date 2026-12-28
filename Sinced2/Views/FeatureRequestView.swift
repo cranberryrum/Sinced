@@ -25,7 +25,7 @@ struct FeatureRequestView: View {
     var body: some View {
         ScrollViewReader { scroller in
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 16) {
                     SettingsPageHeader(
                         label: "Request a feature",
                         line: Text("What should Sinced do ") + SettingsPageHeader.bold("next") + Text("?")
@@ -37,9 +37,9 @@ struct FeatureRequestView: View {
                             .padding(.horizontal, 6)
                             .padding(.bottom, 4)
 
-                        SettingsCard {
+                        SettingsCard("Ideas so far") {
                             ForEach(Array(board.openIdeas.enumerated()), id: \.element.id) { i, idea in
-                                if i > 0 { Hairline() }
+                                if i > 0 { SettingsDivider(inset: 0) }
                                 IdeaRow(
                                     idea: idea,
                                     voted: board.voted.contains(idea.id),
@@ -50,16 +50,14 @@ struct FeatureRequestView: View {
                     }
 
                     if !board.shippedIdeas.isEmpty {
-                        SectionLabel("Out now")
-                        SettingsCard {
+                        SettingsCard("Out now") {
                             ForEach(Array(board.shippedIdeas.enumerated()), id: \.element.id) { i, idea in
-                                if i > 0 { Hairline() }
+                                if i > 0 { SettingsDivider(inset: 0) }
                                 ShippedRow(idea: idea)
                             }
                         }
                     }
 
-                    SectionLabel("Something else?")
                     // The box and its button, scrolled into view together above the keyboard
                     VStack(spacing: 12) {
                         composer
@@ -81,10 +79,9 @@ struct FeatureRequestView: View {
                         .padding(.top, 2)
 
                     if !board.sent.isEmpty {
-                        SectionLabel("Your ideas")
-                        SettingsCard {
+                        SettingsCard("Your ideas") {
                             ForEach(Array(board.sent.enumerated()), id: \.element.id) { i, idea in
-                                if i > 0 { Hairline() }
+                                if i > 0 { SettingsDivider(inset: 0) }
                                 SentRow(idea: idea)
                             }
                         }
@@ -120,7 +117,7 @@ struct FeatureRequestView: View {
     }
 
     private var composer: some View {
-        SettingsCard {
+        SettingsCard("Something else?") {
             TextField(
                 "Your idea",
                 text: $text,
@@ -173,20 +170,6 @@ struct FeatureRequestView: View {
 }
 
 // MARK: - Pieces
-
-private struct SectionLabel: View {
-    let text: String
-    init(_ text: String) { self.text = text }
-
-    var body: some View {
-        Text(text)
-            .font(.text(.note, weight: .medium))
-            .foregroundStyle(Color.label)
-            .padding(.horizontal, 6)
-            .padding(.top, 12)
-            .accessibilityAddTraits(.isHeader)
-    }
-}
 
 /// "You have 3 votes": three dots that empty as they're spent
 private struct VotesLeft: View {
