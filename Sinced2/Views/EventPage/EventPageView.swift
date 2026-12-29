@@ -28,7 +28,8 @@ struct EventPageView: View {
     /// The reset picked on the calendar; the big number reads the run it ended
     @State private var selectedReset: UUID?
     @State private var scrollY: CGFloat = 0
-    @State private var showingShare = false
+    /// The share cards, and the big day they're for if they came from one
+    @State private var sharing: ShareRequest?
 
     @StateObject private var editFlow = AddFlow()
     @State private var card: PageCard?
@@ -119,14 +120,16 @@ struct EventPageView: View {
                 AddEventOverlay(viewModel: viewModel, flow: editFlow)
             }
         }
-        .sheet(isPresented: $showingShare) { ShareSheetView(event: localEvent) }
+        .sheet(item: $sharing) { ShareSheetView(event: localEvent, moment: $0.moment) }
+        // "Share it" on a big day, with this page on its way in or already open
+        .onChange(of: viewModel.shareRequest, initial: true) { _, request in
+            guard let request, request.eventID == localEvent.id else { return }
+            viewModel.shareRequest = nil
+            // After the page has arrived, so the sheet doesn't fight its transition
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { sharing = request }
+        }
         .onAppear {
             Analytics.track("event_page_viewed", event: localEvent)
-            if viewModel.shareRequest == localEvent.id {
-                viewModel.shareRequest = nil
-                // After the page has arrived, so the sheet doesn't fight its transition
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showingShare = true }
-            }
             QuickActions.shared.noteOpened(localEvent)
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 280))
@@ -353,7 +356,7 @@ struct EventPageView: View {
 
     private var actions: some View {
         VStack(spacing: 0) {
-            actionRow("square.and.arrow.up", "Share the card", color: Color.ink, key: "share") { showingShare = true }
+            actionRow("square.and.arrow.up", "Share the card", color: Color.ink, key: "share") { sharing = ShareRequest(eventID: localEvent.id) }
             Hairline()
             // For a reset noticed too late for the toast; older ones are on the calendar
             if let last = localEvent.history.first, last.previousStart != nil {

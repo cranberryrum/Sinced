@@ -59,11 +59,11 @@ final class PrivacyLock: ObservableObject {
         }
     }
 
-    /// Runs `action` once unlocked; does nothing if Face ID is cancelled
-    func whenUnlocked(_ event: SinceEvent, _ action: @escaping () -> Void) {
+    /// Runs `action` once unlocked, or `onCancel` if Face ID is cancelled
+    func whenUnlocked(_ event: SinceEvent, _ action: @escaping () -> Void, onCancel: (() -> Void)? = nil) {
         guard !canOpen(event) else { return action() }
         Task {
-            if await unlock() { action() }
+            if await unlock() { action() } else { onCancel?() }
         }
     }
 

@@ -66,7 +66,7 @@ struct ShareSheetView: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .fittedSheet(estimate: 620)
         .task { await drawAll() }
-        .onAppear { Analytics.track("share_opened", event: event, ["moment": momentName, "design": design.rawValue]) }
+        .onAppear { Analytics.track("share_opened", event: event, ["moment": momentName, "milestone_days": moment?.days, "design": design.rawValue]) }
         .onChange(of: shown) { _, new in
             guard let new else { return }
             designRaw = new.rawValue
@@ -372,6 +372,7 @@ struct ShareSheetView: View {
                             "destination": activity?.rawValue,
                             "design": design.rawValue,
                             "moment": momentName,
+                            "milestone_days": moment?.days,
                         ])
                     }
                     
@@ -412,7 +413,7 @@ struct ShareSheetView: View {
                 }
                 
                 await MainActor.run {
-                    Analytics.track("card_saved_to_photos", event: event, ["design": design.rawValue, "moment": momentName])
+                    Analytics.track("card_saved_to_photos", event: event, ["design": design.rawValue, "moment": momentName, "milestone_days": moment?.days])
                     // Show success feedback
                     withAnimation(.layout) {
                         showingSaveSuccess = true

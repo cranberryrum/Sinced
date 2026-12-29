@@ -23,6 +23,9 @@ enum NotificationActions {
         case reminderOther = "reminder-other"
         case milestone
         case goal
+        /// A big day for a counter that's never offered for sharing
+        case milestoneQuiet = "milestone-quiet"
+        case goalQuiet = "goal-quiet"
         case widgetNudge = "widget-nudge"
     }
 
@@ -67,6 +70,10 @@ enum NotificationActions {
         case .goal:
             return [action(.share, "Share it", icon: "square.and.arrow.up", options: [.foreground]),
                     action(.nextGoal, "Set the next goal", icon: "flag", options: [.foreground])]
+        case .milestoneQuiet:
+            return []
+        case .goalQuiet:
+            return [action(.nextGoal, "Set the next goal", icon: "flag", options: [.foreground])]
         case .widgetNudge:
             return [action(.widgetGuide, "Show me how", icon: "square.grid.2x2", options: [.foreground])]
         }
@@ -93,6 +100,14 @@ enum NotificationActions {
         if result.intent == "build" { return .reminderBuild }
         if ["grief", "relationships", "life_moments"].contains(result.category) { return .reminderMoment }
         return .reminderOther
+    }
+
+    /// Which buttons a big day gets. A loss gets none, goal or not; a private
+    /// counter isn't offered for sharing.
+    static func bigDayKind(for event: SinceEvent, isGoal: Bool) -> Kind {
+        if EventCategorizer.isTender(event.title) { return .milestoneQuiet }
+        guard ShareMessage.mayOffer(event) else { return isGoal ? .goalQuiet : .milestoneQuiet }
+        return isGoal ? .goal : .milestone
     }
 
     // MARK: - Handling a button
@@ -140,7 +155,9 @@ enum NotificationActions {
             NotificationManager.shared.refreshAllReminders()
         case .share:
             NotificationCenter.default.post(name: .didTapEventNotification, object: nil,
-                                            userInfo: ["eventId": id, "then": "share"])
+                                            userInfo: ["eventId": id, "then": "share",
+                                                       "days": content.userInfo["milestoneDays"] as? Int ?? 0,
+                                                       "isGoal": content.userInfo["isGoal"] as? Bool ?? false])
         case .nextGoal:
             NotificationCenter.default.post(name: .didTapEventNotification, object: nil,
                                             userInfo: ["eventId": id, "then": "goal"])

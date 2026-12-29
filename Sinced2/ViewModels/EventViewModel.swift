@@ -34,8 +34,9 @@ class EventViewModel: ObservableObject {
     @Published private(set) var celebration: MilestoneCelebration?
     /// Asks Home to open this event's edit sheet with the goal dial open
     @Published var goalEditRequest: UUID?
-    /// "Share it" on a milestone notification: the event page opens its share sheet
-    @Published var shareRequest: UUID?
+    /// "Share it" on a big day: the event page opens its share sheet. Cleared
+    /// if the page never opens, so it can't come up on a later visit.
+    @Published var shareRequest: ShareRequest?
     
     private var storageManager: StorageManager { .shared }
     private let notificationManager = NotificationManager.shared
@@ -465,6 +466,16 @@ class EventViewModel: ObservableObject {
         }
     }
 
+    /// "Share it" under the card: close the moment, then the counter's share cards
+    func shareFromCelebration() {
+        guard let celebration else { return }
+        Analytics.track("celebration_action", ["action": "share"])
+        closeCelebration()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            self?.openToShare(id: celebration.eventID, days: celebration.days, isGoal: celebration.isGoal)
+        }
+    }
+
     /// "Leave a tip" under the card: close the moment, then the tip sheet
     func tipFromCelebration() {
         guard let celebration else { return }
@@ -491,6 +502,7 @@ class EventViewModel: ObservableObject {
     func openEvent(id: UUID) {
         loadEvents()
         checkOutsideResets()
+        shareRequest = nil
         if outsideResets[id] != nil {
             focusedEventID = id
             return
@@ -499,6 +511,13 @@ class EventViewModel: ObservableObject {
         // check now, because a widget tap arrives before the app's own check
         // on becoming active, and the event page would cover the moment
         eventToOpen = events.first { $0.id == id }
+    }
+
+    /// Open an event's page with its share cards over it. `days` is the big day it celebrates.
+    func openToShare(id: UUID, days: Int, isGoal: Bool) {
+        openEvent(id: id)
+        guard let event = events.first(where: { $0.id == id }), outsideResets[id] == nil else { return }
+        shareRequest = ShareRequest(eventID: id, moment: ShareMessage.moment(days: days, isGoal: isGoal, for: event))
     }
     
     deinit {

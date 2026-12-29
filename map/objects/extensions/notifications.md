@@ -23,6 +23,7 @@ Someone iOS never asked gets the milestones only, through provisional permission
 - Schedule reminders — `Sinced2/Services/NotificationManager.swift:76`
 - Identifiers `sinced-<id>-<epoch>` and `milestone-<id>` — `Sinced2/Services/NotificationManager.swift:155`, `:248`
 - Wording — `Shared/NotificationCopy.swift:13`
+- Buttons on a milestone or goal, `bigDayKind` — `Sinced2/Services/NotificationActions.swift:107`; their `userInfo` carries `milestoneDays` and `isGoal` for the share message
 - Refresh on foreground — `Sinced2/Sinced2App.swift:121`
 
 ## Connected to
@@ -35,6 +36,7 @@ Someone iOS never asked gets the milestones only, through provisional permission
 ## If you change this
 
 - **Hits:** the identifier format → `Shared/EventIntents.swift:297` matches on the `sinced-<id>` prefix; old queued ones linger until rebuilt; wording → `Sinced2Tests/Sinced2Tests.swift:366` (private names never shown).
+- **Also hits:** a milestone's buttons or `userInfo` → `EventViewModel.openToShare` and [share-a-milestone](../../processes/share-a-milestone.md).
 - **Does not hit:** widgets; iCloud.
 
 ## Surfaces

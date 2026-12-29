@@ -12,6 +12,10 @@ The dashboard is "Sinced launch": https://us.posthog.com/project/792146/dashboar
 - Names of counters are never sent unless the person turns on Settings → Privacy & data → "Also share counter names". Then `title` is sent after it is scrubbed (`Analytics.scrubbed`).
 - Debug builds have `build_type = debug` and the test-account filter excludes them. Screenshot and demo launch flags, and XCTest runs, send nothing.
 
+## App Store campaign links
+
+Installs from a shared link are counted by App Store Connect (Analytics → Campaigns), not here: the app can't tell which link brought someone. `AppStoreLinks.link(for:)` tags two links, `app-share` (the message with a share card) and `app-tell` (Tell a friend). The website's are `web-landing` and `web-since`. Tags start working once `AppStoreLinks.providerToken` is filled in; until then every link is the plain listing. Apple shows a campaign after five people have downloaded from it, and counts a download within 24 hours of the tap, so don't split these further.
+
 ## Properties on every event
 
 `build_type` (debug, testflight, appstore), `process` (app, widget), `days_since_install`, `region`, `language`, `$app_version`, `$app_build`, `$os_version`, `$device_model`, `$timezone`, `$session_id` (app only), `$geoip_country_name` (set by PostHog).
@@ -43,12 +47,12 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | event_reset | Counter reset | source (app, widget_card = the reset card opened from a widget, control_center, shortcuts, notification; widget = the one-tap widget reset up to 2.1), run_days, has_note, backdated_hours |
 | reset_undone | Reset undone | source (app, widget, control_center, home_card, event_page), days_later (from the app only) |
 | goal_reached / milestone_reached | Celebration shown | milestone_days, is_comeback |
-| celebration_action | Button in the celebration | action (set_next_goal, open_event, leave_tip) |
+| celebration_action | Button in the celebration | action (set_next_goal, open_event, leave_tip; after 2.2: share) |
 | event_archived / event_unarchived / event_deleted | | counter props |
 | event_page_viewed | Counter page opened | counter props |
-| share_opened | Share sheet opened | moment, design (look, horizon, rings, pile, spiral, receipt, bloom; up to 2.1: stamp, month, sentence) |
-| share_completed / share_cancelled | Share finished | destination, design, moment |
-| card_saved_to_photos | Card saved | |
+| share_opened | Share sheet opened | moment (manual, milestone, goal; always manual up to 2.2), milestone_days (with milestone and goal), design (look, horizon, rings, pile, spiral, receipt, bloom; up to 2.1: stamp, month, sentence) |
+| share_completed / share_cancelled | Share finished | destination, design, moment, milestone_days |
+| card_saved_to_photos | Card saved | design, moment, milestone_days |
 | widget_tapped | App opened from a widget | target (reset = the widget's reset button, from 2.2) |
 | widget_heartbeat | A widget refreshed; at most once a day per install, sent by the widget itself | widget_kind (small, pair, lock_screen), active_events, days_since_app_opened |
 | widget_guide_requested / widget_guide_shown / widget_guide_closed | Widget guide | place |
@@ -56,7 +60,7 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | widget_added_after_nudge | A widget appeared after the nudge | |
 | notification_permission_answered | iOS permission prompt answered | granted |
 | notification_opened | Notification tapped | kind (reminder, milestone, widget_nudge), quiet (true while they've never been asked for permission) |
-| notification_action | Button from a long-pressed notification | action (still_going, reset, later, fewer, share, next_goal, widget_guide), kind (the notification's category) |
+| notification_action | Button from a long-pressed notification | action (still_going, reset, later, fewer, share, next_goal, widget_guide), kind (the notification's category; after 2.2 also goal-quiet, a private counter's goal, which has no Share it) |
 | reminders_master_toggled | Reminders switch in Settings | |
 | tip_started / tip_purchased / tip_pending / tip_cancelled / tip_failed | Tip jar | tier, source (settings, support_ask, milestone, app_icon; deferred for one approved later), moment (what the sheet was about; empty from settings), price, currency, previous_tips |
 | tip_line_shown | A quiet tip line appeared | place (milestone, app_icon), milestone_days |

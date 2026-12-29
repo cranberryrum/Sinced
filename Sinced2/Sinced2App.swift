@@ -84,8 +84,8 @@ struct Sinced2App: App {
                             viewModel.loadEvents()
                             viewModel.goalEditRequest = eventId
                         case "share":
-                            viewModel.shareRequest = eventId
-                            viewModel.openEvent(id: eventId)
+                            viewModel.openToShare(id: eventId, days: notification.userInfo?["days"] as? Int ?? 0,
+                                                  isGoal: notification.userInfo?["isGoal"] as? Bool ?? false)
                         default:
                             viewModel.openEvent(id: eventId)
                         }

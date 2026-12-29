@@ -162,8 +162,11 @@ struct MainTabView: View {
                     celebration: celebration,
                     event: PrivacyLock.shared.display(event),
                     cardFrame: addFlow.cardFrames[event.id],
+                    isQuiet: EventCategorizer.isTender(event.title),
+                    offersShare: ShareMessage.mayOffer(event),
                     offersTip: { support.showsLine(for: celebration, events: viewModel.events) },
                     onOpen: viewModel.openCelebratedEvent,
+                    onShare: viewModel.shareFromCelebration,
                     onTip: viewModel.tipFromCelebration,
                     onDismiss: viewModel.closeCelebration
                 )

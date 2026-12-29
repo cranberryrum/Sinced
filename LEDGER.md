@@ -47,6 +47,13 @@ Nothing open. F1–F5 are done (see **Done**).
 
 - [ ] **R9 · Try quiet big-day notes on a real iPhone (S).** A note should reach Notification Center with no prompt, sound or banner, offer Keep and Turn Off, and turning on a reminder afterwards should still bring up the iOS prompt.
 
+- [ ] **R10 · Try milestone sharing on an iPhone (S).** Not compiled yet: build it and run the tests first. Use a counter started exactly 30 days ago as the only one, then debug page → Show now → Milestone, and Goal reached: the message only says “Just hit 30 days” within three days of the day itself. Check "Share it" alone, and as an icon beside "Leave a tip" under a card in the left column. Then a counter called "Dad passed away" (no buttons, no count up), and "Share it" on a notification with the app closed, on Home, and with that counter's page already open.
+- [ ] **R11 · Provider token for campaign links (S).** App Store Connect → Analytics → Campaigns: make one link and paste its `pt` into `AppStoreLinks.providerToken`. Until then shares use the plain link and nothing is counted.
+- [ ] **R12 · What arrives when a card is shared (S).** Send one to WhatsApp, Instagram, Messages and Telegram and write down whether the text and link come with the picture. Old developer threads say WhatsApp and Instagram drop them.
+- [ ] **R13 · First session (M, design call).** An intro of up to 8 seconds and a name question both come before the first counter, and "Last breakup" can be the first idea shown. Add an event for the widget card appearing: today only its buttons are tracked.
+- [ ] **R14 · `sinced://` links (S).** Every one is logged as `widget_tapped`, and one that arrives before onboarding is finished is lost (`Sinced2App.swift`). Fix both before the website links into the app.
+- [ ] **R15 · A milestone notification opens the counter, not the moment (S).** The comment in `openEvent` says a milestone comes first, but nothing there checks, so the moment waits until the page closes.
+
 ## Accessibility (polish that is also App Store quality)
 
 - [ ] **A1 · Dynamic Type (L).** `.allo(size)` uses a fixed size (`AlloFont.swift:33`): there are 155 fixed-size calls and 49 `.system(size:)`, against 10 that scale. Move text to `.allo(.body)`-style text styles, starting with the add flow, event page and settings.
@@ -79,6 +86,7 @@ _D1–D6 and D8–D10 done on 2026-12-22 (not released). Left as they were on pu
 - [ ] **B4 · Daily check-ins (M–L).** Voted. A note or mood per day of a run; it fits the existing runs calendar.
 - [ ] **B5 · Apple Watch (L).** Voted. Complications first; a full watch app later, if ever.
 - [ ] **B6 · More languages (M + translation).** Voted. Move strings into a string catalog first (there is none today); that part is useful even before any translation.
+- [ ] **B8 · Web page for shared links (M).** A "how many days since" calculator at `/sinced/since` that also shows the live count from a shared link, with the data only in the `#fragment`. Never for private, tender or quit counters.
 - [ ] **B7 · Remote themes (M).** New widget themes without an app update: a theme manifest (colours + SVG) fetched like `ideas.json` and cached in the App Group. The 8 built-in themes stay as the fallback.
 
 ## Clean up
@@ -99,6 +107,8 @@ _D1–D6 and D8–D10 done on 2026-12-22 (not released). Left as they were on pu
 - Over-the-air code updates: not possible for a Swift app. Content (ideas, themes, copy) can be updated remotely; see B7.
 
 ## Done (recent)
+
+- **Sharing at a milestone (2026-12-29, not compiled, not released; build 12 or later).** The wording for milestones and goals was written but never used: nothing passed the moment to the share sheet, so `moment` was always `manual`. Now "Share it" under the celebrated card, and on the notification, opens the share cards with it. With a tip line it shrinks to an icon beside "Leave a tip", since both in words don't fit under a card in the left column. Never offered for private or tender counters (`ShareMessage.mayOffer`); the counter's own page still shares anything. Tender counters keep their milestones, without the count up, the words, the haptic or any buttons, and a goal's note says "100 days since…" rather than "You reached your goal". "Share it" on a private counter followed by a cancelled Face ID no longer leaves a share sheet waiting. App Store links are ready for campaign tokens (R11). Watch `celebration_action` (share) and `share_completed` by `moment`.
 
 - **What's new and update notices (2026-12-29, not released, build 11).** "What's new" opens once after updating (never for new installs): four features, one at a time, acted out on a coloured stage with the person's own counter. For later versions: a Settings row while there's an update; "16 days since Sinced 2.3" as a counter on Home for someone two weeks behind (one of the weekly asks, and gone for that version after "Not now"), which opens the new version's features; and an important-update sheet. The version comes from Apple's public listing, the features and the important switch from `app-update.json` on `main`. Only helps from 2.2 on. See them in the debug page: Pretend → Update, and Show now → What's new. **With each big release:** change `WhatsNew.version` and the features in `WhatsNewSheet`, and once it's live add its features and pictures to `app-update.json` (format in `UpdateCheck.swift`).
 - **Widget reset opens the reset card (2026-12-28, not released).** In 2.1, 24 of the 29 people who reset from the widget undid it, and ten had tapped away runs of 90 days or more. The arrow now opens Sinced on the same hold-to-reset card as the event page, over Home, with the "when" and the note; nothing resets from the widget itself. Undo still works on the widget. Small and two-counter widgets; Control Center still resets in one tap. Compare `widget_tapped` (target reset) → `event_reset` (source widget_card) → `reset_undone`.

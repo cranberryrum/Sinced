@@ -340,6 +340,7 @@ struct CelebrationTimingTests {
     }
 }
 
+@MainActor
 struct ShareMessageTests {
     private let start = Date(timeIntervalSince1970: 0)
 
@@ -347,7 +348,7 @@ struct ShareMessageTests {
         let now = start.addingTimeInterval(62 * 86400 + 100)
         var event = SinceEvent(title: " No sugar ", startedAt: start)
         #expect(ShareMessage.text(for: event, at: now) ==
-                "62 days since “No sugar”.\nCounting mine with Sinced: https://apps.apple.com/app/id6799975298")
+                "62 days since “No sugar”.\nCounting mine with Sinced: \(AppStoreLinks.link(for: .share).absoluteString)")
         event.widgetTimeUnit = .hours
         #expect(ShareMessage.streak(for: event, at: now) == "1488 hours")
         event.widgetTimeUnit = .days
@@ -359,6 +360,49 @@ struct ShareMessageTests {
         let event = SinceEvent(title: "Started the gym", startedAt: start)
         #expect(ShareMessage.text(for: event, moment: .milestone(days: 100)).hasPrefix("Just hit 100 days since “Started the gym”."))
         #expect(ShareMessage.text(for: event, moment: .goal(days: 365)).hasPrefix("Reached my 1-year goal: “Started the gym”."))
+    }
+
+    @Test func aBigDayIsCelebratedWhileItsFresh() {
+        let event = SinceEvent(title: "Started the gym", startedAt: start)
+        func day(_ days: Double) -> Date { start.addingTimeInterval(days * 86400) }
+        #expect(ShareMessage.moment(days: 100, isGoal: false, for: event, at: day(100.5)) == .milestone(days: 100))
+        #expect(ShareMessage.moment(days: 100, isGoal: true, for: event, at: day(102)) == .goal(days: 100))
+        // A note answered a week later, or after a reset, gets the plain sentence
+        #expect(ShareMessage.moment(days: 100, isGoal: false, for: event, at: day(107)) == nil)
+        #expect(ShareMessage.moment(days: 100, isGoal: false, for: event, at: day(3)) == nil)
+        // A note scheduled by an older version doesn't say which day it was
+        #expect(ShareMessage.moment(days: 0, isGoal: false, for: event, at: day(1)) == nil)
+    }
+
+    @Test func neverOfferedForPrivateOrTenderCounters() {
+        #expect(ShareMessage.mayOffer(SinceEvent(title: "No sugar", startedAt: start)))
+        let now = start.addingTimeInterval(100.5 * 86400)
+        for event in [SinceEvent(title: "No sugar", startedAt: start, isPrivate: true),
+                      SinceEvent(title: "Dad passed away", startedAt: start),
+                      SinceEvent(title: "Папа умер", startedAt: start)] {
+            #expect(!ShareMessage.mayOffer(event))
+            #expect(ShareMessage.moment(days: 100, isGoal: false, for: event, at: now) == nil)
+        }
+    }
+}
+
+@MainActor
+struct AppStoreLinkTests {
+    @Test func plainUntilThereIsAProviderToken() {
+        for campaign in AppStoreLinks.Campaign.allCases {
+            #expect(AppStoreLinks.link(for: campaign, providerToken: "").absoluteString == "https://apps.apple.com/app/id6799975298")
+        }
+    }
+
+    @Test func campaignLinksCarryAllThreeParts() {
+        #expect(AppStoreLinks.link(for: .share, providerToken: "123456").absoluteString ==
+                "https://apps.apple.com/app/apple-store/id6799975298?pt=123456&ct=app-share&mt=8")
+        #expect(AppStoreLinks.link(for: .friend, providerToken: "123456").absoluteString.contains("ct=app-tell"))
+    }
+
+    /// Apple's limit for a campaign token
+    @Test func tokensFit() {
+        #expect(AppStoreLinks.Campaign.allCases.allSatisfy { $0.rawValue.count <= 30 })
     }
 }
 
@@ -623,6 +667,20 @@ struct NotificationActionTests {
         #expect(kind("Started the gym") == .reminderBuild)
         #expect(kind("Moved to Berlin") == .reminderMoment)
         #expect(kind("Our anniversary") == .reminderMoment)
+    }
+
+    @MainActor
+    @Test func bigDaysOfferSharingOnlyWhereItFits() {
+        func kind(_ title: String, isPrivate: Bool = false, goal: Bool) -> NotificationActions.Kind {
+            NotificationActions.bigDayKind(for: SinceEvent(title: title, startedAt: Date(), isPrivate: isPrivate), isGoal: goal)
+        }
+        func buttons(_ kind: NotificationActions.Kind) -> [String] { NotificationActions.actions(for: kind).map(\.identifier) }
+        #expect(buttons(kind("No sugar", goal: false)) == ["share"])
+        #expect(buttons(kind("No sugar", goal: true)) == ["share", "next-goal"])
+        #expect(buttons(kind("No sugar", isPrivate: true, goal: false)).isEmpty)
+        #expect(buttons(kind("No sugar", isPrivate: true, goal: true)) == ["next-goal"])
+        #expect(buttons(kind("Dad passed away", goal: false)).isEmpty)
+        #expect(buttons(kind("Dad passed away", goal: true)).isEmpty)
     }
 
     @Test func fewerRemindersStepsDown() {

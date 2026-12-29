@@ -2,7 +2,13 @@
 
 What changed in each App Store release of Sinced, newest first. Written from the git history; dates are when the build was made.
 
-## Unreleased (next: 2.2, build 10 or higher)
+## Unreleased (after 2.2, build 12 or higher)
+
+- "Share it" under a milestone or goal opens the share cards, and the message says what was reached: "Just hit 100 days since…". The same from its notification.
+- Milestones for a counter about a loss or a breakup are quieter: no count up, and their notifications have no buttons. Private counters aren't offered for sharing at a milestone either.
+- Cancelling Face ID after "Share it" no longer opens the share cards on a later visit.
+
+## 2.2 (build 11), in review since 2026-12-29
 
 - A new app icon, Horizon. The green one is still there as Classic.
 - Pick your own app icon in Settings: Horizon, four furry ones (Ember, Cloud, Daisy, Stripes), Growth rings, Pile-up, Bloom, Swirl, Riso, Hypno or Classic, in a carousel where the icons look around and blink.

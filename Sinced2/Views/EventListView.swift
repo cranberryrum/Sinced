@@ -286,7 +286,12 @@ struct EventListView: View {
             .onReceive(viewModel.$eventToOpen.compactMap { $0 }) { event in
                 addFlow.dismissImmediately()
                 viewModel.eventToOpen = nil
-                privacy.whenUnlocked(event) { selectedEvent = event }
+                privacy.whenUnlocked(event) {
+                    selectedEvent = event
+                } onCancel: {
+                    // "Share it" on a private counter, then no Face ID
+                    viewModel.shareRequest = nil
+                }
             }
             // Locked again (Sinced went to the background): close a private page
             .onChange(of: privacy.isUnlocked) { _, unlocked in

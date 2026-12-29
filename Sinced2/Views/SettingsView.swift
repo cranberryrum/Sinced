@@ -90,7 +90,7 @@ struct SettingsView: View {
                         }
                         SettingsDivider()
                         ShareLink(
-                            item: AppStoreLinks.listing,
+                            item: AppStoreLinks.link(for: .friend),
                             message: Text("I use Sinced to count the days since things. It’s free.")
                         ) {
                             SettingsRow(icon: "square.and.arrow.up", title: "Tell a friend", leavesApp: true)

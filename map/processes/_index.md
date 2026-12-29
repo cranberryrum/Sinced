@@ -5,3 +5,4 @@
 - [icloud-sync](icloud-sync.md) - CKSyncEngine sync of counters between events.json and the person's private CloudKit zone (verified)
 - [reset-a-counter](reset-a-counter.md) - a reset from the app, widget, Control Center, Action button or Siri, and how the app catches up (verified)
 - [save-and-load](save-and-load.md) - how a change in the app reaches events.json, then the widgets, controls, Siri and iCloud (verified)
+- [share-a-milestone](share-a-milestone.md) - "Share it" on a milestone or goal, from Home or its notification, to the share cards and their message (verified)

@@ -13,6 +13,7 @@ A catalog, not a copy: the card owns the waterfall, including what a change does
 | a widget, its `kind`, its config intent, `sinced://` links | [widgets](../objects/extensions/widgets.md) | [elapsed-time](../objects/services/elapsed-time.md) |
 | how "days / months / years" are counted | [elapsed-time](../objects/services/elapsed-time.md) | — |
 | reminders or milestone notifications | [notifications](../objects/extensions/notifications.md) | [app-intents](../objects/extensions/app-intents.md) |
+| the share message, "Share it", App Store links | [share-a-milestone](../processes/share-a-milestone.md) | [analytics](../objects/services/analytics.md) |
 | iCloud sync, the `Counter` record | [cloud-record](../objects/data/cloud-record.md) | [icloud-sync](../processes/icloud-sync.md) |
 | an analytics event or property | [analytics](../objects/services/analytics.md) | [analytics-send](../processes/analytics-send.md) |
 | the feature-request list, either `ideas.json` | [idea-board](../objects/services/idea-board.md) | — |
@@ -31,4 +32,5 @@ Nothing in the code names these, so a change breaks them silently.
 | widgets people already placed | widget `kind` strings and config-intent parameters | [widgets](../objects/extensions/widgets.md) |
 | users' Shortcuts and Siri phrases | intent type names and parameters | [app-intents](../objects/extensions/app-intents.md) |
 | Framer site (pasted by hand) | `website/*.tsx` | none: copy by hand after editing |
+| App Store Connect campaigns | the tokens in `AppStoreLinks.Campaign` | [share-a-milestone](../processes/share-a-milestone.md) |
 | App Store privacy label, `PRIVACY.md` | what analytics collects | [analytics](../objects/services/analytics.md) |

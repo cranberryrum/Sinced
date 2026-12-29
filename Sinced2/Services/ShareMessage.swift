@@ -15,6 +15,27 @@ enum ShareMessage {
     enum Moment: Equatable {
         case milestone(days: Int)
         case goal(days: Int)
+
+        var days: Int {
+            switch self {
+            case let .milestone(days), let .goal(days): return days
+            }
+        }
+    }
+
+    /// Whether a big day may offer to share this counter. Never a private one,
+    /// and never one about a loss. Sharing from its own page is always there.
+    static func mayOffer(_ event: SinceEvent) -> Bool {
+        !event.isPrivate && !EventCategorizer.isTender(event.title)
+    }
+
+    /// What "Share it" on a big day celebrates. Nil, for the plain sentence, if
+    /// that day isn't fresh anymore: a note answered a week later, or after a reset.
+    static func moment(days: Int, isGoal: Bool, for event: SinceEvent, at date: Date = Date()) -> Moment? {
+        guard days > 0, mayOffer(event) else { return nil }
+        let since = date.timeIntervalSince(event.startedAt.addingTimeInterval(Double(days) * 86400))
+        guard (0...MilestoneLedger.freshFor).contains(since) else { return nil }
+        return isGoal ? .goal(days: days) : .milestone(days: days)
     }
 
     /// e.g. "62 days since “No sugar”. Counting mine with Sinced:
@@ -30,7 +51,7 @@ enum ShareMessage {
         case nil:
             line = "\(streak(for: event, at: date)) since \(title)."
         }
-        return "\(line)\nCounting mine with Sinced: \(AppStoreLinks.listing.absoluteString)"
+        return "\(line)\nCounting mine with Sinced: \(AppStoreLinks.link(for: .share).absoluteString)"
     }
 
     /// The streak in the unit the card shows: "62 days", "5 hours", "3 months"
@@ -52,6 +73,14 @@ enum ShareMessage {
         }
         return (count, count == 1 ? unit : unit + "s")
     }
+}
+
+/// "Share it" was tapped on a big day, or "Share the card" on the counter's
+/// page: which counter's cards to open, and what they celebrate
+struct ShareRequest: Identifiable, Equatable {
+    let eventID: UUID
+    var moment: ShareMessage.Moment?
+    var id: UUID { eventID }
 }
 
 /// The message as a share item. Messages, WhatsApp and Mail get the full

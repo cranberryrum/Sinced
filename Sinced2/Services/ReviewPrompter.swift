@@ -13,6 +13,34 @@ enum AppStoreLinks {
     static let appID = "6799975298"
     static let listing = URL(string: "https://apps.apple.com/app/id\(appID)")!
     static let writeReview = URL(string: "https://apps.apple.com/app/id\(appID)?action=write-review")!
+
+    /// The provider token from App Store Connect: Analytics → Campaigns, make
+    /// one link there and copy its `pt`. It isn't a secret. Until it's filled
+    /// in, every link is the plain listing.
+    static let providerToken = ""
+
+    /// Where a link was sent from. Few and broad on purpose: Apple only shows
+    /// a campaign once five people have downloaded from it. The website adds
+    /// its own (`web-landing`, `web-since`).
+    enum Campaign: String, CaseIterable {
+        /// The message sent along with a share card
+        case share = "app-share"
+        /// "Tell a friend" in Settings
+        case friend = "app-tell"
+    }
+
+    /// A link to the listing for someone new, which App Store Connect can count.
+    /// Updates and reviews are for people who have Sinced, so they use the plain ones.
+    static func link(for campaign: Campaign, providerToken: String = AppStoreLinks.providerToken) -> URL {
+        guard !providerToken.isEmpty,
+              var parts = URLComponents(string: "https://apps.apple.com/app/apple-store/id\(appID)") else { return listing }
+        parts.queryItems = [
+            URLQueryItem(name: "pt", value: providerToken),
+            URLQueryItem(name: "ct", value: campaign.rawValue),
+            URLQueryItem(name: "mt", value: "8"),
+        ]
+        return parts.url ?? listing
+    }
 }
 
 @MainActor

@@ -335,7 +335,8 @@ class NotificationManager: NSObject, ObservableObject {
             guard fireDate > now else { continue }
 
             let content = UNMutableNotificationContent()
-            if isGoal {
+            // After a loss it only says how long it's been
+            if isGoal, !EventCategorizer.isTender(event.title) {
                 content.title = "You reached your \(Milestones.goalAdjective(target)) goal"
                 content.body = "\(Milestones.label(target)) since \(event.publicTitleInSentence)."
             } else {
@@ -343,10 +344,10 @@ class NotificationManager: NSObject, ObservableObject {
                 content.body = "\(Milestones.words(for: target, isGoal: false, isComeback: false))"
             }
             content.sound = UNNotificationSound(named: UNNotificationSoundName("NotifSound.wav"))
-            // A tap opens the app, which shows the milestone moment
-            content.userInfo = ["eventId": event.id.uuidString]
+            // A tap opens the app, which shows the milestone moment. "Share it" says which day it was.
+            content.userInfo = ["eventId": event.id.uuidString, "milestoneDays": target, "isGoal": isGoal]
             content.threadIdentifier = "sinced-milestones"
-            content.categoryIdentifier = (isGoal ? NotificationActions.Kind.goal : .milestone).rawValue
+            content.categoryIdentifier = NotificationActions.bigDayKind(for: event, isGoal: isGoal).rawValue
 
             let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
             notificationCenter.add(UNNotificationRequest(
