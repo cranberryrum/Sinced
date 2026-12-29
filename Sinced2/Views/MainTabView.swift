@@ -76,6 +76,10 @@ struct MainTabView: View {
                 AppIconSheet(current: $appIcon).environmentObject(viewModel)
             }
         }
+        // From the update's counter on Home
+        .overlay {
+            Color.clear.sheet(item: $updates.sheet) { UpdateSheet(release: $0) }
+        }
         // A fix nobody should be without
         .overlay {
             Color.clear.sheet(item: $updates.important) { ImportantUpdateSheet(update: $0) }

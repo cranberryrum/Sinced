@@ -1135,11 +1135,32 @@ struct UpdateTests {
         #expect(UpdateState.notice(from: Data("{".utf8)) == nil)
     }
 
+    @Test func `features are only shown for the version on offer`() throws {
+        let file = Data(#"{"important":null,"release":{"version":"2.3","features":[{"title":"T","detail":"D","color":"FFFFFF","image":"updates/a.jpg"}]}}"#.utf8)
+        var state = UpdateState(release: release("2.3"), notes: try #require(UpdateState.notice(from: file)?.notes))
+        #expect(state.features(installed: "2.2", os: "18.4.0").count == 1)
+        #expect(state.features(installed: "2.3", os: "18.4.0").isEmpty)
+        state.release = release("2.4")
+        #expect(state.features(installed: "2.2", os: "18.4.0").isEmpty)
+    }
+
+    @Test func `a slip in the features doesn't stop an important update`() {
+        let file = Data(#"{"important":{"below":"2.3.1","message":"Fix"},"release":{"version":"2.3","features":[{"title":"T"}]}}"#.utf8)
+        let notice = UpdateState.notice(from: file)
+        #expect(notice?.important?.message == "Fix")
+        #expect(notice?.notes == nil)
+    }
+
     /// Installed apps read this file live, so a typo in it matters
     @Test func `the published notice can be read`() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let data = try Data(contentsOf: root.appendingPathComponent("app-update.json"))
-        #expect(UpdateState.notice(from: data) != nil)
+        let notice = try #require(UpdateState.notice(from: data))
+        let raw = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect((notice.notes != nil) == (raw["release"] is [String: Any]))
+        for feature in notice.notes?.features ?? [] {
+            #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent(feature.image).path))
+        }
     }
 
     @Test func `what's new is for people who updated, once`() throws {

@@ -95,15 +95,20 @@ struct EventListView: View {
                                         ? .opacity
                                         : .opacity.combined(with: .scale(scale: 0.96, anchor: .top))
                                 )
-                            } else if let release = updateCardRelease {
-                                UpdateCard(release: release) {
-                                    withAnimation(reduceMotion ? .enter : .layout) { updates.dismissCard(release) }
-                                }
-                                .onAppear { updates.recordCardShown(release) }
-                                .transition(.opacity)
                             }
 
                             LazyVGrid(columns: columns, spacing: 16) {
+                                if !showsGuideCard, let release = updateCardRelease {
+                                    MissedCounter(release: release, pictures: updates.pictured.map(\.image)) {
+                                        updates.sheet = release
+                                    } onDismiss: {
+                                        withAnimation(reduceMotion ? .enter : .layout) { updates.dismissCard(release) }
+                                    }
+                                    .frame(height: cardHeight)
+                                    .elevation(.resting)
+                                    .onAppear { updates.recordCardShown(release) }
+                                    .transition(cardTransition)
+                                }
                                 ForEach(viewModel.events) { event in
                                     HomeEventCardView(
                                         event: privacy.display(event),

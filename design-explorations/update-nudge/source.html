@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sinced update nudges</title>
+<style>
+/*FONTS*/
+:root{--ink:#1a1a1a;--label:#8a8a8e;--soft:#a3a3a3;--field:#f1f1f3;--enter:cubic-bezier(.23,1,.32,1);--sheet:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Allo,system-ui;font-weight:500;background:#e6e6e6;color:var(--ink);padding:40px 24px 80px;-webkit-font-smoothing:antialiased}
+header{max-width:720px;margin:0 auto 40px;text-align:center}h1{font-size:32px;font-weight:600;letter-spacing:-.02em;margin-bottom:8px}
+header p,figcaption p{color:#6b6b6b;font-size:15px;line-height:1.45}
+main{display:grid;grid-template-columns:repeat(auto-fit,340px);gap:48px 32px;justify-content:center}
+figcaption{padding:0 4px 16px;min-height:112px}h2{font-size:19px;font-weight:600;margin-bottom:4px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;transition:transform .15s ease-out}button:active{transform:scale(.97)}
+.phone{position:relative;width:340px;height:690px;border-radius:52px;background:#f6f6f6;overflow:hidden;box-shadow:0 0 0 8px #111,0 24px 60px -20px #0005;user-select:none}
+.bar{height:58px;padding:20px 32px 0;font-size:15px;font-weight:600}.home{padding:0 14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wide{grid-column:1/-1}
+.tile{position:relative;aspect-ratio:1;border-radius:34px;overflow:hidden;box-shadow:0 6px 18px -8px #0003;display:block;width:100%;text-align:center}
+.tile>svg{position:absolute;inset:0;width:100%;height:100%}
+.faces{position:absolute;inset:0}.face{position:absolute;inset:0;opacity:0;transform:translateY(14%) scale(.96);transition:opacity .3s var(--enter),transform .45s var(--enter)}
+.face.on{opacity:1;transform:none}.face.off{opacity:0;transform:translateY(-10%) scale(.98);transition-duration:.18s}
+.face svg,.face img{width:100%;height:100%;display:block;object-fit:cover}
+.tag{position:absolute;z-index:2;bottom:12px;left:50%;translate:-50%;white-space:nowrap;height:24px;padding:0 10px;border-radius:12px;background:#fff;color:var(--ink);font-size:12px;font-weight:600;line-height:24px}
+/* sheet */
+.dim{position:absolute;inset:0;background:#0006;opacity:0;pointer-events:none;transition:opacity .3s;z-index:8}
+.sheet{position:absolute;z-index:9;left:6px;right:6px;bottom:6px;background:#fff;border-radius:44px;padding:12px;transform:translateY(105%);transition:transform .5s var(--sheet)}
+.phone.open .dim{opacity:1;pointer-events:auto}.phone.open .sheet{transform:none}
+.stage{position:relative;height:290px;border-radius:32px;overflow:hidden;background:var(--field);width:100%;display:block}
+.scene{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .3s var(--enter)}.scene.on{opacity:1}
+.scene>*{transform:translateY(20px) scale(.94);transition:transform .6s var(--enter)}.scene.on>*{transform:none}
+.segs{position:absolute;top:14px;left:18px;right:18px;display:flex;gap:4px;z-index:3}.segs i{flex:1;height:4px;border-radius:2px;background:#0002;overflow:hidden}
+.segs i::after{content:"";display:block;height:100%;background:#fff;border-radius:2px;transform:scaleX(0);transform-origin:left}.segs i.done::after{transform:none}.segs i.now::after{animation:fill 3.6s linear forwards}
+@keyframes fill{to{transform:none}}
+.copy{padding:20px 12px 18px;min-height:116px}.copy h3{font-size:24px;letter-spacing:-.02em;font-weight:600;margin-bottom:4px;text-wrap:balance}.copy p{color:var(--label);font-size:15.5px;line-height:1.4;text-wrap:pretty}
+.cta{display:block;width:100%;height:56px;border-radius:22px;background:var(--ink);color:#fff;font-weight:600;font-size:16px}.no{display:block;width:100%;height:48px;font-weight:600;font-size:15px}
+.trio{display:flex;gap:6px}.trio svg{width:92px;height:92px;border-radius:20px;box-shadow:0 8px 18px -8px #0006}.trio>:nth-child(1){rotate:-6deg}.trio>:nth-child(2){translate:0 -10px}.trio>:nth-child(3){rotate:6deg}
+.icons{display:grid;grid-template-columns:repeat(3,76px);gap:12px}.icons img{width:76px;height:76px;border-radius:19px}
+.undo{background:#fff;border-radius:26px;padding:18px 22px;text-align:center;width:210px}.undo b{display:block;font-size:58px;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}.undo span{color:var(--label);font-size:14px}.undo em{display:block;margin-top:14px;height:40px;line-height:40px;border-radius:14px;background:var(--ink);color:#fff;font-style:normal;font-weight:600;font-size:14px}
+.hold{position:relative;width:220px;height:60px;border-radius:24px;background:#ffffff59;overflow:hidden;display:grid;place-items:center;font-weight:600;color:#fff}.hold::before{content:"";position:absolute;inset:0;background:#1a1a1a;transform:scaleX(0);transform-origin:left}.scene.on .hold::before{animation:fill 2.4s .5s linear forwards}.hold span{position:relative}
+/* B peek */
+.peek{position:relative;height:132px;margin-bottom:-22px}.monster{position:absolute;bottom:0;left:18px;width:120px;height:112px;animation:rise .7s .5s var(--enter) both}
+@keyframes rise{from{transform:translateY(105%)}}
+.monster .lid{animation:blink 4.2s infinite;transform-origin:50% 45%}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}.pupil{transition:transform .4s var(--enter)}
+.bubble{position:absolute;left:132px;right:0;top:6px;background:#fff;border-radius:24px 24px 24px 8px;padding:14px 16px;text-align:left;min-height:84px;animation:pop .35s 1s var(--enter) both;transform-origin:0 80%}@keyframes pop{from{opacity:0;transform:scale(.9)}}
+.bubble span{display:block;font-size:16px;line-height:1.3;transition:opacity .18s}.bubble small{color:var(--label);font-size:13px;margin-top:4px;display:block;font-weight:600}
+.front{z-index:2}
+/* C deck */
+.deck{position:relative;height:214px;margin-bottom:22px;touch-action:pan-y}.dcard{position:absolute;inset:0;border-radius:34px;overflow:hidden;cursor:grab;transition:transform .4s var(--enter),opacity .3s;will-change:transform;text-align:left}
+.dcard.drag{transition:none;cursor:grabbing}.dcard .art{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:56px}.dcard .art .trio svg{width:84px;height:84px}
+.dcard .txt{position:absolute;left:18px;right:18px;bottom:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:17px}.dcard .txt button{height:36px;padding:0 16px;border-radius:14px;background:#fff;color:var(--ink);font-size:14px;flex:none}
+.close{position:absolute;top:0;right:0;width:48px;height:48px;z-index:20;font-size:18px;color:#0009}
+/* D try */
+.try{background:#fff;border-radius:34px;padding:12px}.cmp{position:relative;height:196px;border-radius:24px;overflow:hidden;touch-action:pan-y;cursor:ew-resize}.cmp .side{position:absolute;inset:0;display:grid;place-items:center}.cmp svg{width:148px;height:148px;border-radius:32px;box-shadow:0 10px 24px -10px #0006}
+.cmp .now{background:#ddd}.cmp .next{background:#ffd9b8;clip-path:inset(0 0 0 var(--x,50%))}.cmp .line{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:#fff}.cmp .line::after{content:"‹ ›";position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px;border-radius:18px;background:#fff;text-align:center;line-height:33px;font-size:16px;font-weight:700;box-shadow:0 2px 8px #0003}
+.cmp small{position:absolute;bottom:12px;font-size:12px;font-weight:600;background:#fff;border-radius:10px;padding:4px 9px}.cmp .now small{left:12px}.cmp .next small{right:12px}
+.row{display:flex;gap:8px;padding-top:12px}.row button{height:46px;border-radius:18px;font-weight:600;font-size:15px}.row .a{padding:0 18px;background:var(--field)}.row .b{flex:1;background:var(--ink);color:#fff}.try p{font-size:17px;padding:14px 8px 0;color:var(--soft)}.try p b{color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-property:opacity!important}}
+</style>
+<header><h1>Update nudges</h1><p>What someone two weeks behind would see, using 2.2’s real features. Everything is live: tap, swipe and drag. All four open the same feature sheet.</p></header><main></main>
+<script>
+const IC=/*ICONS*/null;
+const O='#ff7a2f',K='#1f1e24',C='#f7ead6';
+const T=(x,y,s,t,f=K,w=700,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" fill="${f}" text-anchor="${a}" font-family="Allo">${t}</text>`;
+const S=b=>`<svg viewBox="0 0 176 176" aria-hidden="true">${b}</svg>`;
+let uid=0;
+const cards={
+ steps:(n,l,bg=K,fg=O)=>S(`<rect width="176" height="176" fill="${bg}"/><path fill="${fg}" d="M0 0h176v10h-29v8h-30v9H88v8H59v9H30v8H0zM0 176h176v-42h-29v8h-30v9H88v8H59v9H30v8z"/>${T(88,98,46,n+'<tspan font-size="18">d</tspan>','#fff')}${T(88,116,12.5,'Since '+l,'#cfcfd4',500)}`),
+ halftone:(n,l,bg=O)=>{const i='h'+uid++;return S(`<defs><pattern id="${i}" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.9" fill="${K}"/></pattern><linearGradient id="${i}g" x2="0" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff"/></linearGradient><mask id="${i}m"><rect width="176" height="176" fill="url(#${i}g)"/></mask></defs><rect width="176" height="176" fill="${bg}"/>${T(88,116,112,n,`url(#${i})`,900)}<g mask="url(#${i}m)">${T(88,116,112,n,K,900)}</g>${T(18,142,12,'days since',K,500,'start')}${T(18,157,13.5,l,K,700,'start')}`)},
+ puffy:(n,l,bg=O)=>S(`<rect width="176" height="176" fill="${bg}"/><g stroke-linejoin="round" font-family="Allo" font-weight="900" font-size="100" text-anchor="middle" letter-spacing="-9"><text x="86" y="113" fill="${K}" stroke="${K}" stroke-width="20">${n}</text><text x="84" y="108" fill="${C}" stroke="${C}" stroke-width="10">${n}</text></g>${T(88,146,12,'days since',K,500)}${T(88,161,13.5,l)}`),
+ beads:(n,l,bg=O)=>{let b='';for(let i=0;i<20;i++)b+=`<circle cx="${31+i%5*28.5}" cy="${29+(i/5|0)*26}" r="11.5" fill="${i<13?C:i==13?'#ffc48f':'#0003'}"/>`;return S(`<rect width="176" height="176" fill="${bg}"/>${b}${T(18,158,36,n,K,900,'start')}${T(158,143,12,'days since',K,500,'end')}${T(158,158,13.5,l,K,700,'end')}`)}};
+const trio=()=>`<div class="trio">${cards.halftone(16,'last smoke')}${cards.puffy(16,'last smoke','#8fc7ff')}${cards.beads(16,'last smoke','#ffd05c')}</div>`;
+const icons=n=>`<div class="icons">${Object.values(IC).slice(0,n).map(s=>`<img src="${s}" alt="">`).join('')}</div>`;
+const F=[
+ {t:'Your days, puffed up',d:'Three new styles for cards and widgets: Puffy, Halftone and Beads.',bg:'#ffb27a',a:trio},
+ {t:'Twelve faces to pick from',d:'Furry, glowing, printed. Choose the one on your Home Screen.',bg:'#b9b4f5',a:()=>icons(6)},
+ {t:'Take back any reset',d:'Reset by accident? Undo it from the counter’s page, even weeks later.',bg:'#9fdcc0',a:()=>`<div class="undo"><b data-roll>0</b><span>days since last smoke</span><em>Undo reset</em></div>`},
+ {t:'No more stray resets',d:'The widget’s button now opens Sinced and asks you to hold.',bg:'#ff9aa8',a:()=>`<div class="hold"><span>Hold to reset</span></div>`}];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sheet=`<div class="dim"></div><div class="sheet"><button class="stage" aria-label="Next feature"><div class="segs">${F.map(()=>'<i></i>').join('')}</div>${F.map(f=>`<div class="scene" style="background:${f.bg}">${f.a()}</div>`).join('')}</button><div class="copy"><h3></h3><p></p></div><button class="cta">Update Sinced</button><button class="no">Not now</button></div>`;
+const you=`<div class="tile front">${cards.steps(16,'last smoke')}</div><div class="tile">${cards.steps(41,'moving house','#23463a','#9fdcc0')}</div>`;
+const ver=[
+ ['1. The missed counter','The update becomes a counter in your grid, counting the days you’ve been without it. It keeps changing into the new styles and icons.',
+  `<button class="tile" data-open data-faces><div class="faces">${[cards.puffy(16,'Sinced 2.2','#8fc7ff'),cards.halftone(16,'Sinced 2.2','#ffd05c'),`<img src="${IC.Ember}" alt=""><span class="tag">New icons</span>`,cards.beads(16,'Sinced 2.2','#9fdcc0'),`<img src="${IC.Cloud}" alt=""><span class="tag">New icons</span>`].map(x=>`<div class="face">${x}</div>`).join('')}</div></button>${you}`],
+ ['2. The one who tells you','A monster climbs up behind your first counter and lets slip what’s new, one thing at a time.',
+  `<div class="wide peek"><button class="monster" data-open aria-label="See what’s new"><svg viewBox="0 0 120 112"><path d="M4 112C4 44 26 6 60 6s56 38 56 106z" fill="#ffd05c"/><g class="lid"><rect x="33" y="34" width="25" height="36" rx="12.5" fill="#fff"/><rect x="62" y="34" width="25" height="36" rx="12.5" fill="#fff"/><g class="pupil"><rect x="42" y="43" width="12" height="20" rx="6" fill="#2a2300"/><rect x="71" y="43" width="12" height="20" rx="6" fill="#2a2300"/></g></g></svg></button><button class="bubble" data-open data-say><span></span><small>See what’s new</small></button></div>${you}`],
+ ['3. The deck','One card per feature, with real pictures. Flick through them, and the last one tucks back underneath.',
+  `<div class="wide deck">${F.map((f,i)=>`<div class="dcard" style="background:${f.bg}"><div class="art">${i==1?icons(3):f.a()}</div><div class="txt"><span>${f.t}</span><button data-open>See</button></div></div>`).join('')}</div>${you}`],
+ ['4. Try it on','Your own counter, before and after. Drag to see it in the new style.',
+  `<div class="wide try"><div class="cmp"><div class="side now">${cards.steps(16,'last smoke')}<small>Now</small></div><div class="side next">${cards.puffy(16,'last smoke')}<small>In 2.2</small></div><div class="line"></div></div><p>Your counter, <b>puffed up</b></p><div class="row"><button class="a">Not now</button><button class="b" data-open>See what’s new</button></div></div>${you}`]];
+document.querySelector('main').innerHTML=ver.map(([t,d,h])=>`<figure><figcaption><h2>${t}</h2><p>${d}</p></figcaption><div class="phone"><div class="bar">9:41</div><div class="home">${h}</div>${sheet}</div></figure>`).join('');
+document.querySelectorAll('.phone').forEach(p=>{
+ const q=s=>p.querySelector(s),all=s=>[...p.querySelectorAll(s)];let i=0,tm;
+ const show=n=>{i=(n+F.length)%F.length;all('.stage .scene').forEach((e,k)=>e.classList.toggle('on',k==i));all('.segs i').forEach((e,k)=>{e.className=k<i?'done':'';if(k==i){void e.offsetWidth;e.className=still?'done':'now'}});
+  q('.copy h3').textContent=F[i].t;q('.copy p').textContent=F[i].d;const r=q('.stage .scene.on [data-roll]');if(r){const s=performance.now();const f=t=>{const x=Math.min(1,Math.max(0,(t-s-700)/900));r.textContent=Math.round(128*(1-(1-x)**3));x<1&&r.closest('.on')&&requestAnimationFrame(f)};still?r.textContent=128:requestAnimationFrame(f)}
+  clearTimeout(tm);if(!still)tm=setTimeout(()=>show(i+1),3600)};
+ const close=()=>{p.classList.remove('open');clearTimeout(tm)};
+ all('[data-open]').forEach(b=>b.addEventListener('click',()=>{p.classList.add('open');show(0)}));q('.stage').onclick=()=>show(i+1);q('.dim').onclick=q('.no').onclick=q('.cta').onclick=close;
+ const fs=all('.face');if(fs.length){let k=0;fs[0].classList.add('on');if(!still)setInterval(()=>{if(p.matches('.open'))return;const o=fs[k];o.className='face off';k=(k+1)%fs.length;fs[k].className='face on';setTimeout(()=>o.className='face',300)},2200)}
+ const say=q('[data-say] span');if(say){const L=['Psst. Your days can be puffy now.','I brought friends. Twelve icons to pick from.','Reset by accident? You can undo that now.'];let k=0;say.textContent=L[0];const pu=q('.pupil');pu.style.transform='translate(3px,0)';if(!still)setInterval(()=>{say.style.opacity=0;pu.style.transform=`translate(${k%2?3:-4}px,${k%2?0:5}px)`;setTimeout(()=>{k=(k+1)%L.length;say.textContent=L[k];say.style.opacity=1},180)},3200)}
+ const deck=q('.deck');if(deck){let o=all('.dcard');const lay=()=>o.forEach((c,k)=>{c.style.zIndex=9-k;c.style.transform=`translateY(${k*16}px) scale(${1-k*.06})`;c.style.opacity=k>2?0:1});lay();o.forEach(c=>c.querySelector('[data-roll]')&&(c.querySelector('[data-roll]').textContent=128));let x0=null,x=0,t0;
+  deck.onpointerdown=e=>{if(e.target.closest('button'))return;x0=e.clientX;x=0;t0=e.timeStamp;deck.setPointerCapture(e.pointerId);o[0].classList.add('drag')};
+  deck.onpointermove=e=>{if(x0==null)return;x=e.clientX-x0;o[0].style.transform=`translateX(${x}px) rotate(${x*.04}deg)`};
+  const up=e=>{if(x0==null)return;x0=null;const c=o[0];c.classList.remove('drag');if(Math.abs(x)>90||Math.abs(x)/(e.timeStamp-t0)>.4&&Math.abs(x)>12){c.style.transform=`translateX(${Math.sign(x)*380}px) rotate(${Math.sign(x)*12}deg)`;setTimeout(()=>{o.push(o.shift());lay()},180)}else lay()};deck.onpointerup=deck.onpointercancel=up}
+ const cmp=q('.cmp');if(cmp){let on=false,hit=false;const set=v=>cmp.style.setProperty('--x',Math.max(0,Math.min(100,v))+'%');const mv=e=>{const r=cmp.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)};cmp.onpointerdown=e=>{on=hit=true;cmp.setPointerCapture(e.pointerId);mv(e)};cmp.onpointermove=e=>on&&mv(e);cmp.onpointerup=cmp.onpointercancel=()=>on=false;if(!still){const f=t=>{if(hit)return;set(50+Math.sin(t/1100)*26);requestAnimationFrame(f)};requestAnimationFrame(f)}}
+});
+</script></html>

@@ -68,7 +68,7 @@ extension SinceEvent {
             "окончила", "пошел", "пошла", "курю", "пью", "каждый",
         ]
         let russian = word.precomposedStringWithCanonicalMapping.replacingOccurrences(of: "ё", with: "е")
-        guard common.contains(word) || commonRussian.contains(russian) || (word.hasSuffix("ed") && word.count > 3) else { return trimmed }
+        guard common.contains(word) || commonRussian.contains(russian) || (word.hasSuffix("ed") && word.count > 3 && word != "sinced") else { return trimmed }
         return trimmed.prefix(1).lowercased() + trimmed.dropFirst()
     }
 }

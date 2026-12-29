@@ -66,8 +66,8 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | reminder_offer_shown | One-time reminder offer sheet (never asked about notifications, no reminders) | |
 | reminder_offer_answered | Answer to that sheet | choice: daily, weekly, not_now |
 | whats_new_shown | The What's new sheet, once after updating (never for new installs) | version |
-| whats_new_action | A button in it; swiping it away sends nothing | action (got_it, icons) |
-| update_card_shown / update_card_dismissed | Home's card for someone two weeks behind / "Not now" on it | to_version |
+| whats_new_action | A button in it; swiping it away sends nothing | action (got_it, icons), features_seen (with got_it) |
+| update_card_shown / update_card_opened / update_card_dismissed | The update's counter on Home, for someone two weeks behind / its sheet of what's new / "Not now" | to_version |
 | important_update_shown | The sheet switched on from `app-update.json`, at most once a day | to_version |
 | update_tapped | On the way to the App Store | source (settings, home_card, important), to_version |
 | review_prompt_requested | App Store review prompt requested | |
