@@ -1,30 +1,68 @@
 [
  {
-  "id": "c-appstore-new-year",
-  "title": "Promo line for January",
-  "platform": "appstore",
-  "territory": "growth",
+  "id": "c-film-day-100-clips",
+  "title": "Film five clips for 11 April",
+  "platform": "reel",
+  "territory": "time",
   "status": "draft",
-  "scheduled_for": "2026-12-30",
-  "campaign_id": null,
-  "concept": "The line above the App Store description can change without a new version. It should ask the question the videos ask.",
-  "hook": "How long has it really been?",
+  "scheduled_for": "2027-01-01",
+  "campaign_id": "camp-day-100",
+  "concept": "A filming job, not a post. Nothing goes out today. Film five small things on 1 January and again on 11 April, when 1 January is exactly 100 days ago.",
+  "hook": "Nothing to post today. Film five small things.",
   "beats": [
    {
-    "label": "Paste this",
-    "say": "How long has it really been? Pick the day you moved in, got the dog or last changed the sheets, and keep the number on your Home Screen. Free, no account, no ads.",
-    "show": "The promotional text box, 170 characters at most. This is 162."
+    "label": "Clip 1, 10s",
+    "say": "Nothing. Real sound only.",
+    "show": "Your hand finding a light switch in the dark. Miss it if you really miss it."
+   },
+   {
+    "label": "Clip 2, 10s",
+    "say": "Nothing. Real sound only.",
+    "show": "A plant on its sill, straight on, with the pot’s edge touching the bottom of the frame."
+   },
+   {
+    "label": "Clip 3, 10s",
+    "say": "Nothing. Real sound only.",
+    "show": "The shoes by the door, from above, exactly as they are today."
+   },
+   {
+    "label": "Clip 4, 10s",
+    "say": "Nothing. Real sound only.",
+    "show": "The view from one window, with the phone resting on the sill."
+   },
+   {
+    "label": "Clip 5, 10s",
+    "say": "Nothing. Real sound only.",
+    "show": "The mug you reach for first, on its shelf, and the gap when you take it."
    }
   ],
-  "caption": "It replaces “Count the days since the moments that matter: quitting caffeine, starting the gym, moving cities.”",
-  "cta": "Keep the number on your Home Screen.",
-  "visual": "Words only.",
-  "production": "1. Open App Store Connect, then the live version of Sinced.\n2. Write down page views and downloads for the last 28 days first, so there’s a before.\n3. Paste the line into Promotional Text and save. It needs no review.\n4. Look at the page on your own phone an hour later.\n5. The untrue privacy lines are in the description, which this doesn’t change. That needs a new version.",
-  "distribution": "App Store Connect only. Promotional text isn’t used for search, so this is for people already on the page.",
-  "audience": "Anyone who lands on the page.",
-  "hypothesis": "Promotional text alone won’t show up at this size. It’s here because the page should sound like the videos.",
+  "caption": "Not a post. Keep the clips for 11 April.",
+  "cta": "None. This is a filming job.",
+  "visual": "The phone still, daylight, no words and no numbers. The point is that April can match it.",
+  "production": "1. About 15 minutes for all five. Film them today: a clip from tomorrow won’t be 100 days old on 11 April.\n2. Film vertically and rest the phone on something you can find again. Take one photo of where it stood for each clip.\n3. Hold each for ten full seconds. Two takes, no zoom.\n4. Keep out addresses, faces and post on the mat.\n5. Put them in a folder called 1 January, with the photos of where the phone stood.",
+  "distribution": "Not posted. The pairs go out from 11 April, only if 28 February says to keep making videos.",
+  "audience": "You, in April.",
+  "hypothesis": "Nothing to measure. It’s ready if five clips and five position photos are in one folder tonight.",
   "effort": "S",
   "starred": false,
+  "checklist": [
+   {
+    "text": "Five clips, ten seconds each",
+    "done": false
+   },
+   {
+    "text": "A photo of where the phone stood, for each clip",
+    "done": false
+   },
+   {
+    "text": "No addresses or faces",
+    "done": false
+   },
+   {
+    "text": "All in one folder called 1 January",
+    "done": false
+   }
+  ],
   "held": null,
   "next_time": ""
  },
@@ -34,7 +72,7 @@
   "platform": "reel",
   "territory": "odd",
   "status": "draft",
-  "scheduled_for": "2027-01-01",
+  "scheduled_for": "2027-01-02",
   "campaign_id": "camp-really-been",
   "concept": "Everyone owns one key they can’t explain. This one gets a full investigation.",
   "hook": "This key opens something. I don’t know what.",
@@ -69,57 +107,8 @@
   "cta": "What does your mystery key open? Wrong answers are welcome.",
   "visual": "Dark table, one warm lamp, the key very large. Treat it with far too much respect.",
   "production": "1. Find the earliest photo or message that proves you had the key. If you can’t, count from the day you moved in and say “at least”.\n2. Make the counter in the Sinced app, set it to days and put the widget on your Home Screen.\n3. Film the three tries in one go. Don’t show your door number.\n4. Write the number on a paper tag. Film the turn twice.\n5. Record the widget last, with Do Not Disturb on.",
-  "distribution": "Instagram Reel and TikTok on the same day. New Year’s Day is quiet, which suits a practice go.",
+  "distribution": "Instagram Reel and TikTok on the same day. A quiet Saturday suits a practice go.",
   "audience": "“When did I last…” people.",
-  "hypothesis": "A practice piece, so its views stay out of the test. The only question: did it take under an hour, start to finish? Write the minutes down.",
-  "effort": "S",
-  "starred": false,
-  "held": null,
-  "next_time": ""
- },
- {
-  "id": "c-practice-parcel",
-  "title": "The return window",
-  "platform": "reel",
-  "territory": "relatable",
-  "status": "draft",
-  "scheduled_for": "2027-01-02",
-  "campaign_id": "camp-really-been",
-  "concept": "The return window closed a while ago, and the parcel has made itself at home.",
-  "hook": "[FILL IN: true number] days ago, I could still have returned this.",
-  "beats": [
-   {
-    "label": "0–2s",
-    "say": "[FILL IN: true number] days ago, I could still have returned this.",
-    "show": "A half-open parcel hanging from a door handle. The number on its label, very large."
-   },
-   {
-    "label": "2–5s",
-    "say": "It’s the wrong size. I knew while I was opening it.",
-    "show": "The thing is held up. It’s obviously the wrong size."
-   },
-   {
-    "label": "5–8s",
-    "say": "I said, “I’ll do it tomorrow.” The parcel heard me and unpacked.",
-    "show": "The parcel now has a small lamp and a rug beside it."
-   },
-   {
-    "label": "8–11s",
-    "say": "It gets post here now.",
-    "show": "A second parcel is hung next to it."
-   },
-   {
-    "label": "11–13s",
-    "say": "It’s in the Sinced app. Sinced, with a d.",
-    "show": "The real widget: Return window closed."
-   }
-  ],
-  "caption": "The label came with instructions. They were very clear. That was never the problem.",
-  "cta": "What are you definitely going to return?",
-  "visual": "One door, one handle, flat daylight. The parcel should look settled.",
-  "production": "1. Find the last return date in the order email. Count from that day.\n2. Use the real thing you never sent back. Cover your address on the label.\n3. Film the empty handle, then the parcel with its lamp and rug. Same spot, no zoom.\n4. Make the counter and film the widget.",
-  "distribution": "Instagram Reel and TikTok on the same day. Put the number in the first frame, large enough to read as a thumbnail.",
-  "audience": "Anyone with a parcel by the door.",
   "hypothesis": "A practice piece, so its views stay out of the test. The only question: did it take under an hour, start to finish? Write the minutes down.",
   "effort": "S",
   "starred": false,
@@ -262,7 +251,7 @@
    }
   ],
   "caption": "There was a card. Everyone signed it. It was three cotton buds and me.",
-  "cta": "Look up your toothbrush in the Sinced app. Link in bio.",
+  "cta": "Look up your toothbrush in the Sinced app. Search Sinced on the App Store, with a d.",
   "visual": "A bathroom shelf lit like an office party. Everything is tiny and sincere.",
   "production": "1. Find the day you opened it: a receipt, an order email, or the pack of four it came from.\n2. If it’s been under 90 days, swap line three for “It’s leaving on time. Nobody knows what to say.”\n3. Cut a banner, two hats and a tie from paper. Ten minutes at most.\n4. Open a new brush for real, start the counter that day and film the widget the same day, so 0 is true.",
   "distribution": "Instagram Reel and TikTok on the same day. Search tip: write “when to change your toothbrush” in the TikTok caption, because people look that up.",
@@ -360,7 +349,7 @@
    }
   ],
   "caption": "I’d like to say I needed something from it. I needed somewhere to put a lamp.",
-  "cta": "Get the Sinced app and look up your last box. Link in bio.",
+  "cta": "Get the Sinced app and look up your last box. Search Sinced on the App Store, with a d.",
   "visual": "A narrow hallway, the box in the middle of the frame, filmed at its own eye level.",
   "production": "1. Use your real last box and count from moving day. No box left? Borrow a friend’s, with their number and their yes.\n2. Film the three jobs first, then open it once, on camera.\n3. Write the number inside the lid before you tape it shut again for filming.\n4. Cover the address label.",
   "distribution": "Instagram Reel and TikTok on the same day. Reply to every comment by asking what’s in their last box.",
@@ -468,7 +457,7 @@
    }
   ],
   "caption": "Nobody warned me that “warm wishes” was a limited supply.",
-  "cta": "Look up your first day at work in the Sinced app. Link in bio.",
+  "cta": "Look up your first day at work in the Sinced app. Search Sinced on the App Store, with a d.",
   "visual": "Overhead, one flat colour, five pieces of paper that shrink. The sound of paper only.",
   "production": "1. Search your sent mail for the oldest one. That’s day 0.\n2. Read your real sign-offs in order and copy them. If you still write “Kindest regards”, make that the ending.\n3. Write everything by hand. Never film a work screen, a name or a company.\n4. Drop the cards from the same height, one take each.",
   "distribution": "Instagram Reel and TikTok on the same day. Sunday evening, just before everyone starts signing things again. Fine for your own LinkedIn too.",
@@ -566,7 +555,7 @@
    }
   ],
   "caption": "It didn’t break. It just looked at me and got slightly warmer.",
-  "cta": "Look up yours, then write it down in the Sinced app. Link in bio.",
+  "cta": "Look up yours, then write it down in the Sinced app. Search Sinced on the App Store, with a d.",
   "visual": "A police drama with one actor and it’s a laptop. One lamp, everything else dark.",
   "production": "1. On a Mac, open Terminal and type uptime. It shows the days since it last started.\n2. Clear the screen first, so only that line shows. It can include your user name, so crop it.\n3. If it’s under three days, use your oldest running thing: a router, a radio, a freezer.\n4. Film the question, the fan and the number, then really switch it off.\n5. Set the counter to today and film the widget.",
   "distribution": "Instagram Reel and TikTok on the same day. Put “type uptime in Terminal” in the first comment. People like a way to check.",
@@ -664,7 +653,7 @@
    }
   ],
   "caption": "The lemon is its lawyer. They’ve asked for privacy at this time.",
-  "cta": "Get the Sinced app and give your kettle a date. Link in bio.",
+  "cta": "Get the Sinced app and give your kettle a date. Search Sinced on the App Store, with a d.",
   "visual": "A tablecloth, a plain backdrop, harsh light. Treat it exactly like the news.",
   "production": "1. If you can’t remember ever doing it, count from the day you bought the kettle and change the first line to “since I was bought. Never descaled.”\n2. Three whisks in mugs make the microphones. A torch makes the flashes.\n3. Voice the kettle low and tired. Add the words on screen.\n4. Then descale it. It’s earned it.",
   "distribution": "Instagram Reel and TikTok on the same day. Tuesday morning, around the first cup of tea.",
@@ -762,7 +751,7 @@
    }
   ],
   "caption": "There was a treat under all three, because I’m not a monster.",
-  "cta": "Look up the day yours came home in the Sinced app. Link in bio.",
+  "cta": "Look up the day yours came home in the Sinced app. Search Sinced on the App Store, with a d.",
   "visual": "Camera on the floor, at dog height. One long take, no cuts during the choosing.",
   "production": "1. Borrow a friend’s dog if you don’t have one, and get their yes for the video and the date.\n2. Find the day the dog came home: the first photo is usually it.\n3. Put a treat under every cup, so the dog always wins.\n4. Film ten goes. If the dog walks off, that’s the ending: “The dog has left the show.”\n5. If the true number is close to 40, change the wrong cup.",
   "distribution": "Instagram Reel and TikTok on the same day. Sunday morning. Ask every dog in the comments how many days.",
@@ -860,7 +849,7 @@
    }
   ],
   "caption": "Donated by both artists. Please stand behind the line.",
-  "cta": "Scroll back to yours, then keep the date in the Sinced app. Link in bio.",
+  "cta": "Scroll back to yours, then keep the date in the Sinced app. Search Sinced on the App Store, with a d.",
   "visual": "A plain wall, two frames, one lamp from above. Museum quiet.",
   "production": "1. Scroll to the first message with a close friend. The duller, the better.\n2. Ask them before you use a word of it, and leave the name out.\n3. Letter it by hand. Don’t film the chat, because names and photos get in.\n4. Any two frames will do. Rubber gloves are funnier than white ones.",
   "distribution": "Instagram Reel and TikTok on the same day. Thursday evening. Ask people for theirs in the comments, names left out.",
@@ -963,7 +952,7 @@
    }
   ],
   "caption": "The beans took four seconds to reach a verdict. Two of them were asleep.",
-  "cta": "Look up your plant in the Sinced app before it calls a lawyer. Link in bio.",
+  "cta": "Look up your plant in the Sinced app before it calls a lawyer. Search Sinced on the App Store, with a d.",
   "visual": "A chair, a dark curtain, very serious light. The plant is the only calm one.",
   "production": "1. Find the last watering you can prove. If it was yesterday, let the plant lose the case: “Not guilty. The plant is dramatic.”\n2. Tie a thread to a dead leaf and pull it.\n3. Voice the judge off screen. You play the hand.\n4. Water it once on camera, unless it hates water. Look that up first.",
   "distribution": "Instagram Reel and TikTok on the same day. Reply to comments as the clerk of the court.",
@@ -1061,7 +1050,7 @@
    }
   ],
   "caption": "We’re taking it slowly. I’ve bought a tuner and I’m told that’s a big step.",
-  "cta": "Pick the thing in your corner and look it up in the Sinced app. Link in bio.",
+  "cta": "Pick the thing in your corner and look it up in the Sinced app. Search Sinced on the App Store, with a d.",
   "visual": "Candle, white cloth, warm and sincere. Nobody is lonely here. It’s just a guitar.",
   "production": "1. Any neglected hobby can sit in the chair: a keyboard, a sewing machine, a yoga mat.\n2. Find the last time from a video or a lesson booking.\n3. Don’t tune it first.\n4. Really play the chord on the day you film the widget, so 0 is true.\n5. Keep it about the guitar. No jokes about being single.",
   "distribution": "Instagram Reel and TikTok on the same day. It only works on Sunday 14 February. Miss it and change the first line.",
@@ -1164,7 +1153,7 @@
    }
   ],
   "caption": "If you’ve been here since the sheets, thank you. The eyes are going in a drawer, and the drawer has been told.",
-  "cta": "Look up your own moving day in the Sinced app. Link in bio.",
+  "cta": "Look up your own moving day in the Sinced app. Search Sinced on the App Store, with a d.",
   "visual": "A police line-up against a plain wall, with height lines in pencil.",
   "production": "1. Use the real props from the earlier videos. If one never got made, leave it out.\n2. Count from the day you moved in. It should be 37 more than the box said, if that one used moving day and went out on 12 January.\n3. Move all the pupils between two takes and cut hard.\n4. Don’t show the outside of the door or a number on it.",
   "distribution": "Instagram Reel and TikTok on the same day. Reply with the guess that came closest, and pin it.",
@@ -1218,12 +1207,90 @@
    }
   ],
   "caption": "One take, and I kept the result either way. There’s no account to make, so it was only ever me against my own thumbs.",
-  "cta": "Get the Sinced app, find a coin and try to beat me. Link in bio.",
+  "cta": "Get the Sinced app, find a coin and try to beat me. Search Sinced on the App Store, with a d.",
   "visual": "Overhead, one flat colour, the coin and the phone the same size on screen.",
   "production": "1. Mount the filming phone above the desk.\n2. Practise the spin on wood. A heavy coin lasts longest.\n3. Use the App Store version, not a debug build, with Do Not Disturb on.\n4. Keep the first honest take. Don’t speed it up.\n5. Film the widget separately, straight after.",
   "distribution": "Instagram Reel and TikTok on the same day. Not part of the test. If one of the 20 test videos was missed, post that today instead and keep this for later.",
   "audience": "People who like the joke and wonder what the app does.",
   "hypothesis": "A demo earns taps, not sends. One post can’t show whether it brought installs, so only ask: did anyone comment that they’d got it?",
+  "effort": "S",
+  "starred": false,
+  "held": null,
+  "next_time": ""
+ },
+ {
+  "id": "c-appstore-new-year",
+  "title": "Promo line for January",
+  "platform": "appstore",
+  "territory": "growth",
+  "status": "draft",
+  "scheduled_for": null,
+  "campaign_id": null,
+  "concept": "The line above the App Store description can change without a new version. It should ask the question the videos ask.",
+  "hook": "How long has it really been?",
+  "beats": [
+   {
+    "label": "Paste this",
+    "say": "How long has it really been? Pick the day you moved in, got the dog or last changed the sheets, and keep the number on your Home Screen. Free, no account, no ads.",
+    "show": "The promotional text box, 170 characters at most. This is 162."
+   }
+  ],
+  "caption": "It replaces “Count the days since the moments that matter: quitting caffeine, starting the gym, moving cities.”",
+  "cta": "Keep the number on your Home Screen.",
+  "visual": "Words only.",
+  "production": "1. Open App Store Connect, then the live version of Sinced.\n2. Write down page views and downloads for the last 28 days first, so there’s a before.\n3. Paste the line into Promotional Text and save. It needs no review.\n4. Look at the page on your own phone an hour later.\n5. The untrue privacy lines are in the description, which this doesn’t change. That needs a new version.",
+  "distribution": "App Store Connect only. Promotional text isn’t used for search, so this is for people already on the page. Do it in the same sitting as the new listing, after the privacy lines are sent.",
+  "audience": "Anyone who lands on the page.",
+  "hypothesis": "Promotional text alone won’t show up at this size. It’s here because the page should sound like the videos.",
+  "effort": "S",
+  "starred": false,
+  "held": null,
+  "next_time": ""
+ },
+ {
+  "id": "c-practice-parcel",
+  "title": "The return window",
+  "platform": "reel",
+  "territory": "relatable",
+  "status": "draft",
+  "scheduled_for": null,
+  "campaign_id": null,
+  "concept": "The return window closed a while ago, and the parcel has made itself at home.",
+  "hook": "[FILL IN: true number] days ago, I could still have returned this.",
+  "beats": [
+   {
+    "label": "0–2s",
+    "say": "[FILL IN: true number] days ago, I could still have returned this.",
+    "show": "A half-open parcel hanging from a door handle. The number on its label, very large."
+   },
+   {
+    "label": "2–5s",
+    "say": "It’s the wrong size. I knew while I was opening it.",
+    "show": "The thing is held up. It’s obviously the wrong size."
+   },
+   {
+    "label": "5–8s",
+    "say": "I said, “I’ll do it tomorrow.” The parcel heard me and unpacked.",
+    "show": "The parcel now has a small lamp and a rug beside it."
+   },
+   {
+    "label": "8–11s",
+    "say": "It gets post here now.",
+    "show": "A second parcel is hung next to it."
+   },
+   {
+    "label": "11–13s",
+    "say": "It’s in the Sinced app. Sinced, with a d.",
+    "show": "The real widget: Return window closed."
+   }
+  ],
+  "caption": "The label came with instructions. They were very clear. That was never the problem.",
+  "cta": "What are you definitely going to return?",
+  "visual": "One door, one handle, flat daylight. The parcel should look settled.",
+  "production": "1. Find the last return date in the order email. Count from that day.\n2. Use the real thing you never sent back. Cover your address on the label.\n3. Film the empty handle, then the parcel with its lamp and rug. Same spot, no zoom.\n4. Make the counter and film the widget.",
+  "distribution": "Instagram Reel and TikTok on the same day. Put the number in the first frame, large enough to read as a thumbnail.",
+  "audience": "Anyone with a parcel by the door.",
+  "hypothesis": "The guilty parcel is something most homes have. If people don’t comment with a thing of their own within seven days, the joke is about my door and not theirs.",
   "effort": "S",
   "starred": false,
   "held": null,

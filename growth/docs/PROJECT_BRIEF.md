@@ -21,9 +21,9 @@ _Started 2026-12-29. Everything here was read from this repo unless marked other
 
 ## Where it stands
 
-PostHog, App Store builds, 30 days to 2026-12-22 (from `LEDGER.md`). Small numbers: hints, not proof.
+PostHog, App Store builds, about 15 days to 2026-12-22, since 2.1 went live. `LEDGER.md` calls it 30 days, but analytics only arrived with 2.1. Small numbers: hints, not proof.
 
-- 39 active people, 17 new installs in the month
+- 39 active people, 17 new installs, or about 32 in an ordinary 28 days, give or take a lot
 - 18 of 39 came back on another day (widget-only people are invisible, so this is understated)
 - 1.8 counters each. 36% have a widget, 18% a goal, 15% a photo, 13% a reminder
 - Add flow: 77 opens led to 16 counters
@@ -35,7 +35,7 @@ PostHog, App Store builds, 30 days to 2026-12-22 (from `LEDGER.md`). Small numbe
 ## What we are doing
 
 1. **Goal:** recognition first, a meaningful independent business later.
-2. **Capacity:** one person, with a day job. Five hours a week, three videos of it until 21 February.
+2. **Capacity:** one person, with a day job. Five hours a week after a longer first one, with three videos a week until 21 February.
 3. **Tone:** playful, emotional, relatable, a bit odd, polished.
 4. **Budget:** assume close to zero until the owner says otherwise.
 

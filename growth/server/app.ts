@@ -51,7 +51,7 @@ app.get("/api/summary", (c) => {
     today_content: content.filter((x) => x.scheduled_for === t && x.status !== "parked"),
     overdue: content.filter((x) => open(x) && x.scheduled_for && x.scheduled_for < t),
     upcoming: content.filter((x) => open(x) && x.scheduled_for && x.scheduled_for > t && x.scheduled_for <= addDays(t, 7)).sort((a, b) => a.scheduled_for!.localeCompare(b.scheduled_for!)),
-    needs_numbers: performance().filter((p) => !p.has_data && p.published_on && p.published_on <= addDays(t, -7)).map(({ id, title, published_on }) => ({ id, title, published_on })),
+    needs_numbers: performance().filter((p) => p.published_on && p.published_on <= addDays(t, -7) && p.read < addDays(p.published_on, 7)).map(({ id, title, published_on }) => ({ id, title, published_on })),
     counts: { idea: 0, draft: 0, approved: 0, published: 0, parked: 0, ...Object.fromEntries(Object.entries(Object.groupBy(content, (x) => x.status)).map(([k, v]) => [k, v!.length])) },
     running: exps.filter((x) => x.status === "running"), next_experiment: exps.filter((x) => x.status === "backlog").sort((a, b) => iceScore(b) - iceScore(a))[0] ?? null,
     recommendations: [...recs.filter(fresh).reverse(), ...recs.filter((r) => !fresh(r))], log: store.logs(12),

@@ -8,6 +8,8 @@ import { Link } from "../router.tsx";
 import { AIButton, Bones, Button, Counter, Empty, Head, Problem, SourceTag, StatusTag, toast, Working } from "../ui.tsx";
 import "./today.css";
 
+const VIDEO = ["reel", "tiktok", "short"];
+
 type Total = { value: number; latest: string; days: number; source: Source; note: string; covers: number } | null;
 export type Summary = {
   today: string; numbers: Record<MetricKey, { now: Total; before: Total }>; campaign: Rec<"campaign"> | null;
@@ -45,7 +47,7 @@ export default function Today() {
             <blockquote>{piece.hook || piece.title}</blockquote>
             <p>{piece.concept}</p>
             {piece.beats.length > 0 && <ol className="t-beats">{piece.beats.slice(0, 3).map((b, i) => <li key={i}><span>{b.label}</span><span className="t-say">{b.say || b.show}</span></li>)}</ol>}
-            <footer>{blanks || piece.status === "idea" ? <Link className="btn main-action" to={`/content/${piece.id}`}>Finish the script<ArrowRight aria-hidden /></Link> : <Link className="btn main-action" to={`/content/${piece.id}?shoot=1`}>See how to film it<ArrowRight aria-hidden /></Link>}<StatusTag status={piece.status} />{due.length > 1 && <Link to="/calendar">{plural(due.length - 1, "more")} today</Link>}</footer>
+            <footer>{blanks || piece.status === "idea" ? <Link className="btn main-action" to={`/content/${piece.id}`}>Finish the script<ArrowRight aria-hidden /></Link> : <Link className="btn main-action" to={`/content/${piece.id}?shoot=1`}>{VIDEO.includes(piece.platform) ? "See how to film it" : "See how to post it"}<ArrowRight aria-hidden /></Link>}<StatusTag status={piece.status} />{due.length > 1 && <Link to="/calendar">{plural(due.length - 1, "more")} today</Link>}</footer>
           </> : lead ? <>
             <div className="row between"><b>Do this first</b>{lead.minutes && <span className="num">About {lead.minutes < 60 ? plural(lead.minutes, "minute") : plural(Math.round(lead.minutes / 30) / 2, "hour")}</span>}</div>
             <blockquote>{lead.title}</blockquote>

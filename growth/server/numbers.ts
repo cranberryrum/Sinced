@@ -40,12 +40,12 @@ export const iceScore = (e: Pick<Rec<"experiment">, "impact" | "confidence" | "e
 export function performance() {
   const rows = daily(metrics()).filter((r) => r.content_id);
   return list("content").filter((c) => c.status === "published").map((c) => {
-    const numbers: Partial<Record<MetricKey, number>> = {};
-    for (const r of rows) if (r.content_id === c.id) numbers[r.key] = r.value;
+    const numbers: Partial<Record<MetricKey, number>> = {}; let read = "";
+    for (const r of rows) if (r.content_id === c.id) { numbers[r.key] = r.value; if (r.on > read) read = r.on; }
     const base = numbers.reach || numbers.views || 0;
     // Sends and saves are what platforms reward and what brings strangers in; likes are cheap
     const spread = base ? ((numbers.sends ?? 0) + (numbers.saves ?? 0)) / base : null;
-    return { id: c.id, title: c.title, platform: c.platform, territory: c.territory, campaign_id: c.campaign_id, published_on: c.published_on, numbers, spread, has_data: Object.keys(numbers).length > 0 };
+    return { id: c.id, title: c.title, platform: c.platform, territory: c.territory, campaign_id: c.campaign_id, published_on: c.published_on, numbers, spread, has_data: Object.keys(numbers).length > 0, /** The day its newest number was read */ read };
   });
 }
 /** Averages by format and territory. Under three posts is an anecdote, and says so */

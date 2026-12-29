@@ -3,7 +3,7 @@
   "id": "camp-really-been",
   "name": "How long has it really been?",
   "status": "planned",
-  "starts": "2027-01-01",
+  "starts": "2027-01-02",
   "ends": "2027-02-28",
   "objective": "Find out whether a stranger will stop for the guess, send it to someone, and then want a number of their own. Everything is decided on one day, Sunday 28 February.",
   "audience": "Two groups, side by side until the videos are read: people who can’t remember when they last did something, and people in a new chapter (a move, a job, a dog). Never people counting something painful.",
@@ -19,17 +19,17 @@
   "formats": [
    "Guess first: 10 videos, 8 to 15 seconds",
    "Number first: 10 videos, 8 to 15 seconds",
-   "Three practice videos, 1 to 3 January",
+   "Two practice videos, 2 and 3 January",
    "One spare slot on 21 February, for a missed video or the coin race"
   ],
   "distribution": "The same video on Instagram and TikTok on the same day: Tuesday, Thursday and Sunday, from 5 January to 21 February. Ten minutes of replies on those days. One link for each channel, never one for each post. One Reddit post at least three days after 2.2 is approved.",
   "success_metrics": [
    "The 20 test videos are out by 18 February, or 21 February with the spare slot",
-   "1 to 28 February: 30 or more installs means something moved, 60 or more means push. Under 25 looks like an ordinary month",
+   "1 to 28 February: 45 or more installs means something probably moved, 64 or more means push. Under 40 looks like an ordinary 28 days. All three are provisional until you replace the 32 they rest on",
    "Five people watched before 5 January and eight talked to by 21 February, with their words written down",
-   "No week took more than five hours"
+   "After the first week, no week took more than five hours"
   ],
-  "experiment_plan": "Watch five people first, because a video can’t help if the name can’t be found. Then alternate the two formats, with subjects matched in ten pairs and split evenly between the two audiences. “Guess first, or just tell them?” and “New chapters or dirty sheets?” read the same 20 videos. Nothing is decided before 28 February.\n\nRead top to bottom on Sunday 28 February, over 1 to 28 February:\n**60 or more installs:** push, whatever the views.\n**30 to 59:** keep the position, change one thing, decide on 25 April.\n**Under 30, with 35,000 or more views:** change the position.\n**Under 30, with 10,000 to 34,999 views:** no verdict on the position. Keep making videos only if one format clearly beat the other, and decide on 25 April.\n**Under 30, with fewer than 10,000 views:** stop making videos. Move the time to App Store search, other people’s audiences and the first session.",
+  "experiment_plan": "Watch five people first, because a video can’t help if the name can’t be found. Then alternate the two formats, with subjects matched in ten pairs and split evenly between the two audiences. “Guess first, or just tell them?” and “New chapters or dirty sheets?” read the same 20 videos. Nothing is decided before 28 February.\n\nRead top to bottom on Sunday 28 February, over 1 to 28 February:\n**64 or more installs:** push, whatever the views.\n**45 to 63:** keep the position, change one thing, decide on 25 April.\n**Under 45, with 35,000 or more views:** change the position.\n**Under 45, with 10,000 to 34,999 views:** no verdict on the position. Keep making videos only if one format clearly beat the other, and decide on 25 April.\n**Under 45, with fewer than 10,000 views:** stop making videos. Move the time to App Store search, other people’s audiences and the first session.\n**The install lines are provisional.** They’re 2 times and 1.4 times an ordinary 28 days, which we put at 32. Before 5 January, replace 32 with your own number from App Store Connect, write the two new lines here, and never move them again.\n**A caution.** New Year may lift every counter app, so installs alone don’t prove the videos did it.",
   "notes": "If fewer than half of new people make a counter on day one, the first session gets fixed before videos are pushed, and every date here moves by whole weeks, the decision day included. New Year lifts many apps, and a group of Russian-language installs nobody can explain began on 24 December, so January is not judged at all. Don’t show 2.2 features until 2.2 is live.",
   "origin": "seed"
  },
@@ -61,7 +61,7 @@
   "success_metrics": [
    "The nomination is in by 15 January, whether or not Apple says yes",
    "Five clips filmed on 1 January, in under 15 minutes",
-   "Installs from 5 April to 2 May against 22 February to 21 March: the gap has to beat double the square root of the two counts added. From 30, that takes 48",
+   "Installs from 5 April to 2 May against 22 February to 21 March: the gap has to beat double the square root of the two counts added. From 32, that takes 51",
    "If Apple features it, count people who make a counter, not downloads"
   ],
   "experiment_plan": "This is a moment, not a test, and one date can’t prove an idea. Use the format that won in February. The one thing to learn: do people who arrive for a shared date make a counter with a past date on day one? Compare that share with March’s, and expect too few people to be sure.",

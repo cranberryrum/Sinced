@@ -9,7 +9,7 @@ The project log: what works, what doesn’t yet, and what’s waiting for someth
 | Today | Done | Leads with the most useful job, then numbers, then what’s coming up |
 | Strategy | Done | Editable, with sources and confidence |
 | Campaigns | Done | Status follows the dates |
-| Content | Done | 52 pieces, AI rewrites with undo, a filming view, a check on whether each bet held |
+| Content | Done | 53 pieces, AI rewrites with undo, a filming view, a check on whether each bet held |
 | Calendar | Done | Month, week and agenda. Drag, or use the Move menu |
 | Pictures | Done | Cards that count, in three sizes. Eight studio photos. Upload works |
 | Making new pictures with AI inside the app | Waiting | Written for OpenAI and Google. Never run with a real key |
@@ -25,7 +25,7 @@ The project log: what works, what doesn’t yet, and what’s waiting for someth
 | What | Why | Where |
 |---|---|---|
 | Fix the two untrue privacy lines on the live App Store page | They say no analytics and that everything stays on the iPhone. Neither is true since 2.1 | App Store Connect, then `/store/listings/listing-1` |
-| App Store numbers before January | Nobody has written down page views or downloads | `/numbers?add=1` |
+| App Store numbers before January | Nobody has written down page views or downloads, and they set the stop rule | `/numbers?add=1` |
 | How many new people made a counter on day one | It decides whether to film or to fix the first session | `/numbers?add=activated` |
 | PostHog personal key, App Store Connect key | For automatic numbers | Connections |
 | Image key, only if wanted | For new AI pictures inside the app | Connections |
@@ -84,6 +84,7 @@ The strategist and the engineer went on to fix what they and the other reviewers
 **What the critics changed**
 - Videos now end on the real app. Before, most never showed it.
 - One decision day, 28 February, with a rule that can say stop.
+- The last reviewer found that “17 installs in a month” covers about 15 days, because usage data only began with 2.1. The stop rule was reset. Its lines are provisional until App Store downloads replace the estimate.
 - Today leads with the job that matters most, which isn’t always a video.
 - The untrue App Store lines were found, and moved to the top.
 - Typed words survive a failed save, a reload and a closed tab. Double clicks make one thing. Every AI rewrite can be undone.

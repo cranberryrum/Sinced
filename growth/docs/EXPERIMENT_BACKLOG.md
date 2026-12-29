@@ -21,20 +21,20 @@ If the result couldn’t change what you do next, just post it. Most posts shoul
 
 ## What our size can show
 
-**Installs.** We saw 17 in 30 days, or about 16 in 28. The true rate could be anywhere from 10 to 27 a month.
+**Installs.** We saw 17 in about 15 days, since 2.1 went live with analytics in it. That’s about 32 in an ordinary 28 days, but the true rate could be anywhere from 18 to 51. So 32 is a placeholder. The owner replaces it before 5 January, as described in [the stop rule](GROWTH_STRATEGY.md#the-stop-rule).
 
-| Installs in 28 days | How to read it |
+| Installs in 28 days | How to read it, if 32 is right |
 |---|---|
-| Under 25 | Looks like an ordinary month, even if it feels great |
-| 25 to 29 | A hint. Luck gives 25 or more up to 8% of the time |
-| 30 or more | Something changed. Luck does this about 2% of the time |
-| 40 or more | Excellent, and well beyond luck |
+| Under 40 | Looks like ordinary, even if it feels great |
+| 40 to 44 | A hint. Luck gives 40 or more about 10% of the time |
+| 45 or more | Something probably changed. Luck does this about 2% of the time |
+| 64 or more | Doubled, and well beyond luck |
 
-If we truly doubled, we’d still land under 30 about a third of the time. And the table says something changed, not what: New Year or the unexplained Russian-language installs could do it. That’s why January isn’t judged.
+If we truly doubled, we’d land under 45 less than 1% of the time, but under 64 about half the time. And the table says something changed, not what: New Year may lift every counter app, and nobody can explain the Russian-language installs. That’s why January isn’t judged, and why February’s installs alone don’t prove the videos did it.
 
-**A quick check for any two counts.** Add them, take the square root, double it. If the gap is smaller, call it noise. For 16 and 30 that’s 13.6, and the gap is 14. Just enough.
+**A quick check for any two counts.** Add them, take the square root, double it. If the gap is smaller, call it noise. For 32 and 51 that’s 18.2, and the gap is 19. Just enough. For 32 and 45 it isn’t, which is why the middle row only keeps the position and doesn’t push.
 
-**Days and weeks.** Most days bring no installs or one, so “did installs move on post days?” can’t be answered. A week with 8 happens by luck once in 20 weeks. Watch nine weeks, and there’s about a 40% chance of seeing one.
+**Days and weeks.** About seven days in ten bring no installs or one, so “did installs move on post days?” can’t be answered. An ordinary week brings about 8. A week with 13 happens by luck once in 16 weeks. Watch nine weeks, and there’s about a 45% chance of seeing one.
 
 **App Store page tests** (an A/B test: two versions shown to different people at random).
 
@@ -44,7 +44,7 @@ If we truly doubled, we’d still land under 30 about a third of the time. And t
 | 10% | 15% | 1,372 |
 | 30% | 45% | 326 |
 
-We don’t know our rate, but at 17 installs a month every row takes six to nine months, and Apple’s tests last 90 days at most. Wait for about 1,000 visitors a month.
+We don’t know our rate, but at about 32 installs in 28 days the rows take roughly 130, 120 and 85 days, and Apple’s tests last 90 days at most. Only the last could just fit, and it needs a jump of half again. Wait for about 1,000 visitors a month.
 
 **Videos.** Views are wild. We assumed a spread between calm and as wild as Buffer’s large TikTok study.
 
@@ -60,21 +60,24 @@ We don’t know our rate, but at 17 installs a month every row takes six to nine
 
 ## The stop rule, and the sums behind it
 
-The rule itself is in [the strategy](GROWTH_STRATEGY.md#the-stop-rule). Read 1 to 28 February, top to bottom: 60 or more installs, push. 30 to 59, keep it, change one thing, decide on 25 April. Under 30 with 35,000 views or more, change the position. Under 30 with 10,000 to 34,999, no verdict, and videos go on only if one format clearly beat the other. Under 30 with fewer than 10,000, stop making videos.
+The rule itself is in [the strategy](GROWTH_STRATEGY.md#the-stop-rule). Read 1 to 28 February, top to bottom: 64 or more installs, push. 45 to 63, keep it, change one thing, decide on 25 April. Under 45 with 35,000 views or more, change the position. Under 45 with 10,000 to 34,999, no verdict, and videos go on only if one format clearly beat the other. Under 45 with fewer than 10,000, stop making videos.
 
-An ordinary 28 days brings about 16 installs. The stories we found ran from 0.4 to 8 installs per 1,000 views, and we expect to be near the bottom.
+The lines are 2 times and 1.4 times an ordinary 28 days, for now 32. They’re fixed in writing before 5 January and never moved. The stories we found ran from 0.4 to 8 installs per 1,000 views, and we expect to be near the bottom.
 
-| Views in 28 days | Extra installs at 0.4 per 1,000 | Chance of still being under 30 | Extra at 0.8 per 1,000 | Chance of still being under 30 |
+| Views in 28 days | Extra installs at 0.4 per 1,000 | Chance of still being under 45 | Extra at 0.8 per 1,000 | Chance of still being under 45 |
 |---|---|---|---|---|
-| 10,000 | 4 | 98% | 8 | 87% |
-| 20,000 | 8 | 87% | 16 | 35% |
-| 35,000 | 14 | 49% | 28 | 1% |
+| 6,000 | 2 | 95% | 5 | 90% |
+| 12,000 | 5 | 90% | 10 | 68% |
+| 20,000 | 8 | 77% | 16 | 31% |
+| 35,000 | 14 | 42% | 28 | 2% |
 
-So under 35,000 views a fair idea can easily fail, and the rule gives no verdict. At 35,000 a decent one rarely fails, though the weakest still fails half the time.
+So under 35,000 views a fair idea can easily fail, and the rule gives no verdict. At 35,000 a decent one rarely fails, though the weakest still does about four times in ten.
 
-**What to expect.** Nine videos go out from 1 to 21 February. At 250 to 500 views on each of two platforms that’s 4,500 to 9,000 views, which is the last row: stop. The rule is strict on purpose. Three videos a week take more than half of a five-hour week, and an ordinary result isn’t worth that. Installs are read first, so videos that do bring people are kept whatever their views.
+**What to expect.** Twelve videos reach day seven in February: 26, 28 and 31 January, and the nine from 2 to 21 February. At 250 to 500 views on each of two platforms that’s 6,000 to 12,000 views, on both sides of the 10,000 line. So typical views could end in “stop” or in “no verdict”. The rule is strict on purpose: three videos a week take more than half of a five-hour week. Installs are read first, so if they do rise, the videos stay whatever their views.
 
-These chances treat 16 as known. It’s one month’s count, so read them as rough.
+**If your own number is much lower than 32, know that the keep line gets weaker.** From 16, 1.4 times is 23, and luck reaches that about 6% of the time.
+
+These chances treat 32 as known. It’s 15 days’ count, so read them as rough. With that doubt included, luck reaches 45 about 11% of the time.
 
 ## Where the experiments lead was overruled
 

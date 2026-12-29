@@ -95,6 +95,9 @@ test("Today: dates decide which campaign is on, what still needs numbers, and wh
   const out = (ago: number | null) => store.create("content", { title: `Out ${ago}`, platform: "post", territory: "odd", status: "published", published_on: ago === null ? null : addDays(t, -ago) });
   const [seven, , , read] = [out(7), out(6), out(null), out(20)]; store.putMetric({ on: t, key: "comments", value: 3, source: "manual", content_id: read!.id });
   assert.deepEqual((await sum()).needs_numbers, [{ id: seven!.id, title: "Out 7", published_on: addDays(t, -7) }]);
+  // A reading from the first day doesn’t count as the week-old one
+  store.putMetric({ on: addDays(t, -7), key: "likes", value: 9, source: "manual", content_id: seven!.id }); assert.equal((await sum()).needs_numbers.length, 1);
+  store.putMetric({ on: t, key: "likes", value: 90, source: "manual", content_id: seven!.id }); assert.equal((await sum()).needs_numbers.length, 0);
   for (const r of store.list("recommendation")) store.remove("recommendation", r.id);
   const rec = (title: string, origin: string) => store.create("recommendation", { title, origin }); rec("seed 1", "seed"); rec("seed 2", "seed"); const old = rec("old ai", "ai"); rec("ai", "ai"); rec("mine", "you");
   store.db.prepare("UPDATE records SET created_at = ? WHERE id = ?").run(new Date(Date.now() - 8 * 864e5).toISOString(), old.id);

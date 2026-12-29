@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "
 import { lint, type Flag } from "../../../shared/facts.ts";
 import { DEFAULT_CHECKLIST, METRICS, PLATFORMS, TERRITORIES, type MetricKey, type MetricRow, type Platform, type Rec, type Source, type Territory } from "../../../shared/schema.ts";
 import { add, api, drop, edit, refreshAll, say, undoRewrite, useGet, useJob, useList } from "../api.ts";
-import { midway, number, plural, relative, short, today, withDay } from "../dates.ts";
+import { addDays, midway, number, plural, relative, short, today, withDay } from "../dates.ts";
 import { go, Link } from "../router.tsx";
 import { AIButton, Bones, Button, Check, copy, CopyButton, Empty, Field, Problem, Segmented, Select, Sheet, SourceTag, StatusTag, statusLabel, TextField, toast, Working } from "../ui.tsx";
 import "./content.css";
@@ -165,7 +165,7 @@ function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => 
 
   const to = (nextId: string, change = {}) => go(`${base}/${nextId}${withQuery(query, change)}`);
   const parts = partsOf(c.platform), flags = flagsIn(c), stops = flags.filter((f) => f.level === "stop"), gaps = missing(c);
-  const holes = blanksIn(c).length, ends = appCheck(c), body = useRef<HTMLDivElement>(null);
+  const holes = blanksIn(c).length, ends = c.platform === "appstore" ? undefined : appCheck(c), body = useRef<HTMLDivElement>(null);
   const look = (v: "write" | "shoot") => { go(`${base}/${c.id}${withQuery(query, { shoot: v === "shoot" ? "1" : null })}`, true); requestAnimationFrame(() => { const s = top.current?.closest(".sheet-body"); if (s) s.scrollTop = 0; }); };
   /** Put the cursor in the first field people will read that fits, with the words that matter selected */
   const goTo = (test: (s: string) => boolean, select?: RegExp, where = "", last = false) => {
@@ -197,6 +197,7 @@ function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => 
   };
   const pickDay = () => { const e = document.getElementById("c-day") as HTMLInputElement | null; e?.scrollIntoView({ block: "center" }); e?.focus(); try { e?.showPicker(); } catch {} };
 
+  const day7 = addDays(c.published_on ?? today(), 7);
   // One sentence on where it stands, one button that moves it on
   const posted = <Button kind="plain" onClick={openPublish}>I’ve posted it</Button>, anyway = <Button kind="plain" onClick={() => void move("approved")}>Approve anyway</Button>, making = VIDEO.includes(c.platform) ? "Film it" : "Make it";
   const step: { text: string; label: string; do: () => void; also?: ReactNode } = holes && c.status !== "published" && c.status !== "parked" ? { text: `${plural(holes, "blank")} to fill in. Only you know ${holes === 1 ? "this one" : "these"}.`, label: "Fill the first blank", do: () => goTo(has, BLANK), also: c.status === "approved" ? posted : c.status === "idea" ? <Button kind="plain" onClick={() => void move("draft")}>Start on it</Button> : undefined } : {
@@ -211,7 +212,7 @@ function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => 
       : c.scheduled_for > today() && !shoot ? { text: `Approved. Goes out ${midway(c.scheduled_for)}.`, label: making, do: () => look("shoot"), also: posted }
       : { text: c.scheduled_for < today() ? `Was due ${midway(c.scheduled_for)}. No harm done: post it, or move the day.` : `Goes out ${midway(c.scheduled_for)}.`, label: "I’ve posted it", do: openPublish, also: shoot ? undefined : <Button kind="plain" onClick={() => look("shoot")}>{making}</Button> },
     published: hasNumbers && !c.held ? { text: "The numbers are in. Did the bet hold?", label: "Say if it held", do: () => { const e = document.getElementById("c-held"); e?.scrollIntoView({ block: "center" }); e?.querySelector("button")?.focus({ preventScroll: true }); } }
-      : { text: hasNumbers ? "Out in the world. Update its numbers when they change." : "Out in the world. Give it a day or two, then add its numbers.", label: hasNumbers ? "Update numbers" : "Add numbers", do: () => { const e = top.current?.querySelector<HTMLInputElement>("input[inputmode]"), d = e?.closest("details"); if (d) d.open = true; e?.focus(); } },
+      : { text: hasNumbers ? "Out in the world. Update its numbers when they change." : day7 > today() ? `Out in the world. Read its numbers ${midway(day7)}, a week after it went out, so every post is judged the same way.` : "It’s been out a week. Add its numbers now.", label: hasNumbers ? "Update numbers" : "Add numbers", do: () => { const e = top.current?.querySelector<HTMLInputElement>("input[inputmode]"), d = e?.closest("details"); if (d) d.open = true; e?.focus(); } },
     parked: { text: "Parked. It stays out of the way until you want it.", label: "Bring it back", do: () => void move(gaps.length ? "idea" : "draft") },
   }[c.status];
 
@@ -347,7 +348,7 @@ function Results({ c, rows, save, reload, cancel, done }: { c: Piece; rows: Metr
   return <section className="c-results stack">
     <div className="row between wrap"><h2>How it did</h2>{c.published_url && <a href={c.published_url} target="_blank" rel="noreferrer">Open the post</a>}</div>
     {latest.length > 0 ? <dl className="c-nums">{latest.map((r) => <div key={r.key}><dt className="small soft">{METRICS[r.key].label}</dt><dd><span className="big num">{number(r.value)}</span></dd><dd className="row wrap" style={{ gap: 4 }}><SourceTag source={r.source} /><span className="small soft">{short(r.on)}</span>{r.source === "manual" && <button className="c-x" aria-label={`Remove ${METRICS[r.key].label.toLowerCase()} from ${short(r.on)}`} onClick={() => wipe(r)}><X /></button>}</dd></div>)}</dl>
-      : <p className="soft">No numbers yet. Open the post’s insights and copy over what you can see. Any one of them helps; saves and sends say the most.</p>}
+      : <p className="soft">No numbers yet. Open the post’s insights and copy over what you can see. If it went out on both Instagram and TikTok, add the two together. Saves and sends say the most.</p>}
     <div className="c-bet"><span className="small soft">The bet</span><p className="pre">{c.hypothesis || "Nobody wrote down what they expected, so go by whether it did better or worse than you’d guessed."}</p>
       {latest.length > 0 && <div className="stack" id="c-held"><div className="stack tight"><h3>Did it hold?</h3><div><Segmented label="Did it hold?" value={c.held ?? ""} options={[["yes", "Yes"], ["no", "No"], ["unclear", "Can’t tell"]]} onChange={(held) => void save({ held: held || null })} /></div></div>
         <TextField label="What I’d do next time" value={c.next_time} placeholder="Start on the object, not my face" onSave={(next_time) => save({ next_time })} /></div>}</div>

@@ -17,7 +17,7 @@ A dry friend who notices things. It’s curious about you and never disappointed
 - Say one odd, true thing, then stop.
 - Use sentence case and curly apostrophes. No exclamation marks, emoji or em dashes.
 - Say “the Sinced app” out loud and spell it on screen. Several rivals are called Since.
-- Ask for one thing per post. That’s the call to action: the single thing you want someone to do. In every second dated video it’s looking up theirs in the app.
+- Ask for one thing per post. That’s the call to action: the single thing you want someone to do. In every second dated video it’s looking up theirs in the app. Say “Search Sinced on the App Store, with a d”, never “link in bio”: a TikTok bio link may not work under 1,000 followers.
 - If a line would work for any other app, cut it.
 
 ## The two formats
@@ -58,7 +58,7 @@ These come from [the audience research](research/audience.md#rules-for-marketing
 
 ## A week, in real hours
 
-Five hours, added up.
+Five hours, added up. This starts in the week of 11 January.
 
 | When | What | Time |
 |---|---|---|
@@ -66,15 +66,36 @@ Five hours, added up.
 | Sunday | Edit them, write on-screen text, check the numbers, schedule. | 1 h 15 |
 | Monday | Write down last week’s numbers. | 15 min |
 | Tuesday, Thursday, Sunday | Reply to people, 10 minutes after each post. | 30 min |
-| Wednesday | Ten messages to small creators. | 1 h |
+| Wednesday | Ten messages to small creators, from 13 January. | 1 h |
 | Any evening | The store page, the first session, or a conversation with someone in a new chapter. | 30 min |
 | | **Total** | **5 h** |
 
 **The day job comes first.** In a bad week, drop the messages, then one video. If you miss two weeks running, halve it. Tired posts cost more than missing ones.
 
-If the first session needs fixing, it takes the filming and editing time, 2 h 45 a week, and the videos wait.
+If the app’s first session needs fixing, it takes the filming and editing time, 2 h 45 a week, and the videos wait.
 
 Saturday’s three are the ones for Sunday, Tuesday and Thursday. If something breaks, swap in the other half of a pair, or use the spare slot on 21 February. **Fill every `[FILL IN]` with the truth**, and check that the number is still right on the day it goes out.
+
+### Week one is longer
+
+29 December to 4 January adds up to about 7 h 45. It’s the only week that does.
+
+| What | Time |
+|---|---|
+| Fix the privacy lines | 30 min |
+| New listing words and promo line, no new screenshots | 45 min |
+| App Store numbers, and the lines for 28 February | 30 min |
+| Look up day-one counters | 15 min |
+| Watch five people | 2 h |
+| Set up both accounts | 30 min |
+| Film five clips on 1 January | 15 min |
+| Two practice videos and “Guess the sheets”, filmed and edited | 2 h 45 |
+| Post the two practice videos and reply | 15 min |
+| **Total** | **7 h 45** |
+
+**If you only have five hours**, skip both practice videos. That leaves 5 h 40. If that’s still too much, watch three people now and two the week after. The five clips can only be filmed on 1 January, so keep them, and never skip the privacy lines.
+
+**The week of 5 January is about 5 h 10**, without messages to creators. Film four instead of three, because the toothbrush has to be ready for Thursday: 3 h 40, plus 30 minutes of replies, 15 for numbers and 45 for the Apple nomination. Review requests, creators and conversations start in the week of 11 January.
 
 ## Other people’s audiences
 
@@ -107,7 +128,7 @@ No payment, no script, one reminder at most. Never recovery, grief or breakup ac
 - [ ] It ends on the real app, and the name is said or written.
 - [ ] No addresses, faces, notifications or other people’s names.
 - [ ] One call to action, as the caption’s last line.
-- [ ] The App Store link is in the bio.
+- [ ] The App Store link is in the Instagram bio, and the caption says to search, so it works on TikTok too.
 - [ ] The same file goes to TikTok today, by hand.
 - [ ] You’d send it to one particular friend. Name them.
 
@@ -115,7 +136,7 @@ No payment, no script, one reminder at most. Never recovery, grief or breakup ac
 
 Stay for 10 minutes and reply. Then leave it alone. Early numbers will only upset you.
 
-**Seven days later**, write these against the piece in the workspace, for each platform:
+**On day seven**, write these against the piece in the workspace. Always add Instagram and TikTok together, so each piece has one number for views, one for sends and one for saves:
 
 | Number | What it tells you |
 |---|---|
