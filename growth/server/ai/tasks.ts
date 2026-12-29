@@ -1,6 +1,6 @@
 // The things the AI can be asked to do. Each has an input, an output shape and a prompt.
 import { z } from "zod";
-import { Beat, Content, day, LIMITS, PLATFORMS, Recommendation, Strategy, STRATEGY_KINDS, TERRITORIES, type Platform, type StrategyKind, type Territory } from "../../shared/schema.ts";
+import { ACTS, Beat, CAST, Content, day, LOOKS, Video, LIMITS, PLATFORMS, Recommendation, Strategy, STRATEGY_KINDS, TERRITORIES, type Platform, type StrategyKind, type Territory } from "../../shared/schema.ts";
 import { get, list } from "../db.ts";
 import { evidence, strategyContext, system } from "./context.ts";
 
@@ -27,6 +27,13 @@ const FORMAT: Record<Platform, string> = {
   linkedin: "A first-person post about designing and building alone. Beats are the paragraphs, in say. No lesson-listing, no broetry.",
   appstore: "App Store copy: promotional text (170 characters at most) or an update note. Beats hold each version, in say.",
 };
+const CARTOON = `The workspace can make vertical videos itself, with no filming: one cartoon character on flat colour, words on screen, one big number, then the real app. Prefer that. Fill video, and write the beats for it:
+- video.cast is who speaks, in the first person: ${Object.keys(CAST).join(", ")}. video.theme is one of ${LOOKS.join(", ")}.
+- 5 or 6 beats, 12 to 17 seconds in all. label is the time, 2 to 3.5 seconds each. say is under 12 words. act is what the character does: ${Object.entries(ACTS).map(([k, v]) => `"${k}" ${v.toLowerCase()}`).join(", ")}.
+- Exactly one beat has act "count" and {n} in its words, such as "{n} days since anyone washed us". The number is put in for you, so never type it anywhere else.
+- The last beat has act "app" and names the Sinced app, with a d.
+- For a famous date you are certain of, set video.from. Otherwise from is null, video.number is a believable made-up number, and the caption says plainly that it's a cartoon.
+Set video to null, and act to "", only if the brief asks for something filmed or the format isn't a vertical video.`;
 const editable = { content: Piece, campaign: Camp, experiment: Exp, strategy: Strat, listing: List } as const;
 
 type Task<I extends z.ZodType, O extends z.ZodType> = { label: string; input: I; output: O; role: string; prompt: (i: z.output<I>) => string };
@@ -36,9 +43,10 @@ export const TASKS = {
   content: task({
     label: "Write content", role: "You are the content lead. You write finished pieces one person can shoot and post today.",
     input: z.object({ platform: z.enum(Object.keys(PLATFORMS) as [Platform, ...Platform[]]), territory: z.enum(Object.keys(TERRITORIES) as [Territory, ...Territory[]]).nullable().default(null), campaign_id: z.string().nullable().default(null), brief, count: z.number().int().min(1).max(4).default(2) }),
-    output: z.object({ pieces: z.array(Piece) }),
+    output: z.object({ pieces: z.array(Piece.extend({ video: Video.nullable().default(null) })) }),
     prompt: (i) => `Write ${i.count} finished piece(s) for ${PLATFORMS[i.platform]}.
 FORMAT: ${FORMAT[i.platform]}
+${["reel", "tiktok", "short"].includes(i.platform) ? CARTOON : `Set video to null, and act to "" on every beat.`}
 ${i.territory ? `TERRITORY: ${TERRITORIES[i.territory]}.` : "Pick the territory that suits each idea."} If there is more than one piece, each must be a different idea, not a variation.
 ${i.brief ? `BRIEF FROM THE OWNER\n${data(i.brief)}` : ""}
 ${i.campaign_id ? `CAMPAIGN\n${data(get("campaign", i.campaign_id) ?? "")}` : ""}

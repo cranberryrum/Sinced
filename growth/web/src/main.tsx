@@ -1,6 +1,6 @@
 import { lazy, StrictMode, Suspense, useEffect, useState, Component, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { BarChart3, CalendarDays, FlaskConical, Image, LayoutGrid, Lightbulb, Megaphone, MessageCircle, MoreHorizontal, PenLine, Search, Settings, type LucideIcon } from "lucide-react";
+import { BarChart3, CalendarDays, Clapperboard, FlaskConical, Image, LayoutGrid, Lightbulb, Megaphone, MessageCircle, MoreHorizontal, PenLine, Search, Settings, type LucideIcon } from "lucide-react";
 import "./styles.css";
 import { api, say, useGet } from "./api.ts";
 import { useWeekly } from "./weekly.tsx";
@@ -12,6 +12,7 @@ const PAGES: { path: string; name: string; icon: LucideIcon; group: string; view
   { path: "advisor", name: "Advisor", icon: MessageCircle, group: "", view: lazy(() => import("./modules/advisor.tsx")) },
   { path: "content", name: "Content", icon: PenLine, group: "Make", view: lazy(() => import("./modules/content.tsx")) },
   { path: "calendar", name: "Calendar", icon: CalendarDays, group: "Make", view: lazy(() => import("./modules/calendar.tsx")) },
+  { path: "videos", name: "Videos", icon: Clapperboard, group: "Make", view: lazy(() => import("./modules/videos.tsx")) },
   { path: "assets", name: "Pictures", icon: Image, group: "Make", view: lazy(() => import("./modules/assets.tsx")) },
   { path: "strategy", name: "Strategy", icon: Lightbulb, group: "Plan", view: lazy(() => import("./modules/strategy.tsx")) },
   { path: "campaigns", name: "Campaigns", icon: Megaphone, group: "Plan", view: lazy(() => import("./modules/campaigns.tsx")) },

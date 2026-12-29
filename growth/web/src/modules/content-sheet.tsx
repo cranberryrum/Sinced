@@ -1,12 +1,14 @@
 // One piece, open. Used by the Content page and the Calendar.
-import { ArrowDown, ArrowUp, CalendarDays, Check as Tick, ClipboardCopy, Copy, History, ImagePlus, Megaphone, Plus, Send, Star, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, Check as Tick, Clapperboard, ClipboardCopy, Copy, History, ImagePlus, Megaphone, Plus, Send, Star, Trash2, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lint, type Flag } from "../../../shared/facts.ts";
-import { DEFAULT_CHECKLIST, METRICS, PLATFORMS, TERRITORIES, type MetricKey, type MetricRow, type Platform, type Rec, type Source, type Territory } from "../../../shared/schema.ts";
+import { ACTS, DEFAULT_CHECKLIST, METRICS, PLATFORMS, TERRITORIES, type MetricKey, type MetricRow, type Platform, type Rec, type Source, type Territory } from "../../../shared/schema.ts";
 import { add, api, drop, edit, refreshAll, say, undoRewrite, useGet, useJob, useList } from "../api.ts";
 import { addDays, midway, number, plural, relative, short, today, withDay } from "../dates.ts";
 import { go, Link } from "../router.tsx";
 import { AIButton, Bones, Button, Check, copy, CopyButton, Empty, Field, Problem, Segmented, Select, Sheet, SourceTag, StatusTag, statusLabel, TextField, toast, Working } from "../ui.tsx";
+import { filled } from "../video/film.ts";
+import { Maker } from "./video-maker.tsx";
 import "./content.css";
 
 export type Piece = Rec<"content">;
@@ -68,7 +70,7 @@ export function DateField({ label, value, onSave, hint, id, max }: { label: stri
 }
 
 // ── What each format calls its parts ──
-const VIDEO: Platform[] = ["reel", "tiktok", "short"];
+export const VIDEO: Platform[] = ["reel", "tiktok", "short"];
 const partsOf = (p: Platform) => VIDEO.includes(p) ? { one: "shot", many: "Shots", say: "Words on screen or spoken", show: "What we see", label: "Time" }
   : p === "carousel" ? { one: "slide", many: "Slides", say: "Words on the slide", show: "Picture", label: "Name" }
   : p === "story" ? { one: "frame", many: "Frames", say: "Words on the frame", show: "Picture or sticker", label: "Name" }
@@ -78,7 +80,7 @@ const partsOf = (p: Platform) => VIDEO.includes(p) ? { one: "shot", many: "Shots
   : { one: "paragraph", many: "Paragraphs", say: "The words", show: "Picture, if any", label: "Name" };
 
 const script = (c: Piece) => [
-  words(c), ...c.beats.map((b) => [b.label, b.say, b.show && `(${b.show})`].filter(Boolean).join("\n")),
+  words(c), ...c.beats.map((b) => [b.label, filled(c, b.say), b.show && `(${b.show})`].filter(Boolean).join("\n")),
   c.caption && `Caption\n${c.caption}`, c.cta && `Call to action\n${c.cta}`,
 ].filter(Boolean).join("\n\n");
 const flagsIn = (c: Piece) => { const seen = new Set<string>(); return lint([c.hook, ...c.beats.map((b) => b.say), c.caption, c.cta].join("\n")).filter((f) => !seen.has(f.text) && seen.add(f.text)); };
@@ -199,7 +201,7 @@ function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => 
 
   const day7 = addDays(c.published_on ?? today(), 7);
   // One sentence on where it stands, one button that moves it on
-  const posted = <Button kind="plain" onClick={openPublish}>I’ve posted it</Button>, anyway = <Button kind="plain" onClick={() => void move("approved")}>Approve anyway</Button>, making = VIDEO.includes(c.platform) ? "Film it" : "Make it";
+  const posted = <Button kind="plain" onClick={openPublish}>I’ve posted it</Button>, anyway = <Button kind="plain" onClick={() => void move("approved")}>Approve anyway</Button>, making = c.video ? "Watch it" : VIDEO.includes(c.platform) ? "Film it" : "Make it";
   const step: { text: string; label: string; do: () => void; also?: ReactNode } = holes && c.status !== "published" && c.status !== "parked" ? { text: `${plural(holes, "blank")} to fill in. Only you know ${holes === 1 ? "this one" : "these"}.`, label: "Fill the first blank", do: () => goTo(has, BLANK), also: c.status === "approved" ? posted : c.status === "idea" ? <Button kind="plain" onClick={() => void move("draft")}>Start on it</Button> : undefined } : {
     idea: { text: gaps.length ? `Still an idea. It needs ${list(gaps)}.` : "Still an idea, but the words are here.", label: "Start on it", do: () => void move("draft") },
     draft: stops.length ? { text: `${stops[0]!.text}. Fix that before you approve it.`, label: "Show me", do: () => goTo((s) => lint(s).some((f) => f.level === "stop")), also: anyway }
@@ -220,11 +222,11 @@ function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => 
   return <Sheet wide title={c.title} onClose={onClose}
     actions={<>{saved}<Button icon kind="plain" aria-label={c.starred ? "Remove star" : "Star it"} aria-pressed={c.starred} className={c.starred ? "c-starred" : ""} onClick={() => void save({ starred: !c.starred })}><Star aria-hidden /></Button></>}
     foot={<><p className="c-step"><StatusTag status={c.status} /><span>{step.text}</span></p>{step.also}<Button kind="main" onClick={step.do}>{step.label}</Button></>}>
-    <div className="c-bar"><Segmented label="How to look at it" value={shoot ? "shoot" : "write"} options={[["write", c.status === "published" ? "Overview" : "Write"], ["shoot", VIDEO.includes(c.platform) ? "Shoot" : "Make"]]} onChange={look} />
+    <div className="c-bar"><Segmented label="How to look at it" value={shoot ? "shoot" : "write"} options={[["write", c.status === "published" ? "Overview" : "Write"], ["shoot", c.video ? "Video" : VIDEO.includes(c.platform) ? "Shoot" : "Make"]]} onChange={look} />
       <div className="row wrap"><Button sm onClick={() => copy(script(c), holes ? `Copied, with ${plural(holes, "blank")} still in it` : "Everything copied")}><ClipboardCopy aria-hidden />Copy it all</Button><Button sm onClick={duplicate} aria-label="Duplicate"><Copy aria-hidden /><span>Duplicate</span></Button><Button sm kind="danger" aria-label="Delete" onClick={() => { void settled().then(() => drop("content", c.id, "Piece deleted")); onClose(); }}><Trash2 aria-hidden /><span>Delete</span></Button></div></div>
     <div ref={top}>{(publishing || c.status === "published") && <Results c={c} rows={rows.data ?? []} save={save} reload={() => { rows.reload(); refreshAll("/metrics?key"); refreshAll("/summary"); }} cancel={() => setPublishing(false)} done={() => setPublishing(false)} />}</div>
     {clash && <Clash mine={clash} c={stored} use={() => void resolve(true)} drop={() => void resolve(false)} />}
-    {shoot ? <Shoot c={c} /> : <div className="c-edit" ref={body}>
+    {shoot && c.video ? <Maker c={c} save={save} blanks={holes} /> : shoot ? <>{VIDEO.includes(c.platform) && c.status !== "published" && <div className="card row between wrap"><span>Rather not film this? A cartoon can say the words instead.</span><Button sm onClick={() => void save({ video: { cast: "eyes", theme: "waves", from: null, number: 100, sound: true } })}><Clapperboard aria-hidden />Make it here</Button></div>}<Shoot c={c} /></> : <div className="c-edit" ref={body}>
       <div className="stack loose">
         <Working job={job} label="Rewriting" />
         {note && <div className="notice" role="status"><Tick aria-hidden /><div className="grow">{note.changed || "Rewritten."}</div>{note.rev != null && <Button sm onClick={async () => { try { await settled(); await undoRewrite("content", c.id, note); setNote(null); refreshAll(revs); } catch (e) { say(e); } }}>Undo</Button>}<button aria-label="Dismiss" className="c-x" onClick={() => setNote(null)}><X /></button></div>}
@@ -237,7 +239,7 @@ function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => 
           <div className="stack">
             <div data-out="caption" className={has(c.caption) ? "c-blank" : ""}><TextField label="Caption" multiline value={c.caption} onSave={(caption) => save({ caption })} hint={under(c.caption)} /></div>
             <div data-out="cta" className={has(c.cta) ? "c-blank" : ""}><TextField label="Call to action: the one thing to ask for" value={c.cta} onSave={(cta) => save({ cta })} hint={under(c.cta)} /></div>
-            {c.caption && <div><CopyButton text={c.caption} label="Copy caption" /></div>}
+            {c.caption && <div><CopyButton text={filled(c, c.caption)} label="Copy caption" /></div>}
           </div>
           <section className="stack"><h3>Making and posting it</h3>
             <TextField label="How it should look" multiline value={c.visual} onSave={(visual) => save({ visual })} />
@@ -296,7 +298,7 @@ let made = 0;
 function Beats({ c, parts, save }: { c: Piece; parts: ReturnType<typeof partsOf>; save: (p: Partial<Piece>) => Promise<unknown> }) {
   type Row = Beat & { key: number };
   const [rows, setRows] = useState<Row[]>(() => c.beats.map((b) => ({ ...b, key: ++made }))), now = useRef(rows), waiting = useRef(0), box = useRef<HTMLDivElement>(null);
-  const bare = (xs: Row[]) => xs.map(({ label, say, show }) => ({ label, say, show }));
+  const bare = (xs: Row[]) => xs.map(({ label, say, show, act }) => ({ label, say, show, act }));
   const put = (xs: Row[]) => { now.current = xs; setRows(xs); };
   const commit = (xs: Row[]) => { put(xs); waiting.current++; void save({ beats: bare(xs) }).finally(() => waiting.current--); };
   // Someone else changed them: a rewrite, or an older version brought back
@@ -305,13 +307,14 @@ function Beats({ c, parts, save }: { c: Piece; parts: ReturnType<typeof partsOf>
   const shift = (key: number, by: number) => { const xs = [...now.current], i = xs.findIndex((r) => r.key === key), j = i + by; if (i < 0 || j < 0 || j >= xs.length) return; [xs[i], xs[j]] = [xs[j]!, xs[i]!]; commit(renumber(xs)); };
   // "Slide 3" follows its place. Times are the owner's to set
   const renumber = (xs: Row[]) => xs.map((r, i) => (/^(slide|frame|post) \d+$/i.test(r.label) ? { ...r, label: r.label.replace(/\d+/, String(i + 1)) } : r));
-  const more = () => { const n = now.current.length + 1; commit([...now.current, { label: ["slide", "frame", "post"].includes(parts.one) ? `${parts.one[0]!.toUpperCase()}${parts.one.slice(1)} ${n}` : "", say: "", show: "", key: ++made }]); requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(".c-beat:last-of-type textarea")?.focus()); };
+  const more = () => { const n = now.current.length + 1; commit([...now.current, { label: ["slide", "frame", "post"].includes(parts.one) ? `${parts.one[0]!.toUpperCase()}${parts.one.slice(1)} ${n}` : "", say: "", show: "", act: "", key: ++made }]); requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(".c-beat:last-of-type textarea")?.focus()); };
   const remove = (key: number) => { const was = now.current; commit(renumber(was.filter((r) => r.key !== key))); toast(`${parts.one[0]!.toUpperCase()}${parts.one.slice(1)} removed`, { label: "Undo", do: () => commit(was) }); };
   return <section className="stack" ref={box}><div className="row between"><h3>{parts.many}</h3>{rows.length > 0 && <span className="small soft">{plural(rows.length, parts.one)}</span>}</div>
     {rows.map((r, i) => <div className="c-beat" key={r.key} role="group" aria-label={`${parts.one} ${i + 1}`}>
       <div className="c-beat-head"><TextField label={parts.label} value={r.label} placeholder={VIDEO.includes(c.platform) ? "0–2s" : ""} onSave={(label) => set(r.key, { label })} />
         <div className="row"><Button icon sm kind="plain" aria-label={`Move ${parts.one} ${i + 1} up`} aria-disabled={i === 0} onClick={() => shift(r.key, -1)}><ArrowUp /></Button><Button icon sm kind="plain" aria-label={`Move ${parts.one} ${i + 1} down`} aria-disabled={i === rows.length - 1} onClick={() => shift(r.key, 1)}><ArrowDown /></Button><Button icon sm kind="plain" aria-label={`Remove ${parts.one} ${i + 1}`} onClick={() => remove(r.key)}><X /></Button></div></div>
-      <div className="c-beat-body"><div data-out="beat" className={`c-say ${has(r.say) ? "c-blank" : ""}`}><TextField label={parts.say} multiline value={r.say} onSave={(say) => set(r.key, { say })} hint={under(r.say)} /></div><div {...(has(r.show) ? { "data-out": "shown", className: "c-blank" } : {})}><TextField label={parts.show} multiline value={r.show} onSave={(show) => set(r.key, { show })} hint={has(r.show) ? under(r.show) : undefined} /></div></div>
+      <div className="c-beat-body"><div data-out="beat" className={`c-say ${has(r.say) ? "c-blank" : ""}`}><TextField label={parts.say} multiline value={r.say} onSave={(say) => set(r.key, { say })} hint={under(r.say)} /></div><div {...(has(r.show) ? { "data-out": "shown", className: "c-blank" } : {})}><TextField label={parts.show} multiline value={r.show} onSave={(show) => set(r.key, { show })} hint={has(r.show) ? under(r.show) : undefined} /></div>
+        {c.video && <Select label="What the character does" value={r.say.includes("{n}") ? "count" : r.act ?? ""} options={(Object.entries(ACTS) as [Beat["act"], string][]).filter(([k]) => k !== "count" || r.say.includes("{n}"))} onChange={(act) => set(r.key, { act })} />}</div>
     </div>)}
     <div><Button sm className="c-add" onClick={more}><Plus aria-hidden />Add a {parts.one}</Button></div>
   </section>;

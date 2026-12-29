@@ -10,6 +10,8 @@ The project log: what works, what doesn’t yet, and what’s waiting for someth
 | Strategy | Done | Editable, with sources and confidence |
 | Campaigns | Done | Status follows the dates |
 | Content | Done | 53 pieces, AI rewrites with undo, a filming view, a check on whether each bet held |
+| Videos | Done | Turns a script into a finished vertical video with sound, in the browser, with nothing to install. 15 characters. January’s 14 are ready. Tested in Chromium on Linux only, not in Safari or on a Mac |
+| AI writing scripts for the video maker | Written | The instructions are in. Never run with the real AI |
 | Calendar | Done | Month, week and agenda. Drag, or use the Move menu |
 | Pictures | Done | Cards that count, in three sizes. Eight studio photos. Upload works |
 | Making new pictures with AI inside the app | Waiting | Written for OpenAI and Google. Never run with a real key |

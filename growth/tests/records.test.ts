@@ -122,6 +122,18 @@ test("seeding again never overwrites an edit or brings back something deleted", 
   assert.equal(store.get("content", "s3"), null, "a broken seed file adds nothing at all");
 });
 
+test("a newer starting plan reaches pieces nobody has touched, and only those", () => {
+  const s = join(dir, "seed-newer"); mkdirSync(s);
+  const put = (hook: string) => writeFileSync(join(s, "content-1.json"), JSON.stringify(["n1", "n2", "n3"].map((id) => ({ id, title: id, platform: "reel", territory: "odd", hook }))));
+  put("first"); assert.equal(seed(s), 3);
+  store.db.prepare("UPDATE records SET created_at = ?, updated_at = ? WHERE id LIKE 'n_'").run("2026-12-01T00:00:00.000Z", "2026-12-01T00:00:00.000Z");
+  store.update("content", "n2", { hook: "mine" }); store.remove("content", "n3");
+  put("second"); assert.equal(seed(s), 1); assert.equal(seed(s), 0);
+  assert.equal(store.get("content", "n1")!.hook, "second"); assert.equal(store.get("content", "n2")!.hook, "mine"); assert.equal(store.get("content", "n3"), null);
+  assert.equal(store.revisions("n1")[0]!.data.hook, "first", "what it said before can be brought back");
+  put("third"); assert.equal(seed(s), 1, "and the next update still arrives");
+});
+
 test("the real seed files all fit the schema", () => { seed(); assert.equal(seed(), 0); });
 
 test("numbers: one per day and source, the most direct source wins, guesses never reach a total", async () => {

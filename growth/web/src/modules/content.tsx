@@ -57,7 +57,7 @@ export default function Content() {
   const card = (c: Piece) => <Card key={c.id} c={c} to={`/content/${c.id}${withQuery(query)}`} row={views(c.id)} fresh={fresh.includes(c.id)} hideStatus={group === "status"} />;
   const pick = (k: string, label: string, options: readonly (readonly [string, string])[]) => <select className={`input ${get(k) ? "on" : ""}`} aria-label={label} value={get(k)} onChange={(e) => set({ [k]: e.target.value || null })}><option value="">{label}</option>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>;
   const used = ["platform", "territory", "campaign", "starred", "group"].filter((k) => query.has(k)).length;
-  const blank = async () => { try { const c = await add("content", { title: "Untitled", platform: (get("platform") || "reel") as Platform, territory: (get("territory") || "relatable") as Territory, campaign_id: get("campaign") && get("campaign") !== "none" ? get("campaign") : null, beats: [{ label: "", say: "", show: "" }] }); go(`/content/${c.id}${withQuery(query)}`); } catch (e) { say(e); } };
+  const blank = async () => { try { const c = await add("content", { title: "Untitled", platform: (get("platform") || "reel") as Platform, territory: (get("territory") || "relatable") as Territory, campaign_id: get("campaign") && get("campaign") !== "none" ? get("campaign") : null, beats: [{ label: "", say: "", show: "", act: "" }] }); go(`/content/${c.id}${withQuery(query)}`); } catch (e) { say(e); } };
   const clear = () => { set(Object.fromEntries(FILTERS.map((k) => [k, null]))); focusSoon(".c-filters .seg button"); };
   const writeNew = `/content/new${withQuery(query)}`;
 

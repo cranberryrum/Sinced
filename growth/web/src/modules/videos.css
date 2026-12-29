@@ -1,0 +1,11 @@
+.v-screen { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: var(--r2); overflow: hidden; background: var(--tray); position: relative; padding: 0 }
+.v-screen svg { display: block; width: 100%; height: 100% } .v-screen > span { display: block; height: 100% }
+.v-screen > i { position: absolute; inset: 0; display: grid; place-items: center } .v-screen > i svg { width: 64px; height: 64px; padding: 19px; border-radius: 50%; background: #1a1a1acc; color: #fff; fill: #fff }
+.v-make { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 20px }
+.v-make .stack > .seg { justify-self: start; align-self: start }
+.v-player { display: grid; gap: 10px } .v-player input[type=range] { flex: 1; min-width: 0; min-height: 40px; accent-color: var(--ink) }
+.v-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap } .v-bar progress { flex: 1 1 160px; height: 8px; appearance: none; border: 0; border-radius: 4px; overflow: hidden; background: var(--tray) } .v-bar progress::-webkit-progress-bar { background: var(--tray) } .v-bar progress::-webkit-progress-value { background: var(--ink) } .v-bar progress::-moz-progress-bar { background: var(--ink) }
+.v-looks { display: flex; flex-wrap: wrap; gap: 8px } .v-looks button { width: 40px; height: 40px; border-radius: 50% } .v-looks button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--ink) }
+.v-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px } .v-item { display: grid; gap: 12px; padding: 12px; grid-template-rows: auto 1fr auto } .v-item a { border-radius: var(--r2) }
+.v-doing { position: sticky; top: 12px; z-index: 5; display: grid; gap: 8px; box-shadow: var(--float) } .v-late { color: var(--red) }
+@media (max-width: 760px) { .v-make { grid-template-columns: minmax(0, 1fr) } .v-player { width: min(280px, 100%); margin: 0 auto } .v-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px } }

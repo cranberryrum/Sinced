@@ -69,7 +69,9 @@ export function clashes(type: TypeName, id: string, patch: Record<string, unknow
   const rec = get(type, id) as Record<string, unknown> | null;
   if (!rec) return [];
   const later = new Set((db.prepare("SELECT field FROM touched WHERE record_id = ? AND at > ?").all(id, since) as { field: string }[]).map((r) => r.field));
-  return Object.keys(patch).filter((k) => later.has(k) && !equal(rec[k], patch[k]));
+  // Compared the way it would be stored, so a page that leaves out a newer field with a usual value isn’t refused
+  const shape = TYPES[type].shape as Record<string, { safeParse: (x: unknown) => { success: boolean; data?: unknown } }>, stored = (k: string) => { const r = shape[k]?.safeParse(patch[k]); return r?.success ? r.data : patch[k]; };
+  return Object.keys(patch).filter((k) => later.has(k) && !equal(rec[k], stored(k)));
 }
 /** Takes back one change, field by field. A field that has changed again since is left as it is, and named in `left` */
 export function undo<T extends TypeName>(type: T, id: string, n: number): { rec: Rec<T>; left: string[] } | null {

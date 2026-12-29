@@ -29,17 +29,26 @@ Until 18 February there are only two, on matched subjects, 8 to 15 seconds each.
 
 **What changes each time is the form it borrows:** a trial, a press conference, a leaving do, a match, a museum. That’s what stops twenty videos sounding alike. Never use the same form twice running.
 
-**What never changes is the ending:** two seconds of the real widget or counter, with “The Sinced app keeps count. Sinced, with a d.” or something close to it. A video without the app in it can’t bring anyone to the app.
+**What never changes is the ending:** two or three seconds of the real app or widget, with “The Sinced app keeps count. Sinced, with a d.” or something close to it. A video without the app in it can’t bring anyone to the app.
 
 Everything else is in the bank: signs, eyes on objects, checkable facts, carousels. It waits until 28 February, or fills a gap.
+
+## Videos made here
+
+January’s 14 videos are cartoons the workspace makes itself: an object with eyes, its words, one big number and the real app. Nothing is filmed. Open **Videos** to watch them, change the character, colour or words, and save the files.
+
+- **Made-up numbers are fine for a cartoon’s story**, because the caption says it’s a cartoon. The bed sheets aren’t claiming to be yours.
+- **Famous dates are counted, not typed.** Four videos do this: the iPhone, everyone home, the coffee pot and Pluto. The number is right for the day on the piece. If you post on another day, move the piece and save the video again. “Twenty years and one day” in the iPhone one is only true on 10 January.
+- **The format test compares made with made.** Guess-first and number-first pairs are built the same way. Film one half of a pair and the test stops being fair, so do both or neither.
+- **Any video script can be made here.** Open it and choose “Make it here”. Put `{n}` where the number goes.
 
 ## How it looks
 
 - **One flat colour per shot:** teal `#0E7C7B`, orange `#F1622A`, green `#4B800E`, pink `#FA96A1`, lilac `#C09CF9`, blue `#4D4AFD`, magenta `#D23C77`, ink `#1F1F24`.
 - **One number**, in Allo bold, the biggest thing on screen.
 - **The eyes:** two tall ovals, close together. They look at something, never at nothing.
-- **Real materials:** paper, felt-tip, tape, string. Wobbles stay in.
-- **Sinced appears once**, at the end, as the real widget on a real Home Screen, with its name said or written.
+- **When you film: real materials.** Paper, felt-tip, tape, string. Wobbles stay in.
+- **Sinced appears once**, at the end, as the real app or widget, with its name said or written.
 
 ## Lines we don’t cross
 
@@ -58,7 +67,9 @@ These come from [the audience research](research/audience.md#rules-for-marketing
 
 ## A week, in real hours
 
-Five hours, added up. This starts in the week of 11 January.
+**January’s videos are already made.** On Saturday, watch the next three and save them. On Sunday, schedule them on Instagram and TikTok. That takes the place of the first two rows below, which are for weeks when you film.
+
+A filming week is five hours, added up:
 
 | When | What | Time |
 |---|---|---|
@@ -78,7 +89,7 @@ Saturday’s three are the ones for Sunday, Tuesday and Thursday. If something b
 
 ### Week one is longer
 
-29 December to 4 January adds up to about 7 h 45. It’s the only week that does.
+29 December to 4 January adds up to about 5 h 45. It’s the only week that does.
 
 | What | Time |
 |---|---|
@@ -89,13 +100,13 @@ Saturday’s three are the ones for Sunday, Tuesday and Thursday. If something b
 | Watch five people | 2 h |
 | Set up both accounts | 30 min |
 | Film five clips on 1 January | 15 min |
-| Two practice videos and “Guess the sheets”, filmed and edited | 2 h 45 |
-| Post the two practice videos and reply | 15 min |
-| **Total** | **7 h 45** |
+| Watch, save and schedule the two practice videos and “Guess the sheets” | 45 min |
+| Reply under the two practice videos | 15 min |
+| **Total** | **5 h 45** |
 
-**If you only have five hours**, skip both practice videos. That leaves 5 h 40. If that’s still too much, watch three people now and two the week after. The five clips can only be filmed on 1 January, so keep them, and never skip the privacy lines.
+**If you only have five hours**, watch three people now and two the week after. The five clips can only be filmed on 1 January, so keep them, and never skip the privacy lines.
 
-**The week of 5 January is about 5 h 10**, without messages to creators. Film four instead of three, because the toothbrush has to be ready for Thursday: 3 h 40, plus 30 minutes of replies, 15 for numbers and 45 for the Apple nomination. Review requests, creators and conversations start in the week of 11 January.
+**The week of 5 January is lighter**, about 2 h 15 without messages to creators: 45 minutes to watch, save and schedule the next videos, 30 of replies, 15 for numbers and 45 for the Apple nomination. Review requests, creators and conversations start in the week of 11 January.
 
 ## Other people’s audiences
 

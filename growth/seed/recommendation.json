@@ -54,7 +54,7 @@
   "id": "rec-day-one-counter",
   "title": "Look up how many new people made a counter on day one",
   "why": "If most people leave before making one, every video sends strangers to a door that sticks. This number decides whether filming or the first session comes first.",
-  "action": "In PostHog, take everyone who installed from 8 to 22 December and count those with a first counter on the same day. Enter it in Numbers as a total for the 15 days to 22 December, because the 17 installs already there cover the same dates. If you use other dates, enter both numbers again for those dates. If it’s under half, shorten the first session (R13 in the ledger) before pushing videos, and move the video dates by whole weeks. If it’s half or more, film.",
+  "action": "In PostHog, take everyone who installed from 8 to 22 December and count those with a first counter on the same day. Enter it in Numbers as a total for the 15 days to 22 December, because the 17 installs already there cover the same dates. If you use other dates, enter both numbers again for those dates. If it’s under half, shorten the first session (R13 in the ledger) before pushing videos, and move the video dates by whole weeks. If it’s half or more, post.",
   "kind": "measure",
   "evidence": [
    "17 new installs and 16 counters in about 15 days, but the 16 include counters made by people who already had the app. Source: PostHog, through the ledger",
@@ -102,14 +102,13 @@
  },
  {
   "id": "rec-practice-videos",
-  "title": "Film two practice videos for 2 and 3 January",
-  "why": "The practice videos have one question: can you make one in under an hour? Nobody needs to watch them. If week one is too full, skip both and film only the sheets.",
-  "action": "Film the mystery key and the borrowed umbrella on Saturday 2 January, and “Guess the sheets” in the same sitting, because that one goes out on Tuesday 5 January. Post the first two on Instagram and TikTok. Write down how long each took. Practice views stay out of the format test.",
+  "title": "Post two practice videos on 2 and 3 January",
+  "why": "The videos are made. The practice is in posting: finding the file, adding the caption, scheduling it on both apps. Better to fumble that before the ones that count.",
+  "action": "Open “The key that opens nothing” and “Whenever”, watch each one, save it and post it to Instagram and TikTok. Then do the same for the 12 from 5 to 31 January, and schedule them. Write down how long it took. Practice views stay out of the format test.",
   "kind": "publish",
   "evidence": [
    "The middle TikTok got about 500 views at any posting rate, across 11 million posts. New accounts should expect less. Source: Buffer, in the channels report",
-   "Each script is marked as under 30 minutes of filming. That’s our guess until you time one",
-   "55 minutes each, filming and editing, is the pace a five-hour week allows. Source: the content playbook"
+   "Nobody has timed checking and scheduling a batch yet. That’s what this finds out"
   ],
   "confidence": "medium",
   "minutes": 165,

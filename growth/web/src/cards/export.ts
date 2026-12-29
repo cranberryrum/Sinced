@@ -25,9 +25,16 @@ export async function fontsReady() {
 export async function standalone(t: Template, p: Params, slide: number, scale: number): Promise<string> {
   await fontsReady();
   let s = svg(t, p, slide);
+  s = svg(t, p, slide, { style: await fontCss(s), size: 3 * scale });
+  return embed(s);
+}
+/** The fonts this drawing uses, as CSS that needs nothing from anywhere */
+export async function fontCss(s: string): Promise<string> {
   const used = Object.keys(WEIGHTS).filter((w) => s.includes(`font-weight="${w}"`)) as unknown as (keyof typeof WEIGHTS)[];
-  const css = (await Promise.all(used.map(async (w) => `@font-face{font-family:Allo;font-weight:${w};src:url(${await inline(`${files.base}fonts/Allo-${WEIGHTS[w]}.otf`)})}`))).join("");
-  s = svg(t, p, slide, { style: css, size: 3 * scale });
+  return (await Promise.all(used.map(async (w) => `@font-face{font-family:Allo;font-weight:${w};src:url(${await inline(`${files.base}fonts/Allo-${WEIGHTS[w]}.otf`)})}`))).join("");
+}
+/** Puts every linked picture inside the drawing */
+export async function embed(s: string): Promise<string> {
   for (const [all, href] of new Set([...s.matchAll(/<image href="([^"]+)"/g)].map((m) => [m[0], m[1]!] as const))) if (!href.startsWith("data:")) s = s.replaceAll(all, `<image href="${await inline(href)}"`);
   return s;
 }

@@ -24,7 +24,15 @@ const text = z.string().max(20000);
 const score = z.number().int().min(1).max(5);
 const link = z.string().max(2000).refine((s) => s === "" || /^https?:\/\//.test(s), "Links start with http:// or https://");
 
-export const Beat = z.object({ label: text, say: text, show: text });
+/** What the cartoon does during a shot. "count" shows the number, "app" is the ending on the real app */
+export const ACTS = { "": "Stand there", enter: "Come in", look: "Look around", hop: "Hop", shiver: "Shiver", doze: "Doze off", wide: "Stare", wait: "Wait for a guess", count: "Show the number", app: "End on the app" } as const;
+export type Act = keyof typeof ACTS;
+export const Beat = z.object({ label: text, say: text, show: text, act: z.enum(Object.keys(ACTS) as [Act, ...Act[]]).default("") });
+export const CAST = { eyes: "Just the eyes", sheets: "Bed sheets", toothbrush: "Toothbrush", phone: "Phone", earth: "Earth", desk: "Cardboard desk", envelope: "Email", tab: "Browser tab", laptop: "Laptop", coffee: "Coffee pot", pluto: "Pluto", pin: "Map pin", dog: "Dog", key: "Key", umbrella: "Umbrella" } as const;
+export type Cast = keyof typeof CAST;
+export const LOOKS = ["waves", "mosaic", "clouds", "eyes", "puffs", "circles", "blooms", "steps"] as const;
+/** What the video maker needs on top of the shots. {n} in a shot’s words becomes the days from `from` to the day it’s posted, or `number` for a made-up story */
+export const Video = z.object({ cast: z.enum(Object.keys(CAST) as [Cast, ...Cast[]]).default("eyes"), theme: z.enum(LOOKS).default("waves"), from: day.nullable().default(null), number: z.number().int().min(0).max(99999).default(100), sound: z.boolean().default(true) });
 export const Check = z.object({ text, done: z.boolean() });
 export const DEFAULT_CHECKLIST = ["Hook reads in under two seconds with the sound off", "Every claim about the app is true today", "It ends on the real app, and its name is said or written", "Caption and call to action are in", "Tracked link is in the bio or first comment"];
 
@@ -38,6 +46,8 @@ export const Content = z.object({
   concept: text.default(""), hook: text.default(""),
   /** Shots for a video, slides for a carousel, paragraphs for a post */
   beats: z.array(Beat).default([]),
+  /** Set when the workspace makes the video itself */
+  video: Video.nullable().default(null),
   caption: text.default(""), cta: text.default(""), visual: text.default(""),
   production: text.default(""), distribution: text.default(""), audience: text.default(""), hypothesis: text.default(""),
   effort: z.enum(["S", "M", "L"]).default("M"),

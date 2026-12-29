@@ -25,6 +25,7 @@ AI uses the Claude login on your Mac: install Claude Code and sign in once. Ever
 | Do | With |
 |---|---|
 | Work on the code | `npm run dev`, then http://127.0.0.1:4181 |
+| Save a month of videos | Open Videos, then “Save all”. You get the MP4s and a file of captions |
 | Back up | `npm run backup`, and copy `growth/data/files` too: pictures aren’t in the backup |
 | Find an old picture | `growth/data/trash`. Pictures nothing has used for 30 days are moved there, never deleted |
 | Build the public page | `node site/build.mjs`, see [site/README.md](site/README.md) |

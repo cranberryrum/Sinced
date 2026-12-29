@@ -50,7 +50,7 @@ async function group(name, size, tests) {
 const open = async (p, path) => { await p.goto(base + path); await p.locator("h1").first().waitFor(); await p.waitForLoadState("networkidle"); };
 const btn = (at, name) => at.getByRole("button", { name }).first();
 const rec = async (type, id) => (await fetch(`${base}/api/r/${type}/${id}`)).json();
-const PAGES = ["/", "/advisor", "/content", "/calendar", "/assets", "/strategy", "/campaigns", "/experiments", "/numbers", "/store", "/settings"];
+const PAGES = ["/", "/advisor", "/content", "/calendar", "/videos", "/assets", "/strategy", "/campaigns", "/experiments", "/numbers", "/store", "/settings"];
 const pages = async (p) => { for (const at of PAGES) { await open(p, at); const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(w <= 0, `${at} is ${w}px too wide`); ok(!(await p.locator(".notice.bad").count()), `${at} shows a problem`); } };
 
 await group("phone", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" }, {
@@ -94,7 +94,7 @@ await group("computer", { viewport: { width: 1440, height: 900 } }, {
     ok((await f().inputValue()) === "Typed a moment ago", "lost");
   },
   "a piece with blanks can’t be approved": async (p) => {
-    await open(p, "/content/c-practice-key"); await p.locator("dialog").getByText("blank to fill in", { exact: false }).first().waitFor();
+    await open(p, "/content/c-guess-plant-court"); await p.locator("dialog").getByText("blank to fill in", { exact: false }).first().waitFor();
     ok(!(await p.locator("dialog").getByRole("button", { name: /^Approve/ }).count()), "Approve is offered");
     await btn(p.locator("dialog"), "Fill the first blank").click(); await p.waitForTimeout(500); ok(await p.evaluate(() => { const e = document.activeElement; return e.value?.slice(e.selectionStart, e.selectionEnd).startsWith("[FILL IN"); }), "the blank isn’t selected");
   },
@@ -114,6 +114,15 @@ await group("computer", { viewport: { width: 1440, height: 900 } }, {
   "a card can be saved to the library": async (p) => { await open(p, "/assets"); await p.getByRole("link", { name: /Look/ }).or(p.getByRole("button", { name: /Look/ })).first().click(); const d = p.locator("dialog"); await d.waitFor(); await d.getByRole("button", { name: /^Save/ }).first().click(); for (let i = 0; i < 20; i++) { if ((await (await fetch(base + "/api/r/asset")).json()).some((a) => a.kind === "card" && a.file)) return; await p.waitForTimeout(250); } ok(false, "nothing saved"); },
   "nothing pretends to be connected": async (p) => { await open(p, "/settings"); ok((await p.getByText("Not connected", { exact: false }).count()) >= 2, "says connected"); },
   "Escape closes a sheet and keeps the filter": async (p) => { await open(p, "/content?platform=carousel"); await p.locator('main a[href^="/content/"]').first().click(); await p.locator("dialog").waitFor(); await p.keyboard.press("Escape"); await p.locator("dialog").waitFor({ state: "detached" }); ok(p.url().includes("platform=carousel"), p.url()); },
+  "a video plays, changes with its script and saves as an MP4": async (p) => {
+    await open(p, "/videos"); ok((await p.locator(".v-item").count()) === 14, "not 14 videos waiting"); await p.locator(".v-item a").nth(2).click(); const d = p.locator("dialog");
+    await d.locator(".v-screen svg").first().waitFor(); await d.getByLabel("Character").selectOption("dog"); await p.waitForTimeout(900); ok((await rec("content", "c-guess-the-sheets")).video.cast === "dog", "the character wasn’t saved");
+    await btn(d, "Play the video").click(); await p.waitForTimeout(700); ok(Number(await d.locator("input[type=range]").inputValue()) > 0.3, "it didn’t play"); await btn(d, "Pause the video").click();
+    await d.getByRole("button", { name: "Silent" }).click(); await p.waitForTimeout(500);
+    const [file] = await Promise.all([p.waitForEvent("download", { timeout: 90000 }), btn(d, "Save the video").click()]); ok(file.suggestedFilename() === "2027-01-05-guess-the-sheets.mp4", file.suggestedFilename());
+    const { readFileSync } = await import("node:fs"), b = readFileSync(await file.path()); ok(b.length > 200000 && b.subarray(4, 8).toString() === "ftyp", "not an MP4");
+  },
+  "a filmed script can be made here instead": async (p) => { await open(p, "/content/c-guess-plant-court?shoot=1"); await btn(p.locator("dialog"), "Make it here").click(); await p.locator("dialog .v-screen svg").first().waitFor(); ok((await rec("content", "c-guess-plant-court")).video, "nothing was saved"); },
   "a new week is reviewed by itself, once, from any page": async (p) => {
     const { DatabaseSync } = await import("node:sqlite"), db = new DatabaseSync(join(dir, "data", "growth.db")), old = JSON.stringify({ week: "2020-01-06", phase: "reviewing", fetched: [], missed: [], job: null, error: null, seen: true });
     db.prepare("INSERT INTO kv (k, v) VALUES ('weekly', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(old); db.close();

@@ -74,46 +74,75 @@
   "status": "draft",
   "scheduled_for": "2027-01-02",
   "campaign_id": "camp-really-been",
-  "concept": "Everyone owns one key they can’t explain. This one gets a full investigation.",
-  "hook": "This key opens something. I don’t know what.",
+  "concept": "Everyone owns one key they can’t explain. This one speaks up.",
+  "hook": "I open something. Nobody knows what.",
   "beats": [
    {
-    "label": "0–2s",
-    "say": "This key opens something. I don’t know what.",
-    "show": "One key on an open palm, lit by a single lamp like stolen treasure."
+    "label": "0–2.6s",
+    "say": "I open something. Nobody knows what.",
+    "show": "",
+    "act": "enter"
    },
    {
-    "label": "2–6s",
-    "say": "Not the front door. Not the bike lock. Not the biscuit tin, which has no lock.",
-    "show": "Three quick tries. The last one is the key pressed hopefully against a tin."
+    "label": "2.6–5s",
+    "say": "Not the front door. Not the bike.",
+    "show": "",
+    "act": "look"
    },
    {
-    "label": "6–9s",
-    "say": "How long has it been on my key ring? I’d have said a year.",
-    "show": "The key goes back on the ring. It clearly has a favourite spot."
+    "label": "5–7.8s",
+    "say": "{n} days of being carried around",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "9–11s",
-    "say": "[FILL IN: true number] days.",
-    "show": "The number on a paper key tag, turned over."
+    "label": "7.8–10.4s",
+    "say": "I’m starting to think I’m decorative.",
+    "show": "",
+    "act": "hop"
    },
    {
-    "label": "11–13s",
+    "label": "10.4–13.4s",
     "say": "The Sinced app keeps count. Sinced, with a d.",
-    "show": "The real widget on a real Home Screen: Mystery key."
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "I’m not throwing it away. The day I do, a small door will appear.",
+  "caption": "The key is a drawing. You’ve got a real one.",
   "cta": "What does your mystery key open? Wrong answers are welcome.",
-  "visual": "Dark table, one warm lamp, the key very large. Treat it with far too much respect.",
-  "production": "1. Find the earliest photo or message that proves you had the key. If you can’t, count from the day you moved in and say “at least”.\n2. Make the counter in the Sinced app, set it to days and put the widget on your Home Screen.\n3. Film the three tries in one go. Don’t show your door number.\n4. Write the number on a paper tag. Film the turn twice.\n5. Record the widget last, with Do Not Disturb on.",
-  "distribution": "Instagram Reel and TikTok on the same day. A quiet Saturday suits a practice go.",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
   "audience": "“When did I last…” people.",
-  "hypothesis": "A practice piece, so its views stay out of the test. The only question: did it take under an hour, start to finish? Write the minutes down.",
+  "hypothesis": "A practice piece, so its views stay out of the test. The only question: how long does it take to check, save and post one? Write the minutes down.",
   "effort": "S",
   "starred": false,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "key",
+   "theme": "steps",
+   "number": 2213,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-practice-umbrella",
@@ -124,45 +153,74 @@
   "scheduled_for": "2027-01-03",
   "campaign_id": "camp-really-been",
   "concept": "Somebody lent you an umbrella and said “bring it back whenever”. This works out how long whenever is.",
-  "hook": "This umbrella isn’t mine.",
+  "hook": "They said, “Bring it back whenever.”",
   "beats": [
    {
-    "label": "0–2s",
-    "say": "This umbrella isn’t mine.",
-    "show": "A closed umbrella stands in the corner, facing the wall like it’s in trouble."
-   },
-   {
-    "label": "2–5s",
+    "label": "0–2.6s",
     "say": "They said, “Bring it back whenever.”",
-    "show": "The umbrella slowly slides down the wall."
+    "show": "",
+    "act": "enter"
    },
    {
-    "label": "5–7s",
-    "say": "How long would you say whenever is?",
-    "show": "It hits the floor. Nobody picks it up."
+    "label": "2.6–5s",
+    "say": "Guess how long whenever is.",
+    "show": "",
+    "act": "wait"
    },
    {
-    "label": "7–10s",
-    "say": "[FILL IN: true number] days. That’s whenever.",
-    "show": "The umbrella opens. The number is taped inside."
+    "label": "5–8.2s",
+    "say": "{n} days is whenever",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "10–13s",
-    "say": "I’ve messaged them. The Sinced app goes back to zero when they get it.",
-    "show": "The real widget: Borrowed umbrella."
+    "label": "8.2–10.8s",
+    "say": "I’ve met the whole family now.",
+    "show": "",
+    "act": "look"
+   },
+   {
+    "label": "10.8–13.8s",
+    "say": "The Sinced app keeps count. Sinced, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "It has kept me dry, and it has kept quiet. That’s more than I deserved.",
+  "caption": "The umbrella is a drawing. The guilt is real.",
   "cta": "What are you still holding for someone? Send them this, then the thing.",
-  "visual": "Grey light, one corner, a very guilty umbrella.",
-  "production": "1. Find the day in your messages, or in the photos from that evening. Any borrowed thing works: a book, a dish, a drill.\n2. Really message the owner before you post. The last line has to be true.\n3. Tape the number inside the umbrella and open it towards the lens, twice.\n4. Leave their name out of the video and the counter.",
-  "distribution": "Instagram Reel and TikTok on the same day. Send it to the owner of the umbrella first.",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
   "audience": "People who borrow things, and the people who remember.",
-  "hypothesis": "A practice piece, so its views stay out of the test. The only question: did it take under an hour, start to finish? Write the minutes down.",
+  "hypothesis": "A practice piece, so its views stay out of the test. The only question: how long does it take to check, save and post one? Write the minutes down.",
   "effort": "S",
   "starred": false,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "umbrella",
+   "theme": "puffs",
+   "number": 412,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-guess-the-sheets",
@@ -172,46 +230,81 @@
   "status": "draft",
   "scheduled_for": "2027-01-05",
   "campaign_id": "camp-really-been",
-  "concept": "The format at its plainest: a bed, a guess, a pause, the truth.",
-  "hook": "How long since I changed these sheets? Be honest, not kind.",
+  "concept": "A bed knows how long it’s been. It would like you to guess.",
+  "hook": "Guess how long since anyone washed us.",
   "beats": [
    {
-    "label": "0–3s",
-    "say": "How long since I changed these sheets? Be honest, not kind.",
-    "show": "A made bed in daylight. Two paper eyes peer over the duvet."
+    "label": "0–2.6s",
+    "say": "Guess how long since anyone washed us.",
+    "show": "",
+    "act": "enter"
    },
    {
-    "label": "3–5s",
-    "say": "I said [FILL IN: your real first guess, in days].",
-    "show": "A sticky note with the guess slaps onto the pillow."
+    "label": "2.6–5s",
+    "say": "You just thought of a number.",
+    "show": "",
+    "act": "look"
    },
    {
-    "label": "5–7s",
-    "say": "Say yours out loud.",
-    "show": "Nothing moves. The eyes wait for you."
+    "label": "5–7.2s",
+    "say": "Add a bit.",
+    "show": "",
+    "act": "wait"
    },
    {
-    "label": "7–10s",
-    "say": "[FILL IN: true number] days.",
-    "show": "The number comes up on a card. The eyes sink under the duvet."
+    "label": "7.2–10.4s",
+    "say": "{n} days since anyone washed us",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "10–12s",
-    "say": "The Sinced app keeps count. Sinced, with a d.",
-    "show": "The real widget on a real Home Screen: Changed the sheets."
+    "label": "10.4–12.8s",
+    "say": "Yours heard that.",
+    "show": "",
+    "act": "shiver"
+   },
+   {
+    "label": "12.8–15.8s",
+    "say": "Find out in the Sinced app. Sinced, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "I checked the date afterwards, which is the wrong order to do it in. The sheets are in the wash. The eyes are drying on the radiator.",
-  "cta": "Comment your real number. No one here will tell you off.",
-  "visual": "White bed, soft daylight, one yellow note. The eyes are the only strange thing in the room.",
-  "production": "1. Write your guess before you check anything. Then find the true day: a laundry photo, a message, a delivery.\n2. If you can’t find it, use the earliest day you’re sure of and say “at least”.\n3. Tape two paper ovals to a strip of card and slide them behind the duvet.\n4. Film the note, the pause and the number from one spot.\n5. Leave one full second of silence before the number. That second is the format.",
-  "distribution": "Instagram Reel and TikTok on the same day. Answer every number with a number.",
+  "caption": "The sheets are a drawing and the number is made up. Yours isn’t.",
+  "cta": "When did you last change yours? Guess first, then check.",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
   "audience": "“When did I last…” people.",
-  "hypothesis": "Pair 1 of the format test, the guess half. Its partner is “Happy retirement, toothbrush”. Read both on their own seventh day, and judge the ten pairs together, never this one alone.",
+  "hypothesis": "Pair 1 of the format test, the guess half. Its partner is “Happy retirement, toothbrush”. Read both on their own seventh day, and judge the pairs together, never this one alone.",
   "effort": "S",
   "starred": true,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "sheets",
+   "theme": "waves",
+   "number": 23,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-tell-toothbrush",
@@ -221,144 +314,239 @@
   "status": "draft",
   "scheduled_for": "2027-01-07",
   "campaign_id": "camp-really-been",
-  "concept": "A leaving do for a toothbrush that should have gone much sooner.",
-  "hook": "[FILL IN: true number] days. Happy retirement to this toothbrush.",
+  "concept": "A toothbrush looks back on a long career.",
+  "hook": "Days since I was new: too many.",
   "beats": [
    {
-    "label": "0–2s",
-    "say": "[FILL IN: true number] days. Happy retirement to this toothbrush.",
-    "show": "A worn toothbrush stands in an egg cup under a tiny paper banner with the number on it."
+    "label": "0–3s",
+    "say": "{n} days since I was new",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "2–5s",
-    "say": "It joined us with straight bristles and big plans.",
-    "show": "Close on the bristles. They’ve gone in every direction."
+    "label": "3–5.8s",
+    "say": "They say three months. I’ve done two tours.",
+    "show": "",
+    "act": ""
    },
    {
-    "label": "5–8s",
-    "say": "Dentists say about three months. We don’t bring that up at parties.",
-    "show": "Two cotton buds in paper hats look at the floor."
+    "label": "5.8–8.6s",
+    "say": "My bristles point in every direction. I see everything.",
+    "show": "",
+    "act": "shiver"
    },
    {
-    "label": "8–11s",
-    "say": "It’s moving into tiles now. Consultancy, mostly.",
-    "show": "The toothbrush, in a paper tie, scrubs one tile."
+    "label": "8.6–11s",
+    "say": "I retire on Friday. To the grout.",
+    "show": "",
+    "act": "hop"
    },
    {
-    "label": "11–13s",
-    "say": "New toothbrush: day 0. The Sinced app has it from here.",
-    "show": "The real widget: New toothbrush."
+    "label": "11–14s",
+    "say": "The Sinced app keeps count. Sinced, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "There was a card. Everyone signed it. It was three cotton buds and me.",
-  "cta": "Look up your toothbrush in the Sinced app. Search Sinced on the App Store, with a d.",
-  "visual": "A bathroom shelf lit like an office party. Everything is tiny and sincere.",
-  "production": "1. Find the day you opened it: a receipt, an order email, or the pack of four it came from.\n2. If it’s been under 90 days, swap line three for “It’s leaving on time. Nobody knows what to say.”\n3. Cut a banner, two hats and a tie from paper. Ten minutes at most.\n4. Open a new brush for real, start the counter that day and film the widget the same day, so 0 is true.",
-  "distribution": "Instagram Reel and TikTok on the same day. Search tip: write “when to change your toothbrush” in the TikTok caption, because people look that up.",
+  "caption": "It’s a cartoon toothbrush. It still has a point.",
+  "cta": "Give yours a start date. Search Sinced on the App Store, with a d.",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
   "audience": "“When did I last…” people.",
-  "hypothesis": "Pair 1 of the format test, the number-first half. Its partner is “Guess the sheets”. Read both on their own seventh day, and judge the ten pairs together, never this one alone.",
+  "hypothesis": "Pair 1 of the format test, the number-first half. Its partner is “Guess the sheets”. Read both on their own seventh day, and judge the pairs together, never this one alone.",
   "effort": "S",
   "starred": false,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "toothbrush",
+   "theme": "circles",
+   "number": 204,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-tell-the-usual",
-  "title": "The usual",
+  "title": "Twenty years of iPhone",
   "platform": "reel",
-  "territory": "story",
+  "territory": "nostalgia",
   "status": "draft",
   "scheduled_for": "2027-01-10",
   "campaign_id": "camp-really-been",
-  "concept": "You find out you belong somewhere when somebody stops asking what you want.",
-  "hook": "[FILL IN: true number] days since I first walked into this café.",
+  "concept": "The iPhone turned twenty yesterday and nobody sent a card.",
+  "hook": "Twenty years and one day since the first iPhone.",
   "beats": [
    {
-    "label": "0–2s",
-    "say": "[FILL IN: true number] days since I first walked into this café.",
-    "show": "A hand on the café door. The number is written on a takeaway cup."
+    "label": "0–3.2s",
+    "say": "{n} days since the world first saw an iPhone",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "2–5s",
-    "say": "Day one, I read the entire menu. Then I panicked and said, “A normal one.”",
-    "show": "The menu, far too close."
+    "label": "3.2–5.8s",
+    "say": "That’s twenty years and one day. Nobody sent a card.",
+    "show": "",
+    "act": ""
    },
    {
-    "label": "5–8s",
-    "say": "Today I tried, “The usual, please.”",
-    "show": "Coins on a counter. A very long second."
+    "label": "5.8–8.6s",
+    "say": "No App Store. It couldn’t even copy and paste.",
+    "show": "",
+    "act": "look"
    },
    {
-    "label": "8–11s",
-    "say": "[FILL IN: what they really said or did, in their words]",
-    "show": "The cup lands on the table. Whatever is in it is the answer."
+    "label": "8.6–11.2s",
+    "say": "Now it goes to bed with you and gets up first.",
+    "show": "",
+    "act": "hop"
    },
    {
-    "label": "11–13s",
-    "say": "The Sinced app keeps my first day here. Sinced, with a d.",
-    "show": "The real widget beside the cup: First coffee here."
+    "label": "11.2–14.4s",
+    "say": "Count from any day you like. The Sinced app, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "Nobody sends a letter to say you’re a regular. You have to walk in and risk it.",
-  "cta": "Where are you a regular? Say how you found out.",
-  "visual": "Warm window light. Hands, cup, door. No faces.",
-  "production": "1. Search your bank app for the first payment to the café. That’s day 0.\n2. Ask before you film, and keep staff out of the shot unless they say yes.\n3. Say the line once, for real, and use whatever happens. A blank look is the better ending.\n4. Film the cup, the door and the widget in the same visit.",
-  "distribution": "Instagram Reel and TikTok on the same day. Sunday morning. Show the café first and tag them only if they like it.",
-  "audience": "New chapter people.",
-  "hypothesis": "Pair 2 of the format test, the number-first half. Its partner is “Unpack first”. Read both on their own seventh day, and judge the ten pairs together, never this one alone.",
+  "caption": "The iPhone was announced on 9 January 2007. The number is right for 10 January 2027.",
+  "cta": "What was your first phone? Say the year, no looking it up.",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.\n4. The number is worked out for the day in the calendar. If you move the day, save the video again.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
+  "audience": "Anyone with a phone. Famous dates, not one of our two audiences.",
+  "hypothesis": "Pair 2 of the format test, the number-first half. Its partner is “Everyone home”. Read both on their own seventh day, and judge the pairs together, never this one alone.",
   "effort": "S",
   "starred": false,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "phone",
+   "theme": "puffs",
+   "from": "2007-01-09",
+   "number": 0,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-guess-unpack-first",
-  "title": "Unpack first",
+  "title": "Everyone home",
   "platform": "reel",
   "territory": "time",
   "status": "draft",
   "scheduled_for": "2027-01-12",
   "campaign_id": "camp-really-been",
-  "concept": "A moving box has one instruction written on it. It has been waiting for someone to read it.",
-  "hook": "This box says “unpack first”. Guess how long it’s been saying it.",
+  "concept": "There’s been someone in space every day since October 2000. So when were we last all home?",
+  "hook": "When was everyone last on Earth at the same time?",
   "beats": [
    {
-    "label": "0–3s",
-    "say": "This box says “unpack first”. Guess how long it’s been saying it.",
-    "show": "A taped-up box in a hallway. Two paper eyes above the words."
+    "label": "0–3.2s",
+    "say": "When was everyone last on Earth at the same time?",
+    "show": "",
+    "act": "enter"
    },
    {
-    "label": "3–6s",
-    "say": "Since then it’s been a table, a step and a coat stand.",
-    "show": "Three quick shots of the box doing each job well."
+    "label": "3.2–5.8s",
+    "say": "There’s been somebody up in space ever since.",
+    "show": "",
+    "act": "look"
    },
    {
-    "label": "6–8s",
-    "say": "Go on. It can hear you.",
-    "show": "The eyes turn to the camera."
+    "label": "5.8–8s",
+    "say": "Have a guess.",
+    "show": "",
+    "act": "wait"
    },
    {
-    "label": "8–11s",
-    "say": "[FILL IN: true number] days.",
-    "show": "The flaps open like a mouth. The number is inside the lid."
+    "label": "8–11.6s",
+    "say": "{n} days since all of us were home",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "11–13s",
-    "say": "Inside: [FILL IN: what was really in it]. The Sinced app kept count.",
-    "show": "One item is lifted out. Cut to the real widget: Moved in."
+    "label": "11.6–14.4s",
+    "say": "31 October 2000. Nobody took a group photo.",
+    "show": "",
+    "act": "wide"
+   },
+   {
+    "label": "14.4–17.4s",
+    "say": "What would you count? The Sinced app, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "I’d like to say I needed something from it. I needed somewhere to put a lamp.",
-  "cta": "Get the Sinced app and look up your last box. Search Sinced on the App Store, with a d.",
-  "visual": "A narrow hallway, the box in the middle of the frame, filmed at its own eye level.",
-  "production": "1. Use your real last box and count from moving day. No box left? Borrow a friend’s, with their number and their yes.\n2. Film the three jobs first, then open it once, on camera.\n3. Write the number inside the lid before you tape it shut again for filming.\n4. Cover the address label.",
-  "distribution": "Instagram Reel and TikTok on the same day. Reply to every comment by asking what’s in their last box.",
-  "audience": "New chapter people.",
-  "hypothesis": "Pair 2 of the format test, the guess half. Its partner is “The usual”. Read both on their own seventh day, and judge the ten pairs together, never this one alone.",
+  "caption": "On 31 October 2000 three people left for the space station. There’s been someone in space every day since.",
+  "cta": "Send this to someone who was born after it.",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.\n4. The number is worked out for the day in the calendar. If you move the day, save the video again.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
+  "audience": "Anyone who likes a good fact. Famous dates, not one of our two audiences.",
+  "hypothesis": "Pair 2 of the format test, the guess half. Its partner is “Twenty years of iPhone”. Read both on their own seventh day, and judge the pairs together, never this one alone.",
   "effort": "S",
   "starred": true,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "earth",
+   "theme": "steps",
+   "from": "2000-10-31",
+   "number": 0,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-guess-temporary-desk",
@@ -368,51 +556,81 @@
   "status": "draft",
   "scheduled_for": "2027-01-14",
   "campaign_id": "camp-really-been",
-  "concept": "Every home has one arrangement that was only for this week.",
-  "hook": "How long has this desk been temporary?",
+  "concept": "A cardboard box was a desk for one afternoon. That was a while ago.",
+  "hook": "I’m only here until the real desk arrives.",
   "beats": [
    {
-    "label": "0–2s",
-    "say": "How long has this desk been temporary?",
-    "show": "A home desk, seen straight on. A paper sign on it says Temporary."
+    "label": "0–2.6s",
+    "say": "I’m only here until the real desk arrives.",
+    "show": "",
+    "act": "enter"
    },
    {
-    "label": "2–5s",
-    "say": "The screen stands on two cookbooks and a board game.",
-    "show": "A hand presents each layer, like a guide showing rock strata."
+    "label": "2.6–5s",
+    "say": "They said that on day one of the new job.",
+    "show": "",
+    "act": "look"
    },
    {
-    "label": "5–7s",
-    "say": "I was going to sort it out at the weekend.",
-    "show": "The hand tries to pull out the board game. Everything wobbles. It lets go."
+    "label": "5–7.2s",
+    "say": "Guess how long ago that was.",
+    "show": "",
+    "act": "wait"
    },
    {
-    "label": "7–9s",
-    "say": "Your guess?",
-    "show": "Silence. The sign tips forward by itself."
+    "label": "7.2–10.4s",
+    "say": "{n} days as a temporary desk",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "9–11s",
-    "say": "[FILL IN: true number] days.",
-    "show": "The back of the sign has the number on it."
+    "label": "10.4–13s",
+    "say": "I’ve been given a lamp. I think I’m staff.",
+    "show": "",
+    "act": "hop"
    },
    {
-    "label": "11–13s",
-    "say": "The Sinced app knew. Sinced, with a d.",
-    "show": "The real widget, on the phone that props up the lamp."
+    "label": "13–16s",
+    "say": "Count from your own day one. The Sinced app, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "Structural note: nobody may play that board game until I change jobs.",
-  "cta": "What’s holding your screen up? Name the books.",
-  "visual": "Flat, front-on, like a geology diagram. Bright orange card behind the desk if you have it.",
-  "production": "1. Find the first photo of the desk like this, or the date your screen was delivered.\n2. Name the things that are really under yours. Change line two to match.\n3. Print the sign with the number on the back and tip it with a thread.\n4. Turn the screen off, so nothing from work is in the shot.",
-  "distribution": "Instagram Reel and TikTok on the same day. Thursday lunchtime, when people are sitting at theirs.",
+  "caption": "The desk is a drawing. Most of us have worked on it.",
+  "cta": "What’s the most temporary thing in your home that never left?",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
   "audience": "New chapter people. New job, or newly at home.",
-  "hypothesis": "Pair 3 of the format test, the guess half. Its partner is “Kindest regards”. Read both on their own seventh day, and judge the ten pairs together, never this one alone.",
+  "hypothesis": "Pair 3 of the format test, the guess half. Its partner is “Kindest regards”. Read both on their own seventh day, and judge the pairs together, never this one alone.",
   "effort": "S",
   "starred": false,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "desk",
+   "theme": "clouds",
+   "number": 318,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-tell-kind-regards",
@@ -422,51 +640,75 @@
   "status": "draft",
   "scheduled_for": "2027-01-17",
   "campaign_id": "camp-really-been",
-  "concept": "You can date any job by how the emails are signed.",
-  "hook": "[FILL IN: true number] days ago I signed my first email here “Kindest regards”.",
+  "concept": "You can date a job by its sign-offs.",
+  "hook": "Day one, I signed it “Kindest regards”.",
   "beats": [
    {
-    "label": "0–2s",
-    "say": "[FILL IN: true number] days ago I signed my first email here “Kindest regards”.",
-    "show": "A cream card, beautiful handwriting. The number is the postmark."
+    "label": "0–3s",
+    "say": "{n} days since my first email at the new job",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "2–4s",
-    "say": "Then it was “Regards”.",
-    "show": "A smaller card lands on top."
+    "label": "3–5.4s",
+    "say": "Day one, I signed it “Kindest regards”.",
+    "show": "",
+    "act": ""
    },
    {
-    "label": "4–6s",
-    "say": "“Best”.",
-    "show": "Smaller still. The writing has started to lean."
+    "label": "5.4–7.6s",
+    "say": "By spring it was “Thanks”.",
+    "show": "",
+    "act": "look"
    },
    {
-    "label": "6–8s",
-    "say": "“Thx”.",
-    "show": "A torn corner of paper."
+    "label": "7.6–10s",
+    "say": "Now it’s “ok”. No full stop.",
+    "show": "",
+    "act": "hop"
    },
    {
-    "label": "8–10s",
-    "say": "Now I just stop typing.",
-    "show": "A blank scrap, the size of a stamp, is placed with great care."
-   },
-   {
-    "label": "10–12s",
-    "say": "First day at work, kept by the Sinced app.",
-    "show": "The real widget: First email here."
+    "label": "10–13s",
+    "say": "Count from your own day one. The Sinced app, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "Nobody warned me that “warm wishes” was a limited supply.",
-  "cta": "Look up your first day at work in the Sinced app. Search Sinced on the App Store, with a d.",
-  "visual": "Overhead, one flat colour, five pieces of paper that shrink. The sound of paper only.",
-  "production": "1. Search your sent mail for the oldest one. That’s day 0.\n2. Read your real sign-offs in order and copy them. If you still write “Kindest regards”, make that the ending.\n3. Write everything by hand. Never film a work screen, a name or a company.\n4. Drop the cards from the same height, one take each.",
-  "distribution": "Instagram Reel and TikTok on the same day. Sunday evening, just before everyone starts signing things again. Fine for your own LinkedIn too.",
+  "caption": "A made-up inbox. You can tell how long someone’s been there by how they sign off.",
+  "cta": "How do you sign off now? Be honest.",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
   "audience": "New chapter people. People about a year into a job.",
-  "hypothesis": "Pair 3 of the format test, the number-first half. Its partner is “The temporary desk”. Read both on their own seventh day, and judge the ten pairs together, never this one alone.",
+  "hypothesis": "Pair 3 of the format test, the number-first half. Its partner is “The temporary desk”. Read both on their own seventh day, and judge the pairs together, never this one alone.",
   "effort": "S",
   "starred": false,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "envelope",
+   "theme": "blooms",
+   "number": 381,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-tell-open-tab",
@@ -476,46 +718,75 @@
   "status": "draft",
   "scheduled_for": "2027-01-19",
   "campaign_id": "camp-really-been",
-  "concept": "A browser tab kept open out of loyalty to the person who opened it.",
-  "hook": "[FILL IN: true number] days. This tab has been open the whole time.",
+  "concept": "A browser tab has been waiting to be read, politely.",
+  "hook": "You said you’d read me.",
   "beats": [
    {
-    "label": "0–2s",
-    "say": "[FILL IN: true number] days. This tab has been open the whole time.",
-    "show": "A row of paper tabs across the frame. One is faded, and has the number on it."
+    "label": "0–3s",
+    "say": "{n} days since you said you’d read me",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "2–5s",
-    "say": "I’m going to read it properly. That’s why it’s still open.",
-    "show": "A paper arrow drifts towards the little x."
+    "label": "3–5.4s",
+    "say": "I’m behind the other forty-one.",
+    "show": "",
+    "act": ""
    },
    {
-    "label": "5–8s",
-    "say": "If I close it, I’m saying I’m not the kind of person who reads about [FILL IN: what the page is really about].",
-    "show": "The arrow stops. It shakes slightly."
+    "label": "5.4–8s",
+    "say": "I’ve gone very small. You can only see my icon.",
+    "show": "",
+    "act": "shiver"
    },
    {
-    "label": "8–10s",
-    "say": "So.",
-    "show": "The arrow backs away and opens a new tab."
+    "label": "8–10.4s",
+    "say": "I’m a soup recipe. It’s an easy one.",
+    "show": "",
+    "act": "hop"
    },
    {
-    "label": "10–12s",
-    "say": "The Sinced app keeps count, so the tab doesn’t have to.",
-    "show": "The real widget: Opened that tab."
+    "label": "10.4–13.4s",
+    "say": "The Sinced app keeps count. Sinced, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "It has survived two updates and one “close all”, which I took back immediately.",
-  "cta": "What’s your oldest tab about? Don’t open it. Just tell me.",
-  "visual": "Everything is cut from paper: tabs, arrow, x. Blue background, no real browser.",
-  "production": "1. Find the tab in your browser history for the day you first opened it.\n2. Change the caption if yours hasn’t survived an update.\n3. Cut eight tabs and one arrow. Move the arrow with a thread from off screen.\n4. Pick a harmless page. Skip anything about health or money.",
-  "distribution": "Instagram Reel and TikTok on the same day. Tuesday morning. Reply to each tab as if it’s a brave choice.",
+  "caption": "It’s a cartoon tab. Yours is further to the left.",
+  "cta": "What’s your oldest open tab? Scroll all the way left and look.",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
   "audience": "“When did I last…” people.",
-  "hypothesis": "Pair 4 of the format test, the number-first half. Its partner is “Just a minute, laptop”. Read both on their own seventh day, and judge the ten pairs together, never this one alone.",
+  "hypothesis": "Pair 4 of the format test, the number-first half. Its partner is “Just a minute, laptop”. Read both on their own seventh day, and judge the pairs together, never this one alone.",
   "effort": "S",
   "starred": false,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "tab",
+   "theme": "mosaic",
+   "number": 97,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-guess-laptop",
@@ -525,144 +796,245 @@
   "status": "draft",
   "scheduled_for": "2027-01-21",
   "campaign_id": "camp-really-been",
-  "concept": "A laptop is questioned about when it was last allowed to stop.",
-  "hook": "When was this laptop last switched off? Not shut. Off.",
+  "concept": "A laptop was promised an update tonight. It has questions about tonight.",
+  "hook": "“I’ll update tonight,” you said.",
   "beats": [
    {
-    "label": "0–3s",
-    "say": "When was this laptop last switched off? Not shut. Off.",
-    "show": "A dark room. A laptop under a desk lamp, on the wrong side of the table."
+    "label": "0–2.8s",
+    "say": "“I’ll update tonight,” you said.",
+    "show": "",
+    "act": "enter"
    },
    {
-    "label": "3–5s",
-    "say": "I told it I’d be “just a minute”.",
-    "show": "A hand slides a glass of water towards it."
+    "label": "2.8–5.2s",
+    "say": "I got the progress bar ready and everything.",
+    "show": "",
+    "act": "look"
    },
    {
-    "label": "5–7s",
-    "say": "Take a guess. It isn’t going to help you.",
-    "show": "The fan starts. Nobody speaks."
+    "label": "5.2–7.4s",
+    "say": "Guess how many nights ago that was.",
+    "show": "",
+    "act": "wait"
    },
    {
-    "label": "7–10s",
-    "say": "[FILL IN: true number] days.",
-    "show": "The screen lights up with one typed line and the number."
+    "label": "7.4–10.6s",
+    "say": "{n} days since “tonight”",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "10–12s",
-    "say": "Switched off: day 0. The Sinced app wrote it down.",
-    "show": "The laptop goes black. A phone beside it shows the real widget."
+    "label": "10.6–13.2s",
+    "say": "I’m not angry. I’m just warm.",
+    "show": "",
+    "act": "shiver"
+   },
+   {
+    "label": "13.2–16.2s",
+    "say": "The Sinced app keeps count. Sinced, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "It didn’t break. It just looked at me and got slightly warmer.",
-  "cta": "Look up yours, then write it down in the Sinced app. Search Sinced on the App Store, with a d.",
-  "visual": "A police drama with one actor and it’s a laptop. One lamp, everything else dark.",
-  "production": "1. On a Mac, open Terminal and type uptime. It shows the days since it last started.\n2. Clear the screen first, so only that line shows. It can include your user name, so crop it.\n3. If it’s under three days, use your oldest running thing: a router, a radio, a freezer.\n4. Film the question, the fan and the number, then really switch it off.\n5. Set the counter to today and film the widget.",
-  "distribution": "Instagram Reel and TikTok on the same day. Put “type uptime in Terminal” in the first comment. People like a way to check.",
+  "caption": "The laptop is a drawing. The button in the corner of your screen is not.",
+  "cta": "How long have you been pressing “remind me tomorrow”?",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
   "audience": "“When did I last…” people. Especially ones with a desk job.",
-  "hypothesis": "Pair 4 of the format test, the guess half. Its partner is “This tab is still open”. Read both on their own seventh day, and judge the ten pairs together, never this one alone.",
+  "hypothesis": "Pair 4 of the format test, the guess half. Its partner is “This tab is still open”. Read both on their own seventh day, and judge the pairs together, never this one alone.",
   "effort": "S",
   "starred": false,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "laptop",
+   "theme": "circles",
+   "number": 46,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-guess-haircut",
-  "title": "Ask the fringe",
+  "title": "The coffee pot",
   "platform": "reel",
-  "territory": "interactive",
+  "territory": "nostalgia",
   "status": "draft",
   "scheduled_for": "2027-01-24",
   "campaign_id": "camp-really-been",
-  "concept": "A haircut you can measure, so the guess is a sum.",
-  "hook": "How long since my last haircut? The fringe knows.",
+  "concept": "The first webcam was pointed at a coffee pot. It’s had some time to think since.",
+  "hook": "The first webcam only ever watched one thing. Me.",
   "beats": [
    {
     "label": "0–3s",
-    "say": "How long since my last haircut? The fringe knows.",
-    "show": "A face from the eyebrows up. The fringe covers most of the evidence."
+    "say": "The first webcam only ever watched one thing. Me.",
+    "show": "",
+    "act": "enter"
    },
    {
-    "label": "3–6s",
-    "say": "I’ve started tilting my head to read.",
-    "show": "A book is held up. The whole head goes sideways."
+    "label": "3–5.8s",
+    "say": "People checked I was full before they walked over.",
+    "show": "",
+    "act": "look"
    },
    {
-    "label": "6–9s",
-    "say": "Clue: hair grows about a centimetre a month.",
-    "show": "A ruler appears beside the fringe. You have time to do the sum."
+    "label": "5.8–8s",
+    "say": "Guess how long I’ve been off air.",
+    "show": "",
+    "act": "wait"
    },
    {
-    "label": "9–11s",
-    "say": "[FILL IN: true number] days.",
-    "show": "Scissors snip a paper fringe. The number is behind it."
+    "label": "8–11.4s",
+    "say": "{n} days since the coffee pot went off air",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "11–13s",
-    "say": "The Sinced app keeps count. Sinced, with a d.",
-    "show": "The real widget: Last haircut."
+    "label": "11.4–14s",
+    "say": "Someone paid £3,350 for me. I’m very normal about it.",
+    "show": "",
+    "act": "hop"
+   },
+   {
+    "label": "14–17s",
+    "say": "Count anything. The Sinced app, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "I’ve been saying “I’m growing it out”. It’s been growing out without me.",
-  "cta": "Do the sum for yours and tell me what you got.",
-  "visual": "Pink background, tight crop on the top of the head. A ruler makes everything look scientific.",
-  "production": "1. Find the booking message or the payment. That’s day 0.\n2. No fringe? Measure whatever has grown most. No hair? Film a friend’s, with their yes.\n3. Make a fringe from a strip of paper and cut it slowly to show the number.\n4. Don’t cut the real one on camera. You’ll want to.",
-  "distribution": "Instagram Reel and TikTok on the same day. Sunday, when people are thinking about booking one.",
-  "audience": "“When did I last…” people.",
-  "hypothesis": "Pair 5 of the format test, the guess half. Its partner is “A statement from the kettle”. Read both on their own seventh day, and judge the ten pairs together, never this one alone.",
+  "caption": "All true: a computer lab in Cambridge pointed a camera at its coffee pot so nobody walked over for an empty one. It was switched off on 22 August 2001.",
+  "cta": "Send this to whoever finishes the coffee and says nothing.",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.\n4. The number is worked out for the day in the calendar. If you move the day, save the video again.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
+  "audience": "Anyone who likes a good fact. Famous dates, not one of our two audiences.",
+  "hypothesis": "Pair 5 of the format test, the guess half. Its partner is “Not a planet”. Read both on their own seventh day, and judge the pairs together, never this one alone.",
   "effort": "S",
   "starred": false,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "coffee",
+   "theme": "mosaic",
+   "from": "2001-08-22",
+   "number": 0,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-tell-kettle",
-  "title": "A statement from the kettle",
+  "title": "Not a planet",
   "platform": "reel",
   "territory": "humour",
   "status": "draft",
   "scheduled_for": "2027-01-26",
   "campaign_id": "camp-really-been",
-  "concept": "The kettle calls a press conference about its working conditions.",
-  "hook": "[FILL IN: true number] days since I was last descaled. No questions yet, please.",
+  "concept": "Pluto was voted out of the planets in 2006. It’s being very mature about it.",
+  "hook": "There was a vote. I wasn’t invited.",
   "beats": [
    {
-    "label": "0–2s",
-    "say": "[FILL IN: true number] days since I was last descaled. No questions yet, please.",
-    "show": "A kettle at a table behind three microphones, which are whisks. The number is on its name card."
+    "label": "0–3s",
+    "say": "{n} days since I was a planet",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "2–5s",
-    "say": "I have boiled for guests. I have boiled for noodles. Once, for nobody.",
-    "show": "The kettle clicks on. Camera flashes from a torch."
+    "label": "3–5.4s",
+    "say": "There was a vote. I wasn’t invited.",
+    "show": "",
+    "act": ""
    },
    {
-    "label": "5–8s",
-    "say": "I’d like everyone to look inside.",
-    "show": "Slow push towards the lid. A gasp from off screen."
+    "label": "5.4–8s",
+    "say": "I haven’t told the Sun. It hasn’t noticed.",
+    "show": "",
+    "act": "look"
    },
    {
-    "label": "8–11s",
-    "say": "I’m asking for vinegar. I’m asking nicely.",
-    "show": "A lemon in a tie leans in and whispers. The kettle nods."
+    "label": "8–10.6s",
+    "say": "One lap takes me 248 years. I’ve got time.",
+    "show": "",
+    "act": "hop"
    },
    {
-    "label": "11–13s",
-    "say": "The Sinced app keeps the record. Sinced, with a d.",
-    "show": "The real widget: Descaled the kettle."
+    "label": "10.6–13.6s",
+    "say": "Count anything. The Sinced app, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "The lemon is its lawyer. They’ve asked for privacy at this time.",
-  "cta": "Get the Sinced app and give your kettle a date. Search Sinced on the App Store, with a d.",
-  "visual": "A tablecloth, a plain backdrop, harsh light. Treat it exactly like the news.",
-  "production": "1. If you can’t remember ever doing it, count from the day you bought the kettle and change the first line to “since I was bought. Never descaled.”\n2. Three whisks in mugs make the microphones. A torch makes the flashes.\n3. Voice the kettle low and tired. Add the words on screen.\n4. Then descale it. It’s earned it.",
-  "distribution": "Instagram Reel and TikTok on the same day. Tuesday morning, around the first cup of tea.",
-  "audience": "“When did I last…” people.",
-  "hypothesis": "Pair 5 of the format test, the number-first half. Its partner is “Ask the fringe”. Read both on their own seventh day, and judge the ten pairs together, never this one alone.",
+  "caption": "Pluto was voted out on 24 August 2006. It’s taking it well.",
+  "cta": "Were you taught eight planets or nine? That’s how we know your age.",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.\n4. The number is worked out for the day in the calendar. If you move the day, save the video again.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
+  "audience": "Anyone who likes a good fact. Famous dates, not one of our two audiences.",
+  "hypothesis": "Pair 5 of the format test, the number-first half. Its partner is “The coffee pot”. Read both on their own seventh day, and judge the pairs together, never this one alone.",
   "effort": "S",
   "starred": true,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "pluto",
+   "theme": "circles",
+   "from": "2006-08-24",
+   "number": 0,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-tell-directions",
@@ -672,46 +1044,75 @@
   "status": "draft",
   "scheduled_for": "2027-01-28",
   "campaign_id": "camp-really-been",
-  "concept": "You can live in a city for ages and own exactly one landmark.",
-  "hook": "[FILL IN: true number] days in this city, and I still give directions by one bakery.",
+  "concept": "The day you give directions is the day you live there.",
+  "hook": "Today a stranger asked you the way.",
   "beats": [
    {
     "label": "0–3s",
-    "say": "[FILL IN: true number] days in this city, and I still give directions by one bakery.",
-    "show": "A hand-drawn map on a big sheet. The number is the title. There’s one building."
+    "say": "{n} days since you moved here",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "3–5s",
-    "say": "The station? Left at the bakery.",
-    "show": "A finger walks from the bakery to a scribble."
+    "label": "3–5.4s",
+    "say": "Week one, you needed me to find bread.",
+    "show": "",
+    "act": ""
    },
    {
-    "label": "5–7s",
-    "say": "The dentist? Before the bakery.",
-    "show": "The finger walks back."
+    "label": "5.4–7.8s",
+    "say": "Today a stranger asked you the way.",
+    "show": "",
+    "act": "look"
    },
    {
-    "label": "7–10s",
-    "say": "Where’s the bakery? Oh. Near mine.",
-    "show": "The finger hovers over an empty map, then gives up."
+    "label": "7.8–10.4s",
+    "say": "You said “left at the bakery”. I stayed quiet.",
+    "show": "",
+    "act": "hop"
    },
    {
-    "label": "10–12s",
-    "say": "The Sinced app keeps the day I moved here. Sinced, with a d.",
-    "show": "The real widget lies on the map: Moved here."
+    "label": "10.4–13.4s",
+    "say": "Count from the day you moved. The Sinced app, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "I once helped two tourists. I think about them often.",
-  "cta": "What’s your one landmark? Town names optional.",
-  "visual": "Overhead, thick black pen on white paper, one orange bakery.",
-  "production": "1. Count from the day you arrived in the city.\n2. Use your own landmark. If it isn’t a bakery, change every line to match.\n3. Draw the map in ten minutes and get it wrong on purpose nowhere. It’ll be wrong enough.\n4. Only keep the tourists in the caption if it happened.\n5. Don’t mark your home or name your street.",
-  "distribution": "Instagram Reel and TikTok on the same day. Thursday evening. A city’s own hashtag is fine here, one only.",
+  "caption": "A cartoon pin and a made-up move. The bakery moment is real, and it’s a good one.",
+  "cta": "When did your new place stop feeling new? Say what did it.",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
   "audience": "New chapter people. Anyone who moved city.",
-  "hypothesis": "Pair 6 of the format test, the number-first half. Its partner is “The dog will choose”. Read both on their own seventh day, and judge the ten pairs together, never this one alone.",
+  "hypothesis": "Pair 6 of the format test, the number-first half. Its partner is “The dog will choose”. Read both on their own seventh day, and judge the pairs together, never this one alone.",
   "effort": "S",
   "starred": false,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "pin",
+   "theme": "waves",
+   "number": 143,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-guess-dog-cups",
@@ -721,46 +1122,81 @@
   "status": "draft",
   "scheduled_for": "2027-01-31",
   "campaign_id": "camp-really-been",
-  "concept": "A cup trick to find out how long a dog has lived somewhere, judged by the dog.",
-  "hook": "How long has this dog lived here? The dog will choose.",
+  "concept": "A dog explains who lives with whom.",
+  "hook": "Guess how long I’ve lived here.",
   "beats": [
    {
-    "label": "0–3s",
-    "say": "How long has this dog lived here? The dog will choose.",
-    "show": "Three upturned cups on a floor. A dog, already far too interested."
+    "label": "0–2.6s",
+    "say": "Guess how long I’ve lived here.",
+    "show": "",
+    "act": "enter"
    },
    {
-    "label": "3–6s",
-    "say": "Is it 40 days, [FILL IN: true number] days, or “always”?",
-    "show": "Each cup has one answer written on it."
+    "label": "2.6–5s",
+    "say": "A clue: that’s my sofa now.",
+    "show": "",
+    "act": "look"
    },
    {
-    "label": "6–8s",
-    "say": "Pick yours before it does.",
-    "show": "The dog looks at the cups. The dog looks at you."
+    "label": "5–7.2s",
+    "say": "And that was your slipper.",
+    "show": "",
+    "act": "wait"
    },
    {
-    "label": "8–11s",
-    "say": "It’s [FILL IN: true number] days. The dog says always.",
-    "show": "Whatever the dog does. Every cup goes over."
+    "label": "7.2–10.4s",
+    "say": "{n} days since I came home",
+    "show": "",
+    "act": "count"
    },
    {
-    "label": "11–13s",
-    "say": "The Sinced app keeps count. Dogs don’t.",
-    "show": "The real widget beside a sleeping dog: Brought home."
+    "label": "10.4–12.8s",
+    "say": "I’ve let the humans stay.",
+    "show": "",
+    "act": "hop"
+   },
+   {
+    "label": "12.8–15.8s",
+    "say": "When did yours move in? The Sinced app, with a d.",
+    "show": "",
+    "act": "app"
    }
   ],
-  "caption": "There was a treat under all three, because I’m not a monster.",
-  "cta": "Look up the day yours came home in the Sinced app. Search Sinced on the App Store, with a d.",
-  "visual": "Camera on the floor, at dog height. One long take, no cuts during the choosing.",
-  "production": "1. Borrow a friend’s dog if you don’t have one, and get their yes for the video and the date.\n2. Find the day the dog came home: the first photo is usually it.\n3. Put a treat under every cup, so the dog always wins.\n4. Film ten goes. If the dog walks off, that’s the ending: “The dog has left the show.”\n5. If the true number is close to 40, change the wrong cup.",
-  "distribution": "Instagram Reel and TikTok on the same day. Sunday morning. Ask every dog in the comments how many days.",
+  "caption": "The dog is a drawing. The sofa situation is common.",
+  "cta": "How long has yours been in charge? Look up the day they came home.",
+  "visual": "Made by the workspace: one cartoon character, flat colour, one big number, then the real app.",
+  "production": "1. Open the Video tab and watch it twice, once with the sound off.\n2. Change any words you’d never say. The video changes with them.\n3. Save the video, then send it to your phone.",
+  "distribution": "Instagram Reel and TikTok, the same file on the same day. You can schedule both ahead.",
   "audience": "New chapter people. New dogs and their people.",
-  "hypothesis": "Pair 6 of the format test, the guess half. Its partner is “Left at the bakery”. Read both on their own seventh day, and judge the ten pairs together, never this one alone.",
-  "effort": "M",
+  "hypothesis": "Pair 6 of the format test, the guess half. Its partner is “Left at the bakery”. Read both on their own seventh day, and judge the pairs together, never this one alone.",
+  "effort": "S",
   "starred": false,
   "held": null,
-  "next_time": ""
+  "next_time": "",
+  "video": {
+   "cast": "dog",
+   "theme": "clouds",
+   "number": 132,
+   "sound": true
+  },
+  "checklist": [
+   {
+    "text": "Watched it with the sound off",
+    "done": false
+   },
+   {
+    "text": "Watched it with the sound on",
+    "done": false
+   },
+   {
+    "text": "The Instagram version is posted or scheduled",
+    "done": false
+   },
+   {
+    "text": "The TikTok version is posted or scheduled",
+    "done": false
+   }
+  ]
  },
  {
   "id": "c-guess-two-friends",

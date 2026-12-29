@@ -10,6 +10,7 @@ The growth workspace for the iPhone app Sinced. One person uses it: a product de
 | `shared/facts.ts` | what the app can and can't do, and `lint()`, which catches untrue or off-voice copy |
 | `server/` | Hono API over SQLite. `app.ts` has every route, `ai/tasks.ts` every prompt, `sources/` every outside service |
 | `web/src/` | React. `api.ts` data and AI jobs, `ui.tsx` shared pieces, `styles.css` the look, `modules/<page>.tsx` + `.css` one page each |
+| `web/src/video/` | the video maker. `film.ts` draws any moment of a script, `cast.ts` the characters, `sound.ts` the sound, `save.ts` the MP4 (loaded only when saving) |
 | `seed/` | the starting content. File name before the dash is the record type |
 | `docs/` | strategy, research and status |
 

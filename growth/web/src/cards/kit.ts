@@ -53,12 +53,12 @@ const wrap = (s: string, size: number, max: number, w: Weight, ls: number) => {
   }
   return out;
 };
-export type Block = { h: number; w: number; size: number; n: number; at: (top: number) => string };
+export type Block = { h: number; w: number; size: number; n: number; rows: string[]; at: (top: number) => string };
 /** Words in a box: as big as they can be, evenly broken, never cut off. at(top) draws them */
 export function block(s: string, x: number, max: number, o: Ink & { lines?: number; maxH?: number; lh?: number }): Block {
   const w = o.w ?? 600, ls = o.ls ?? -0.01, lh = o.lh ?? 1.1, most = o.lines ?? 2, tall = (count: number, size: number) => size * (0.92 + (count - 1) * lh);
   s = s.trim();
-  if (!s) return { h: 0, w: 0, size: 0, n: 0, at: () => "" };
+  if (!s) return { h: 0, w: 0, size: 0, n: 0, rows: [], at: () => "" };
   let size = o.s, used = s, lines: string[] = [];
   for (; ; size *= 0.96) {
     // A word far too long to fit is broken rather than shrunk to nothing
@@ -69,7 +69,7 @@ export function block(s: string, x: number, max: number, o: Ink & { lines?: numb
   // Same number of lines, but as even as possible
   let lo = 0, hi = max;
   if (lines.length > 1) for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2, t = wrap(used, size, mid, w, ls); if (t.length <= lines.length && t.every((l) => width(l, size, w, ls) <= mid)) { hi = mid; lines = t; } else lo = mid; }
-  return { h: tall(lines.length, size), w: Math.max(...lines.map((l) => width(l, size, w, ls))), size, n: lines.length, at: (top) => lines.map((l, i) => T(x, top + size * (0.74 + i * lh), l, { ...o, s: size, w, ls })).join("") };
+  return { h: tall(lines.length, size), w: Math.max(...lines.map((l) => width(l, size, w, ls))), size, n: lines.length, rows: lines, at: (top) => lines.map((l, i) => T(x, top + size * (0.74 + i * lh), l, { ...o, s: size, w, ls })).join("") };
 }
 
 // ── Shapes ──

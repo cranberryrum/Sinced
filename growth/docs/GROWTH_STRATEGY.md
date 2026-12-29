@@ -21,9 +21,9 @@ _29 December 2026, second version. It replaces the first after two hard reviews 
 4. **Look up how many new people made a counter on day one.** Under half: shorten the first session (R13 in the ledger) before pushing videos, and move every date below by whole weeks, the decision day included.
 5. **Watch five people** try to find and use the app.
 6. **Set up both accounts** and the Instagram bio link, before 2 January.
-7. **Film.** Five short clips on 1 January to keep for 11 April, practice pieces for 2 and 3 January, then the test.
+7. **Film five short clips** on 1 January to keep for 11 April. January’s videos are already made: schedule the two practice ones for 2 and 3 January, then the test.
 
-That makes the first week about 7 h 45, not five. The sum, and what to skip, is in [the playbook](CONTENT_PLAYBOOK.md#week-one-is-longer).
+That makes the first week about 5 h 45, not five. The sum, and what to skip, is in [the playbook](CONTENT_PLAYBOOK.md#week-one-is-longer).
 
 ## Where we disagree with the brief
 
@@ -123,7 +123,7 @@ The insight: *January asks what you’ll do next. Nobody asks how long it’s be
 | 21 Feb | A spare slot: a missed test video, or the coin race | |
 | **28 Feb** | Nothing. Read everything | Decide |
 
-Ten videos ask for a guess first and ten say the number first, in ten matched pairs. Five pairs are about ordinary things and five about new chapters. Every one ends on two seconds of the real widget, and every second one asks people to look up theirs in the app. Pieces that show 2.2 wait in the bank until three days after it’s approved.
+Ten videos ask for a guess first and ten say the number first, in ten matched pairs. Five pairs are about ordinary things and five about new chapters. Every one ends on the real app or widget, and every second one asks people to look up theirs in the app. Pieces that show 2.2 wait in the bank until three days after it’s approved.
 
 **A week is five hours** after the first one, added up in [the playbook](CONTENT_PLAYBOOK.md#a-week-in-real-hours). The day job comes first: if a week goes wrong, drop the messages, then a video, and never the sleep.
 
