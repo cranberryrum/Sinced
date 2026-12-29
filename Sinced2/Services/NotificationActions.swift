@@ -83,7 +83,11 @@ enum NotificationActions {
         let result = EventCategorizer.categorize(event.title)
         let title = " " + event.title.lowercased() + " "
         if result.intent == "quit" { return .reminderQuit }
-        if title.contains(" last ") || ["home_chores", "pets_plants", "car_money", "health"].contains(result.category) {
+        // "Last haircut", "Последняя стрижка"
+        let isLastTime = title.contains(" last ") || title.contains(" последн")
+        // Nothing to start over after a loss, a breakup or an illness
+        if !isLastTime, EventCategorizer.isTender(event.title) { return .reminderMoment }
+        if isLastTime || ["home_chores", "pets_plants", "car_money", "health"].contains(result.category) {
             return .reminderChore
         }
         if result.intent == "build" { return .reminderBuild }

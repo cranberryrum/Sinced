@@ -56,7 +56,19 @@ extension SinceEvent {
             "drank", "ate", "smoked", "vaped", "visited", "washed", "replaced", "cut",
             "since", "day", "being", "going", "not", "sober", "clean", "dry", "something",
         ]
-        guard common.contains(word) || (word.hasSuffix("ed") && word.count > 3) else { return trimmed }
+        // The same in Russian, where a verb's ending can't tell it from a name ("Павел")
+        let commonRussian: Set<String> = [
+            "мой", "моя", "мое", "мои", "мы", "я", "он", "она", "меня", "не", "без", "нет", "день", "последний", "последняя",
+            "последнее", "последние", "первый", "первая", "первое", "новый", "новая", "новое", "бросил", "бросила", "перестал",
+            "перестала", "завязал", "завязала", "начал", "начала", "переехал", "переехала", "переехали", "купил", "купила",
+            "расстались", "расстался", "рассталась", "развелся", "развелась", "развелись", "вышла", "женился", "поженились",
+            "ушел", "ушла", "уволился", "уволилась", "родился", "родилась", "родила", "познакомились", "встретил", "встретила",
+            "был", "была", "стал", "стала", "сделал", "сделала", "поменял", "поменяла", "убрал", "убрала", "помыл", "помыла",
+            "полил", "полила", "подстригся", "подстриглась", "потерял", "потеряла", "закончил", "закончила", "окончил",
+            "окончила", "пошел", "пошла", "курю", "пью", "каждый",
+        ]
+        let russian = word.precomposedStringWithCanonicalMapping.replacingOccurrences(of: "ё", with: "е")
+        guard common.contains(word) || commonRussian.contains(russian) || (word.hasSuffix("ed") && word.count > 3) else { return trimmed }
         return trimmed.prefix(1).lowercased() + trimmed.dropFirst()
     }
 }

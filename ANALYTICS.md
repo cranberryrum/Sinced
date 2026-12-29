@@ -20,7 +20,7 @@ The dashboard is "Sinced launch": https://us.posthog.com/project/792146/dashboar
 
 Events about one counter include `Analytics.describe(event)`: `category`, `intent` (quit, build, moment), `title_language`, `title_length`, `days_elapsed`, `goal_days`, `goal_reached`, `reset_count`, `best_run_days`, `theme`, `card_style`, `has_photo`, `reminder_enabled`, `reminder_type`, `is_archived`, `is_private`, and `title` only if the person opted in and the counter isn't private.
 
-The categories are: grief, substances, digital, food, fitness, mental_health, health, relationships, pets_plants, home_chores, car_money, work_study, life_moments, reading_learning, other. `Shared/EventCategorizer.swift` sets the category on the phone.
+The categories are: grief, substances, digital, food, fitness, mental_health, health, relationships, pets_plants, home_chores, car_money, work_study, life_moments, reading_learning, other. `Shared/EventCategorizer.swift` sets the category on the phone, from English names and, from 2.2, Russian ones. Up to 2.1 nearly every Russian name was `other` with intent `moment`, so compare `category` and `intent` across that release only for `title_language` = en.
 
 ## Events
 

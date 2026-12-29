@@ -555,6 +555,39 @@ struct NotificationActionTests {
         #expect(kind("Last haircut") == .reminderChore)
     }
 
+    @Test(arguments: [
+        ("Бросил курить", NotificationActions.Kind.reminderQuit), ("Не пью кофе", .reminderQuit), ("Без сахара", .reminderQuit),
+        ("Последняя сигарета", .reminderQuit), ("Не режу себя", .reminderQuit), ("Не пишу бывшему", .reminderQuit),
+        ("Последняя стрижка", .reminderChore), ("Полил цветы", .reminderChore), ("Поменяла постельное бельё", .reminderChore),
+        ("Начал бегать", .reminderBuild), ("Медитация каждый день", .reminderBuild),
+        ("Папа умер", .reminderMoment), ("Без мамы", .reminderMoment), ("Мамы не стало", .reminderMoment),
+        ("Меня бросила девушка", .reminderMoment), ("Он ушёл", .reminderMoment), ("Рак", .reminderMoment),
+        ("Потеряла собаку", .reminderMoment), ("Мы вместе", .reminderMoment), ("Переехал в Берлин", .reminderMoment),
+        // The same mistakes were possible in English
+        ("Cancer free", .reminderMoment), ("Since I lost my dog", .reminderMoment), ("Divorce", .reminderMoment),
+        ("Quit seeing my ex", .reminderQuit),
+    ])
+    func buttonsFitTheCounter(title: String, expected: NotificationActions.Kind) {
+        #expect(kind(title) == expected)
+    }
+
+    @Test(arguments: [
+        ("Не курю", "substances"), ("Не пью", "substances"), ("Не пью кофе", "food"), ("Пью воду", "health"), ("Без порно", "substances"),
+        ("Без тиктока", "digital"), ("Сахар", "food"), ("Йогурт", "other"), ("Йога", "fitness"), ("Спортзал", "fitness"),
+        ("К психологу", "mental_health"), ("Стоматолог", "health"), ("Новая кровать", "life_moments"), ("Свадьба", "relationships"),
+        ("Кормил кота", "pets_plants"), ("Генеральная уборка", "home_chores"), ("Замена масла", "car_money"), ("Уволился", "work_study"),
+        ("Родилась дочь", "life_moments"), ("Прочитал книгу", "reading_learning"), ("Папа умер", "grief"),
+    ])
+    func russianNamesGetACategory(title: String, category: String) {
+        #expect(EventCategorizer.categorize(title).category == category)
+    }
+
+    @Test(arguments: [("Бросил курить", "бросил курить"), ("Ушёл с работы", "ушёл с работы"), ("Мы вместе", "мы вместе"),
+                      ("Павел", "Павел"), ("Берлин", "Берлин"), ("ЕГЭ", "ЕГЭ")])
+    func russianReadsRightAfterSince(title: String, after: String) {
+        #expect(SinceEvent(title: title, startedAt: Date()).titleAfterSince == after)
+    }
+
     @Test func remindersArePlainSentences() {
         let event = SinceEvent(title: "Started the gym", startedAt: Date().addingTimeInterval(-40 * 86400))
         for day in 0..<60 {
@@ -800,6 +833,24 @@ struct TipMomentTests {
 
     @Test(arguments: ["No sugar", "Started the gym", "Got married", "Quit smoking", "Exercise daily", "Moved to Berlin"])
     func everythingElseIsFine(title: String) {
+        #expect(!EventCategorizer.isTender(title))
+    }
+
+    @Test(arguments: ["Папа умер", "Мама умерла", "Мамы не стало", "Смерть бабушки", "Дедушка ушёл из жизни", "Потеряла папу",
+                      "Без тебя", "Мы расстались", "Расставание", "Развод", "Развелась с мужем", "Он ушёл", "Меня бросила девушка",
+                      "Не пишу бывшему", "Не общаемся", "Выкидыш", "Рак", "Ремиссия", "Не режу себя", "СУИЦИД брата", "Усыпили кота"])
+    func neverNextToAHardSubjectInRussian(title: String) {
+        // Typed either way: a composed ё, or е with the dots added
+        for title in [title, title.decomposedStringWithCanonicalMapping] {
+            #expect(EventCategorizer.isTender(title))
+            #expect(!SupportPrompter.deservesLine(days: 365, isGoal: true, title: title))
+        }
+    }
+
+    @Test(arguments: ["Бросил курить", "Бросила пить", "Не курю", "Не пью", "Без сахара", "Без алкоголя", "Без сигарет",
+                      "Бег по утрам", "Тренировка памяти", "Умеренное питание", "Изменила жизнь", "Мы вместе", "Вышла замуж",
+                      "Переехал в Берлин", "Ушёл с работы", "Рано встаю", "Спортзал", "Родилась дочь"])
+    func everythingElseIsFineInRussian(title: String) {
         #expect(!EventCategorizer.isTender(title))
     }
 
