@@ -1,5 +1,5 @@
 // Sums and scores. The one rule: estimates and examples never reach a total.
-import { METRICS, type MetricKey, type MetricRow, type Rec, type Source } from "../shared/schema.ts";
+import { covers, METRICS, type MetricKey, type MetricRow, type Rec, type Source } from "../shared/schema.ts";
 import { list, metrics } from "./db.ts";
 
 export const today = () => new Date().toLocaleDateString("en-CA"); // the machine's own day, as 2026-12-29
@@ -23,14 +23,16 @@ function gained(key: MetricKey, readings: MetricRow[], from: string): MetricRow[
   return readings.map((r) => { const was = at.get(r.content_id!) ?? 0; at.set(r.content_id!, Math.max(was, r.value)); return { ...r, value: Math.max(0, r.value - was) }; });
 }
 export function totals(key: MetricKey, from: string, to: string) {
-  const all = daily(metrics({ key, from, to })), whole = all.filter((r) => !r.content_id), rows = whole.length ? whole : METRICS[key].sum ? gained(key, all, from) : all;
+  const all = daily(metrics({ key, from, to })), app = all.filter((r) => !r.content_id), byDay = app.filter((r) => covers(r) === 1);
+  // A figure for a whole month is never added to the days inside it: use the days, or failing that the newest such figure
+  const whole = byDay.length ? byDay : app.slice(-1), rows = whole.length ? whole : METRICS[key].sum ? gained(key, all, from) : all;
   if (!rows.length) return null;
   const last = rows.at(-1)!;
   if (METRICS[key].sum) {
     const sources = [...new Set(rows.map((r) => r.source))];
-    return { value: rows.reduce((n, r) => n + r.value, 0), latest: last.on, days: new Set(rows.map((r) => r.on)).size, source: REAL.filter((s) => sources.includes(s)).at(-1)!, note: rows.length === 1 ? last.note : "" };
+    return { value: rows.reduce((n, r) => n + r.value, 0), latest: last.on, days: new Set(rows.map((r) => r.on)).size, source: REAL.filter((s) => sources.includes(s)).at(-1)!, note: rows.length === 1 ? last.note : "", covers: rows.length === 1 ? covers(last) : 1 };
   }
-  return { value: last.value, latest: last.on, days: rows.length, source: last.source, note: last.note };
+  return { value: last.value, latest: last.on, days: rows.length, source: last.source, note: last.note, covers: 1 };
 }
 export const iceScore = (e: Pick<Rec<"experiment">, "impact" | "confidence" | "ease">) => e.impact * e.confidence * e.ease;
 

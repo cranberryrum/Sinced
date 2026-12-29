@@ -72,7 +72,7 @@ details > summary { cursor: pointer; min-height: 28px; align-content: center }
 .eyes { display: flex; gap: 6px } .eyes i { width: 22px; height: 34px; border-radius: 11px; background: var(--ink); animation: blink 5s infinite } @keyframes blink { 0%, 94%, 100% { transform: none } 97% { transform: scaleY(.08) } }
 .bone { border-radius: var(--r1); background: var(--tray); animation: breathe 1.4s ease-in-out infinite alternate } @keyframes breathe { to { opacity: .45 } }
 .notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r1); background: var(--field) } .notice svg { width: 18px; height: 18px; flex: none; margin-top: 1px } .notice.bad { background: #c2362d14; color: #8f231c } .notice.warn { background: #f1a62a26; color: #6b4000 }
-.table { width: 100%; border-collapse: collapse } .table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--soft); padding: 8px 12px 8px 0; white-space: nowrap } .table td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); vertical-align: top } .scroll-x { overflow-x: auto }
+.table { width: 100%; border-collapse: collapse } .table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--soft); padding: 8px 12px 8px 0; white-space: nowrap } .table td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); vertical-align: top } .scroll-x { overflow-x: auto; position: relative }
 
 /* ── Counter: the one loud thing ── */
 .counter { position: relative; display: grid; align-content: center; aspect-ratio: 1; border-radius: var(--r3); padding: 18px; overflow: hidden; color: #fff; text-decoration: none; isolation: isolate; container-type: inline-size }

@@ -8,7 +8,7 @@ import { Link } from "../router.tsx";
 import { AIButton, Bones, Button, Counter, Empty, Head, Problem, SourceTag, StatusTag, Working } from "../ui.tsx";
 import "./today.css";
 
-type Total = { value: number; latest: string; days: number; source: Source; note: string } | null;
+type Total = { value: number; latest: string; days: number; source: Source; note: string; covers: number } | null;
 export type Summary = {
   today: string; numbers: Record<MetricKey, { now: Total; before: Total }>; campaign: Rec<"campaign"> | null;
   today_content: Rec<"content">[]; overdue: Rec<"content">[]; upcoming: Rec<"content">[]; needs_numbers: number;
@@ -59,7 +59,7 @@ export default function Today() {
 
       <section className="card"><div className="row between"><h2>Is it working?</h2><Link to="/numbers">All numbers</Link></div>
         <div className="t-nums" style={{ marginTop: 10 }}>{(["views", "page_views", "downloads", "installs", "active_users_30d", "shares"] as MetricKey[]).map((k) => { const { now, before } = s.numbers[k], diff = now && before && METRICS[k].sum ? now.value - before.value : null;
-          return <div key={k}><span className="soft small">{METRICS[k].label}</span>{now ? <><span className="big num">{number(now.value)}</span><SourceTag source={now.source} /><span className="soft small">{now.days === 1 ? `As of ${short(now.latest)}` : METRICS[k].sum ? "Last 28 days" : `Latest, ${short(now.latest)}`}{diff !== null && `, ${diff >= 0 ? "up" : "down"} ${number(Math.abs(diff))}`}</span></> : <><span className="big soft">–</span><Link className="small" to="/numbers">Add this number</Link></>}</div>; })}</div>
+          return <div key={k}><span className="soft small">{METRICS[k].label}</span>{now ? <><span className="big num">{number(now.value)}</span><SourceTag source={now.source} /><span className="soft small">{now.covers > 1 ? `${now.covers} days to ${short(now.latest)}` : now.days === 1 ? `As of ${short(now.latest)}` : METRICS[k].sum ? "Last 28 days" : `Latest, ${short(now.latest)}`}{diff !== null && `, ${diff >= 0 ? "up" : "down"} ${number(Math.abs(diff))}`}</span></> : <><span className="big soft">–</span><Link className="small" to="/numbers">Add this number</Link></>}</div>; })}</div>
       </section>
 
       <div className="t-grid">

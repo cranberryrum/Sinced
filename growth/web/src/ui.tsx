@@ -102,7 +102,7 @@ export function Md({ children }: { children: string }) {
     const l = /^\[(.+)\]\((.+)\)$/.exec(p), url = l?.[2] ?? (/^https?:/.test(p) ? p : null);
     return url ? <a key={i} href={url} target="_blank" rel="noreferrer">{l?.[1] ?? new URL(url).hostname.replace(/^www\./, "")}</a> : p;
   });
-  return <div className="md">{children.trim().split(/\n{2,}/).map((b, i) => {
+  return <div className="md">{children.trim().replace(/^(?!\s*(?:[-*]|\d+[.)]) )(.+)\n(?=\s*(?:[-*]|\d+[.)]) )/gm, "$1\n\n").split(/\n{2,}/).map((b, i) => {
     const lines = b.split("\n"), h = /^#{1,4} (.+)/.exec(b);
     if (h && lines.length === 1) return <h3 key={i}>{inline(h[1]!)}</h3>;
     if (lines.every((l) => /^\s*[-*] /.test(l))) return <ul key={i}>{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\s*[-*] /, ""))}</li>)}</ul>;

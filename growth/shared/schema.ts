@@ -179,3 +179,5 @@ export const Metric = z.object({
   content_id: z.string().nullable().default(null),
 });
 export type MetricRow = z.output<typeof Metric> & { id: string };
+/** How many days a figure is for. A total for a stretch says so in its note: "30 days to 22 December" */
+export const covers = (r: MetricRow) => (METRICS[r.key].sum && !r.content_id ? Math.max(1, Number(/\b(\d{1,3}) days to\b/i.exec(r.note)?.[1] ?? 1)) : 1);

@@ -98,6 +98,14 @@ test("numbers: one per day and source, the most direct source wins, guesses neve
   assert.equal(store.metrics({ key: "saves" }).length, 0, "one bad row refuses them all");
 });
 
+test("a month’s figure is never added to the days inside it", async () => {
+  const { totals } = await import("../server/numbers.ts"), t = today(), put = (rows: object[]) => http("POST", "/api/metrics", rows);
+  await put([{ on: addDays(t, -9), key: "milestones", value: 40, source: "manual", note: `30 days to ${addDays(t, -9)}` }]);
+  assert.deepEqual([totals("milestones", addDays(t, -27), t)!.value, totals("milestones", addDays(t, -27), t)!.covers], [40, 30]);
+  await put([{ on: addDays(t, -2), key: "milestones", value: 2, source: "manual" }, { on: t, key: "milestones", value: 3, source: "manual" }]);
+  assert.equal(totals("milestones", addDays(t, -27), t)!.value, 5);
+});
+
 test("a post’s running totals are not added to each other", async () => {
   const t = today(), post = store.create("content", { title: "P", platform: "reel", territory: "odd", status: "published" });
   for (const [ago, value] of [[40, 100], [10, 300], [2, 450]] as const) store.putMetric({ on: addDays(t, -ago), key: "views", value, source: "manual", content_id: post.id });
