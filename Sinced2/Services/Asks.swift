@@ -2,13 +2,15 @@
 //  Asks.swift
 //  Sinced2
 //
-//  Sinced asks for things in five places: the widget card on Home, the widget
-//  notification, the reminder offer, the App Store review and the tip sheet.
+//  Sinced asks for things in six places: the widget card on Home, the update
+//  card there, the widget notification, the reminder offer, the App Store
+//  review and the tip sheet.
 //  Together they get one ask a week. Each keeps its own rules about whether
 //  it's worth asking; this file only decides whose turn it is.
 //
 //  The tip jar in Settings isn't an ask: people go there themselves. Nor are
 //  the quiet tip lines (see SupportPrompter), which only open when tapped.
+//  "What's new" and an important update aren't asks either, and come first.
 //
 //  Everything is stored on this device only.
 //
@@ -23,6 +25,7 @@ struct AskBudget {
         case reminderOffer = "reminder_offer"
         case review
         case tip
+        case update
     }
 
     static let week: TimeInterval = 7 * 24 * 3600
@@ -106,6 +109,9 @@ final class Asks {
             }
             if EventViewModel.screenshotMode { return }
             #endif
+
+            if isClear(), UpdateCheck.shared.showImportantIfDue() { return }
+            if isClear(), WhatsNew.shared.showIfDue() { return }
 
             WidgetNudge.recordIfDelivered()
             let mayAsk = { isClear() && AskBudget.shared.isOpen() }

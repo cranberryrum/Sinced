@@ -65,6 +65,11 @@ The categories are: grief, substances, digital, food, fitness, mental_health, he
 | support_ask_shown / support_ask_opted_out | The tip sheet opened by itself / "Don’t ask again" in it | shown: ask_number, moment (milestone, goal, share, widget); opted out: source, moment (also icon) |
 | reminder_offer_shown | One-time reminder offer sheet (never asked about notifications, no reminders) | |
 | reminder_offer_answered | Answer to that sheet | choice: daily, weekly, not_now |
+| whats_new_shown | The What's new sheet, once after updating (never for new installs) | version |
+| whats_new_action | A button in it; swiping it away sends nothing | action (got_it, icons) |
+| update_card_shown / update_card_dismissed | Home's card for someone two weeks behind / "Not now" on it | to_version |
+| important_update_shown | The sheet switched on from `app-update.json`, at most once a day | to_version |
+| update_tapped | On the way to the App Store | source (settings, home_card, important), to_version |
 | review_prompt_requested | App Store review prompt requested | |
 | settings_opened, share_the_love_opened (up to 2.1), rate_tapped, tell_a_friend_tapped, privacy_policy_opened, support_contact_tapped | Settings | |
 | app_icons_opened | Settings → App icon | |

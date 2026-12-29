@@ -20,6 +20,9 @@ struct MainTabView: View {
     @ObservedObject private var support = SupportPrompter.shared
     @ObservedObject private var reminderOffer = ReminderOffer.shared
     @ObservedObject private var resetRequest = ResetRequest.shared
+    @ObservedObject private var whatsNew = WhatsNew.shared
+    @ObservedObject private var updates = UpdateCheck.shared
+    @State private var appIcon = AppIconChoice.current
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -61,6 +64,21 @@ struct MainTabView: View {
                 ReminderOfferSheet(offer: offer)
                     .environmentObject(viewModel)
             }
+        }
+        // Once after updating, and the icon picker it leads to
+        .overlay {
+            Color.clear.sheet(isPresented: $whatsNew.isPresented, onDismiss: whatsNew.didClose) {
+                WhatsNewSheet(event: viewModel.events.first?.masked)
+            }
+        }
+        .overlay {
+            Color.clear.sheet(isPresented: $whatsNew.showsIcons) {
+                AppIconSheet(current: $appIcon).environmentObject(viewModel)
+            }
+        }
+        // A fix nobody should be without
+        .overlay {
+            Color.clear.sheet(item: $updates.important) { ImportantUpdateSheet(update: $0) }
         }
         .onReceive(viewModel.$eventToOpen.compactMap { $0 }) { _ in
             // Events open from the home tab

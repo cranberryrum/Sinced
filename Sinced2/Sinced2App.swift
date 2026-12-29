@@ -24,6 +24,7 @@ struct Sinced2App: App {
         _ = NotificationManager.shared
         
         ReviewPrompter.noteLaunch()
+        WhatsNew.noteLaunch()
 
         // Finishes tips that complete while the app wasn't showing the payment sheet
         TipJar.shared.start()
@@ -138,7 +139,8 @@ struct Sinced2App: App {
                     viewModel.checkOutsideResets()
                     viewModel.checkMilestones()
                 }
-                // At most one of: the reminder offer, a review, a tip
+                UpdateCheck.shared.refreshIfDue()
+                // At most one of: what's new, the reminder offer, a review, a tip
                 Asks.shared.consider(viewModel: viewModel)
             } else if newPhase == .background {
                 // Private counters hide again until the next Face ID

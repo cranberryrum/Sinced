@@ -1080,3 +1080,84 @@ struct StandInCountersTests {
     }
 }
 #endif
+
+// MARK: - Updates
+
+struct UpdateTests {
+    private let day: TimeInterval = 86400
+    private let start = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func release(_ version: String, days: Double = 0, minimumOS: String = "18.0") -> UpdateState.Release {
+        .init(version: version, releasedAt: start.addingTimeInterval(days * day), minimumOS: minimumOS)
+    }
+
+    @Test(arguments: [("2.10", "2.9", true), ("2.2", "2.2.0", false), ("2.2.1", "2.2", true), ("2.1", "2.2", false), ("3", "2.9.9", true)])
+    func `versions compare part by part`(a: String, b: String, newer: Bool) {
+        #expect(AppVersion.isNewer(a, than: b) == newer)
+    }
+
+    @Test func `only a newer version this phone can run counts`() {
+        #expect(UpdateState(release: release("2.3")).available(installed: "2.2", os: "18.4.0") != nil)
+        #expect(UpdateState(release: release("2.2")).available(installed: "2.2", os: "18.4.0") == nil)
+        // The phone has a build Apple hasn't published yet
+        #expect(UpdateState(release: release("2.1")).available(installed: "2.2", os: "18.4.0") == nil)
+        #expect(UpdateState(release: release("2.3", minimumOS: "26.0")).available(installed: "2.2", os: "18.4.0") == nil)
+    }
+
+    @Test func `two weeks count from the first update missed`() {
+        var state = UpdateState()
+        state.noteRelease(release("2.3"), installed: "2.2")
+        #expect(!state.isFarBehind(installed: "2.2", now: start.addingTimeInterval(13 * day)))
+        // Another release doesn't restart the wait
+        state.noteRelease(release("2.4", days: 10), installed: "2.2")
+        #expect(state.isFarBehind(installed: "2.2", now: start.addingTimeInterval(14 * day)))
+        // Updating does
+        #expect(!state.isFarBehind(installed: "2.3", now: start.addingTimeInterval(14 * day)))
+        state.noteRelease(release("2.4", days: 10), installed: "2.4")
+        #expect(state.behindSince == nil)
+    }
+
+    @Test func `an important update waits until the fix is out`() {
+        var state = UpdateState(release: release("2.3"), important: .init(below: "2.3.1", message: "Fix"))
+        #expect(state.importantMessage(installed: "2.2", os: "18.4.0") == nil)
+        state.release = release("2.3.1")
+        #expect(state.importantMessage(installed: "2.2", os: "18.4.0") == "Fix")
+        #expect(state.importantMessage(installed: "2.3.1", os: "18.4.0") == nil)
+    }
+
+    @Test func `reads Apple's listing and the notice`() throws {
+        let listing = Data(#"{"resultCount":1,"results":[{"version":"2.1","currentVersionReleaseDate":"2026-12-07T15:24:54Z","minimumOsVersion":"18.0","price":0}]}"#.utf8)
+        #expect(UpdateState.release(from: listing)?.version == "2.1")
+        #expect(UpdateState.release(from: Data(#"{"resultCount":0,"results":[]}"#.utf8)) == nil)
+        let on = Data(#"{"important":{"below":"2.3.1","message":"Fix"}}"#.utf8)
+        #expect(UpdateState.notice(from: on)?.important?.below == "2.3.1")
+        // A broken file changes nothing
+        #expect(UpdateState.notice(from: Data("{".utf8)) == nil)
+    }
+
+    /// Installed apps read this file live, so a typo in it matters
+    @Test func `the published notice can be read`() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("app-update.json"))
+        #expect(UpdateState.notice(from: data) != nil)
+    }
+
+    @Test func `what's new is for people who updated, once`() throws {
+        let new = try #require(UserDefaults(suiteName: "UpdateTests.\(UUID().uuidString)"))
+        WhatsNew.noteLaunch(defaults: new)
+        #expect(!WhatsNew.isDue(defaults: new))
+        // Finishing the welcome doesn't bring it back
+        new.set(true, forKey: "hasCompletedOnboarding")
+        WhatsNew.noteLaunch(defaults: new)
+        #expect(!WhatsNew.isDue(defaults: new))
+
+        let updated = try #require(UserDefaults(suiteName: "UpdateTests.\(UUID().uuidString)"))
+        updated.set(true, forKey: "hasCompletedOnboarding")
+        WhatsNew.noteLaunch(defaults: updated)
+        #expect(WhatsNew.isDue(defaults: updated))
+        updated.set("2.1", forKey: "whatsNew.seen")
+        #expect(WhatsNew.isDue(defaults: updated))
+        updated.set(WhatsNew.version, forKey: "whatsNew.seen")
+        #expect(!WhatsNew.isDue(defaults: updated))
+    }
+}

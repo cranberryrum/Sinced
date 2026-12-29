@@ -16,6 +16,7 @@ A catalog, not a copy: the card owns the waterfall, including what a change does
 | iCloud sync, the `Counter` record | [cloud-record](../objects/data/cloud-record.md) | [icloud-sync](../processes/icloud-sync.md) |
 | an analytics event or property | [analytics](../objects/services/analytics.md) | [analytics-send](../processes/analytics-send.md) |
 | the feature-request list, either `ideas.json` | [idea-board](../objects/services/idea-board.md) | — |
+| update notices, "What's new", `app-update.json` | [update-check](../objects/services/update-check.md) | [analytics](../objects/services/analytics.md) |
 
 ## Outside the repo, pointing in
 
@@ -24,6 +25,7 @@ Nothing in the code names these, so a change breaks them silently.
 | Outside consumer | Depends on | Card |
 |---|---|---|
 | every installed app | root `ideas.json` on GitHub `cranberryrum/Sinced` branch `main` | [idea-board](../objects/services/idea-board.md) |
+| every installed app from 2.2 | root `app-update.json` on GitHub `cranberryrum/Sinced` branch `main` | [update-check](../objects/services/update-check.md) |
 | CloudKit Production schema (deployed by hand) | record type `Counter`, its fields, zone `Sinced` | [cloud-record](../objects/data/cloud-record.md) |
 | PostHog project 792146: dashboard, insights, "Keep country only" transform | event and property names | [analytics](../objects/services/analytics.md) |
 | widgets people already placed | widget `kind` strings and config-intent parameters | [widgets](../objects/extensions/widgets.md) |

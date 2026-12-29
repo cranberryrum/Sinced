@@ -25,7 +25,7 @@ struct DebugSnapshot {
     static let dateKey = "debug.beforeAt"
     /// Everything the debug page can change, directly or by what it opens
     static let prefixes = ["tipJar.", "supportPrompter.", "reviewPrompter.", "reminderOffer.", "asks.",
-                           "widgetGuide.", "ideas.", "home.", "userName", "hasCompletedOnboarding"]
+                           "widgetGuide.", "update.", "whatsNew.", "ideas.", "home.", "userName", "hasCompletedOnboarding"]
 
     let defaults: UserDefaults
 
@@ -128,6 +128,20 @@ final class DebugStates: ObservableObject {
     func setCloud(_ status: CloudSync.Status?) {
         willChange()
         CloudSync.shared.debugStatus = status
+    }
+
+    func setUpdate(_ choice: UpdateCheck.Pretend) {
+        willChange()
+        UpdateCheck.shared.debugSet(choice)
+        switch choice {
+        case .behind: goHome.send()
+        case .important: onHome { _ = UpdateCheck.shared.showImportantIfDue() }
+        case .real, .justOut: break
+        }
+    }
+
+    func showWhatsNew() {
+        onHome { WhatsNew.shared.isPresented = true }
     }
 
     // MARK: Asks
@@ -241,6 +255,7 @@ final class DebugStates: ObservableObject {
         NotificationManager.shared.debugStatus = nil
         CloudSync.shared.debugStatus = nil
         TipJar.shared.debugReload()
+        UpdateCheck.shared.debugReload()
         IdeaBoard.shared.debugReload()
         withAnimation(.layout) { viewModel.debugReload() }
         viewModel.refreshAllNotifications()

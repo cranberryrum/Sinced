@@ -23,6 +23,7 @@ struct SettingsView: View {
     static let supportEmailURL = URL(string: "mailto:adityakoltedes@gmail.com?subject=Sinced")!
     static let supportPageURL = URL(string: "https://adityakolte.com/sinced/support")!
 
+    @ObservedObject private var updates = UpdateCheck.shared
     @ObservedObject private var cloud = CloudSync.shared
     private var cloudValue: String {
         switch cloud.shownStatus {
@@ -37,6 +38,17 @@ struct SettingsView: View {
         NavigationStack {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
+                    if let release = updates.available {
+                        SettingsCard("Update available") {
+                            Button {
+                                updates.noteTapped(from: "settings")
+                                openURL(AppStoreLinks.listing)
+                            } label: {
+                                SettingsRow(icon: "arrow.down.circle", title: "Get Sinced \(release.version)", leavesApp: true)
+                            }
+                        }
+                    }
+
                     SettingsCard("Your Sinced") {
                         NavigationLink {
                             NotificationSettingsView().environmentObject(viewModel)

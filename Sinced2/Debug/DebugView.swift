@@ -14,6 +14,7 @@ struct DebugView: View {
     @ObservedObject private var states = DebugStates.shared
     @ObservedObject private var jar = TipJar.shared
     @ObservedObject private var cloud = CloudSync.shared
+    @ObservedObject private var updates = UpdateCheck.shared
 
     private var headerLine: Text {
         guard let at = states.changedAt else { return Text("Everything is ") + SettingsPageHeader.bold("real") + Text(".") }
@@ -56,6 +57,8 @@ struct DebugView: View {
                     SettingsDivider()
                     pick("icloud", "iCloud", [nil, .off, .noAccount, .syncing, .upToDate, .storageFull, .failed], now: cloud.debugStatus,
                          name: { Self.name($0) }, set: states.setCloud)
+                    SettingsDivider()
+                    pick("arrow.down.circle", "Update", UpdateCheck.Pretend.allCases, now: updates.pretend, name: \.rawValue, set: states.setUpdate)
                 }
 
                 SettingsCard("Start over") {
@@ -73,6 +76,8 @@ struct DebugView: View {
                 }
 
                 SettingsCard("Show now") {
+                    row("sparkles.rectangle.stack", "What’s new", action: states.showWhatsNew)
+                    SettingsDivider()
                     row("envelope", "Tip letter, sealed", action: states.showLetter)
                     SettingsDivider()
                     Menu {

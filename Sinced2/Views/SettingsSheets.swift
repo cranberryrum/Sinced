@@ -151,11 +151,22 @@ private struct RowPressStyle: ButtonStyle {
 // MARK: - Version
 
 enum AppVersion {
+    /// "1.1"
+    static var number: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0" }
+
     /// "Sinced 1.1 (4)"
     static var label: String {
-        let info = Bundle.main.infoDictionary
-        let version = info?["CFBundleShortVersionString"] as? String ?? "1.0"
-        let build = info?["CFBundleVersion"] as? String ?? ""
-        return build.isEmpty ? "Sinced \(version)" : "Sinced \(version) (\(build))"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        return build.isEmpty ? "Sinced \(number)" : "Sinced \(number) (\(build))"
+    }
+
+    /// Part by part, so 2.10 is newer than 2.9, and 2.2.0 is the same as 2.2
+    nonisolated static func isNewer(_ a: String, than b: String) -> Bool {
+        let a = a.split(separator: ".").map { Int($0) ?? 0 }, b = b.split(separator: ".").map { Int($0) ?? 0 }
+        for i in 0..<max(a.count, b.count) {
+            let x = i < a.count ? a[i] : 0, y = i < b.count ? b[i] : 0
+            if x != y { return x > y }
+        }
+        return false
     }
 }

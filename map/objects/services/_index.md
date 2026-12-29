@@ -4,3 +4,4 @@
 - [Analytics](analytics.md) - anonymous PostHog events, queued in the App Group, sent by the app only (verified)
 - [Elapsed time](elapsed-time.md) - the one helper for "how many hours/days/months/years since" (verified)
 - [Idea board](idea-board.md) - the feature-request list, fetched live from ideas.json on GitHub main (verified)
+- [Update check](update-check.md) - knows when the App Store has a newer version, and the important-update switch fetched live from app-update.json on GitHub main (verified)

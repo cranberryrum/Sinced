@@ -252,7 +252,8 @@ private struct StepProgress: View {
     }
 }
 
-private struct NudgeButtonStyle: ButtonStyle {
+/// The two buttons on a card above the counters
+struct NudgeButtonStyle: ButtonStyle {
     let primary: Bool
 
     func makeBody(configuration: Configuration) -> some View {

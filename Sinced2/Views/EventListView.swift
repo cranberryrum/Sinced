@@ -26,6 +26,7 @@ struct EventListView: View {
     @State private var nudgeWidgetPlaced = true
     @ObservedObject private var widgetStatus = WidgetStatus.shared
     @ObservedObject private var guideRouter = WidgetGuideRouter.shared
+    @ObservedObject private var updates = UpdateCheck.shared
     @AppStorage("widgetGuide.cardDismissed") private var guideCardDismissed = false
     /// The add sheet opens by itself once, straight after onboarding
     /// The card currently showing its "look here" ring
@@ -46,6 +47,13 @@ struct EventListView: View {
             && WidgetNudge.cardMayShow()
     }
     
+    private var updateCardRelease: UpdateState.Release? {
+        #if DEBUG
+        if EventViewModel.screenshotMode { return nil }
+        #endif
+        return updates.cardRelease
+    }
+
     private var isEmptyState: Bool {
         viewModel.events.isEmpty
     }
@@ -87,6 +95,12 @@ struct EventListView: View {
                                         ? .opacity
                                         : .opacity.combined(with: .scale(scale: 0.96, anchor: .top))
                                 )
+                            } else if let release = updateCardRelease {
+                                UpdateCard(release: release) {
+                                    withAnimation(reduceMotion ? .enter : .layout) { updates.dismissCard(release) }
+                                }
+                                .onAppear { updates.recordCardShown(release) }
+                                .transition(.opacity)
                             }
 
                             LazyVGrid(columns: columns, spacing: 16) {
