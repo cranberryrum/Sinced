@@ -23,13 +23,14 @@ AI uses the Claude login on your Mac: install Claude Code and sign in once. Ever
 | Do | With |
 |---|---|
 | Work on the code | `npm run dev`, then http://127.0.0.1:4181 |
-| Back up | `npm run backup` |
+| Back up | `npm run backup`, and copy `growth/data/files` too: pictures aren’t in the backup |
+| Build the public page | `node site/build.mjs`, see [site/README.md](site/README.md) |
 | Check nothing broke | `npm test` and `npm run test:e2e` |
 | Start again from the seed | Move `growth/data` somewhere else, then `npm start` |
 
 ## On your phone, or on a server
 
-The `Dockerfile` builds it. Set `APP_PASSWORD` (12 characters or more) and `ANTHROPIC_API_KEY`, keep `/data` on a disk that survives restarts, and put HTTPS in front. It needs one running copy, not several.
+The `Dockerfile` builds it. Set `APP_PASSWORD` (12 characters or more) and `ANTHROPIC_API_KEY`, keep `/data` on a disk that survives restarts, and put HTTPS in front. It needs one running copy, not several. Nobody has built the image yet, so expect to check it. From the folder above `growth/`:
 
 ```bash
 docker build -t sinced-growth growth && docker run -p 4180:4180 -v sinced-growth:/data --env-file growth/.env sinced-growth

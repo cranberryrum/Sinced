@@ -4,9 +4,9 @@ export const APP = {
   name: "Sinced: Days Since Counter", id: "6799975298", url: "https://apps.apple.com/app/id6799975298", version: "2.1 live, 2.2 in review since 2026-12-29",
   exists: [
     "Counters for the time since any moment, in minutes to years", "Small, two-counter and Lock Screen widgets, and a Control Center button",
-    "8 pattern themes, photo backgrounds, 7 card styles", "Milestones at 1, 7, 14, 30, 60, 90, 100, 180, 365, 500 and 730 days, then every hundred days and every year",
-    "Goals and reminders", "Resets with notes, undo for any reset, a calendar of runs", "Private counters behind Face ID", "iCloud sync and backup. No account, no ads",
-    "From 2.2: seven share cards (Look, Horizon, Rings, Pile, Spiral, Receipt, Bloom)", "12 app icons whose eyes follow your finger", "Free, with optional tips. iPhone only, iOS 18 or later, English only",
+    "8 pattern themes, photo backgrounds, 4 card styles (7 from 2.2)", "Milestones at 1, 7, 14, 30, 60, 90, 100, 180, 365, 500 and 730 days, then every hundred days and every year",
+    "Goals and reminders", "Resets with notes, undo for a reset (any reset from 2.2), a calendar of runs", "Private counters behind Face ID", "iCloud sync and backup. No account, no ads",
+    "From 2.2: seven share cards (Look, Horizon, Rings, Pile, Spiral, Receipt, Bloom)", "From 2.2: 12 app icons whose eyes follow your finger", "Free, with optional tips. iPhone only, iOS 18 or later, English only",
   ],
   missing: ["countdowns or days until", "dark mode", "Apple Watch", "Android", "iPad layout", "large widget", "languages other than English", "yearly recap", "friends or social features", "referral rewards"],
 };

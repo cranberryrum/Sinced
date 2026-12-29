@@ -26,7 +26,7 @@ const link = z.string().max(2000).refine((s) => s === "" || /^https?:\/\//.test(
 
 export const Beat = z.object({ label: text, say: text, show: text });
 export const Check = z.object({ text, done: z.boolean() });
-export const DEFAULT_CHECKLIST = ["Hook reads in under two seconds with the sound off", "Every claim about the app is true today", "Sinced is visible once, not shouted", "Caption and call to action are in", "Tracked link is in the bio or first comment"];
+export const DEFAULT_CHECKLIST = ["Hook reads in under two seconds with the sound off", "Every claim about the app is true today", "It ends on the real app, and its name is said or written", "Caption and call to action are in", "Tracked link is in the bio or first comment"];
 
 export const Content = z.object({
   title: text.min(1),
@@ -44,6 +44,8 @@ export const Content = z.object({
   starred: z.boolean().default(false),
   checklist: z.array(Check).default(() => DEFAULT_CHECKLIST.map((text) => ({ text, done: false }))),
   published_url: link.default(""), published_on: day.nullable().default(null),
+  /** Afterwards: did the bet in `hypothesis` hold, and what that changes */
+  held: z.enum(["yes", "no", "unclear"]).nullable().default(null), next_time: text.default(""),
   origin: z.enum(["seed", "ai", "you"]).default("you"),
 });
 
@@ -56,6 +58,13 @@ export const Campaign = z.object({
   distribution: text.default(""), success_metrics: z.array(text).default([]), experiment_plan: text.default(""),
   notes: text.default(""), origin: z.enum(["seed", "ai", "you"]).default("you"),
 });
+
+/** The dates decide whether a campaign is on, so nobody has to remember to switch it */
+export function campaignStatus(c: z.output<typeof Campaign>, today: string): z.output<typeof Campaign>["status"] {
+  if (c.status !== "planned" && c.status !== "live") return c.status;
+  if (c.ends && c.ends < today) return "done";
+  return c.starts && c.starts > today ? "planned" : c.starts ? "live" : c.status;
+}
 
 export const Experiment = z.object({
   name: text.min(1),
@@ -119,6 +128,8 @@ export const Asset = z.object({
 export const Recommendation = z.object({
   title: text.min(1), why: text.default(""), action: text.default(""), kind: z.enum(["publish", "test", "fix", "stop", "measure", "build"]).default("test"),
   evidence: z.array(text).default([]), confidence: z.enum(["low", "medium", "high"]).default("low"),
+  /** How long the first step takes, and the page in this app it happens on, if there is one */
+  minutes: z.number().int().min(1).max(600).nullable().default(null), to: z.string().max(200).refine((s) => s === "" || /^\/(?!\/)/.test(s), "Use a path in this app").default(""),
   status: z.enum(["open", "done", "dismissed"]).default("open"), origin: z.enum(["seed", "ai", "you"]).default("ai"),
 });
 export const Message = z.object({
@@ -151,7 +162,9 @@ export const METRICS = {
   impressions: { label: "App Store impressions", group: "store", sum: true },
   page_views: { label: "Product page views", group: "store", sum: true },
   downloads: { label: "First-time downloads", group: "store", sum: true },
+  ratings: { label: "App Store ratings", group: "store", sum: false },
   installs: { label: "New installs seen", group: "app", sum: true, hint: "PostHog app_installed" },
+  activated: { label: "New people who made a counter on day one", group: "app", sum: true, hint: "PostHog: a first counter on the same day as the install" },
   active_users: { label: "Active people", group: "app", sum: false, hint: "Different people who opened the app that day" },
   active_users_30d: { label: "Active people, 30 days", group: "app", sum: false },
   returned_30d: { label: "Came back on another day, 30 days", group: "app", sum: false },
