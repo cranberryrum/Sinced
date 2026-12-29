@@ -1,0 +1,352 @@
+[
+  {
+    "term": "days since",
+    "intent": "find a counter",
+    "relevance": 5,
+    "competition": 4,
+    "priority": 5,
+    "locale": "en-US",
+    "notes": "Exact phrase in the current name. Many small rivals use it too, few look unbeatable.",
+    "basis": "estimate"
+  },
+  {
+    "term": "days since counter",
+    "intent": "find a counter",
+    "relevance": 5,
+    "competition": 3,
+    "priority": 5,
+    "locale": "en-US",
+    "notes": "Exact match with the current name. Daystreak, Chronos and Quitly end their names the same way.",
+    "basis": "estimate"
+  },
+  {
+    "term": "day counter",
+    "intent": "find a counter",
+    "relevance": 5,
+    "competition": 5,
+    "priority": 4,
+    "locale": "en-US",
+    "notes": "Broadest category phrase. Results are mostly countdown apps, so some searchers want what we lack.",
+    "basis": "estimate"
+  },
+  {
+    "term": "time since",
+    "intent": "find a counter",
+    "relevance": 5,
+    "competition": 3,
+    "priority": 5,
+    "locale": "en-US",
+    "notes": "Needs the word time in the keyword field. Fits minutes-to-years counting.",
+    "basis": "estimate"
+  },
+  {
+    "term": "how long since",
+    "intent": "answer a question",
+    "relevance": 5,
+    "competition": 2,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "Natural speech. Better for captions and social than for the keyword field.",
+    "basis": "estimate"
+  },
+  {
+    "term": "how long has it been",
+    "intent": "answer a question",
+    "relevance": 4,
+    "competition": 2,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "The website line. Good voice, but nobody may type it into the App Store.",
+    "basis": "estimate"
+  },
+  {
+    "term": "last time I did",
+    "intent": "log chores and care",
+    "relevance": 4,
+    "competition": 3,
+    "priority": 4,
+    "locale": "en-US",
+    "notes": "Several new rivals built only for this: Last Time, Ago, LastTap.",
+    "basis": "estimate"
+  },
+  {
+    "term": "time elapsed",
+    "intent": "find a counter",
+    "relevance": 4,
+    "competition": 2,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "Plain utility wording, few rivals seen using it.",
+    "basis": "estimate"
+  },
+  {
+    "term": "days ago",
+    "intent": "answer a question",
+    "relevance": 3,
+    "competition": 2,
+    "priority": 2,
+    "locale": "en-US",
+    "notes": "Cheap at three characters for ago.",
+    "basis": "estimate"
+  },
+  {
+    "term": "day tracker",
+    "intent": "find a counter",
+    "relevance": 4,
+    "competition": 4,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "Tracker sits in the recommended subtitle.",
+    "basis": "estimate"
+  },
+  {
+    "term": "date counter",
+    "intent": "find a counter",
+    "relevance": 4,
+    "competition": 3,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "Date is short and combines well.",
+    "basis": "estimate"
+  },
+  {
+    "term": "days counter widget",
+    "intent": "get a widget",
+    "relevance": 5,
+    "competition": 4,
+    "priority": 4,
+    "locale": "en-US",
+    "notes": "Widgets are the core surface. Rivals mix in countdowns.",
+    "basis": "estimate"
+  },
+  {
+    "term": "lock screen widget",
+    "intent": "get a widget",
+    "relevance": 4,
+    "competition": 4,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "True feature. Broad phrase owned by widget makers.",
+    "basis": "estimate"
+  },
+  {
+    "term": "streak counter",
+    "intent": "keep a streak",
+    "relevance": 5,
+    "competition": 4,
+    "priority": 4,
+    "locale": "en-US",
+    "notes": "Streak in the subtitle joins counter in the name.",
+    "basis": "estimate"
+  },
+  {
+    "term": "streak tracker",
+    "intent": "keep a streak",
+    "relevance": 4,
+    "competition": 5,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "Streaks and habit apps are strong here. Sinced has no daily check-in.",
+    "basis": "estimate"
+  },
+  {
+    "term": "habit tracker",
+    "intent": "keep a streak",
+    "relevance": 3,
+    "competition": 5,
+    "priority": 2,
+    "locale": "en-US",
+    "notes": "Huge category, partial fit because we count time and do not log each day.",
+    "basis": "estimate"
+  },
+  {
+    "term": "quit habit",
+    "intent": "quit something",
+    "relevance": 4,
+    "competition": 4,
+    "priority": 4,
+    "locale": "en-US",
+    "notes": "Fits resets with notes. Candidate for a custom product page.",
+    "basis": "estimate"
+  },
+  {
+    "term": "break bad habits",
+    "intent": "quit something",
+    "relevance": 4,
+    "competition": 4,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "Used in a rival's name. Bad and break left out to save room.",
+    "basis": "estimate"
+  },
+  {
+    "term": "days without",
+    "intent": "quit something",
+    "relevance": 5,
+    "competition": 3,
+    "priority": 4,
+    "locale": "en-US",
+    "notes": "Close synonym of days since, used by two rivals as a name.",
+    "basis": "estimate"
+  },
+  {
+    "term": "quit smoking counter",
+    "intent": "quit something",
+    "relevance": 4,
+    "competition": 5,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "Specialists show money and health figures. We do not.",
+    "basis": "estimate"
+  },
+  {
+    "term": "sober counter",
+    "intent": "quit something",
+    "relevance": 4,
+    "competition": 5,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "I Am Sober shows about 194K ratings. Use in the keyword field, not the name.",
+    "basis": "estimate"
+  },
+  {
+    "term": "sobriety tracker",
+    "intent": "quit something",
+    "relevance": 4,
+    "competition": 5,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "Same leaders. Never imply treatment or medical help.",
+    "basis": "estimate"
+  },
+  {
+    "term": "no caffeine",
+    "intent": "quit something",
+    "relevance": 3,
+    "competition": 2,
+    "priority": 2,
+    "locale": "en-US",
+    "notes": "Small, already in our screenshots. Better as an example than a keyword.",
+    "basis": "estimate"
+  },
+  {
+    "term": "no contact counter",
+    "intent": "move on",
+    "relevance": 4,
+    "competition": 2,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "Breakup use. Contact costs eight characters. Handle gently.",
+    "basis": "estimate"
+  },
+  {
+    "term": "relationship counter",
+    "intent": "love and memories",
+    "relevance": 4,
+    "competition": 4,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "Couple apps offer pairing. We offer a private one-person counter.",
+    "basis": "estimate"
+  },
+  {
+    "term": "days together",
+    "intent": "love and memories",
+    "relevance": 4,
+    "competition": 4,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "Common phrase in couple app listings.",
+    "basis": "estimate"
+  },
+  {
+    "term": "anniversary tracker",
+    "intent": "love and memories",
+    "relevance": 3,
+    "competition": 4,
+    "priority": 2,
+    "locale": "en-US",
+    "notes": "Searchers often want a date ahead. We only count up.",
+    "basis": "estimate"
+  },
+  {
+    "term": "milestone tracker",
+    "intent": "celebrate",
+    "relevance": 4,
+    "competition": 3,
+    "priority": 3,
+    "locale": "en-US",
+    "notes": "True feature from day 1 to 730 and beyond.",
+    "basis": "estimate"
+  },
+  {
+    "term": "private day counter",
+    "intent": "keep it private",
+    "relevance": 4,
+    "competition": 2,
+    "priority": 2,
+    "locale": "en-US",
+    "notes": "Face ID counters are a real difference, low search demand assumed.",
+    "basis": "estimate"
+  },
+  {
+    "term": "счетчик дней",
+    "intent": "find a counter",
+    "relevance": 5,
+    "competition": 4,
+    "priority": 5,
+    "locale": "ru",
+    "notes": "The standard Russian category phrase, seen in many listing names. Needs a Russian localisation.",
+    "basis": "estimate"
+  },
+  {
+    "term": "сколько дней прошло",
+    "intent": "answer a question",
+    "relevance": 5,
+    "competition": 3,
+    "priority": 5,
+    "locale": "ru",
+    "notes": "Exactly what the app answers. Seen in Russian listings.",
+    "basis": "estimate"
+  },
+  {
+    "term": "дни без курения",
+    "intent": "quit something",
+    "relevance": 4,
+    "competition": 4,
+    "priority": 3,
+    "locale": "ru",
+    "notes": "Seen in Russian habit listings. Needs a native check.",
+    "basis": "estimate"
+  },
+  {
+    "term": "без вредных привычек",
+    "intent": "quit something",
+    "relevance": 4,
+    "competition": 4,
+    "priority": 3,
+    "locale": "ru",
+    "notes": "A rival uses it as its name.",
+    "basis": "estimate"
+  },
+  {
+    "term": "счетчик отношений",
+    "intent": "love and memories",
+    "relevance": 3,
+    "competition": 3,
+    "priority": 2,
+    "locale": "ru",
+    "notes": "Our translation of relationship counter. Not seen in results, check with a native speaker.",
+    "basis": "estimate"
+  },
+  {
+    "term": "countdown",
+    "intent": "date ahead",
+    "relevance": 1,
+    "competition": 5,
+    "priority": 1,
+    "locale": "en-US",
+    "notes": "Do not use. Sinced has no countdowns. Listed so nobody adds it.",
+    "basis": "estimate"
+  }
+]

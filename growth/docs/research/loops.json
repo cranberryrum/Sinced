@@ -1,0 +1,189 @@
+[
+  {
+    "name": "Milestone sharing",
+    "summary": "Add Share it to the milestone moment and pass the milestone to the share sheet, so the wording already written is finally used. Never on private or tender counters.",
+    "stage": "referral",
+    "value": 4,
+    "growth": 4,
+    "effort": 2,
+    "riskiest_assumption": "People want to share at the milestone itself, rather than later from the counter's page.",
+    "status": "proposed",
+    "next_step": "Build spec 1 in product-loops.md and compare shares completed with milestones shown."
+  },
+  {
+    "name": "Attributed App Store links",
+    "summary": "Four campaign tokens (app-share, app-tell, web-landing, web-since) on every link that can bring someone new.",
+    "stage": "acquisition",
+    "value": 2,
+    "growth": 3,
+    "effort": 1,
+    "riskiest_assumption": "At least one token gets five installs, Apple's minimum before a campaign shows.",
+    "status": "proposed",
+    "next_step": "Owner creates one campaign link in App Store Connect to get the provider token."
+  },
+  {
+    "name": "Web page: live count from a shared link",
+    "summary": "A link opens a page with the live count and a Keep your own button. Data stays in the URL fragment. Opt-in per share, and never for private, tender or quit counters.",
+    "stage": "referral",
+    "value": 4,
+    "growth": 4,
+    "effort": 3,
+    "riskiest_assumption": "Senders choose to include a live link, and viewers tap through to install.",
+    "status": "proposed",
+    "next_step": "Build after the calculator, on the same page. First confirm the site's analytics never sends the fragment."
+  },
+  {
+    "name": "Web days-since calculator",
+    "summary": "The same page without shared data: pick a date, see the days since, keep it on the Home Screen.",
+    "stage": "acquisition",
+    "value": 3,
+    "growth": 4,
+    "effort": 2,
+    "riskiest_assumption": "A new page on a personal domain can rank against established calculator sites.",
+    "status": "proposed",
+    "next_step": "Check search volume in a keyword tool, then ship the page before any app work."
+  },
+  {
+    "name": "Share cards",
+    "summary": "Seven card designs sent from a counter's page with a sentence and an App Store link.",
+    "stage": "referral",
+    "value": 4,
+    "growth": 3,
+    "effort": 1,
+    "riskiest_assumption": "The link survives in the apps people really share to.",
+    "status": "exists",
+    "next_step": "Send a card to WhatsApp, Instagram and Messages from an iPhone and write down what arrives."
+  },
+  {
+    "name": "Widget as billboard",
+    "summary": "The count on a Home Screen or Lock Screen, where others may notice it and ask.",
+    "stage": "retention",
+    "value": 5,
+    "growth": 2,
+    "effort": 2,
+    "riskiest_assumption": "Someone notices a widget and can find the app from it.",
+    "status": "exists",
+    "next_step": "Add a widget card shown event so the nudge has a conversion rate. Show real widgets in daily content."
+  },
+  {
+    "name": "Shared start date",
+    "summary": "An open invitation to start counting from the same day, such as 1 January. No ranking and no public list.",
+    "stage": "acquisition",
+    "value": 3,
+    "growth": 3,
+    "effort": 2,
+    "riskiest_assumption": "People join a date without a leaderboard or group.",
+    "status": "proposed",
+    "next_step": "Run it as content for 1 January 2027 with no app change."
+  },
+  {
+    "name": "Photo and story-size cards",
+    "summary": "A card that shows the counter's photo, and a 9:16 size for stories.",
+    "stage": "referral",
+    "value": 3,
+    "growth": 3,
+    "effort": 2,
+    "riskiest_assumption": "The square format or missing photo is what stops people sharing.",
+    "status": "proposed",
+    "next_step": "Wait for share data by destination from 2.2, then test one 9:16 design."
+  },
+  {
+    "name": "Year recap",
+    "summary": "A December summary of someone's counters, runs and milestones, made on the phone.",
+    "stage": "referral",
+    "value": 4,
+    "growth": 3,
+    "effort": 3,
+    "riskiest_assumption": "People with about two counters have enough of a year to recap.",
+    "status": "proposed",
+    "next_step": "Mock it up with sample data by October 2027 and test it with a few long-time users."
+  },
+  {
+    "name": "Couples and shared counters",
+    "summary": "One counter that two people both keep on their phones.",
+    "stage": "referral",
+    "value": 4,
+    "growth": 4,
+    "effort": 5,
+    "riskiest_assumption": "Both people install, and shared iCloud data stays reliable.",
+    "status": "proposed",
+    "next_step": "Add it to the feature vote before writing any sync code."
+  },
+  {
+    "name": "Streak-loss guilt messages",
+    "summary": "Notifications that use fear or shame about losing a run.",
+    "stage": "retention",
+    "value": 1,
+    "growth": 2,
+    "effort": 1,
+    "riskiest_assumption": "That pressure would keep people instead of driving them away.",
+    "status": "rejected",
+    "next_step": "None. It harms people counting recovery or grief."
+  },
+  {
+    "name": "Invite-gated features",
+    "summary": "Lock themes or widgets until someone invites friends.",
+    "stage": "referral",
+    "value": 1,
+    "growth": 3,
+    "effort": 3,
+    "riskiest_assumption": "That people would invite sincerely to unlock something.",
+    "status": "rejected",
+    "next_step": "None. It turns friends into currency."
+  },
+  {
+    "name": "Contact upload or automatic posting",
+    "summary": "Read contacts, or post on someone's behalf.",
+    "stage": "referral",
+    "value": 1,
+    "growth": 3,
+    "effort": 3,
+    "riskiest_assumption": "That people would knowingly agree to it.",
+    "status": "rejected",
+    "next_step": "None. It breaks the no-account privacy promise."
+  },
+  {
+    "name": "Quitting leaderboards",
+    "summary": "Rank people by how long they have stayed off something.",
+    "stage": "retention",
+    "value": 1,
+    "growth": 2,
+    "effort": 4,
+    "riskiest_assumption": "That ranking helps people who slip.",
+    "status": "rejected",
+    "next_step": "None. It punishes honest resets."
+  },
+  {
+    "name": "Forced branding on widgets",
+    "summary": "Put a Sinced logo on someone's own widget.",
+    "stage": "acquisition",
+    "value": 1,
+    "growth": 2,
+    "effort": 1,
+    "riskiest_assumption": "That people would keep a widget that carries an advert.",
+    "status": "rejected",
+    "next_step": "None. The design is the signature."
+  },
+  {
+    "name": "Clipboard install matching",
+    "summary": "Read the clipboard on first open to link an install to a shared counter.",
+    "stage": "acquisition",
+    "value": 1,
+    "growth": 2,
+    "effort": 2,
+    "riskiest_assumption": "That people would accept a paste prompt on first launch.",
+    "status": "rejected",
+    "next_step": "None. Use campaign tokens for totals only."
+  },
+  {
+    "name": "Share prompts after a reset or a loss",
+    "summary": "Ask for a share straight after a reset, or beside a tender counter.",
+    "stage": "referral",
+    "value": 1,
+    "growth": 1,
+    "effort": 1,
+    "riskiest_assumption": "That anyone wants to be asked then.",
+    "status": "rejected",
+    "next_step": "None. Remove Share it from tender milestone notes too."
+  }
+]

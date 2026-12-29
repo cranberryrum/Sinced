@@ -1,0 +1,4 @@
+.s-list { display: grid; gap: 16px; max-width: 820px }
+.s-steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 10px; margin-top: 14px } .s-steps li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 10px } .s-steps li::before { content: counter(s); font-weight: 600; color: var(--soft) }
+.s-steps code, .s-env { background: var(--field); border-radius: 6px; padding: 2px 6px; font-size: 13px; overflow-wrap: anywhere }
+.s-state { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; white-space: nowrap }

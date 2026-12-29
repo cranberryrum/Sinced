@@ -1,0 +1,14 @@
+.t-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px }
+.t-now { border-radius: var(--r3); padding: 28px; display: flex; flex-direction: column; gap: 14px; min-height: 340px }
+.t-now blockquote { font-size: clamp(26px, 3vw, 40px); font-weight: 600; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance }
+.t-now footer { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.t-counters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start }
+.t-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start }
+.t-rec { border-top: 1px solid var(--line) } .t-rec > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px } .t-rec > summary::-webkit-details-marker { display: none } .t-rec > summary::after { content: ""; width: 7px; height: 7px; flex: none; margin-right: 4px; border: solid var(--soft); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate var(--press) } .t-rec[open] > summary::after { rotate: 225deg } .t-rec > div { padding-bottom: 18px }
+.t-beats { list-style: none; padding: 0; display: grid; gap: 6px; font-weight: 600 } .t-beats li { display: grid; grid-template-columns: 64px 1fr; gap: 10px } .t-beats li > span:first-child { font-weight: 500 } .t-say { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.t-nums { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 24px } .t-nums > div { padding: 10px 0; display: grid; gap: 4px; align-content: start; justify-items: start }
+.t-item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; text-decoration: none; border-top: 1px solid var(--line) } .t-item:first-child { border-top: 0 }
+.t-item time { width: 76px; flex: none; color: var(--soft); font-size: 12px } @media (hover: hover) { .t-item:hover b { text-decoration: underline; text-underline-offset: 3px } }
+@media (max-width: 1180px) { .t-nums { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 1080px) { .t-hero, .t-grid { grid-template-columns: minmax(0, 1fr) } .t-counters { grid-template-columns: repeat(4, 1fr) } .t-counters .counter { padding: 12px; border-radius: var(--r2) } }
+@media (max-width: 600px) { .t-nums { grid-template-columns: 1fr 1fr } .t-counters { grid-template-columns: 1fr 1fr } .t-now { padding: 20px; min-height: 280px } }

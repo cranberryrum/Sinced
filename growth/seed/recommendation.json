@@ -1,0 +1,92 @@
+[
+ {
+  "id": "rec-read-app-store-connect",
+  "title": "Write down the App Store numbers before January changes them",
+  "why": "We don’t know how many people see the App Store page, or how many of them download. Until we do, we can’t tell a page nobody visits from a page that puts people off, and those need opposite fixes. New Year is about to move every number, so the “before” has to be saved now.",
+  "action": "In App Store Connect, open Analytics and set the last 90 days. Copy impressions, product page views and first-time downloads, split by source and by country. Enter them in Numbers. It takes about 20 minutes. Do it by 31 December.",
+  "kind": "measure",
+  "evidence": [
+   "Impressions, page views and conversion are listed as unknown. Source: the App Store report, 29 December",
+   "17 new installs in 30 days to 22 December. The true monthly rate could be anywhere from 10 to 27. Source: PostHog via the ledger, with our own sum",
+   "Installs in PostHog and downloads in App Store Connect are counted differently, so never compare one with the other. Source: the analytics notes"
+  ],
+  "confidence": "high",
+  "status": "open",
+  "origin": "seed"
+ },
+ {
+  "id": "rec-watch-five",
+  "title": "Watch five people try to find and use Sinced",
+  "why": "This is the first experiment to run. It takes an afternoon, and it’s one of the few that gives a clear answer at our size. If people hear “Sinced” and end up downloading an app called Since, every video we make is working for a rival.",
+  "action": "Ask five iPhone owners who haven’t seen the app. Show a practice video, or say “the Sinced app, with a d”. Ask them to get it and count something real. Say nothing and write down where they stop. Finish by 4 January, and subtract their five installs from the numbers.",
+  "kind": "test",
+  "evidence": [
+   "A web search for our exact name returned rivals and not us. It wasn’t the App Store’s own search. Source: the App Store report",
+   "The first session asks for a name before the person has seen a counter. Source: the product report, read from code",
+   "A problem that hits half of people shows up in five sessions 97% of the time. Source: our own sum"
+  ],
+  "confidence": "high",
+  "status": "open",
+  "origin": "seed"
+ },
+ {
+  "id": "rec-first-three-videos",
+  "title": "Post three simple videos by 3 January",
+  "why": "Nothing has been published, so nothing can be learned. These three are practice. Their real question is whether one can be made in under two hours, not how many people watch.",
+  "action": "Make three guess-then-see videos about ordinary things: a set of keys, a dog lead, a pillowcase. Post each on Instagram and TikTok on the same day. Write down how long each took. Keep the views out of the format test, which starts on 5 January. Use only what version 2.1 can do.",
+  "kind": "publish",
+  "evidence": [
+   "The typical TikTok got about 500 views at any posting rate, across 11 million posts. New accounts should expect less. Source: Buffer, in the channels report",
+   "Two rounds of the same format can differ by 2 times through luck in 15% to 36% of cases, even with 12 videos each. Source: our own simulation",
+   "People tend to look back and start afresh around New Year. Source: the audience report"
+  ],
+  "confidence": "medium",
+  "status": "open",
+  "origin": "seed"
+ },
+ {
+  "id": "rec-russian-source",
+  "title": "Find out who sent the Russian-language installs",
+  "why": "Something worked on about 24 December, and it wasn’t us. It’s the only sign of outside interest we have. It could be a post worth thanking someone for, or a handful of friends. Translating anything before knowing would be guessing.",
+  "action": "In App Store Connect, filter downloads from 24 December by country and source. In PostHog, count the installs with language set to Russian and note how many made a counter. Search for “Sinced” in Russian and English on Telegram, Reddit and Threads. Write down the count, not only “about half”.",
+  "kind": "measure",
+  "evidence": [
+   "About half of new installs since 24 December are phones set to Russian. The actual count isn’t recorded. Source: the ledger, 28 December",
+   "The app is in English only. Source: the project brief",
+   "A phone’s language doesn’t tell us which country’s App Store it uses. Source: the App Store report"
+  ],
+  "confidence": "medium",
+  "status": "open",
+  "origin": "seed"
+ },
+ {
+  "id": "rec-apple-nomination",
+  "title": "Send Apple the 11 April nomination by 15 January",
+  "why": "Being featured is free and unlikely, and it’s the one thing that could change our size in a day. Apple wants up to three months of notice for its wider picks, so 15 January is close to the last useful date.",
+  "action": "Write the nomination around “1 January was 100 days ago” on Sunday 11 April. In App Store Connect, open Featuring and submit it. Include the eyes, the Look card and the plain fact that there’s no account and no ads. Film five day-one clips by 8 January, because they can’t be made later.",
+  "kind": "publish",
+  "evidence": [
+   "Apple asks for at least two or three weeks, and up to three months for wider consideration. Source: Apple’s developer pages, in the channels report",
+   "11 April is 100 days after 1 January, and 100 days is a milestone in the app. It’s the 101st calendar day, so word it carefully. Source: our own check",
+   "One app of the day got about 19,000 downloads on its first day, but only about 5,500 people opened it. Old data. Source: the Slopes developer, in the channels report"
+  ],
+  "confidence": "medium",
+  "status": "open",
+  "origin": "seed"
+ },
+ {
+  "id": "rec-stop-tip-polish",
+  "title": "Stop polishing tips until 1,000 people a month are active",
+  "why": "The tip screens are finished and lovely, and almost nobody will see them. Tips are the last step of a path whose first step has 17 people a month on it. An evening on tips can’t show a result at this size. An evening on a video can.",
+  "action": "Make no more changes to the tip sheet, the letter, the tip lines or prices before 28 February, except to fix something broken. Give those evenings to the four weekly videos.",
+  "kind": "stop",
+  "evidence": [
+   "4 people started a tip and none finished in the 30 days to 22 December. A later note says 2 people have tipped. Source: the ledger",
+   "The letter, the tip tiles and the new tip lines were all finished in late December. Source: the ledger",
+   "If one in fifty active people tipped, 39 people would give less than one tip. Source: our own illustration"
+  ],
+  "confidence": "high",
+  "status": "open",
+  "origin": "seed"
+ }
+]

@@ -1,0 +1,858 @@
+[
+ {
+  "id": "c-portraits-of-numbers",
+  "title": "Portraits of numbers",
+  "platform": "post",
+  "territory": "odd",
+  "status": "draft",
+  "scheduled_for": "2027-01-21",
+  "campaign_id": "camp-really-been",
+  "concept": "The Look share card gives every digit its own eye, so a count grows a new eye at 10, 100 and 1,000 days. Hang four of them like family portraits.",
+  "hook": "Day 1 has one eye. Day 10 has two.",
+  "beats": [
+   {
+    "label": "Picture",
+    "say": "Day 1 has one eye. Day 10 has two. Day 100 grows a third. We don’t talk about day 1,000.",
+    "show": "Four framed Look cards on a wall, in a row: 1, 10, 100 and 1,000. The last frame is slightly crooked, with four eyes and a small plaque that says Please don’t tap the glass."
+   }
+  ],
+  "caption": "This is how the Look card in the Sinced app draws your number: every digit is an eye. We didn’t plan for it to get stranger as you go. We’re keeping it.",
+  "cta": "Send this to someone who’s about to turn 100 days of anything.",
+  "visual": "Four theme colours, thin black frames, a cream wall and gallery lighting from above. Lots of wall. Allo for the plaque.",
+  "production": "Only after 2.2 is live.\n1. Update to 2.2. Make four counters dated 1, 10, 100 and 1,000 days ago, with four different themes.\n2. Open each one, tap Share the card, choose Look and save it.\n3. Lay the four cards out in Figma inside thin frames on a cream wall. Better: print them at 10 cm, frame them and hang them on a real one.\n4. Add the line underneath, small.\n5. Delete the pretend counters afterwards.",
+  "distribution": "Instagram post, then a story that zooms in on the four-eyed one. Keep the picture as the header for the Reddit post.",
+  "audience": "People who like an odd little object.",
+  "hypothesis": "The Look card is meant to be what people recognise us by. Ask three friends a week later which app has numbers for eyes. If none of them can say, the card needs repeating more, not redesigning.",
+  "effort": "S",
+  "starred": false
+ },
+ {
+  "id": "c-send-this-to-them",
+  "title": "Someone has been meaning to text you",
+  "platform": "reel",
+  "territory": "relationships",
+  "status": "draft",
+  "scheduled_for": "2027-01-22",
+  "campaign_id": "camp-really-been",
+  "concept": "A video that isn’t addressed to the viewer. It’s addressed to the friend the viewer is about to send it to.",
+  "hook": "Hello. The person who sent you this has been meaning to text you.",
+  "beats": [
+   {
+    "label": "0–3s",
+    "say": "Hello. The person who sent you this has been meaning to text you.",
+    "show": "Two paper eyes rise from behind a phone lying face down on a table."
+   },
+   {
+    "label": "3–6s",
+    "say": "They don’t know how many days it’s been. They think it’s bad.",
+    "show": "The eyes glance off screen, towards the sender, then back."
+   },
+   {
+    "label": "6–9s",
+    "say": "Every day it got a bit more awkward, so they waited for a better day.",
+    "show": "A small pile of paper days grows beside the phone."
+   },
+   {
+    "label": "9–12s",
+    "say": "This is it. It’s a Friday. They’ve sent you a video of some eyes.",
+    "show": "The eyes look at themselves and accept it."
+   },
+   {
+    "label": "12–15s",
+    "say": "You can just reply “hello”. That sets it back to 0, and they’ll be so relieved.",
+    "show": "The phone turns itself over. The screen lights the eyes from below."
+   }
+  ],
+  "caption": "There isn’t a good opening line after a long gap, so I made you a bad one. For the friend you like and keep forgetting to answer. If someone went quiet on purpose, let them.",
+  "cta": "Send it to them. You don’t have to add anything.",
+  "visual": "Dark green table, one lamp, cream paper eyes. Quiet, a bit conspiratorial. The voice is a messenger who’s slightly embarrassed for everyone. No app on screen, and the name appears only in the handle.",
+  "production": "1. Tape the eyes to a card strip so they can rise and look sideways from behind the phone.\n2. Cut thirty small paper squares for the pile and add them in stop-motion, one photo for each.\n3. Record the voice close and low, like you’re passing on a note. Add the same words on screen.\n4. For the last shot, pull the phone over with a thread.\n5. If you post on another day, change “It’s a Friday”.\n6. Don’t use the words miss, ex or lost. This is about friends and laziness.",
+  "distribution": "Instagram Reel and TikTok the same day. Friday, early evening. Send it to one real friend first, and if you wince, fix it.",
+  "audience": "Anyone who owes a friend a reply.",
+  "hypothesis": "It was built to be sent. If sends don’t reach 2% of views at 7 days, then nothing we make travels by message, and the plan should lean on search instead.",
+  "effort": "S",
+  "starred": true
+ },
+ {
+  "id": "c-reddit-2-2",
+  "title": "Reddit: blunt feedback on the first minute",
+  "platform": "reddit",
+  "territory": "demo",
+  "status": "draft",
+  "scheduled_for": "2027-01-23",
+  "campaign_id": "camp-really-been",
+  "concept": "One honest post for the release. It offers a real number and a real problem, and asks for one thing.",
+  "hook": "My days-since counter now has app icons that watch your finger. Where does the first minute lose you?",
+  "beats": [
+   {
+    "label": "Paragraph 1",
+    "say": "I make a small iPhone app called Sinced. You name something, pick the day it happened, and it keeps the number on your Home Screen. Moved house, changed the sheets, started the piano. I design it and build it by myself.",
+    "show": ""
+   },
+   {
+    "label": "Paragraph 2",
+    "say": "Version 2.2 just came out. The silly part is twelve icons whose eyes follow your finger. The useful part is seven cards for sharing a number, and undo for any reset, however old.",
+    "show": ""
+   },
+   {
+    "label": "Paragraph 3",
+    "say": "Here’s what I can’t see clearly any more. In the 30 days to 22 December, far more people opened the add screen than finished a counter. Something in that first minute isn’t working. I have theories, but I also wrote the thing, so my theories are suspicious.",
+    "show": ""
+   },
+   {
+    "label": "Paragraph 4",
+    "say": "If you try it, I’d like to know one thing: where did you hesitate? A sentence is plenty. “I didn’t know what to count” is exactly the kind of answer I need.",
+    "show": ""
+   },
+   {
+    "label": "Paragraph 5",
+    "say": "It’s free, with optional tips. No account and no ads. It collects anonymous usage stats, which is where those numbers come from, and there’s a switch to turn that off. iPhone only, iOS 18 or later, and English only for now.",
+    "show": ""
+   }
+  ],
+  "caption": "My days-since counter now has app icons that watch your finger. Where does the first minute lose you?",
+  "cta": "Tell me where you hesitated.",
+  "visual": "One picture: the four Look portraits, or a 5-second clip of the icon eyes. No App Store screenshots.",
+  "production": "Only after 2.2 is live.\n1. Read the subreddit’s sidebar and pinned posts that morning. The rules we found disagree with each other.\n2. Check the last 30 days for any app post from your account. One per developer is the usual limit.\n3. Spend the week before answering other people’s posts. Some places want karma earned there first.\n4. Keep the exact numbers out. Some of those openings were edits to old counters, so “77 openings, 16 counters” would overstate the problem.\n5. Post it, then stay for two hours and answer everything. Write down every hesitation in the workspace.\n6. Don’t cross-post the same words anywhere else.",
+  "distribution": "r/iosapps, once, as long as the live rules allow it. Put the App Store link where the rules say it goes. r/iOSProgramming has an App Saturday thread, and the 23rd is a Saturday. Choose one, not both.",
+  "audience": "People who like trying small apps.",
+  "hypothesis": "The answers matter more than the installs. Ten replies that name a moment of hesitation is a win at any score. Under three means the question’s too much to ask of strangers, so ask five friends in person.",
+  "effort": "S",
+  "starred": false
+ },
+ {
+  "id": "c-paper-edition",
+  "title": "Sinced, the paper edition",
+  "platform": "reel",
+  "territory": "odd",
+  "status": "draft",
+  "scheduled_for": "2027-01-24",
+  "campaign_id": "camp-really-been",
+  "concept": "There’s no Android version, so here’s a paper one. It’s sold with complete sincerity as a rival product, and it’s really free to print.",
+  "hook": "There’s no Android version. So I made one out of paper.",
+  "beats": [
+   {
+    "label": "0–3s",
+    "say": "There’s no Android version. So I made one out of paper.",
+    "show": "A sheet of A4 with a phone outline, two eyes and an empty number window. It’s presented like a product launch."
+   },
+   {
+    "label": "3–6s",
+    "say": "It has a widget.",
+    "show": "A hand sticks it on the fridge."
+   },
+   {
+    "label": "6–9s",
+    "say": "It updates every day, if you do.",
+    "show": "The hand changes 41 to 42 with a sticky note."
+   },
+   {
+    "label": "9–12s",
+    "say": "It works offline. The battery life is excellent.",
+    "show": "The lights go off. A torch finds the paper, which is still working."
+   },
+   {
+    "label": "12–15s",
+    "say": "It does fall off sometimes.",
+    "show": "It falls off. The eyes look up from the floor."
+   },
+   {
+    "label": "15–18s",
+    "say": "Free. Print the last frame.",
+    "show": "The template fills the whole frame, flat and clear, for three seconds."
+   }
+  ],
+  "caption": "The Sinced app is iPhone only, and I’d rather say so than dodge the question. The paper edition runs on any wall. Known problems: draughts, cats, and forgetting for a week and then having to be honest.",
+  "cta": "Screenshot the last frame, print it, and show me your wall.",
+  "visual": "Launch-film seriousness with felt-tip materials. Cream background, slow push-ins, one spotlight, your hand as the only cast. The template: black outline, big empty window, the pair of eyes, “days since” and a blank line.",
+  "production": "1. Draw the template in Figma at A4: phone outline, eyes, an empty number window and a line for the name. It must survive being printed from a screenshot, so use thick black lines on white.\n2. Print three. One will get ruined.\n3. Film each line as one locked shot. Go slowly, because the seriousness is the joke.\n4. For the torch shot, turn the exposure down by hand so it doesn’t flicker.\n5. End on the flat template for a full three seconds.\n6. Also save the template as a picture and post it to your story with “print me”.",
+  "distribution": "Instagram Reel and TikTok the same day. Keep the link ready: from now on, this is the answer to every “Android?” comment on every video. Share people’s walls only after they say yes.",
+  "audience": "Everyone the App Store listing turns away, and the friends they show it to.",
+  "hypothesis": "If the honest no is worth more than silence, at least one stranger will post a printed one within 14 days. One is a yes. None, and it goes back to being a funny reply.",
+  "effort": "M",
+  "starred": true
+ },
+ {
+  "id": "c-fold-the-string",
+  "title": "Fold the string",
+  "platform": "reel",
+  "territory": "culture",
+  "status": "draft",
+  "scheduled_for": "2027-01-25",
+  "campaign_id": "camp-really-been",
+  "concept": "A piece of string runs from the moon landing to today at one centimetre for every hundred days. Fold it in half and see which side things land on.",
+  "hook": "Titanic, the film, is closer to the moon landing than to you.",
+  "beats": [
+   {
+    "label": "0–3s",
+    "say": "Titanic, the film, is closer to the moon landing than to you.",
+    "show": "A string pinned across a wall. A paper moon at one end, a pair of eyes at the other."
+   },
+   {
+    "label": "3–6s",
+    "say": "21,008 days, moon landing to today. One centimetre is a hundred days.",
+    "show": "A tape measure runs along it: 2 metres and 10 centimetres."
+   },
+   {
+    "label": "6–10s",
+    "say": "Fold it. The middle is 23 April 1998.",
+    "show": "Two hands bring the ends together. A peg marks the fold."
+   },
+   {
+    "label": "10–13s",
+    "say": "Titanic, December 1997. Moon side. By about a centimetre.",
+    "show": "A paper ship is pegged just to the left of the middle."
+   },
+   {
+    "label": "13–16s",
+    "say": "Google, September 1998. Your side. Just.",
+    "show": "A paper magnifying glass is pegged just to the right."
+   },
+   {
+    "label": "16–19s",
+    "say": "Every day, the fold moves half a day towards you.",
+    "show": "The eyes follow the peg as it slides a hair to the right."
+   }
+  ],
+  "caption": "Counted on 25 January 2027. Moon landing: 20 July 1969. Titanic opened in US cinemas on 19 December 1997, 10,379 days after that and 10,629 days ago. Google was incorporated on 4 September 1998, 10,370 days ago. You can check it with a calendar and quite a long evening.",
+  "cta": "Which thing you love is on the wrong side of the fold?",
+  "visual": "A bare cream wall, red string and wooden pegs. Everything’s cut from paper: a grey moon, a black ship, a blue magnifying glass. No film stills, no logos and no faces.",
+  "production": "1. Checked: https://www.history.com/this-day-in-history/december-19/titanic-sails-into-theaters and https://blog.google/inside-google/company-announcements/marking-20ish-years-google/ and https://www.nasa.gov/mission/apollo-11/\n2. The numbers are for 25 January 2027. Up to a week late the claim still holds, but correct the caption’s counts.\n3. Cut 2 metres 10 of string. Titanic goes 104 cm from the moon end, Google at 106 cm, with the fold at 105.\n4. Film the wide shot once, then get close-ups of each peg with the 2x lens.\n5. For the last line, pull the peg along with a thread so it creeps.\n6. Two pins and a spirit level now will save you an hour of straightening the picture later.",
+  "distribution": "Instagram Reel and TikTok the same day. Pin a comment with the working. Reply to every guess with which side it’s on.",
+  "audience": "Broad. People who send each other facts that make them feel old.",
+  "hypothesis": "A checkable fact should bring strangers. If over 80% of views come from people who don’t follow, it did its job at the top. If installs don’t move at all that week, use facts sparingly.",
+  "effort": "M",
+  "starred": true
+ },
+ {
+  "id": "c-millimetre-door",
+  "title": "A millimetre for every day",
+  "platform": "reel",
+  "territory": "nostalgia",
+  "status": "idea",
+  "scheduled_for": "2027-01-26",
+  "campaign_id": "camp-really-been",
+  "concept": "A growth chart on a door frame, but for how long you’ve lived there. One day is one millimetre, so five years is taller than most people.",
+  "hook": "If every day here was one millimetre, how tall is my time in this flat?",
+  "beats": [
+   {
+    "label": "0–3s",
+    "say": "If every day here was one millimetre, how tall is my time in this flat?",
+    "show": "A white door frame. A pencil, a tape measure and two paper eyes at floor level, looking up."
+   },
+   {
+    "label": "3–6s",
+    "say": "One year. 365 millimetres. It comes up to my shin.",
+    "show": "A pencil line and a small label: 1 year."
+   },
+   {
+    "label": "6–9s",
+    "say": "A thousand days. One metre exactly.",
+    "show": "A line at the door handle, more or less."
+   },
+   {
+    "label": "9–12s",
+    "say": "Five years. 1,826. That’s taller than [FILL IN: you, or someone you know].",
+    "show": "Someone stands against the frame. The mark is level with or above their head."
+   },
+   {
+    "label": "12–16s",
+    "say": "And me. [FILL IN: number] days, so [FILL IN: number] millimetres.",
+    "show": "A last line in orange, with today’s date. The eyes slide up the frame to sit on it."
+   }
+  ],
+  "caption": "Families measure children on door frames. No one measures how long you’ve stayed. Use pencil if you’re renting.",
+  "cta": "Measure yours, and tell me which part of you it comes up to.",
+  "visual": "One vertical shot the whole way, because a door frame is already the shape of the screen. White paint, graphite, one orange line. Natural light from the room behind.",
+  "production": "1. Find your real move-in date and count the days in the Sinced app.\n2. Prop the phone so the whole frame’s in shot, floor to lintel. Lock focus and exposure.\n3. Mark 365 mm, 1,000 mm and 1,826 mm in pencil, one take each.\n4. Mark your own number in orange on masking tape, so it comes off.\n5. Slide the eyes up on a strip of card with a thread.\n6. Lived there less than a year? Lovely. Say how far up your shin you’ve got.",
+  "distribution": "Instagram Reel and TikTok the same day. Ask people to reply with height and not days. “Up to my knee” is a better comment than a number.",
+  "audience": "New chapter people, in year one and in year six.",
+  "hypothesis": "People do this at home if it’s good. One photo of someone else’s door frame in 14 days, or 1% saves at 7 days, earns a second version with a bookshelf.",
+  "effort": "S",
+  "starred": true
+ },
+ {
+  "id": "c-window-sign",
+  "title": "Days since this sign went up",
+  "platform": "reel",
+  "territory": "odd",
+  "status": "idea",
+  "scheduled_for": "2027-01-27",
+  "campaign_id": "camp-really-been",
+  "concept": "A sign in a real window that counts the days since it was put in the window. It has no other purpose. It’s changed by hand every morning for three weeks.",
+  "hook": "I put a sign in my window that counts how long it’s been in my window.",
+  "beats": [
+   {
+    "label": "0–3s",
+    "say": "I put a sign in my window that counts how long it’s been in my window.",
+    "show": "From the street: a hand-painted sign. Days since this sign went up: 0. Two eyes over the top edge."
+   },
+   {
+    "label": "3–6s",
+    "say": "Day 1. Day 2. Day 3. Nobody needs to know this.",
+    "show": "The same shot each morning. Different weather, different number."
+   },
+   {
+    "label": "6–10s",
+    "say": "Day [FILL IN: number]. [FILL IN: the first thing a real person said or did about it. If nobody has, write: Still nobody.]",
+    "show": "The same frame, with whatever evidence there is."
+   },
+   {
+    "label": "10–14s",
+    "say": "Every morning I get up and make it true.",
+    "show": "Inside, in slippers. A hand swaps the number card in half darkness."
+   },
+   {
+    "label": "14–18s",
+    "say": "Day 21. I do have an app for this. The sign’s better for meeting people.",
+    "show": "The street at dusk. 21 lit from behind. The eyes look at someone passing."
+   }
+  ],
+  "caption": "Up since 6 January 2027. It’s the only thing on the street that’s correct every day. People have asked what happens at 100. So have I.",
+  "cta": "What pointless sign would you put in your window?",
+  "visual": "One locked frame from across the road for the outside shots, so only the weather and the number change. Hand-painted sign in cream and ink. The inside shot is warm and close.",
+  "production": "1. Put the sign up on 6 January. That’s day 0, so 27 January is day 21.\n2. Mark where you stand on the pavement with chalk, or line up with a lamppost. Take five seconds of video a day, at about the same time.\n3. Change the number every morning before coffee. If you miss a day, say so in the video.\n4. Write down anything anyone says, exactly. Ask before you use it, and never film neighbours without asking.\n5. Don’t show a house number or street name.\n6. Edit on the 26th: one second a day, with longer holds on the good ones. If nobody asked about day 100, cut that line from the caption.",
+  "distribution": "Instagram Reel and TikTok the same day. Put day 0 on your story on 6 January and one frame a week after that. If the window works, leave it up: day 95 is 11 April.",
+  "audience": "People who like small, committed nonsense.",
+  "hypothesis": "Effort over time is something other apps’ ads don’t show. If it reaches three times our median views in 7 days, keep the sign up and post it again on its day 50.",
+  "effort": "M",
+  "starred": true
+ },
+ {
+  "id": "c-the-button-worked",
+  "title": "The button worked. That was the problem",
+  "platform": "linkedin",
+  "territory": "story",
+  "status": "idea",
+  "scheduled_for": "2027-01-28",
+  "campaign_id": "camp-really-been",
+  "concept": "A small, true design story with a number in it: 24 of 29 people undid the thing a button did for them.",
+  "hook": "I designed a button that did exactly what it said. 24 of the 29 people who used it wished it hadn’t.",
+  "beats": [
+   {
+    "label": "Paragraph 1",
+    "say": "I designed a button that did exactly what it said. 24 of the 29 people who used it wished it hadn’t.",
+    "show": ""
+   },
+   {
+    "label": "Paragraph 2",
+    "say": "I make an iPhone app called Sinced. It counts the days since things: a move, a new job, the last time you changed the sheets. There’s a widget, and the widget had a small round arrow. Tap it and the count goes back to zero.",
+    "show": ""
+   },
+   {
+    "label": "Paragraph 3",
+    "say": "It was one tap, it was quick, and it never failed. Then I looked at the anonymous usage numbers for version 2.1. 29 people had reset a counter from the widget. 24 of them undid it. Ten had just wiped out a run of 90 days or more, probably by brushing past a widget on their way to something else.",
+    "show": ""
+   },
+   {
+    "label": "Paragraph 4",
+    "say": "There was an undo, so they got their days back. But I’d been judging the button by how well it did its job, and never asked if anybody wanted the job done that fast.",
+    "show": ""
+   },
+   {
+    "label": "Paragraph 5",
+    "say": "In 2.2 the arrow opens the app and asks you to hold. It’s slower on purpose. [FILL IN: how it really felt to slow your own button down, in one sentence]",
+    "show": ""
+   },
+   {
+    "label": "Paragraph 6",
+    "say": "I work alone, so no one was in the room to say “are you sure about that arrow?” The numbers had to say it. There were only 29 people in them, and that was plenty.",
+    "show": ""
+   }
+  ],
+  "caption": "Post the paragraphs as they are. No hashtags, no line-by-line spacing.",
+  "cta": "What have you made slower on purpose?",
+  "visual": "One picture: the round arrow drawn very large in felt-tip, with the two eyes staring at it in regret. Pink card.",
+  "production": "Only after 2.2 is live.\n1. Check the numbers in LEDGER.md under “Widget reset opens the reset card”: 24 of 29, and ten at 90 days or more. They come from PostHog, version 2.1.\n2. Decide if you’re happy to publish them. They’re totals and name nobody, but it’s your call. Without them, say “most people”.\n3. Change any sentence that isn’t how it felt. Paragraphs 4 to 6 describe your thinking, so they must be yours.\n4. Draw the arrow, photograph it and attach it.\n5. Post in the morning and reply properly for a day.",
+  "distribution": "Your own LinkedIn profile, not a company page. No link in the post. If someone asks, answer with one.",
+  "audience": "Designers and people who build things alone. Friends of the app, not its main audience.",
+  "hypothesis": "LinkedIn won’t bring many installs. It’s worth repeating only if two or more people who make apps start a real conversation in the comments.",
+  "effort": "S",
+  "starred": false
+ },
+ {
+  "id": "c-things-with-eyes",
+  "title": "The guitar knows",
+  "platform": "reel",
+  "territory": "relatable",
+  "status": "draft",
+  "scheduled_for": "2027-01-30",
+  "campaign_id": "camp-really-been",
+  "concept": "Paper eyes appear on the objects you’ve been avoiding. They’re not angry. They’ve just been keeping count.",
+  "hook": "Nobody knows how long it’s been. The guitar does.",
+  "beats": [
+   {
+    "label": "0–3s",
+    "say": "Nobody knows how long it’s been. The guitar does.",
+    "show": "A guitar in the corner with paper eyes on its body. It watches you walk past."
+   },
+   {
+    "label": "3–5s",
+    "say": "The suitcase you’ll unpack tomorrow does.",
+    "show": "An open suitcase, eyes on the lid, staring at the ceiling."
+   },
+   {
+    "label": "5–7s",
+    "say": "The umbrella you borrowed does.",
+    "show": "An umbrella by the door. Its eyes point at the exit."
+   },
+   {
+    "label": "7–10s",
+    "say": "The library book definitely does.",
+    "show": "A book on the shelf slides out by itself. Very wide eyes."
+   },
+   {
+    "label": "10–13s",
+    "say": "They’re not cross. They’d just like a number.",
+    "show": "The whole room, lights low. Every pair of eyes turns to you at once."
+   },
+   {
+    "label": "13–15s",
+    "say": "Go on.",
+    "show": "A phone on the table shows one counter on the Eyes theme. It joins in."
+   }
+  ],
+  "caption": "Leaving the eyes up overnight is not recommended.",
+  "cta": "Tell me which thing in your room is looking at you.",
+  "visual": "A haunted house, but polite. Late afternoon light, long shadows, cream eyes with ink pupils. The eyes are always the same shape as the ones in the app: two tall ovals, close together.",
+  "production": "1. Print ten pairs of eyes on card, in three sizes, with loose pupils you can reposition. Use removable tack.\n2. Film each object twice: eyes ahead, then eyes moved. Cut between them on a footstep.\n3. For the last room shot, move every pupil between two takes and cut hard.\n4. For the phone, use the live app’s Eyes theme with a harmless counter name such as Guitar.\n5. Don’t point the eyes at scales, food, medicine, bottles or photos of people. That stops being funny.\n6. Keep the eyes. They’re props for everything else this year.",
+  "distribution": "Instagram Reel and TikTok the same day. Saturday late afternoon. Ship this one only if you haven’t got two new versions of January’s best piece ready: the winner comes first.",
+  "audience": "“When did I last…” people.",
+  "hypothesis": "Tests if the eyes alone can carry a video. If average watch time beats the median of January’s videos, eyes go into every hook from now on.",
+  "effort": "M",
+  "starred": false
+ },
+ {
+  "id": "c-letter-to-a-plant",
+  "title": "A letter to the ficus",
+  "platform": "reel",
+  "territory": "story",
+  "status": "idea",
+  "scheduled_for": null,
+  "campaign_id": null,
+  "concept": "A formal letter of thanks to a houseplant that’s survived its owner.",
+  "hook": "Dear Ficus. It has come to my attention that you’re still alive.",
+  "beats": [
+   {
+    "label": "0–4s",
+    "say": "Dear Ficus. It has come to my attention that you’re still alive.",
+    "show": "A hand writes on good paper. A plant sits in soft focus behind it."
+   },
+   {
+    "label": "4–8s",
+    "say": "You’ve lived here [FILL IN: number] days. I’d have said about sixty.",
+    "show": "The plant, closer. One brown leaf."
+   },
+   {
+    "label": "8–12s",
+    "say": "In that time I have moved you [FILL IN: number] times and apologised once, in [FILL IN: month].",
+    "show": "The hand turns the pot so its better side faces the window."
+   },
+   {
+    "label": "12–16s",
+    "say": "I don’t know if you like it here. You keep making leaves, so I’ve decided you do.",
+    "show": "A small new leaf, very green."
+   },
+   {
+    "label": "16–20s",
+    "say": "Yours, the person with the jug.",
+    "show": "The letter is folded and tucked into the pot. Water is poured, slowly."
+   }
+  ],
+  "caption": "Swap in the name of your own plant. It should hear it from you.",
+  "cta": "Write your plant one line in the comments.",
+  "visual": "Window light, good paper, dark ink. Green #4B800E only in the leaves and the envelope. The voice is dry, and it means every word. The plant doesn’t get eyes in this one.",
+  "production": "1. Find the day the plant arrived: a receipt, a photo, the delivery email. Count it in the Sinced app.\n2. Fill in the numbers honestly. If you can’t remember when you last apologised, write that instead.\n3. Write the letter out properly once, then film yourself writing it again.\n4. Read it aloud at an ordinary speed and add the words on screen.\n5. Film the watering last, in one take.\n6. The plant has to be alive. If it isn’t, don’t make this one.",
+  "distribution": "Instagram Reel and TikTok the same day. A good Sunday morning piece. It also runs as a carousel, one line a slide.",
+  "audience": "“When did I last…” people, and quiet people.",
+  "hypothesis": "The quiet register, tested on something small. If sends plus saves reach 1% of views at 7 days, write the next letter to a first bicycle.",
+  "effort": "S",
+  "starred": false
+ },
+ {
+  "id": "c-box-interview",
+  "title": "An interview with the last box",
+  "platform": "reel",
+  "territory": "humour",
+  "status": "idea",
+  "scheduled_for": null,
+  "campaign_id": null,
+  "concept": "A hard-hitting interview with the one moving box nobody’s opened.",
+  "hook": "You’ve been in this hallway a long time. Can you tell us why?",
+  "beats": [
+   {
+    "label": "0–3s",
+    "say": "You’ve been in this hallway a long time. Can you tell us why?",
+    "show": "Documentary framing. A taped-up cardboard box on a chair, with eyes and a clip-on microphone."
+   },
+   {
+    "label": "3–6s",
+    "say": "“They said they’d get to me this weekend.”",
+    "show": "The box in three-quarter profile. Subtitles."
+   },
+   {
+    "label": "6–9s",
+    "say": "Which weekend was that?",
+    "show": "A long pause. The eyes look away."
+   },
+   {
+    "label": "9–12s",
+    "say": "“[FILL IN: number] days ago.”",
+    "show": "A slow push in."
+   },
+   {
+    "label": "12–15s",
+    "say": "Do you know what’s inside you?",
+    "show": "The eyes look down. “Cables, mainly.”"
+   },
+   {
+    "label": "15–18s",
+    "say": "“And one good spoon.”",
+    "show": "Cut to a kitchen drawer with a gap in it."
+   }
+  ],
+  "caption": "They’ve since been offered a role as a side table.",
+  "cta": "What’s still in your last box?",
+  "visual": "Prestige documentary: dark hallway, one lamp, shallow focus and caption text like a news channel’s. The box is plain cardboard, and the eyes are the only thing added.",
+  "production": "1. Use your real last box and count from moving day in the Sinced app. Haven’t got one? Borrow a friend’s, and use their number with permission.\n2. Clip a lapel microphone, or a black sock on a pen, to the tape.\n3. Film the box from two angles. Move the pupils between takes for the glances.\n4. Voice the interviewer yourself, off screen. The box only gets subtitles.\n5. Hold the pause for longer than is comfortable.\n6. Hide any address label on the box.",
+  "distribution": "Instagram Reel and TikTok the same day. Use it in place of any chapter piece in week 3 that isn’t ready.",
+  "audience": "New chapter people who’ve moved.",
+  "hypothesis": "Funny chapter against quiet chapter: compare sends per view with the postcode video. If this wins by double, chapters should be played for laughs.",
+  "effort": "M",
+  "starred": false
+ },
+ {
+  "id": "c-day-100-trick",
+  "title": "I know what day your day 100 is",
+  "platform": "reel",
+  "territory": "stats",
+  "status": "draft",
+  "scheduled_for": null,
+  "campaign_id": "camp-day-100",
+  "concept": "A card trick that always works, because a hundred days is always fourteen weeks and two days.",
+  "hook": "Tell me what day you moved in. I’ll tell you what day you hit 100.",
+  "beats": [
+   {
+    "label": "0–3s",
+    "say": "Tell me what day you moved in. I’ll tell you what day you hit 100.",
+    "show": "A magician’s cloth on a desk. Seven hand-drawn cards, Monday to Sunday, face down."
+   },
+   {
+    "label": "3–6s",
+    "say": "Friday? Sunday. Tuesday? Thursday.",
+    "show": "Cards turn over in pairs, fast."
+   },
+   {
+    "label": "6–9s",
+    "say": "It’s always two days along.",
+    "show": "The eyes on the cards look impressed, then suspicious."
+   },
+   {
+    "label": "9–13s",
+    "say": "A hundred days is 14 weeks and 2 days. That’s the entire trick.",
+    "show": "The cloth is pulled away. Under it, a calendar with 14 rows crossed out and two squares left."
+   },
+   {
+    "label": "13–17s",
+    "say": "New Year’s Day was a Friday. So day 100 is a Sunday. 11 April.",
+    "show": "The Sunday card is placed on the calendar, face up."
+   }
+  ],
+  "caption": "Works for a move, a job, a dog, anything. If you start on a Friday, you get a Sunday party. Start on a Thursday and your day 100 is a Saturday, which is just good planning.",
+  "cta": "Comment the weekday yours began and I’ll do yours.",
+  "visual": "Magenta #D23C77 cloth, cream cards, felt-tip lettering. Quick hands and a very serious face, if you’re in shot at all.",
+  "production": "1. Make seven weekday cards, each with a small pair of eyes.\n2. Practise the pairs: Monday to Wednesday, Tuesday to Thursday, Wednesday to Friday, Thursday to Saturday, Friday to Sunday, Saturday to Monday, Sunday to Tuesday.\n3. Film top-down in one take. Speed is what sells it.\n4. Cross out 14 weeks on a printed calendar for the reveal.\n5. Check the last line on any calendar: 1 January 2027 is a Friday, and 100 days later is Sunday 11 April 2027.",
+  "distribution": "Instagram Reel and TikTok the same day. Best between mid-March and 4 April, as the run-up to day 100. Answer every weekday in the comments.",
+  "audience": "New chapter people, and anyone who likes a trick they can repeat.",
+  "hypothesis": "People can’t resist checking it on their own date. If comments naming a weekday pass 10 in 7 days, do a second one for day 1,000, which always lands one weekday earlier.",
+  "effort": "S",
+  "starred": false
+ },
+ {
+  "id": "c-permanent-collection",
+  "title": "The permanent collection",
+  "platform": "carousel",
+  "territory": "humour",
+  "status": "draft",
+  "scheduled_for": null,
+  "campaign_id": null,
+  "concept": "A museum tour of the things in your home that were meant to be temporary, each with a proper wall label.",
+  "hook": "Welcome to the permanent collection. Please don’t tidy.",
+  "beats": [
+   {
+    "label": "Slide 1",
+    "say": "Welcome to the permanent collection. Please don’t tidy.",
+    "show": "A hallway shot like a gallery, with a rope made of a dressing-gown belt."
+   },
+   {
+    "label": "Slide 2",
+    "say": "Untitled (The Chair). Clothes on wood. Begun as a temporary installation.",
+    "show": "The chair. A label on the wall beside it."
+   },
+   {
+    "label": "Slide 3",
+    "say": "Cable, Unknown. Believed to belong to something. Kept in case.",
+    "show": "One cable on a cushion, lit from above."
+   },
+   {
+    "label": "Slide 4",
+    "say": "Mug With Ring. Mixed media. The artist insists it’s soaking.",
+    "show": "A mug on a stack of books used as a plinth."
+   },
+   {
+    "label": "Slide 5",
+    "say": "Guitar, Standing. Last performed for about four minutes.",
+    "show": "A guitar behind the rope."
+   },
+   {
+    "label": "Slide 6",
+    "say": "The Good Candle. Unlit. Being saved for an occasion that’s yet to be named.",
+    "show": "A candle under a glass bowl."
+   },
+   {
+    "label": "Slide 7",
+    "say": "Exit through the kitchen.",
+    "show": "The two eyes as a museum guard on a tiny chair."
+   }
+  ],
+  "caption": "Admission is free. The collection is open daily and has been open rather longer than intended.",
+  "cta": "Send this to the curator of a similar chair.",
+  "visual": "Museum white, one spotlight, small labels in Allo at the lower right of each object. Photograph junk with real respect. Colour comes only from the objects, and the guard sits on pink.",
+  "production": "1. Walk round your home and pick five real objects. Rewrite any label that isn’t true for yours.\n2. Print the labels on white card, 9 by 6 cm, and mount them on foam so they cast a shadow.\n3. Use one lamp from above and a sheet behind the smaller objects.\n4. Shoot vertical, with the object in the left two thirds and the label on the right.\n5. Don’t name or imitate a real museum or artist.",
+  "distribution": "Instagram carousel, any week with a gap. Ask followers for a title for their own object, then print the best label and post it to them.",
+  "audience": "“When did I last…” people, and design people.",
+  "hypothesis": "If the label is a repeatable format, 3 or more people will write one in the comments within 7 days. If they do, it becomes a monthly series.",
+  "effort": "M",
+  "starred": false
+ },
+ {
+  "id": "c-field-guide",
+  "title": "A field guide to vague time",
+  "platform": "carousel",
+  "territory": "time",
+  "status": "draft",
+  "scheduled_for": null,
+  "campaign_id": "camp-really-been",
+  "concept": "Birdwatching, except the birds are the phrases people use when they don’t want to look up a date.",
+  "hook": "The other day (common). Claimed size: two days. Actual size: up to four years.",
+  "beats": [
+   {
+    "label": "Slide 1",
+    "say": "A field guide to vague time. How to spot them in the wild.",
+    "show": "A cloth-bound book cover in teal, with binoculars. The lenses are the eyes."
+   },
+   {
+    "label": "Slide 2",
+    "say": "The Other Day. Common. Claimed size: two days. Actual size: up to four years.",
+    "show": "A plump brown bird, looking innocent."
+   },
+   {
+    "label": "Slide 3",
+    "say": "Recently. Shy. Goes pale when asked for a date.",
+    "show": "A bird that’s mostly behind a leaf."
+   },
+   {
+    "label": "Slide 4",
+    "say": "A Few Weeks Ago. Often mistaken for August.",
+    "show": "A bird in the wrong season’s feathers."
+   },
+   {
+    "label": "Slide 5",
+    "say": "Ages Ago. Loud call. Usually turns out to be Tuesday.",
+    "show": "A very small bird with a very large mouth."
+   },
+   {
+    "label": "Slide 6",
+    "say": "Just Moved In. Can keep this plumage for three years if not disturbed.",
+    "show": "A bird nesting in a cardboard box."
+   },
+   {
+    "label": "Slide 7",
+    "say": "Exactly 214 Days. Rare. Seen mostly on Home Screens.",
+    "show": "A neat, bright bird with a number on its chest and the eyes from the app."
+   }
+  ],
+  "caption": "If you hear “we should catch up soon”, stay very still. It frightens easily.",
+  "cta": "Send this to someone who says “the other day” about 2022.",
+  "visual": "An old nature guide: cream paper, ink outlines, flat felt-tip colour, Latin-looking small print you can’t quite read. Seven birds that clearly belong to one family. Only the last has the Sinced eyes.",
+  "production": "1. Draw seven birds with a felt-tip. Wonky is right: draw each three times and keep the second.\n2. Photograph them flat in daylight and lift the background to cream in Figma.\n3. Set names in Allo bold and notes in small Allo. 18 words a slide at most.\n4. Add a thin border and a plate number to every slide so they feel like one book.\n5. Print slide 5 and keep it on your desk. It’s the best one.",
+  "distribution": "Instagram carousel. The first choice from the bank if a week has a gap, or if 2.2 is late. Each bird can also be a story, with a poll: “Seen one?”",
+  "audience": "Broad. Everyone has a friend who says it.",
+  "hypothesis": "It names something people do, so they send it to the person who does it. If sends beat saves and reach 1% of views at 7 days, draw seven more. If not, the joke’s ours and not theirs.",
+  "effort": "M",
+  "starred": true
+ },
+ {
+  "id": "c-same-corner",
+  "title": "Same corner",
+  "platform": "carousel",
+  "territory": "nostalgia",
+  "status": "idea",
+  "scheduled_for": null,
+  "campaign_id": null,
+  "concept": "Hold up a print from the first week, in the same place, today. The distance between the two pictures is the number.",
+  "hook": "Same corner. Not the same person.",
+  "beats": [
+   {
+    "label": "Slide 1",
+    "say": "Same corner. Not the same person.",
+    "show": "A hand holds a small print of an empty room, lined up exactly with the furnished room behind it."
+   },
+   {
+    "label": "Slide 2",
+    "say": "Day [FILL IN: number]. One mattress and a lamp on the floor.",
+    "show": "The old photo, full frame."
+   },
+   {
+    "label": "Slide 3",
+    "say": "Today. Day [FILL IN: number].",
+    "show": "The same angle now."
+   },
+   {
+    "label": "Slide 4",
+    "say": "[FILL IN: a second place in the home, on its first day]",
+    "show": "A second print, lined up."
+   },
+   {
+    "label": "Slide 5",
+    "say": "I thought the walls would stay like that. I was going to do it that weekend.",
+    "show": "A close-up of whatever still isn’t finished."
+   },
+   {
+    "label": "Slide 6",
+    "say": "I don’t remember deciding to feel at home.",
+    "show": "The empty hand, and the room."
+   }
+  ],
+  "caption": "[FILL IN: why you took the first picture, in one line]",
+  "cta": "Go and stand where you took your first photo of the place. Then send it to whoever helped you carry the sofa.",
+  "visual": "The print is always held in the left hand with a thin white border. Match the horizon first, then the edges. Natural colour, no filter. No app and no eyes. Leave this one alone.",
+  "production": "1. Find photos from your first week. The worse the better, as long as they show a corner you can stand in today.\n2. Print them at 10 by 15 cm.\n3. Match the position: same height, same side, then move the print until the skirting board lines up.\n4. Take thirty of each. One will fit.\n5. Work out both day counts from the move-in date.\n6. If the place was shared with someone who’s no longer in your life, choose a different place.",
+  "distribution": "Instagram carousel. Keep it for a slow week in February. Slide 1 also works by itself as a story.",
+  "audience": "New chapter people, a year or more in.",
+  "hypothesis": "If quiet nostalgia works, saves will beat likes divided by five at 7 days. If they don’t, use the door frame for this feeling and leave carousels for useful things.",
+  "effort": "M",
+  "starred": false
+ },
+ {
+  "id": "c-coin-race",
+  "title": "One counter before the coin falls over",
+  "platform": "reel",
+  "territory": "demo",
+  "status": "draft",
+  "scheduled_for": null,
+  "campaign_id": null,
+  "concept": "The whole setup of the app, raced against a spinning coin, in one uncut take.",
+  "hook": "Can I make a counter before this coin falls over?",
+  "beats": [
+   {
+    "label": "0–2s",
+    "say": "Can I make a counter before this coin falls over?",
+    "show": "Top-down. A phone on the Sinced home. A hand spins a coin beside it."
+   },
+   {
+    "label": "2–6s",
+    "say": "A name.",
+    "show": "Thumbs type “Moved in”. The coin hums."
+   },
+   {
+    "label": "6–10s",
+    "say": "The day it happened.",
+    "show": "The calendar opens, a past date is picked. The coin starts to wobble."
+   },
+   {
+    "label": "10–13s",
+    "say": "And that’s it.",
+    "show": "The card lands on the home screen with a number already on it."
+   },
+   {
+    "label": "13–15s",
+    "say": "[FILL IN: Made it. / The coin won.]",
+    "show": "The coin falls over, or already has. Nobody cuts away."
+   }
+  ],
+  "caption": "One take, no edits, and I kept the result either way. There’s no account to make and nothing to set up, so really it was me against my own thumbs.",
+  "cta": "Try to beat me, with the Sinced app and any coin.",
+  "visual": "Orange desk mat, one coin, one phone, real hands. The camera never moves. Real sound: a coin on wood is the best music we could ask for.",
+  "production": "1. Mount the phone you’re filming with straight above the desk.\n2. Decide the counter first: use the real date you moved in, or one you’ve made up for a demo.\n3. Practise the spin on wood. A heavy coin on a hard surface lasts longest.\n4. Use version 2.1 or later from the App Store, not a debug build.\n5. Keep the first honest take and use its real result. Don’t speed it up. If you do, say so on screen.\n6. Turn on Do Not Disturb so nobody’s name appears.",
+  "distribution": "Instagram Reel and TikTok the same day. Good as a second video for someone who’s just seen a joke and wonders what the app does. Pin it on the profile once there are nine posts.",
+  "audience": "New chapter people who are nearly convinced.",
+  "hypothesis": "A demo earns taps and not sends. If App Store page views don’t rise by at least 5 in the 7 days after, the demo belongs on the store page and not in the feed.",
+  "effort": "S",
+  "starred": false
+ },
+ {
+  "id": "c-bookmark-drop",
+  "title": "Ten bookmarks",
+  "platform": "story",
+  "territory": "odd",
+  "status": "idea",
+  "scheduled_for": null,
+  "campaign_id": null,
+  "concept": "Leave ten hand-made bookmarks in books on public swap shelves. Each one asks a single question and has nothing to buy.",
+  "hook": "I’ve left ten questions inside ten books.",
+  "beats": [
+   {
+    "label": "Frame 1",
+    "say": "I’ve left ten questions inside ten books. This is one of them.",
+    "show": "A hand slides a bright bookmark into a paperback. The eyes on it peek over the top of the pages."
+   },
+   {
+    "label": "Frame 2",
+    "say": "It says: How long since you read this far into anything?",
+    "show": "The bookmark close up, hand-lettered. A dotted line for the finder to write a number on."
+   },
+   {
+    "label": "Frame 3",
+    "say": "Would you write your number and leave it for the next person?",
+    "show": "Poll sticker: I would / I’d keep it."
+   },
+   {
+    "label": "Frame 4",
+    "say": "They’re in [FILL IN: the neighbourhood, and nothing more exact]. If you find one, tell me what page it was on.",
+    "show": "A shelf of books from a distance. If you look closely, one has eyes."
+   }
+  ],
+  "caption": "Stories don’t show a caption. Keep this with the file: no code to scan and no link, just the word Sinced on the back in small letters.",
+  "cta": "If you find one, tell me the page.",
+  "visual": "Tall card strips in the theme patterns, one of each. The eyes sit at the very top so they stick out above the pages. Everything else is a normal book on a normal shelf.",
+  "production": "1. Print or draw ten bookmarks, 5 by 18 cm, on thick card.\n2. Front: the question and four dotted lines, so it can travel through several people. Back: “from Sinced”, small.\n3. Only use swap shelves and free libraries where leaving things is the point, or ask first. Never put them in a shop’s or a library’s own stock without a yes.\n4. Film every drop from the hands down. No strangers in shot.\n5. Write down where you left each one, and go back after two weeks.\n6. Post when at least three are out.",
+  "distribution": "Instagram story, saved to a highlight called Bookmarks. The return visit is its own video, whatever you find, including nothing.",
+  "audience": "People near you, and people who like the idea of finding one.",
+  "hypothesis": "Ten bookmarks can’t move installs. It’s a yes if one finder writes back within 30 days, because that’s a story worth a whole video. If nobody does, film the empty shelf and call it done.",
+  "effort": "M",
+  "starred": false
+ },
+ {
+  "id": "c-appstore-day-100",
+  "title": "App Store promo text: day 100",
+  "platform": "appstore",
+  "territory": "time",
+  "status": "draft",
+  "scheduled_for": null,
+  "campaign_id": "camp-day-100",
+  "concept": "A one-week promo line for the date everyone shares: 11 April, 100 days after New Year’s Day.",
+  "hook": "11 April is 100 days after New Year’s Day.",
+  "beats": [
+   {
+    "label": "Before, from 1 April",
+    "say": "11 April is 100 days after New Year’s Day. What did you start before that? Pick the day and see how long it’s really been. Free, no account, no ads.",
+    "show": "The promotional text box, 170 characters at most."
+   },
+   {
+    "label": "On the day, 11 April",
+    "say": "It’s been 100 days since New Year’s Day. That went somewhere. Pick a day of your own and see its number. Free, no account, no ads.",
+    "show": "Paste this on the morning of 11 April and take it down on the 18th."
+   }
+  ],
+  "caption": "Two versions, one after the other. The second is only true on 11 April in your own time zone, so don’t leave it up for long.",
+  "cta": "Pick a day of your own and see its number.",
+  "visual": "Words only. If Apple features the date, this line has to make sense to someone who’s never heard of the app.",
+  "production": "1. Write down the last 28 days of page views and downloads on 31 March.\n2. Paste the first version on 1 April. It needs no review.\n3. On 11 April, paste the second version and re-share “This video is for 11 April”.\n4. On 18 April, go back to whichever everyday line did best.\n5. Check it yourself: 1 January 2027 plus 100 days is Sunday 11 April 2027.",
+  "distribution": "App Store Connect only. Run it beside the Apple featuring nomination, which goes in by mid-January.",
+  "audience": "Anyone who lands on the page in the first half of April.",
+  "hypothesis": "If day 100 gives people a reason to come, page views in the week of 11 April will be at least a third higher than the week before. If they’re flat, the date meant something to us and nobody else.",
+  "effort": "S",
+  "starred": false
+ }
+]

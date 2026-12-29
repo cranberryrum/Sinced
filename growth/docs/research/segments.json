@@ -1,0 +1,134 @@
+[
+  {
+    "name": "New chapter people",
+    "one_line": "Someone whose life recently changed on a date they remember: a move, a new job, a dog, a leap.",
+    "job": "Help me feel how far I've come since the day things changed, and give me something nice to show for it.",
+    "trigger": "The change itself, then day 100, half a year and the one-year mark. Also New Year, birthdays, or finding an old photo.",
+    "where": "Moving-abroad, new-city, career-change and new-dog content on TikTok, Instagram and YouTube Shorts; Substack and Medium essays; expat forums and subreddits where the rules allow it.",
+    "language": [
+      "I can't believe it's been a year",
+      "this time last year",
+      "how has it already been 200 days",
+      "one year in",
+      "best decision I ever made",
+      "it feels like yesterday"
+    ],
+    "sample_counters": [
+      "Moved to Lisbon",
+      "New job",
+      "Brought Biscuit home",
+      "Left the 9 to 5",
+      "Moved into our flat",
+      "First day in Berlin"
+    ],
+    "objections": "My photos already remind me. What do I do with it after day one? They won't search for a counter app, so content has to create the want. Some chapters are painful, so never assume the change was happy.",
+    "download": 3,
+    "keep": 4,
+    "share": 5,
+    "evidence": "[Verified: https://third-bit.com/2026/02/08/104-days/] and [Verified: https://ceoverthinker.substack.com/p/i-am-365-days-free-from-my-9-to-5] people count days since leaving work. [Verified: https://experts.illinois.edu/en/publications/what-life-events-are-disclosed-on-social-media-how-when-and-by-wh/] positive, anticipated life events are more likely to be posted (256 people). [Reported: https://theexpatdiaries.substack.com/p/its-my-move-aversary-9] one expat writer marks a yearly move-aversary. [Hypothesis] they will install an app for it, and keep it. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+    "priority": "first"
+  },
+  {
+    "name": "\"When did I last\" people",
+    "one_line": "Someone who can't remember when they last did an ordinary thing, and is a bit amused or annoyed by it.",
+    "job": "Tell me how long it's really been, so I don't have to remember or guess.",
+    "trigger": "Changing the sheets, booking a haircut, a wilting plant, a dentist asking when you last came.",
+    "where": "Home, cleaning and plant content on TikTok and Instagram; App Store searches such as 'last time tracker'; productivity and ADHD communities where the rules allow it, without making health claims.",
+    "language": [
+      "when did I last do that",
+      "there's no way it's been that long",
+      "I swear I just did this",
+      "how long has it been",
+      "I should really do that"
+    ],
+    "sample_counters": [
+      "Changed bedsheets",
+      "Last haircut",
+      "Watered the monstera",
+      "Called Grandma",
+      "Cleaned the coffee machine",
+      "New toothbrush"
+    ],
+    "objections": "A note or the calendar does this. Adding every chore is a chore. Being reminded of what I haven't done feels like nagging.",
+    "download": 3,
+    "keep": 4,
+    "share": 3,
+    "evidence": "[Verified: https://apps.apple.com/app/id6762074147] chore trackers like this exist, and none we found looks dominant. [Reported: https://www.thezebra.com/resources/home/how-often-to-replace/] a commercial survey found 12% of Americans can't remember when they last replaced their toothbrush. [Verified: https://cris.maastrichtuniversity.nl/en/publications/memory-for-time-how-people-date-events/] people misdate distant news events; applying that to chores is a [Hypothesis]. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+    "priority": "next"
+  },
+  {
+    "name": "Fresh starters",
+    "one_line": "Someone, often 18 to 24, starting or dropping a small everyday habit at a clean date.",
+    "job": "Mark my day one and let me see it grow, without making me feel bad if I slip.",
+    "trigger": "New Year, a Monday, the first of a month, a birthday, the start of term.",
+    "where": "TikTok and Instagram 'day 1' and challenge posts, New Year content, App Store searches for habit and streak apps.",
+    "language": [
+      "day one",
+      "new year, same me",
+      "starting Monday",
+      "this time I mean it",
+      "starting over"
+    ],
+    "sample_counters": [
+      "No takeaways",
+      "No doomscrolling",
+      "Started running",
+      "Reading daily",
+      "No impulse buys",
+      "Learning guitar"
+    ],
+    "objections": "I'll have stopped by February. Seeing zero again feels awful. Other apps give plans and coaching. Leave out alcohol, smoking, weight, dieting and fasting from marketing.",
+    "download": 4,
+    "keep": 2,
+    "share": 4,
+    "evidence": "[Verified: https://faculty.wharton.upenn.edu/wp-content/uploads/2014/06/Dai_Fresh_Start_2014_Mgmt_Sci.pdf] goal activity rises after dates that feel like a new start. [Verified: https://yougov.com/en-gb/articles/56200-what-new-years-resolutions-are-britons-making-for-2027] 20% of Britons plan 2027 resolutions, 44% of 18-24s. [Verified: https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions] broken streaks reduce engagement. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+    "priority": "next"
+  },
+  {
+    "name": "Couples",
+    "one_line": "Someone who likes knowing exactly how many days they've been together.",
+    "job": "Keep our number close, and don't let me miss the good ones.",
+    "trigger": "Becoming official, day 100, an anniversary, Valentine's Day, time apart.",
+    "where": "Couple content on TikTok and Instagram, long-distance communities, App Store searches for love counters; stronger in places where the 100th day is celebrated.",
+    "language": [
+      "how long we've been together",
+      "our 100 days",
+      "since day one",
+      "been together"
+    ],
+    "sample_counters": [
+      "Together",
+      "First date",
+      "Got married",
+      "Met at Sam's party"
+    ],
+    "objections": "Couple apps let both people join, and Sinced doesn't. There are already many free love widgets. What happens to it if we split up?",
+    "download": 2,
+    "keep": 4,
+    "share": 3,
+    "evidence": "[Reported: https://appgoblin.info/apps/net.milkdrops.beentogether] a third-party tracker estimates 20M installs for one Android couples counter. [Verified: https://apps.apple.com/app/id1127692604] rivals offer days-together counts and 100-day reminders. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+    "priority": "later"
+  },
+  {
+    "name": "No contact after a breakup",
+    "one_line": "Someone counting days since they last spoke to an ex.",
+    "job": "Help me hold on for one more day.",
+    "trigger": "The breakup, a late-night urge to text, seeing the ex online.",
+    "where": "They gather in breakup communities and search for no-contact apps. Listed so we recognise them, not so we go there. Serve them well if they arrive by themselves.",
+    "language": [
+      "no contact",
+      "day 12",
+      "I almost texted"
+    ],
+    "sample_counters": [
+      "Last texted",
+      "No contact"
+    ],
+    "objections": "They want support a counter can't give. A slip can hurt, and a milestone alert may bring the ex back to mind. Marketing to them would mean profiting from distress.",
+    "download": 4,
+    "keep": 2,
+    "share": 1,
+    "evidence": "[Reported: https://apps.apple.com/app/id6744969578] one of many dedicated apps claims over 100,000 people. [Reported: https://www.psypost.org/social-media-surveillance-of-ex-partners-linked-to-worse-breakup-recovery/] watching an ex online is linked to worse recovery. No study found on whether counting days helps. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+    "priority": "avoid"
+  }
+]

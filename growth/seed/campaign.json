@@ -1,0 +1,137 @@
+[
+ {
+  "id": "camp-really-been",
+  "name": "How long has it really been?",
+  "status": "planned",
+  "starts": "2027-01-01",
+  "ends": "2027-01-31",
+  "objective": "Find out whether a stranger will stop for the guess, send it to someone, and then want a number of their own. Recognition is the hope. Learning is the job.",
+  "audience": "People in a new chapter first: they moved, changed job or got a dog in the past few years. Beside them, anyone who can’t remember changing the sheets. Never people counting something painful.",
+  "insight": "We’re sure about how long ago things happened, and we’re wrong. Your “new” flat is three years old. You washed that towel “the other day”. Finding out is funny for a second, then slightly alarming, and then you want to tell somebody.",
+  "concept": "January asks what you’ll do next. We ask how long it’s been. Every piece has the same three beats: an ordinary thing, a guess said out loud, and the real number with a pair of eyes looking back at you. The person guessing is always sure of themselves. The number never teases them, it just sits there.",
+  "messaging": [
+   "Guess how long it’s been. Now look.",
+   "Your new flat isn’t new.",
+   "Everyone’s asking what you’ll start. What have you already started?",
+   "Pick a moment. Sinced keeps the number.",
+   "Sinced, with a d."
+  ],
+  "visual": "One object, filmed close, in ordinary light: a kettle, a key, a dog lead, a pillowcase. A flat colour from the app’s own themes behind the number. The digits are large and still. The eyes appear only at the end and blink once. No stock music swell, no calendar pages flying off.",
+  "formats": [
+   "Guess, then see: vertical video of 8 to 15 seconds",
+   "The same story with the number first, as the comparison",
+   "One carousel a week: five ordinary things and their numbers",
+   "Stories: a guess with a poll, and the answer the next day",
+   "Look card videos, only once 2.2 is live"
+  ],
+  "distribution": "The same video on Instagram and TikTok on the same day, four a week. Ten minutes of replies a day, answering guesses with a real question. One link for each channel, never one for each post. One Reddit post when 2.2 is out, after reading the subreddit’s current rules. App Store promotional text changed to match on 1 January.",
+  "success_metrics": [
+   "16 pieces out by 31 January. This is the only number fully in our hands",
+   "30 or more installs from 4 to 31 January means something moved. 40 is excellent. Under 25 looks the same as an ordinary month",
+   "One idea that passes the remake test (exp-remake-winner). One hit alone proves nothing",
+   "Five people watched and eight people talked to, with their words written down"
+  ],
+  "experiment_plan": "Watch five people first (exp-watch-five), because a video can’t help if the name can’t be found. From 5 January, take turns between the two formats and split subjects evenly (exp-guess-format, exp-chapters-ordinary, exp-two-platforms). All three read the same 24 videos, which run until mid-February. Nothing about format or audience gets decided on 31 January.",
+  "notes": "New Year lifts many apps, and an unexplained group of Russian-language installs began on 24 December. A good January may have nothing to do with us, so compare it with February before believing it. Don’t show 2.2 features until 2.2 is live. Leave room for a bad year: ask, never assume it was good.",
+  "origin": "seed"
+ },
+ {
+  "id": "camp-day-100",
+  "name": "A hundred days, quietly",
+  "status": "planned",
+  "starts": "2027-03-22",
+  "ends": "2027-04-18",
+  "objective": "Own one date a year. Give Apple’s editors a reason to look and give everyone else a reason to notice what has lasted since New Year’s Day.",
+  "audience": "People whose year changed quietly: a new city, a new desk, a puppy that is now a dog. Also anyone who began something on 1 January and forgot to be proud of it.",
+  "insight": "A hundred days is long enough to have changed and too short for anyone to have noticed. There’s no card for it. The people who moved in January now know which floorboard creaks, and nobody has asked.",
+  "concept": "On Sunday 11 April 2027, 1 January is exactly 100 days ago. While other people check on the resolutions they dropped, we look at the ordinary things that stuck without being asked. “What’s been true for a hundred days?” You know which light switch is which. The dog knows your footsteps. Small facts, each with a big plain 100.",
+  "messaging": [
+   "1 January was 100 days ago.",
+   "What’s been true for a hundred days?",
+   "You didn’t notice. That’s how you know it stuck.",
+   "No resolution needed. Pick any moment that’s still going."
+  ],
+  "visual": "The number 100 as a character: one narrow digit and two round ones that make a pair of eyes. It turns up in ordinary places at the size of an ordinary thing: a door number, a jar label, a coat hook. One theme colour a day. On 11 April, one still image with nothing but the number, looking at you.",
+  "formats": [
+   "Ten short videos: a day-one clip beside a day-hundred clip of the same small thing",
+   "One still image for 11 April",
+   "A story prompt on the day: what’s been true for a hundred days?",
+   "A Look card reading 100, if 2.2 is live",
+   "Apple featuring nomination, sent by 15 January"
+  ],
+  "distribution": "Film the day-one clips now, in the first week of January, because they can’t be made later. Send the Apple nomination by 15 January, about twelve weeks ahead. Post twice a week from 22 March, daily from 7 to 11 April. If the App Store lets this be an in-app event, submit it. If not, change the promotional text.",
+  "success_metrics": [
+   "The nomination is in by 15 January, whether or not Apple says yes",
+   "At least five day-one clips filmed by 8 January",
+   "Installs from 5 April to 2 May compared with 22 February to 21 March: the gap has to beat double the square root of the two counts added. From 30, that takes about 48",
+   "If Apple features it, count people who make a counter, not downloads"
+  ],
+  "experiment_plan": "This is a moment, not a test, and one date can’t prove an idea. Use the format that won in February. The one thing to learn: do people who arrive for a shared date make a counter with a past date on day one? Compare that share with March’s, and expect too few people to be sure.",
+  "notes": "Checked: 11 April is 100 days after 1 January, which is what a Sinced counter would show. It’s also the 101st day of the year, because the calendar calls 1 January day one. So say “1 January was 100 days ago”, never “the 100th day of the year”, which is 10 April. Sinced marks 100 days as a milestone, so the app and the story agree. Whether Apple accepts this as an in-app event is unknown. Don’t show the date approaching as if the app did it: Sinced only counts up.",
+  "origin": "seed"
+ },
+ {
+  "id": "camp-the-sock",
+  "name": "The sock on the stairs",
+  "status": "idea",
+  "starts": null,
+  "ends": null,
+  "objective": "See whether strangers will come back for a number. Nearly every post we make is watched once. This one only works if people return.",
+  "audience": "Anyone who shares a home: flatmates, couples, families, people with teenagers.",
+  "insight": "Every shared home has an object that everyone has seen and nobody has moved. Each person is quietly waiting for someone else to crack first. It stopped being about the object days ago.",
+  "concept": "One sock, one stair, one number. Every day we film the same three seconds: the sock, still there, and the count since it was first noticed. Nobody explains and nobody blames anyone. People step over it. The dog sniffs it. The story ends the day somebody picks it up, and we don’t know when that will be. If it lasts a week, it’s a joke. If it lasts a month, it’s a drama.",
+  "messaging": [
+   "Days since anyone moved the sock: 4.",
+   "We all know it’s there.",
+   "Day 9. It has been stepped over eleven times.",
+   "It’s gone. Nobody has said anything."
+  ],
+  "visual": "A locked-off shot, the same frame and the same hour every day, like a security camera with good taste. The number sits in the corner in the app’s typeface. The only edit is the last day, when the stair is empty and the number stays on screen a second too long.",
+  "formats": [
+   "A daily Story of three seconds",
+   "One weekly video that plays the days so far in a row",
+   "A final post with the whole run as a single card"
+  ],
+  "distribution": "Instagram Stories daily, which takes about two minutes. One weekly cut to both platforms counts towards the usual four videos. No link until the last day. Pin the count so a newcomer can catch up.",
+  "success_metrics": [
+   "Of the people who saw day 3, at least half are still watching on day 10",
+   "Ten or more people ask about the sock without being prompted",
+   "It takes under five minutes a day. If it takes more, stop"
+  ],
+  "experiment_plan": "Run it once, for as long as the sock lasts, up to 30 days. Yes: half or more of day 3’s viewers are there on day 10, so try a second object chosen by viewers. No: under a quarter are, so end it kindly. In between: finish this one and don’t repeat it. With fewer than 50 viewers on day 3, it can’t tell us anything, so wait until there are more.",
+  "notes": "It has to be true. Counting a real sock is funny and staging one is an advert, so if someone picks it up on day 2, that’s the ending. Tell the people you live with first. Never turn it into a complaint about a real person.",
+  "origin": "seed"
+ },
+ {
+  "id": "camp-two-people",
+  "name": "Two people, one date",
+  "status": "idea",
+  "starts": null,
+  "ends": null,
+  "objective": "Make something people send to one particular person. A message to one friend is worth more to us than a like.",
+  "audience": "Pairs who share a start: flatmates, colleagues who joined together, old friends, siblings, couples.",
+  "insight": "Two people who were both there will disagree about how long ago it was, and both will be certain. The argument is affectionate. What they’re really comparing is how much it mattered.",
+  "concept": "Sit two people side by side and ask one question about something they share. “How long have you two lived together?” Each writes a guess without showing the other. They turn the papers round and argue. Then the real number appears. It’s never a quiz about who cares more. The best ten seconds are after the number, when one of them says “no, because that was the summer you had the bike”.",
+  "messaging": [
+   "Ask them. Don’t show them your answer.",
+   "One of you is wrong. Possibly both.",
+   "How long have you two known each other? Write it down.",
+   "Send this to the person who was there."
+  ],
+  "visual": "Two people, one table, two scraps of paper, one fixed camera at eye level. Real handwriting. No quiz-show graphics. The number arrives between them on a flat theme colour, and the eyes look at one person, then the other.",
+  "formats": [
+   "Six videos of 20 to 30 seconds with real pairs",
+   "A Story that asks viewers to message the other person and reply with both guesses",
+   "A carousel of handwritten guesses beside the real numbers"
+  ],
+  "distribution": "Film all six in one afternoon. Post one a week. Ask each pair to send it to the friend who would argue. Reply to every pair of guesses in the comments.",
+  "success_metrics": [
+   "Sends per 1,000 views at least twice our usual, over all six videos and with 20 or more sends in total",
+   "Three or more commenters bring in the other person and give both guesses",
+   "Six pairs filmed in a single afternoon"
+  ],
+  "experiment_plan": "Compare sends per 1,000 views across all six with the previous twelve videos. Yes: at least twice the rate, with 20 or more sends, and still ahead without the best one, so it becomes a regular format. No: at or below our usual rate. In between: film six more pairs. Six videos can only show a large difference.",
+  "notes": "Ask permission in writing and let people see the cut before it’s posted. Choose happy, ordinary starts. Don’t imply the two people can share a counter: Sinced has no shared counters, so each would keep their own. Wait until the January format test is finished, or it will muddle the results.",
+  "origin": "seed"
+ }
+]

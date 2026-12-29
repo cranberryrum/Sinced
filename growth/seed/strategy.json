@@ -1,0 +1,1693 @@
+[
+ {
+  "id": "pos-ordinary",
+  "kind": "positioning",
+  "title": "How long has it really been?",
+  "summary": "For people who can’t believe how long it’s been, Sinced is the counter for ordinary life. Pick a moment, and it keeps the number on your Home Screen. Unlike a habit tracker, it doesn’t ask you to do anything.",
+  "body": "**Why this one.** “Days since our last…” is a joke format people already know, and no counter app we found owns it.\n\n**The best case against it.** Enjoying a joke isn’t needing an app, and general counters are small businesses.\n\n**What would prove it wrong.** By 28 February: under 30 installs in 28 days, after at least 10,000 views. Under 10,000 views, the videos failed and the position wasn’t tested.",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 1
+ },
+ {
+  "id": "pos-kind",
+  "kind": "positioning",
+  "title": "The counter that doesn’t tell you off",
+  "summary": "Starting again is part of the record, and past runs are kept.",
+  "body": "True, and how the product should behave. Not the headline: it pulls us toward recovery, where I Am Sober is stronger and careless copy can hurt people.",
+  "facts": [],
+  "scores": [],
+  "priority": "later",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 2
+ },
+ {
+  "id": "pos-beauty",
+  "kind": "positioning",
+  "title": "Your time, made into something beautiful",
+  "summary": "The number becomes a picture you want on your Home Screen.",
+  "body": "Use this as proof, not as the claim: at least four rivals already have cards or themes. Pick one card, Look, and repeat it until people know it.",
+  "facts": [],
+  "scores": [],
+  "priority": "later",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 3
+ },
+ {
+  "id": "pillar-1",
+  "kind": "pillar",
+  "title": "You’re worse at this than you think",
+  "summary": "Guess how long it’s been. Now look. This is the hook, and the format we repeat.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 0
+ },
+ {
+  "id": "pillar-2",
+  "kind": "pillar",
+  "title": "Ordinary things are worth counting",
+  "summary": "The sheets, the move, the last time you were properly bored. This is the world we live in.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "next",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 1
+ },
+ {
+  "id": "pillar-3",
+  "kind": "pillar",
+  "title": "It only asks for one date",
+  "summary": "No tasks, no streak to defend, no account, no ads. This is why it’s easy to start.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "next",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 2
+ },
+ {
+  "id": "pillar-4",
+  "kind": "pillar",
+  "title": "Starting again is part of the record",
+  "summary": "Past runs stay. This is how we behave, not something we boast about.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "next",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 3
+ },
+ {
+  "id": "pillar-5",
+  "kind": "pillar",
+  "title": "It looks back at you",
+  "summary": "The eyes, the patterns, the odd little faces. This is why you’d recognise it.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "next",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 4
+ },
+ {
+  "id": "seg-1",
+  "kind": "segment",
+  "title": "New chapter people",
+  "summary": "Someone whose life recently changed on a date they remember: a move, a new job, a dog, a leap.",
+  "body": "**Where to find them.** Moving-abroad, new-city, career-change and new-dog content on TikTok, Instagram and YouTube Shorts; Substack and Medium essays; expat forums and subreddits where the rules allow it.\n\n**What puts them off.** My photos already remind me. What do I do with it after day one? They won't search for a counter app, so content has to create the want. Some chapters are painful, so never assume the change was happy.\n\n**Evidence.** [Verified: https://third-bit.com/2026/02/08/104-days/] and [Verified: https://ceoverthinker.substack.com/p/i-am-365-days-free-from-my-9-to-5] people count days since leaving work. [Verified: https://experts.illinois.edu/en/publications/what-life-events-are-disclosed-on-social-media-how-when-and-by-wh/] positive, anticipated life events are more likely to be posted (256 people). [Reported: https://theexpatdiaries.substack.com/p/its-my-move-aversary-9] one expat writer marks a yearly move-aversary. [Hypothesis] they will install an app for it, and keep it. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+  "facts": [
+   {
+    "label": "Job",
+    "value": "Help me feel how far I've come since the day things changed, and give me something nice to show for it."
+   },
+   {
+    "label": "Trigger",
+    "value": "The change itself, then day 100, half a year and the one-year mark. Also New Year, birthdays, or finding an old photo."
+   },
+   {
+    "label": "Counters",
+    "value": "Moved to Lisbon, New job, Brought Biscuit home, Left the 9 to 5, Moved into our flat, First day in Berlin"
+   },
+   {
+    "label": "How they might say it",
+    "value": "I can't believe it's been a year / this time last year / how has it already been 200 days / one year in / best decision I ever made / it feels like yesterday"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Download",
+    "value": 3
+   },
+   {
+    "label": "Keep",
+    "value": 4
+   },
+   {
+    "label": "Share",
+    "value": 5
+   }
+  ],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 0
+ },
+ {
+  "id": "seg-2",
+  "kind": "segment",
+  "title": "\"When did I last\" people",
+  "summary": "Someone who can't remember when they last did an ordinary thing, and is a bit amused or annoyed by it.",
+  "body": "**Where to find them.** Home, cleaning and plant content on TikTok and Instagram; App Store searches such as 'last time tracker'; productivity and ADHD communities where the rules allow it, without making health claims.\n\n**What puts them off.** A note or the calendar does this. Adding every chore is a chore. Being reminded of what I haven't done feels like nagging.\n\n**Evidence.** [Verified: https://apps.apple.com/app/id6762074147] chore trackers like this exist, and none we found looks dominant. [Reported: https://www.thezebra.com/resources/home/how-often-to-replace/] a commercial survey found 12% of Americans can't remember when they last replaced their toothbrush. [Verified: https://cris.maastrichtuniversity.nl/en/publications/memory-for-time-how-people-date-events/] people misdate distant news events; applying that to chores is a [Hypothesis]. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+  "facts": [
+   {
+    "label": "Job",
+    "value": "Tell me how long it's really been, so I don't have to remember or guess."
+   },
+   {
+    "label": "Trigger",
+    "value": "Changing the sheets, booking a haircut, a wilting plant, a dentist asking when you last came."
+   },
+   {
+    "label": "Counters",
+    "value": "Changed bedsheets, Last haircut, Watered the monstera, Called Grandma, Cleaned the coffee machine, New toothbrush"
+   },
+   {
+    "label": "How they might say it",
+    "value": "when did I last do that / there's no way it's been that long / I swear I just did this / how long has it been / I should really do that"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Download",
+    "value": 3
+   },
+   {
+    "label": "Keep",
+    "value": 4
+   },
+   {
+    "label": "Share",
+    "value": 3
+   }
+  ],
+  "priority": "next",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 1
+ },
+ {
+  "id": "seg-3",
+  "kind": "segment",
+  "title": "Fresh starters",
+  "summary": "Someone, often 18 to 24, starting or dropping a small everyday habit at a clean date.",
+  "body": "**Where to find them.** TikTok and Instagram 'day 1' and challenge posts, New Year content, App Store searches for habit and streak apps.\n\n**What puts them off.** I'll have stopped by February. Seeing zero again feels awful. Other apps give plans and coaching. Leave out alcohol, smoking, weight, dieting and fasting from marketing.\n\n**Evidence.** [Verified: https://faculty.wharton.upenn.edu/wp-content/uploads/2014/06/Dai_Fresh_Start_2014_Mgmt_Sci.pdf] goal activity rises after dates that feel like a new start. [Verified: https://yougov.com/en-gb/articles/56200-what-new-years-resolutions-are-britons-making-for-2027] 20% of Britons plan 2027 resolutions, 44% of 18-24s. [Verified: https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions] broken streaks reduce engagement. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+  "facts": [
+   {
+    "label": "Job",
+    "value": "Mark my day one and let me see it grow, without making me feel bad if I slip."
+   },
+   {
+    "label": "Trigger",
+    "value": "New Year, a Monday, the first of a month, a birthday, the start of term."
+   },
+   {
+    "label": "Counters",
+    "value": "No takeaways, No doomscrolling, Started running, Reading daily, No impulse buys, Learning guitar"
+   },
+   {
+    "label": "How they might say it",
+    "value": "day one / new year, same me / starting Monday / this time I mean it / starting over"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Download",
+    "value": 4
+   },
+   {
+    "label": "Keep",
+    "value": 2
+   },
+   {
+    "label": "Share",
+    "value": 4
+   }
+  ],
+  "priority": "next",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 2
+ },
+ {
+  "id": "seg-4",
+  "kind": "segment",
+  "title": "Couples",
+  "summary": "Someone who likes knowing exactly how many days they've been together.",
+  "body": "**Where to find them.** Couple content on TikTok and Instagram, long-distance communities, App Store searches for love counters; stronger in places where the 100th day is celebrated.\n\n**What puts them off.** Couple apps let both people join, and Sinced doesn't. There are already many free love widgets. What happens to it if we split up?\n\n**Evidence.** [Reported: https://appgoblin.info/apps/net.milkdrops.beentogether] a third-party tracker estimates 20M installs for one Android couples counter. [Verified: https://apps.apple.com/app/id1127692604] rivals offer days-together counts and 100-day reminders. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+  "facts": [
+   {
+    "label": "Job",
+    "value": "Keep our number close, and don't let me miss the good ones."
+   },
+   {
+    "label": "Trigger",
+    "value": "Becoming official, day 100, an anniversary, Valentine's Day, time apart."
+   },
+   {
+    "label": "Counters",
+    "value": "Together, First date, Got married, Met at Sam's party"
+   },
+   {
+    "label": "How they might say it",
+    "value": "how long we've been together / our 100 days / since day one / been together"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Download",
+    "value": 2
+   },
+   {
+    "label": "Keep",
+    "value": 4
+   },
+   {
+    "label": "Share",
+    "value": 3
+   }
+  ],
+  "priority": "later",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 3
+ },
+ {
+  "id": "seg-5",
+  "kind": "segment",
+  "title": "No contact after a breakup",
+  "summary": "Someone counting days since they last spoke to an ex.",
+  "body": "**Where to find them.** They gather in breakup communities and search for no-contact apps. Listed so we recognise them, not so we go there. Serve them well if they arrive by themselves.\n\n**What puts them off.** They want support a counter can't give. A slip can hurt, and a milestone alert may bring the ex back to mind. Marketing to them would mean profiting from distress.\n\n**Evidence.** [Reported: https://apps.apple.com/app/id6744969578] one of many dedicated apps claims over 100,000 people. [Reported: https://www.psypost.org/social-media-surveillance-of-ex-partners-linked-to-worse-breakup-recovery/] watching an ex online is linked to worse recovery. No study found on whether counting days helps. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+  "facts": [
+   {
+    "label": "Job",
+    "value": "Help me hold on for one more day."
+   },
+   {
+    "label": "Trigger",
+    "value": "The breakup, a late-night urge to text, seeing the ex online."
+   },
+   {
+    "label": "Counters",
+    "value": "Last texted, No contact"
+   },
+   {
+    "label": "How they might say it",
+    "value": "no contact / day 12 / I almost texted"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Download",
+    "value": 4
+   },
+   {
+    "label": "Keep",
+    "value": 2
+   },
+   {
+    "label": "Share",
+    "value": 1
+   }
+  ],
+  "priority": "avoid",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 4
+ },
+ {
+  "id": "chan-1",
+  "kind": "channel",
+  "title": "Instagram",
+  "summary": "Visual product and a design-literate owner. Sends drive reach to strangers, and the bio link can be measured.",
+  "body": "**How.** Post the same short video as TikTok, four a week. Add a carousel only for an idea that already worked. Use one campaign link, ct=instagram, in the bio.\n\n**Double down when.** A post gets 3x your median views and sends plus saves reach 1% of at least 1,000 views: make three variations within a week. One hit can be luck; three can’t.\n\n**Stop when.** After 24 posts in two formats: no post passed 1,000 views and 28-day installs never reached 25.\n\n**Evidence.** Buffer: Reels got about 36% more reach than carousels, carousels about 12% more engagement (2024 data). Thresholds are our own.",
+  "facts": [
+   {
+    "label": "Rhythm",
+    "value": "daily"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Fit",
+    "value": 5
+   },
+   {
+    "label": "Effort",
+    "value": 3
+   },
+   {
+    "label": "Speed",
+    "value": 3
+   },
+   {
+    "label": "Ceiling",
+    "value": 4
+   },
+   {
+    "label": "Measurable",
+    "value": 4
+   }
+  ],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "https://buffer.com/resources/instagram-reach-engagement-analysis/",
+  "order": 0
+ },
+ {
+  "id": "chan-2",
+  "kind": "channel",
+  "title": "App Store listing",
+  "summary": "Every other channel ends here, and the best comparable solo app grew mainly through organic discovery.",
+  "body": "**How.** One session a week: change one thing (subtitle, keywords or first screenshots), note the date, compare 28 days before and after.\n\n**Double down when.** Impressions for a search term rise for 28 days: match the first screenshot and subtitle to it.\n\n**Stop when.** Never stop. Undo a change if product page conversion falls over 28 days with enough traffic to tell.\n\n**Evidence.** HabitKit had no viral trigger; organic discovery compounded, and building in public was not the long-term engine (reported).",
+  "facts": [
+   {
+    "label": "Rhythm",
+    "value": "weekly"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Fit",
+    "value": 5
+   },
+   {
+    "label": "Effort",
+    "value": 2
+   },
+   {
+    "label": "Speed",
+    "value": 2
+   },
+   {
+    "label": "Ceiling",
+    "value": 4
+   },
+   {
+    "label": "Measurable",
+    "value": 4
+   }
+  ],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "https://www.revenuecat.com/blog/growth/sebastian-rohl-habitkit-launched-podcast-2026",
+  "order": 1
+ },
+ {
+  "id": "chan-3",
+  "kind": "channel",
+  "title": "Reddit",
+  "summary": "Fast feedback from people who install indie apps, but the rules cap how often you can post.",
+  "body": "**How.** Comment helpfully first. One honest maker post per release in r/iosapps, no more than every 30 days. Read the live sidebar on the day. Link ct=reddit_22.\n\n**Double down when.** A post brings 20 or more installs: answer every comment for 48 hours and use its wording in the listing.\n\n**Stop when.** Two posts in a row bring fewer than 5 installs each, or one is removed for promotion.\n\n**Evidence.** r/iosapps reportedly allows one promotion per developer every 30 days. Guides disagree on karma and monthly thread rules.",
+  "facts": [
+   {
+    "label": "Rhythm",
+    "value": "moment"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Fit",
+    "value": 4
+   },
+   {
+    "label": "Effort",
+    "value": 3
+   },
+   {
+    "label": "Speed",
+    "value": 5
+   },
+   {
+    "label": "Ceiling",
+    "value": 2
+   },
+   {
+    "label": "Measurable",
+    "value": 4
+   }
+  ],
+  "priority": "next",
+  "evidence": "reported",
+  "source_url": "https://okara.ai/blog/subreddits-that-allow-self-promotion",
+  "order": 2
+ },
+ {
+  "id": "chan-4",
+  "kind": "channel",
+  "title": "Apple featuring nominations",
+  "summary": "Free, suits a polished design-led app, and has a very high ceiling. The odds are unknown.",
+  "body": "**How.** Nominate each real release or event at least three weeks ahead. First target: 11 April 2027, 100 days after New Year's Day, nominated by mid-January.\n\n**Double down when.** Any feature: have a release, an In-App Event and refreshed screenshots ready for the same fortnight.\n\n**Stop when.** None. Skip a season when there is nothing new to show.\n\n**Evidence.** Apple asks for at least two weeks (three on its help page) and suggests up to three months for wider consideration.",
+  "facts": [
+   {
+    "label": "Rhythm",
+    "value": "moment"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Fit",
+    "value": 4
+   },
+   {
+    "label": "Effort",
+    "value": 2
+   },
+   {
+    "label": "Speed",
+    "value": 1
+   },
+   {
+    "label": "Ceiling",
+    "value": 5
+   },
+   {
+    "label": "Measurable",
+    "value": 4
+   }
+  ],
+  "priority": "next",
+  "evidence": "hypothesis",
+  "source_url": "https://developer.apple.com/app-store/getting-featured",
+  "order": 3
+ },
+ {
+  "id": "chan-5",
+  "kind": "channel",
+  "title": "TikTok",
+  "summary": "Highest ceiling for an unknown account, but a typical post stays small and installs are hard to trace.",
+  "body": "**How.** Same video as Instagram, four a week. Test one format for 12 videos. Show the app in use early. Say the name aloud, since a bio link may need 1,000 followers.\n\n**Double down when.** A video gets 3x your median views and sends plus saves reach 1% of at least 1,000 views: make three variations within a week. One hit can be luck; three can’t.\n\n**Stop when.** After 24 videos in two formats: none passed 1,000 views and 28-day installs never reached 25.\n\n**Evidence.** Median views stay near 500 at any posting rate; the top tenth rises from 3,722 to 14,401 with 11+ posts a week.",
+  "facts": [
+   {
+    "label": "Rhythm",
+    "value": "daily"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Fit",
+    "value": 4
+   },
+   {
+    "label": "Effort",
+    "value": 3
+   },
+   {
+    "label": "Speed",
+    "value": 3
+   },
+   {
+    "label": "Ceiling",
+    "value": 5
+   },
+   {
+    "label": "Measurable",
+    "value": 2
+   }
+  ],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "https://buffer.com/resources/how-often-should-you-post-on-tiktok/",
+  "order": 4
+ },
+ {
+  "id": "chan-6",
+  "kind": "channel",
+  "title": "Paid creators",
+  "summary": "Other people's videos made Widgetsmith, but paying before an idea is proven buys expensive guesses.",
+  "body": "**How.** Wait until an idea has worked twice unpaid. Then test three small creators with one brief. Asking for free is fine now; always ask them to disclose any payment or gift.\n\n**Double down when.** A creator's video brings 25 or more installs: book the same person again.\n\n**Stop when.** Three paid videos bring fewer than 5 installs each.\n\n**Evidence.** Creators with 1,000 to 10,000 followers cost about $25 to $200 a video. Vendor figures, which vary.",
+  "facts": [
+   {
+    "label": "Rhythm",
+    "value": "not yet"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Fit",
+    "value": 4
+   },
+   {
+    "label": "Effort",
+    "value": 4
+   },
+   {
+    "label": "Speed",
+    "value": 4
+   },
+   {
+    "label": "Ceiling",
+    "value": 4
+   },
+   {
+    "label": "Measurable",
+    "value": 3
+   }
+  ],
+  "priority": "later",
+  "evidence": "hypothesis",
+  "source_url": "https://influencermarketinghub.com/tiktok-influencer-rates/",
+  "order": 5
+ },
+ {
+  "id": "chan-7",
+  "kind": "channel",
+  "title": "Threads",
+  "summary": "Good for a designer's voice, but likely to reach makers more than everyday users. A third habit would dilute the video work.",
+  "body": "**How.** Start after four steady weeks of video. Reply more than you post. Share design decisions with a short clip.\n\n**Double down when.** Its link brings 10 or more installs in 28 days: give it one fixed slot a week.\n\n**Stop when.** 20 posts and 100 replies in 28 days bring fewer than 5 installs on its link.\n\n**Evidence.** Buffer found about 42% more engagement when authors reply to comments.",
+  "facts": [
+   {
+    "label": "Rhythm",
+    "value": "not yet"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Fit",
+    "value": 3
+   },
+   {
+    "label": "Effort",
+    "value": 2
+   },
+   {
+    "label": "Speed",
+    "value": 3
+   },
+   {
+    "label": "Ceiling",
+    "value": 2
+   },
+   {
+    "label": "Measurable",
+    "value": 3
+   }
+  ],
+  "priority": "later",
+  "evidence": "hypothesis",
+  "source_url": "https://buffer.com/resources/threads-comments-engagement/",
+  "order": 6
+ },
+ {
+  "id": "chan-8",
+  "kind": "channel",
+  "title": "YouTube Shorts",
+  "summary": "Reposting is nearly free, but it is one more place to watch and we have no winners to repost.",
+  "body": "**How.** Once a video passes your double-down rule elsewhere, upload that one here.\n\n**Double down when.** Two reposts pass 5,000 views: post every new video here too.\n\n**Stop when.** Ten reposted winners all stay under 500 views.\n\n**Evidence.** Metricool reports small accounts' Shorts views up over 200%.",
+  "facts": [
+   {
+    "label": "Rhythm",
+    "value": "not yet"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Fit",
+    "value": 3
+   },
+   {
+    "label": "Effort",
+    "value": 1
+   },
+   {
+    "label": "Speed",
+    "value": 2
+   },
+   {
+    "label": "Ceiling",
+    "value": 3
+   },
+   {
+    "label": "Measurable",
+    "value": 2
+   }
+  ],
+  "priority": "later",
+  "evidence": "hypothesis",
+  "source_url": "https://metricool.com/youtube-trends/",
+  "order": 7
+ },
+ {
+  "id": "chan-9",
+  "kind": "channel",
+  "title": "Product Hunt",
+  "summary": "Mostly makers, and reported consumer installs are low. Its value here is portfolio, not growth.",
+  "body": "**How.** Save it for a big release, as a one-day event with no install target.\n\n**Double down when.** It brings 50 or more installs or a press mention: relaunch with the next big release.\n\n**Stop when.** One launch is the test. Do not repeat it if it brings fewer than 20 installs.\n\n**Evidence.** One developer reported 10 votes and 1 download. We found no reliable benchmark.",
+  "facts": [
+   {
+    "label": "Rhythm",
+    "value": "not yet"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Fit",
+    "value": 2
+   },
+   {
+    "label": "Effort",
+    "value": 3
+   },
+   {
+    "label": "Speed",
+    "value": 4
+   },
+   {
+    "label": "Ceiling",
+    "value": 1
+   },
+   {
+    "label": "Measurable",
+    "value": 4
+   }
+  ],
+  "priority": "later",
+  "evidence": "reported",
+  "source_url": "https://dev.to/ahab_indieseek/why-my-product-hunt-launch-failed-10-votes-1-download-and-lessons-from-launching-paste-switch-31bc",
+  "order": 8
+ },
+ {
+  "id": "chan-10",
+  "kind": "channel",
+  "title": "Pinterest",
+  "summary": "Home Screen looks could suit it, but it is slow and we found no evidence for apps.",
+  "body": "**How.** Revisit once there are 20 strong still images from other work. Pin them in one batch and wait 90 days.\n\n**Double down when.** One pin keeps bringing clicks after 30 days: make ten like it.\n\n**Stop when.** 20 pins bring fewer than 5 installs in 90 days.\n\n**Evidence.** One report shows impressions down 41% across 11 accounts. Evidence on pin lifespan conflicts.",
+  "facts": [
+   {
+    "label": "Rhythm",
+    "value": "not yet"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Fit",
+    "value": 3
+   },
+   {
+    "label": "Effort",
+    "value": 3
+   },
+   {
+    "label": "Speed",
+    "value": 1
+   },
+   {
+    "label": "Ceiling",
+    "value": 3
+   },
+   {
+    "label": "Measurable",
+    "value": 3
+   }
+  ],
+  "priority": "later",
+  "evidence": "hypothesis",
+  "source_url": "https://community.pinterest.biz/t/pinterest-impressions-fell-41-and-outbound-clicks-fell-22-across-11-home-decor-accounts/54541",
+  "order": 9
+ },
+ {
+  "id": "chan-11",
+  "kind": "channel",
+  "title": "X",
+  "summary": "Useful for indie developer friendships, but falling reach and a maker audience make it a poor first choice.",
+  "body": "**How.** Keep the profile up to date. Post release clips only.\n\n**Double down when.** Start it if two release clips in a row bring 5 or more installs each.\n\n**Stop when.** No kill rule needed while it is off.\n\n**Evidence.** Buffer reports median reach falling from about 1,000 impressions in 2024 to under 750 in 2025.",
+  "facts": [
+   {
+    "label": "Rhythm",
+    "value": "not yet"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Fit",
+    "value": 2
+   },
+   {
+    "label": "Effort",
+    "value": 3
+   },
+   {
+    "label": "Speed",
+    "value": 2
+   },
+   {
+    "label": "Ceiling",
+    "value": 2
+   },
+   {
+    "label": "Measurable",
+    "value": 3
+   }
+  ],
+  "priority": "later",
+  "evidence": "hypothesis",
+  "source_url": "https://buffer.com/library/twitter-timeline-algorithm/",
+  "order": 10
+ },
+ {
+  "id": "chan-12",
+  "kind": "channel",
+  "title": "Design galleries",
+  "summary": "Credibility for the portfolio rather than installs.",
+  "body": "**How.** Request Sinced on Mobbin once after 2.2 is live, then forget about it.\n\n**Double down when.** If it is included, use it as proof in Apple nominations and on the portfolio.\n\n**Stop when.** One request only.\n\n**Evidence.** Mobbin takes app requests to help decide what to add. We found no developer submission process.",
+  "facts": [
+   {
+    "label": "Rhythm",
+    "value": "not yet"
+   }
+  ],
+  "scores": [
+   {
+    "label": "Fit",
+    "value": 3
+   },
+   {
+    "label": "Effort",
+    "value": 1
+   },
+   {
+    "label": "Speed",
+    "value": 1
+   },
+   {
+    "label": "Ceiling",
+    "value": 2
+   },
+   {
+    "label": "Measurable",
+    "value": 1
+   }
+  ],
+  "priority": "later",
+  "evidence": "hypothesis",
+  "source_url": "https://mobbin.com/changelog/2023-03-07-request-apps",
+  "order": 11
+ },
+ {
+  "id": "comp-1",
+  "kind": "competitor",
+  "title": "Days Since: Quit Habit Tracker",
+  "summary": "Break any bad habit",
+  "body": "**What we learn.** The biggest 'days since' app found sells quitting, not memories\n\n**Strong at.** About 1.1M installs and 21.2K ratings (AppGoblin estimate)\n\n**Weak at.** Install trend marked declining; one tracker questions its reviews (unproven)",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "quit"
+   },
+   {
+    "label": "Audience",
+    "value": "People quitting something"
+   },
+   {
+    "label": "Price",
+    "value": "Free; $2.99 to $49.99, yearly $17.99"
+   },
+   {
+    "label": "How it spreads",
+    "value": "not found"
+   },
+   {
+    "label": "How people find it",
+    "value": "Search intent [hypothesis]"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "reported",
+  "source_url": "https://appgoblin.info/apps/1445348921",
+  "order": 0
+ },
+ {
+  "id": "comp-2",
+  "kind": "competitor",
+  "title": "Day Counter & Tracker - Since",
+  "summary": "Simple day counter for everything",
+  "body": "**What we learn.** A plain general counter stays modest after years on the store\n\n**Strong at.** About 143.7K installs, 2.9K ratings (estimate)\n\n**Weak at.** About 567 new installs a month, declining; removing ads is a premium perk",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "days since"
+   },
+   {
+    "label": "Audience",
+    "value": "General, leaning quit and habit"
+   },
+   {
+    "label": "Price",
+    "value": "Free; $4.99 monthly, $49.99 lifetime"
+   },
+   {
+    "label": "How it spreads",
+    "value": "not found"
+   },
+   {
+    "label": "How people find it",
+    "value": "Search intent [hypothesis]"
+   }
+  ],
+  "scores": [],
+  "priority": "first",
+  "evidence": "reported",
+  "source_url": "https://appgoblin.info/apps/1291763003/keywords/ranking",
+  "order": 1
+ },
+ {
+  "id": "comp-3",
+  "kind": "competitor",
+  "title": "Days Since - Track Memories",
+  "summary": "Days since you last did something",
+  "body": "**What we learn.** A known maker and the word 'memories' did not create demand\n\n**Strong at.** Known indie maker; themes, reminders, export\n\n**Weak at.** About 6K to 9K installs; one listing snapshot shows 3.4 from 141 ratings",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "days since"
+   },
+   {
+    "label": "Audience",
+    "value": "Tidy iPhone users"
+   },
+   {
+    "label": "Price",
+    "value": "Free; Pro for iCloud sync and themes"
+   },
+   {
+    "label": "How it spreads",
+    "value": "Data export; cards not found"
+   },
+   {
+    "label": "How people find it",
+    "value": "Maker's audience [hypothesis]"
+   }
+  ],
+  "scores": [],
+  "priority": "first",
+  "evidence": "reported",
+  "source_url": "https://appgoblin.info/apps/1634218216",
+  "order": 2
+ },
+ {
+  "id": "comp-4",
+  "kind": "competitor",
+  "title": "Since - How Long It's Been",
+  "summary": "Count days since events that matter",
+  "body": "**What we learn.** Near-identical name and promise to Sinced\n\n**Strong at.** Unlimited events, milestones, reminders; collects no data\n\n**Weak at.** No rating found",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "days since"
+   },
+   {
+    "label": "Audience",
+    "value": "General"
+   },
+   {
+    "label": "Price",
+    "value": "Free; one listing mentions in-app purchases"
+   },
+   {
+    "label": "How it spreads",
+    "value": "not found"
+   },
+   {
+    "label": "How people find it",
+    "value": "not found"
+   }
+  ],
+  "scores": [],
+  "priority": "first",
+  "evidence": "verified",
+  "source_url": "https://apps.apple.com/us/app/-/id6755636803",
+  "order": 3
+ },
+ {
+  "id": "comp-5",
+  "kind": "competitor",
+  "title": "Daystreak",
+  "summary": "Streaks as shareable memories",
+  "body": "**What we learn.** Closest feature rival: cards alone are not a moat\n\n**Strong at.** Memorylines, posters, widgets, Watch, sync, grace days\n\n**Weak at.** Ads in free tier; sharing quality is premium",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "days since"
+   },
+   {
+    "label": "Audience",
+    "value": "Quit, sobriety, streaks"
+   },
+   {
+    "label": "Price",
+    "value": "Free; premium price not found"
+   },
+   {
+    "label": "How it spreads",
+    "value": "Posters and Memorylines"
+   },
+   {
+    "label": "How people find it",
+    "value": "not found"
+   }
+  ],
+  "scores": [],
+  "priority": "first",
+  "evidence": "verified",
+  "source_url": "https://apps.apple.com/us/app/id6754461639",
+  "order": 4
+ },
+ {
+  "id": "comp-6",
+  "kind": "competitor",
+  "title": "Track Since",
+  "summary": "Track time as simply as possible",
+  "body": "**What we learn.** Themes and photos are already common\n\n**Strong at.** 24 themes, a photo per counter\n\n**Weak at.** Shares by screenshot; themes locked",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "days since"
+   },
+   {
+    "label": "Audience",
+    "value": "General"
+   },
+   {
+    "label": "Price",
+    "value": "Free; one-time upgrade, price not found"
+   },
+   {
+    "label": "How it spreads",
+    "value": "Screenshots"
+   },
+   {
+    "label": "How people find it",
+    "value": "not found"
+   }
+  ],
+  "scores": [],
+  "priority": "first",
+  "evidence": "verified",
+  "source_url": "https://apps.apple.com/mv/app/track-since/id6742790006",
+  "order": 5
+ },
+ {
+  "id": "comp-7",
+  "kind": "competitor",
+  "title": "Tallyday (was Days Since - Milestone Tracker)",
+  "summary": "Free counter for habits, sobriety, milestones",
+  "body": "**What we learn.** New clones ship cards within months\n\n**Strong at.** Milestone cards, no telemetry, countdowns\n\n**Weak at.** New in May 2026; needs iOS 26",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "days since"
+   },
+   {
+    "label": "Audience",
+    "value": "General"
+   },
+   {
+    "label": "Price",
+    "value": "Free; in-app purchases"
+   },
+   {
+    "label": "How it spreads",
+    "value": "Milestone cards"
+   },
+   {
+    "label": "How people find it",
+    "value": "not found"
+   }
+  ],
+  "scores": [],
+  "priority": "first",
+  "evidence": "verified",
+  "source_url": "https://apps.apple.com/app/id6767770871",
+  "order": 6
+ },
+ {
+  "id": "comp-8",
+  "kind": "competitor",
+  "title": "I Am Sober",
+  "summary": "Sobriety counter plus community",
+  "body": "**What we learn.** Counting scales when stakes and community surround it\n\n**Strong at.** About 180K iOS ratings at 4.88 (AppBrain)\n\n**Weak at.** Heavy subject; too serious for casual moments",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "quit"
+   },
+   {
+    "label": "Audience",
+    "value": "People in recovery"
+   },
+   {
+    "label": "Price",
+    "value": "Free; Sober Plus subscription"
+   },
+   {
+    "label": "How it spreads",
+    "value": "Community"
+   },
+   {
+    "label": "How people find it",
+    "value": "Search and community [hypothesis]"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "reported",
+  "source_url": "https://www.appbrain.com/appstore/i-am-sober/ios-672904239",
+  "order": 7
+ },
+ {
+  "id": "comp-9",
+  "kind": "competitor",
+  "title": "Quitzilla",
+  "summary": "Bad habit and addiction tracker",
+  "body": "**What we learn.** Sinced gives away the privacy lock a reviewer left over\n\n**Strong at.** 4.8 from 1.4K ratings; money saved, relapse history\n\n**Weak at.** Reviews call it dull; privacy lock is paid",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "quit"
+   },
+   {
+    "label": "Audience",
+    "value": "People quitting"
+   },
+   {
+    "label": "Price",
+    "value": "Free; $2.99 and $19.99 tiers"
+   },
+   {
+    "label": "How it spreads",
+    "value": "not found"
+   },
+   {
+    "label": "How people find it",
+    "value": "Search intent [hypothesis]"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "verified",
+  "source_url": "https://apps.apple.com/app/id1533076568",
+  "order": 8
+ },
+ {
+  "id": "comp-10",
+  "kind": "competitor",
+  "title": "Streaks",
+  "summary": "Daily to-do list that builds habits",
+  "body": "**What we learn.** Design can earn Apple's attention\n\n**Strong at.** 4.8 from 27K ratings; Apple Design Award\n\n**Weak at.** Needs daily action",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "habit"
+   },
+   {
+    "label": "Audience",
+    "value": "Apple fans, health"
+   },
+   {
+    "label": "Price",
+    "value": "$5.99 once"
+   },
+   {
+    "label": "How it spreads",
+    "value": "not found"
+   },
+   {
+    "label": "How people find it",
+    "value": "Editorial features and awards"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "verified",
+  "source_url": "https://apps.apple.com/us/app/-/id963034692",
+  "order": 9
+ },
+ {
+  "id": "comp-11",
+  "kind": "competitor",
+  "title": "HabitKit",
+  "summary": "Habit grid you can see",
+  "body": "**What we learn.** One ownable picture beats many styles\n\n**Strong at.** Maker reports $28K MRR, 25.1K subscribers (end 2025)\n\n**Weak at.** Crowded; asks for daily work",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "habit"
+   },
+   {
+    "label": "Audience",
+    "value": "Self-improvers"
+   },
+   {
+    "label": "Price",
+    "value": "Free; subscription or lifetime, current price not found"
+   },
+   {
+    "label": "How it spreads",
+    "value": "Grid is recognisable in a screenshot [hypothesis]"
+   },
+   {
+    "label": "How people find it",
+    "value": "Building in public, search"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "reported",
+  "source_url": "https://sebastianroehl.substack.com/p/2025-the-year-that-changed-everything",
+  "order": 10
+ },
+ {
+  "id": "comp-12",
+  "kind": "competitor",
+  "title": "(Not Boring) Habits",
+  "summary": "Everyday habits as a bold experience",
+  "body": "**What we learn.** Closest proof that playful craft can stand out in a dull category\n\n**Strong at.** About 5K ratings at 4.8; 2022 Apple Design Award\n\n**Weak at.** Paid look; niche taste",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "habit"
+   },
+   {
+    "label": "Audience",
+    "value": "Design lovers"
+   },
+   {
+    "label": "Price",
+    "value": "Free; US price not found"
+   },
+   {
+    "label": "How it spreads",
+    "value": "not found"
+   },
+   {
+    "label": "How people find it",
+    "value": "Apple editorial"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "verified",
+  "source_url": "https://developer.apple.com/cn/news/?id=9ab1g4r3",
+  "order": 11
+ },
+ {
+  "id": "comp-13",
+  "kind": "competitor",
+  "title": "Duolingo streak",
+  "summary": "A streak you do not want to lose",
+  "body": "**What we learn.** Share at the milestone, with a character in the picture\n\n**Strong at.** 10M+ people with a year-long streak (Feb 2026)\n\n**Weak at.** Pressure; Sinced lacks the daily lesson behind it",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "habit"
+   },
+   {
+    "label": "Audience",
+    "value": "Mass market"
+   },
+   {
+    "label": "Price",
+    "value": "Free with subscription"
+   },
+   {
+    "label": "How it spreads",
+    "value": "Milestone images, friend streaks"
+   },
+   {
+    "label": "How people find it",
+    "value": "Brand and social"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "reported",
+  "source_url": "https://www.pocketgamer.biz/more-than-10-million-duolingo-users-have-a-365-day-streak",
+  "order": 12
+ },
+ {
+  "id": "comp-14",
+  "kind": "competitor",
+  "title": "Finch",
+  "summary": "Self-care pet",
+  "body": "**What we learn.** A warm character is a brand; Sinced has eyes to build on\n\n**Strong at.** 841K ratings at 4.95 (AppGoblin)\n\n**Weak at.** Large content and pet world to maintain",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "habit"
+   },
+   {
+    "label": "Audience",
+    "value": "People who dislike pressure"
+   },
+   {
+    "label": "Price",
+    "value": "Plus $39.99 to $69.99 yearly (Adapty)"
+   },
+   {
+    "label": "How it spreads",
+    "value": "not found"
+   },
+   {
+    "label": "How people find it",
+    "value": "not found"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "reported",
+  "source_url": "https://appgoblin.info/apps/1528595748",
+  "order": 13
+ },
+ {
+  "id": "comp-15",
+  "kind": "competitor",
+  "title": "Been Together (Ad)",
+  "summary": "Days together for couples",
+  "body": "**What we learn.** Biggest non-quit use of day counting\n\n**Strong at.** Claims 20M+ users since 2012\n\n**Weak at.** Ads; many clones",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "couples"
+   },
+   {
+    "label": "Audience",
+    "value": "Couples, strong in Korea [hypothesis]"
+   },
+   {
+    "label": "Price",
+    "value": "Free; in-app purchases"
+   },
+   {
+    "label": "How it spreads",
+    "value": "Anniversary alerts"
+   },
+   {
+    "label": "How people find it",
+    "value": "not found"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "verified",
+  "source_url": "https://apps.apple.com/us/app/id539392422",
+  "order": 14
+ },
+ {
+  "id": "comp-16",
+  "kind": "competitor",
+  "title": "Been Love Memory",
+  "summary": "Love day counter",
+  "body": "**What we learn.** Couples want it, but an established name owns the search\n\n**Strong at.** 9.2K ratings at 4.7; claims 5M downloads\n\n**Weak at.** Dozens of similar apps",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "couples"
+   },
+   {
+    "label": "Audience",
+    "value": "Couples"
+   },
+   {
+    "label": "Price",
+    "value": "Free"
+   },
+   {
+    "label": "How it spreads",
+    "value": "not found"
+   },
+   {
+    "label": "How people find it",
+    "value": "not found"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "verified",
+  "source_url": "https://apps.apple.com/app/id1170963853",
+  "order": 15
+ },
+ {
+  "id": "comp-17",
+  "kind": "competitor",
+  "title": "Between",
+  "summary": "Private space for two",
+  "body": "**What we learn.** The invite is built in; Sinced has none\n\n**Strong at.** Chat, memories and dates in one\n\n**Weak at.** Needs both people",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "couples"
+   },
+   {
+    "label": "Audience",
+    "value": "Couples"
+   },
+   {
+    "label": "Price",
+    "value": "Free; Plus from $2.99 monthly"
+   },
+   {
+    "label": "How it spreads",
+    "value": "Shared by two by design"
+   },
+   {
+    "label": "How people find it",
+    "value": "Invites a partner"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "verified",
+  "source_url": "https://apps.apple.com/us/app/between-the-app-couples-love/id458035189",
+  "order": 16
+ },
+ {
+  "id": "comp-18",
+  "kind": "competitor",
+  "title": "Locket",
+  "summary": "Friends' photos on your Home Screen",
+  "body": "**What we learn.** Widgets spread when they show someone else\n\n**Strong at.** Claims 80M+ downloads, 9M daily users (Aug 2025)\n\n**Weak at.** Needs friends, servers, moderation",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "couples"
+   },
+   {
+    "label": "Audience",
+    "value": "Gen Z and Gen Alpha"
+   },
+   {
+    "label": "Price",
+    "value": "Free; purchases and ads"
+   },
+   {
+    "label": "How it spreads",
+    "value": "The widget itself is social"
+   },
+   {
+    "label": "How people find it",
+    "value": "Friend invites"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "reported",
+  "source_url": "https://techcrunch.com/2025/08/06/photo-sharing-app-locket-is-banking-on-a-new-celebrity-focused-feature-to-fuel-its-growth",
+  "order": 17
+ },
+ {
+  "id": "comp-19",
+  "kind": "competitor",
+  "title": "Retro",
+  "summary": "Weekly photo journal with friends",
+  "body": "**What we learn.** Memory apps grow through people, not dates\n\n**Strong at.** $21M+ raise; about 7.8M downloads (Dealroom)\n\n**Weak at.** Venture scale; small share subscribe",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "memory"
+   },
+   {
+    "label": "Audience",
+    "value": "Close friends"
+   },
+   {
+    "label": "Price",
+    "value": "Free; subscription, price not found"
+   },
+   {
+    "label": "How it spreads",
+    "value": "Recaps, postcards, albums"
+   },
+   {
+    "label": "How people find it",
+    "value": "Friend invites"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "reported",
+  "source_url": "https://techcrunch.com/2026/08/28/friend-focused-photo-sharing-app-retro-snags-21m/",
+  "order": 18
+ },
+ {
+  "id": "comp-20",
+  "kind": "competitor",
+  "title": "Timehop",
+  "summary": "On this day",
+  "body": "**What we learn.** Memories come to the user without setup\n\n**Strong at.** 242K iOS ratings; about 806K monthly users (estimate)\n\n**Weak at.** Android reviews report crashes; depends on other networks",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "memory"
+   },
+   {
+    "label": "Audience",
+    "value": "Long-time social users"
+   },
+   {
+    "label": "Price",
+    "value": "not found"
+   },
+   {
+    "label": "How it spreads",
+    "value": "Old posts"
+   },
+   {
+    "label": "How people find it",
+    "value": "Daily return habit [hypothesis]"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "reported",
+  "source_url": "https://appgoblin.info/apps/569077959",
+  "order": 19
+ },
+ {
+  "id": "comp-21",
+  "kind": "competitor",
+  "title": "1 Second Everyday",
+  "summary": "One second of video a day",
+  "body": "**What we learn.** The output is worth sharing in itself\n\n**Strong at.** 4.8 from 46.7K ratings\n\n**Weak at.** Daily effort",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "memory"
+   },
+   {
+    "label": "Audience",
+    "value": "Diarists, parents"
+   },
+   {
+    "label": "Price",
+    "value": "Free; Pro $49.99 yearly"
+   },
+   {
+    "label": "How it spreads",
+    "value": "The compiled film"
+   },
+   {
+    "label": "How people find it",
+    "value": "Finished films [hypothesis]"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "reported",
+  "source_url": "https://apppricinglab.com/app/apple/587823548",
+  "order": 20
+ },
+ {
+  "id": "comp-22",
+  "kind": "competitor",
+  "title": "Pretty Progress",
+  "summary": "Good-looking countdown widgets",
+  "body": "**What we learn.** Looks do sell a date widget, modestly\n\n**Strong at.** 4.7 from 2.4K ratings\n\n**Weak at.** Install estimates vary from 155K to 431K",
+  "facts": [
+   {
+    "label": "Type",
+    "value": "countdown/widget"
+   },
+   {
+    "label": "Audience",
+    "value": "Home Screen decorators"
+   },
+   {
+    "label": "Price",
+    "value": "Free: 4 widgets; weekly to lifetime PRO"
+   },
+   {
+    "label": "How it spreads",
+    "value": "not found"
+   },
+   {
+    "label": "How people find it",
+    "value": "not found"
+   }
+  ],
+  "scores": [],
+  "priority": "next",
+  "evidence": "verified",
+  "source_url": "https://apps.apple.com/app/id1597616326",
+  "order": 21
+ },
+ {
+  "id": "hyp-1",
+  "kind": "hypothesis",
+  "title": "New chapter people will install an app for this",
+  "summary": "Content about moves, jobs and pets brings more installs per view than content about chores or fresh starts.",
+  "body": "The least proven thing we believe. The evidence is a handful of blog posts. Compare at least 12 posts of each by 21 February.",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 0
+ },
+ {
+  "id": "hyp-2",
+  "kind": "hypothesis",
+  "title": "People send the guess",
+  "summary": "“Guess, then see the number” gets sent and saved more than any other format.",
+  "body": "Research shows people misjudge how long ago distant news events were. Applying it to haircuts is our leap.",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 1
+ },
+ {
+  "id": "hyp-3",
+  "kind": "hypothesis",
+  "title": "A past date is the magic moment",
+  "summary": "People whose first counter starts in the past keep the app more often than people who start at zero.",
+  "body": "PostHog already records days_backdated on event_created, so this can be checked with no new code once there are about 100 new people.",
+  "facts": [],
+  "scores": [],
+  "priority": "next",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 2
+ },
+ {
+  "id": "hyp-4",
+  "kind": "hypothesis",
+  "title": "The look is the memory",
+  "summary": "People remember the eyes before they remember the name.",
+  "body": "Ask ten people a day after they see a post: what was it called, and what did it look like?",
+  "facts": [],
+  "scores": [],
+  "priority": "next",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 3
+ },
+ {
+  "id": "hyp-5",
+  "kind": "hypothesis",
+  "title": "The App Store page is losing people",
+  "summary": "Fewer than one in four people who see the page download.",
+  "body": "We haven’t seen this number. Read it in App Store Connect before changing anything.",
+  "facts": [],
+  "scores": [],
+  "priority": "next",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 4
+ },
+ {
+  "id": "hyp-6",
+  "kind": "hypothesis",
+  "title": "The Russian installs came from one place",
+  "summary": "About half of new installs since 24 December are Russian-language phones, probably from one post or list.",
+  "body": "Find the country and source in App Store Connect before translating anything.",
+  "facts": [],
+  "scores": [],
+  "priority": "next",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 5
+ },
+ {
+  "id": "dec-1",
+  "kind": "decision",
+  "title": "Four videos a week, not seven",
+  "summary": "The typical post does the same at any posting rate. Spend the saved time on the App Store page, replies and variations on what works.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 0
+ },
+ {
+  "id": "dec-2",
+  "kind": "decision",
+  "title": "Loops stay cheap until 500 people are active",
+  "summary": "At 39 active people, sharing brings a fraction of one install a month. Fix the milestone share button, then stop.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 1
+ },
+ {
+  "id": "dec-3",
+  "kind": "decision",
+  "title": "Search words in the subtitle, voice in the screenshots",
+  "summary": "The two reports disagreed. Search wins where strangers look.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 2
+ },
+ {
+  "id": "dec-4",
+  "kind": "decision",
+  "title": "One link per channel, never per post",
+  "summary": "Apple only shows a campaign once five people download from it.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 3
+ },
+ {
+  "id": "dec-5",
+  "kind": "decision",
+  "title": "We don’t market to pain",
+  "summary": "No grief, breakups, illness, addiction, food or body as a hook, joke or target.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 4
+ },
+ {
+  "id": "dec-6",
+  "kind": "decision",
+  "title": "Free with tips until 1,000 people are active each month",
+  "summary": "A price now would answer a question nobody is asking yet.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 5
+ }
+]

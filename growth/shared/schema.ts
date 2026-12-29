@@ -1,0 +1,181 @@
+// The shape of everything the workspace stores. The server checks every write
+// against these, the AI is asked to fill them, and the interface reads them.
+import { z } from "zod";
+
+export const PLATFORMS = {
+  reel: "Instagram Reel", carousel: "Instagram carousel", post: "Static post", story: "Story",
+  tiktok: "TikTok", short: "YouTube Short", threads: "Threads", reddit: "Reddit", linkedin: "LinkedIn", appstore: "App Store",
+} as const;
+export type Platform = keyof typeof PLATFORMS;
+
+export const TERRITORIES = {
+  humour: "Humour", nostalgia: "Nostalgia", relationships: "Relationships", growth: "Personal growth",
+  time: "Time and memory", relatable: "Relatability", culture: "Pop culture", stats: "Unexpected statistics",
+  story: "Emotional storytelling", interactive: "Interactive", demo: "Product demo", odd: "Unconventional",
+} as const;
+export type Territory = keyof typeof TERRITORIES;
+
+export const EVIDENCE = { verified: "Verified", reported: "Reported", hypothesis: "Hypothesis" } as const;
+
+/** A day that exists: 2027-02-30 would break every sum and calendar that reads it */
+export const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2027-01-31")
+  .refine((s) => { const d = new Date(s + "T12:00:00Z"); return !isNaN(+d) && d.toISOString().startsWith(s); }, "That day doesn’t exist");
+const text = z.string().max(20000);
+const score = z.number().int().min(1).max(5);
+const link = z.string().max(2000).refine((s) => s === "" || /^https?:\/\//.test(s), "Links start with http:// or https://");
+
+export const Beat = z.object({ label: text, say: text, show: text });
+export const Check = z.object({ text, done: z.boolean() });
+export const DEFAULT_CHECKLIST = ["Hook reads in under two seconds with the sound off", "Every claim about the app is true today", "Sinced is visible once, not shouted", "Caption and call to action are in", "Tracked link is in the bio or first comment"];
+
+export const Content = z.object({
+  title: text.min(1),
+  platform: z.enum(Object.keys(PLATFORMS) as [Platform, ...Platform[]]),
+  territory: z.enum(Object.keys(TERRITORIES) as [Territory, ...Territory[]]),
+  status: z.enum(["idea", "draft", "approved", "published", "parked"]).default("idea"),
+  scheduled_for: day.nullable().default(null),
+  campaign_id: z.string().nullable().default(null),
+  concept: text.default(""), hook: text.default(""),
+  /** Shots for a video, slides for a carousel, paragraphs for a post */
+  beats: z.array(Beat).default([]),
+  caption: text.default(""), cta: text.default(""), visual: text.default(""),
+  production: text.default(""), distribution: text.default(""), audience: text.default(""), hypothesis: text.default(""),
+  effort: z.enum(["S", "M", "L"]).default("M"),
+  starred: z.boolean().default(false),
+  checklist: z.array(Check).default(() => DEFAULT_CHECKLIST.map((text) => ({ text, done: false }))),
+  published_url: link.default(""), published_on: day.nullable().default(null),
+  origin: z.enum(["seed", "ai", "you"]).default("you"),
+});
+
+export const Campaign = z.object({
+  name: text.min(1),
+  status: z.enum(["idea", "planned", "live", "done", "parked"]).default("idea"),
+  starts: day.nullable().default(null), ends: day.nullable().default(null),
+  objective: text.default(""), audience: text.default(""), insight: text.default(""), concept: text.default(""),
+  messaging: z.array(text).default([]), visual: text.default(""), formats: z.array(text).default([]),
+  distribution: text.default(""), success_metrics: z.array(text).default([]), experiment_plan: text.default(""),
+  notes: text.default(""), origin: z.enum(["seed", "ai", "you"]).default("you"),
+});
+
+export const Experiment = z.object({
+  name: text.min(1),
+  status: z.enum(["backlog", "running", "done", "stopped"]).default("backlog"),
+  hypothesis: text.default(""), problem: text.default(""), audience: text.default(""), change: text.default(""),
+  expected: text.default(""), metric: text.default(""), method: text.default(""),
+  /** Written before it starts: what result means yes, and what means no */
+  decision_rule: text.default(""),
+  /** How many people or posts it takes before the result means anything */
+  sample_needed: z.number().int().min(0).nullable().default(null), sample_so_far: z.number().int().min(0).nullable().default(null),
+  starts: day.nullable().default(null), ends: day.nullable().default(null),
+  impact: score.default(3), confidence: score.default(3), ease: score.default(3),
+  outcome: z.enum(["won", "lost", "unclear"]).nullable().default(null),
+  result: text.default(""), learnings: text.default(""), next_action: text.default(""),
+  campaign_id: z.string().nullable().default(null), origin: z.enum(["seed", "ai", "you"]).default("you"),
+});
+
+export const STRATEGY_KINDS = {
+  positioning: "Positioning", segment: "Audience", pillar: "Messaging", channel: "Channels",
+  competitor: "Competitors", hypothesis: "Hypotheses", decision: "Decisions",
+} as const;
+export type StrategyKind = keyof typeof STRATEGY_KINDS;
+export const Strategy = z.object({
+  kind: z.enum(Object.keys(STRATEGY_KINDS) as [StrategyKind, ...StrategyKind[]]),
+  title: text.min(1), summary: text.default(""), body: text.default(""),
+  /** Short labelled facts, e.g. {"Job": "…", "Price": "…"} */
+  facts: z.array(z.object({ label: text, value: text })).default([]),
+  /** 1 to 5 scores, e.g. {"Fit": 5} */
+  scores: z.array(z.object({ label: text, value: score })).default([]),
+  priority: z.enum(["first", "next", "later", "avoid"]).default("next"),
+  evidence: z.enum(["verified", "reported", "hypothesis"]).default("hypothesis"),
+  source_url: link.default(""), order: z.number().default(0),
+  origin: z.enum(["seed", "ai", "you"]).default("you"),
+});
+
+export const Keyword = z.object({
+  term: text.min(1), intent: text.default(""), locale: text.default("en-US"),
+  relevance: score.default(3), competition: score.default(3), priority: score.default(3), notes: text.default(""),
+  tracked: z.boolean().default(true), rank: z.number().int().nullable().default(null), rank_checked: z.string().nullable().default(null),
+  rank_history: z.array(z.object({ on: day, rank: z.number().int().nullable() })).default([]),
+});
+export const LIMITS = { title: 30, subtitle: 30, keywords: 100, promo: 170, description: 4000 } as const;
+export const Listing = z.object({
+  name: text.min(1), status: z.enum(["option", "chosen", "live", "retired"]).default("option"),
+  title: text.default(""), subtitle: text.default(""), keywords: text.default(""), promo: text.default(""), description: text.default(""),
+  screenshots: z.array(z.object({ caption: text, concept: text })).default([]),
+  reasoning: text.default(""), risk: text.default(""), origin: z.enum(["seed", "ai", "you"]).default("you"),
+});
+export const Review = z.object({
+  rating: score, title: text.default(""), body: text.default(""), author: text.default(""), country: text.default(""),
+  on: day, source: z.enum(["app_store_connect", "manual"]).default("manual"), theme: text.default(""), external_id: z.string().default(""),
+});
+export const Asset = z.object({
+  name: text.min(1), kind: z.enum(["card", "image"]), template: text.default(""),
+  /** What the template was filled with, so an asset can be opened again and changed */
+  params: z.record(z.string(), z.unknown()).default({}),
+  file: z.string().default(""), width: z.number().default(0), height: z.number().default(0),
+  prompt: text.default(""), provider: text.default(""), content_id: z.string().nullable().default(null),
+  collection: text.default(""),
+});
+export const Recommendation = z.object({
+  title: text.min(1), why: text.default(""), action: text.default(""), kind: z.enum(["publish", "test", "fix", "stop", "measure", "build"]).default("test"),
+  evidence: z.array(text).default([]), confidence: z.enum(["low", "medium", "high"]).default("low"),
+  status: z.enum(["open", "done", "dismissed"]).default("open"), origin: z.enum(["seed", "ai", "you"]).default("ai"),
+});
+export const Message = z.object({
+  role: z.enum(["you", "advisor"]), body: text, evidence: z.array(text).default([]),
+  unknowns: z.array(text).default([]), actions: z.array(z.object({ label: text, kind: z.enum(["content", "experiment", "campaign", "none"]), brief: text })).default([]),
+  confidence: z.enum(["low", "medium", "high"]).nullable().default(null),
+});
+
+export const TYPES = {
+  content: Content, campaign: Campaign, experiment: Experiment, strategy: Strategy, keyword: Keyword,
+  listing: Listing, review: Review, asset: Asset, recommendation: Recommendation, message: Message,
+} as const;
+export type TypeName = keyof typeof TYPES;
+export type Meta = { id: string; created_at: string; updated_at: string };
+export type Rec<T extends TypeName> = z.output<(typeof TYPES)[T]> & Meta;
+
+// ── Numbers ────────────────────────────────────────────────────────────────
+
+/** Where a number came from. Shown beside every number in the interface. */
+export const SOURCES = {
+  connected: { label: "Connected", hint: "Fetched from the service by this app" },
+  import: { label: "Imported", hint: "From a file you exported" },
+  manual: { label: "Entered by hand", hint: "Typed in, or read off a dashboard" },
+  estimate: { label: "Estimate", hint: "A guess. Never mixed into totals" },
+  example: { label: "Example", hint: "Made up to show how something works. Never mixed into totals" },
+} as const;
+export type Source = keyof typeof SOURCES;
+
+export const METRICS = {
+  impressions: { label: "App Store impressions", group: "store", sum: true },
+  page_views: { label: "Product page views", group: "store", sum: true },
+  downloads: { label: "First-time downloads", group: "store", sum: true },
+  installs: { label: "New installs seen", group: "app", sum: true, hint: "PostHog app_installed" },
+  active_users: { label: "Active people", group: "app", sum: false, hint: "Different people who opened the app that day" },
+  active_users_30d: { label: "Active people, 30 days", group: "app", sum: false },
+  returned_30d: { label: "Came back on another day, 30 days", group: "app", sum: false },
+  widget_share: { label: "Have a widget, %", group: "app", sum: false },
+  counters_created: { label: "Counters made", group: "app", sum: true },
+  milestones: { label: "Milestones reached", group: "app", sum: true },
+  shares_opened: { label: "Share sheet opened", group: "share", sum: true },
+  shares: { label: "Cards shared", group: "share", sum: true },
+  referral_visits: { label: "Visits from shared links", group: "share", sum: true },
+  tips: { label: "Tips", group: "money", sum: true },
+  followers: { label: "Followers", group: "social", sum: false },
+  views: { label: "Views", group: "content", sum: true },
+  reach: { label: "Accounts reached", group: "content", sum: true },
+  likes: { label: "Likes", group: "content", sum: true },
+  comments: { label: "Comments", group: "content", sum: true },
+  saves: { label: "Saves", group: "content", sum: true },
+  sends: { label: "Sends and shares", group: "content", sum: true },
+  link_taps: { label: "Link taps", group: "content", sum: true },
+} as const satisfies Record<string, { label: string; group: string; sum: boolean; hint?: string }>;
+export type MetricKey = keyof typeof METRICS;
+
+export const Metric = z.object({
+  on: day, key: z.enum(Object.keys(METRICS) as [MetricKey, ...MetricKey[]]), value: z.number().finite().min(0),
+  source: z.enum(Object.keys(SOURCES) as [Source, ...Source[]]), note: z.string().max(500).default(""),
+  content_id: z.string().nullable().default(null),
+});
+export type MetricRow = z.output<typeof Metric> & { id: string };

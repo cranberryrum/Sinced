@@ -1,0 +1,37 @@
+[
+ {
+  "on": "2026-12-22",
+  "key": "installs",
+  "value": 17,
+  "source": "manual",
+  "note": "From LEDGER.md: PostHog, App Store builds, 30 days to 22 December"
+ },
+ {
+  "on": "2026-12-22",
+  "key": "active_users_30d",
+  "value": 39,
+  "source": "manual",
+  "note": "From LEDGER.md: PostHog, App Store builds, 30 days to 22 December"
+ },
+ {
+  "on": "2026-12-22",
+  "key": "returned_30d",
+  "value": 18,
+  "source": "manual",
+  "note": "From LEDGER.md: PostHog, App Store builds, 30 days to 22 December"
+ },
+ {
+  "on": "2026-12-22",
+  "key": "widget_share",
+  "value": 36,
+  "source": "manual",
+  "note": "From LEDGER.md: PostHog, App Store builds, 30 days to 22 December"
+ },
+ {
+  "on": "2026-12-22",
+  "key": "counters_created",
+  "value": 16,
+  "source": "manual",
+  "note": "From LEDGER.md: PostHog, App Store builds, 30 days to 22 December (16 counters from 77 openings of the add screen)"
+ }
+]
