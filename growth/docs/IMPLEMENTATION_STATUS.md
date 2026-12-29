@@ -63,17 +63,23 @@ The project log: what works, what doesn’t yet, and what’s waiting for someth
 
 ## How it was made
 
-Work was split between real, separate agents. Each owned its own files, and none reviewed its own work.
+Work was split between 18 separate agents and one lead. No two edited the same file at the same time.
 
 | Role in the brief | Who did it |
 |---|---|
-| Chief Growth Officer | The lead: decisions, shared code, Today, final checks |
-| Market research, audience research | Two researchers, with sources in `research/` |
-| Brand, consumer psychology, growth marketing, social media | One strategist |
-| Creative director, viral growth | One concept writer, then the content builder |
-| App Store, analytics and experiments | One planner, then the numbers and App Store builder |
-| Product engineer | Four builders: server, content, numbers, pictures |
-| Quality, and the sceptics | A designer, a growth strategist, an engineer, a tester, a founder and a last reviewer |
+| Chief Growth Officer | The lead: decisions, server, shared code, Today, the iPhone change, final checks |
+| Market research | One agent |
+| Audience research and consumer psychology | One agent |
+| Growth marketing and social media | One agent |
+| App Store | One agent |
+| Viral growth and product growth engineering | One agent |
+| Creative direction, brand and content production | One agent |
+| Analytics and experiments | One agent |
+| Building the pages | Four agents: content and calendar; strategy, campaigns and experiments; numbers, App Store and advisor; pictures and the public page |
+| Server tests and security | One agent |
+| Reviews | A designer, a growth strategist, an engineer, a tester, a founder, and a last reviewer |
+
+The strategist and the engineer went on to fix what they and the other reviewers had found.
 
 **What the critics changed**
 - Videos now end on the real app. Before, most never showed it.
