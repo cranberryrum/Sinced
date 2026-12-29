@@ -3,9 +3,10 @@
 // can check them but not take them.
 import { Download, RefreshCw } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { api, refreshAll, useGet } from "../api.ts";
+import { api, refresh, refreshAll, say, useGet } from "../api.ts";
 import { number, plural } from "../dates.ts";
-import { Bones, Button, Head, Problem, TextField, toast } from "../ui.tsx";
+import { Bones, Button, Head, Problem, Segmented, TextField, toast } from "../ui.tsx";
+import type { WeeklyView } from "../weekly.tsx";
 import "./settings.css";
 
 type Status = {
@@ -35,7 +36,7 @@ const Env = () => <li><span>Open <code>growth/.env</code>. If it isn’t there, 
 const Restart = () => <li><span>Stop the workspace, start it again with <code>npm start</code>, then come back here.</span></li>;
 
 export default function Settings() {
-  const { data: s, error, reload } = useGet<Status>("/status"), note = useGet<{ text: string }>("/note");
+  const { data: s, error, reload } = useGet<Status>("/status"), note = useGet<{ text: string }>("/note"), weekly = useGet<WeeklyView>("/weekly").data;
   if (error && !s) return <Problem retry={reload}>{error}</Problem>;
   if (!s) return <Bones n={4} h={150} />;
   const asc = s.app_store.key, runs = s.usage.reduce((a, u) => a + u.runs, 0), cost = s.usage.reduce((a, u) => a + (u.cost ?? 0), 0);
@@ -57,7 +58,11 @@ export default function Settings() {
       <Connection name="Picture generation" does="Makes photos and backdrops for posts. Counter cards don’t need it." ok={s.images.ready} state={s.images.ready ? "Key added" : "Not connected"}
         setup={<ol className="s-steps"><Env /><li><span>Set <code>OPENAI_API_KEY</code> or <code>GEMINI_API_KEY</code>. Both are billed per picture.</span></li><Restart /><li><span>Without a key, copy the prompt from Pictures, make the picture anywhere you like, and upload it.</span></li></ol>} />
       <Connection name="Instagram and TikTok" does="Posting and post numbers." ok={false} state="By hand"
-        setup={<p className="soft">Not connected, on purpose. Both need an approved developer app and a business account, which is a lot of work for four posts a week. Post from your phone, paste the link on the piece, and type in its numbers after two days.</p>} />
+        setup={<p className="soft">Not connected, on purpose. Both need an approved developer app and a business account, which is a lot of work for three posts a week. Post from your phone, paste the link on the piece, and type in its numbers a week later.</p>} />
+      {weekly && <section className="card row between wrap">
+        <div className="grow" style={{ flexBasis: 260 }}><h2>Monday routine</h2><p className="soft" style={{ marginTop: 4 }}>The first time you open the workspace each week, it fetches numbers from whatever is connected, then has the AI review your week. It uses one AI request. Nothing runs while the workspace is closed.</p></div>
+        <Segmented label="Monday routine" value={weekly.on ? "on" : "off"} options={[["on", "On"], ["off", "Off"]]} onChange={(v) => void api("/weekly", "PATCH", { on: v === "on" }).then(() => refresh("/weekly"), say)} />
+      </section>}
       <section className="card stack">
         <div><h2>What the AI should know</h2><p className="soft" style={{ marginTop: 4 }}>Anything not written elsewhere: how much time you have, what you won’t do, what changed this week. It’s read before every answer.</p></div>
         {note.data ? <TextField label="Your note" multiline value={note.data.text} placeholder="I can film on weekends only" onSave={(text) => api("/note", "PUT", { text }).then(() => { note.reload(); toast("Saved"); }, (e) => toast(e.message))} /> : <Bones n={1} h={64} />}

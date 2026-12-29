@@ -4,6 +4,8 @@ import { list, metrics } from "./db.ts";
 
 export const today = () => new Date().toLocaleDateString("en-CA"); // the machine's own day, as 2026-12-29
 export const addDays = (d: string, n: number) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+/** The Monday of the week a day is in */
+export const monday = (d: string) => addDays(d, -((new Date(d + "T12:00:00Z").getUTCDay() + 6) % 7));
 const REAL: Source[] = ["connected", "import", "manual"];
 
 /** When two sources cover the same day, the more direct one wins; they're never added together */

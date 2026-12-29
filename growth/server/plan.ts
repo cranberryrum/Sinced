@@ -1,6 +1,6 @@
 // Fills empty days in the calendar from the bank. Plain rules, so it's instant and explainable.
 import type { Rec } from "../shared/schema.ts";
-import { addDays } from "./numbers.ts";
+import { addDays, monday } from "./numbers.ts";
 
 type C = Rec<"content">;
 /** One piece a day. Approved and starred first, never the same territory twice running, big jobs kept for weekends. */
@@ -8,7 +8,7 @@ export function fill(all: C[], from: string, days: number, perWeek = 7, campaign
   const taken = new Map<string, C>(), out: { id: string; scheduled_for: string }[] = [];
   for (const c of all) if (c.scheduled_for && c.status !== "parked") taken.set(c.scheduled_for, c);
   // A week that already holds enough is left alone
-  const monday = (d: string) => addDays(d, -((new Date(d + "T12:00:00Z").getUTCDay() + 6) % 7)), week = new Map<string, number>();
+  const week = new Map<string, number>();
   for (const c of all) if (c.scheduled_for && c.status !== "parked") week.set(monday(c.scheduled_for), (week.get(monday(c.scheduled_for)) ?? 0) + 1);
   // A campaign's pieces only make sense while it runs
   const runs = new Map(campaigns.map((c) => [c.id, c]));

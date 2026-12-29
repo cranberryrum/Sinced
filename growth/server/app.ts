@@ -13,8 +13,8 @@ import * as jobs from "./ai/jobs.ts";
 import { TASKS, type TaskName } from "./ai/tasks.ts";
 import { addDays, daily, iceScore, patterns, performance, today, totals } from "./numbers.ts";
 import { fill } from "./plan.ts";
+import * as weekly from "./weekly.ts";
 import { SourceError } from "./sources/http.ts";
-import { syncPosthog } from "./sources/posthog.ts";
 import * as apple from "./sources/appstore.ts";
 import { parseMetrics } from "./sources/csv.ts";
 import { generateImage, imageStatus, saveFile } from "./sources/images.ts";
@@ -85,12 +85,16 @@ app.post("/api/metrics", async (c) => {
 app.delete("/api/metrics/:id", (c) => (store.removeMetric(c.req.param("id")) ? c.json({ ok: true }) : c.json({ error: "Already gone." }, 404)));
 // ?keys=views,,likes says what each column after the date is, blank to leave it out, when the headings can't
 app.post("/api/metrics/preview", async (c) => c.json(parseMetrics(await c.req.text(), c.req.query("keys")?.split(",").map((k) => (Object.hasOwn(METRICS, k) ? (k as MetricKey) : null)))));
-const syncs: Record<string, () => Promise<{ rows: number }>> = { posthog: syncPosthog, sales: apple.syncSales, reviews: apple.syncReviews };
 app.post("/api/sync/:source", async (c) => {
   const name = c.req.param("source");
-  if (!Object.hasOwn(syncs, name)) return c.json({ error: "No such source." }, 404);
-  const r = await syncs[name]!(); store.kv.set(`sync_${name}`, new Date().toISOString()); store.note(`Synced ${name}`, `${r.rows} rows`); return c.json(r);
+  if (!Object.hasOwn(weekly.syncs, name)) return c.json({ error: "No such source." }, 404);
+  return c.json(await weekly.sync(name));
 });
+
+// ── The Monday routine ──
+app.get("/api/weekly", (c) => c.json(weekly.view()));
+app.post("/api/weekly", async (c) => { const o = z.object({ again: z.boolean().default(false) }).parse(await c.req.json()); return c.json(weekly.opened(o.again)); });
+app.patch("/api/weekly", async (c) => { const o = z.object({ on: z.boolean().optional(), seen: z.literal(true).optional() }).parse(await c.req.json()); if (o.on !== undefined) weekly.turn(o.on); if (o.seen) weekly.seen(); return c.json(weekly.view()); });
 app.post("/api/keywords/:id/rank", async (c) => c.json(await apple.checkRank(c.req.param("id"))));
 app.get("/api/lookup", async (c) => c.json(await apple.lookup((c.req.query("ids") ?? "").split(","), /^[a-z]{2}$/.test(c.req.query("country") ?? "") ? c.req.query("country")! : "us")));
 

@@ -16,6 +16,8 @@ npm start
 
 Open http://127.0.0.1:4180. It comes filled with the strategy, content and experiments in `seed/`.
 
+The first time you open it each week, it fetches numbers from whatever is connected and has the AI review your week. Turn that off on the Connections page.
+
 AI uses the Claude login on your Mac: install Claude Code and sign in once. Everything else is optional and explained on the Connections page. Keys go in `growth/.env` (copy `.env.example`).
 
 ## Everyday

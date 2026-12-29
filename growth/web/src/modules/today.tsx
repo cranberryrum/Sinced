@@ -5,6 +5,7 @@ import { METRICS, PLATFORMS, type MetricKey, type Rec, type Source } from "../..
 import { edit, say, useGet, useJob, useList } from "../api.ts";
 import { daysBetween, full, midway, number, plural, relative, short, today } from "../dates.ts";
 import { Link } from "../router.tsx";
+import { Weekly } from "../weekly.tsx";
 import { AIButton, Bones, Button, Counter, Empty, Head, Problem, SourceTag, StatusTag, toast, Working } from "../ui.tsx";
 import "./today.css";
 
@@ -38,6 +39,7 @@ export default function Today() {
       {c ? <>{starts ? `“${c.name}” starts ${midway(c.starts!)}.` : `“${c.name}”, day ${since(c.starts)! + 1} of ${daysBetween(c.starts!, c.ends!) + 1}.`} <Link to={`/campaigns/${c.id}`}>See the campaign</Link></> : "No campaign is running."}
     </Head>
     <div className="stack loose">
+      <Weekly waiting={s.needs_numbers.length} />
       <Working job={job} label="Looking at everything" />
       {s.needs_numbers.map((x) => <div className="notice" key={x.id}><span className="grow">“{x.title}” has been out {plural(daysBetween(x.published_on, s.today), "day")}. Its numbers will say something now.</span><Link className="btn sm" to={`/content/${x.id}`}>Add its numbers</Link></div>)}
       <div className="t-hero">

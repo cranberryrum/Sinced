@@ -17,6 +17,7 @@ The project log: what works, what doesn’t yet, and what’s waiting for someth
 | Numbers | Done by hand and by CSV | Automatic syncs are waiting, below |
 | App Store | Done | Live page beside the draft, search positions, competitors |
 | Advisor and AI writing | Done | Tried with real answers, through the Claude login on this computer |
+| Monday routine | Done | On the first opening each week it fetches connected numbers, then the AI reviews the week. Tested with stand-ins for the AI and PostHog, not real keys |
 | Public “How long has it really been?” page | Built, not published | Needs an address and a provider token |
 | Share a milestone, in the iPhone app | Written, not built | Needs Xcode and a real iPhone |
 
@@ -36,8 +37,8 @@ The project log: what works, what doesn’t yet, and what’s waiting for someth
 
 | Check | Result |
 |---|---|
-| `npm test` | 65 pass |
-| `npm run test:e2e` | 26 pass, in Chromium, at computer and phone size, with a stand-in for AI |
+| `npm test` | 71 pass |
+| `npm run test:e2e` | 27 pass, in Chromium, at computer and phone size, with a stand-in for AI |
 | `npx tsc -p tsconfig.json`, `npm run build` | Clean |
 | Every page at 1440 and 390 wide | Looked at. Nothing runs off the side |
 | Real AI answers | Pieces, listings, experiments, advice. Rewrites undone afterwards |

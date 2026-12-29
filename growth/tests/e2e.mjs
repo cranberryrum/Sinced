@@ -21,7 +21,7 @@ if (process.argv.includes("--version")) { console.log("0.0.0 (stand-in)"); proce
 const schema = process.argv[process.argv.indexOf("--json-schema") + 1] || "";
 let input = ""; process.stdin.on("data", (d) => input += d).on("end", () => setTimeout(() => {
   if (input.includes("PLEASE FAIL")) return console.log(JSON.stringify({ is_error: true, result: "Stand-in failure" }));
-  const data = schema.includes('"pieces"') ? { pieces: [${JSON.stringify(piece)}] } : { answer: "Post the towel one.\\n\\nIt’s the smallest job.", evidence: ["26 drafts are waiting"], unknowns: ["Views"], actions: [], confidence: "low" };
+  const data = schema.includes('"recommendations"') ? { recommendations: [{ title: "Film the towel first", why: "It’s quick.", action: "Find the towel.", kind: "publish", evidence: [], confidence: "low", minutes: 10, to: "" }] } : schema.includes('"pieces"') ? { pieces: [${JSON.stringify(piece)}] } : { answer: "Post the towel one.\\n\\nIt’s the smallest job.", evidence: ["26 drafts are waiting"], unknowns: ["Views"], actions: [], confidence: "low" };
   console.log(JSON.stringify({ is_error: false, result: "", structured_output: data, modelUsage: { "stand-in": {} }, total_cost_usd: 0 }));
 }, 700));
 `, { mode: 0o755 });
@@ -114,6 +114,14 @@ await group("computer", { viewport: { width: 1440, height: 900 } }, {
   "a card can be saved to the library": async (p) => { await open(p, "/assets"); await p.getByRole("link", { name: /Look/ }).or(p.getByRole("button", { name: /Look/ })).first().click(); const d = p.locator("dialog"); await d.waitFor(); await d.getByRole("button", { name: /^Save/ }).first().click(); for (let i = 0; i < 20; i++) { if ((await (await fetch(base + "/api/r/asset")).json()).some((a) => a.kind === "card" && a.file)) return; await p.waitForTimeout(250); } ok(false, "nothing saved"); },
   "nothing pretends to be connected": async (p) => { await open(p, "/settings"); ok((await p.getByText("Not connected", { exact: false }).count()) >= 2, "says connected"); },
   "Escape closes a sheet and keeps the filter": async (p) => { await open(p, "/content?platform=carousel"); await p.locator('main a[href^="/content/"]').first().click(); await p.locator("dialog").waitFor(); await p.keyboard.press("Escape"); await p.locator("dialog").waitFor({ state: "detached" }); ok(p.url().includes("platform=carousel"), p.url()); },
+  "a new week is reviewed by itself, once, from any page": async (p) => {
+    const { DatabaseSync } = await import("node:sqlite"), db = new DatabaseSync(join(dir, "data", "growth.db")), old = JSON.stringify({ week: "2020-01-06", phase: "reviewing", fetched: [], missed: [], job: null, error: null, seen: true });
+    db.prepare("INSERT INTO kv (k, v) VALUES ('weekly', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(old); db.close();
+    await open(p, "/campaigns"); await p.waitForTimeout(3500); await open(p, "/"); await p.getByText("Your weekly review is ready", { exact: false }).waitFor(); await p.getByText("Film the towel first").first().waitFor();
+    await p.reload(); await p.waitForTimeout(1500); const n = (await (await fetch(base + "/api/r/recommendation")).json()).filter((r) => r.title === "Film the towel first").length; ok(n === 1, `reviewed ${n} times`);
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: false });
+    await btn(p, "Got it").click(); await p.getByText("Your weekly review is ready", { exact: false }).waitFor({ state: "detached" });
+  },
   "everything is still there after the server restarts": async (p) => { const gone = new Promise((r) => server.once("exit", r)); server.kill("SIGTERM"); await gone; server = await start(); ok((await rec("content", "c-find-your-2026")).cta === "Do not lose me", "lost"); await open(p, "/"); },
 });
 await browser.close();

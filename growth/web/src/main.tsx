@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BarChart3, CalendarDays, FlaskConical, Image, LayoutGrid, Lightbulb, Megaphone, MessageCircle, MoreHorizontal, PenLine, Search, Settings, type LucideIcon } from "lucide-react";
 import "./styles.css";
 import { api, say, useGet } from "./api.ts";
+import { useWeekly } from "./weekly.tsx";
 import { Link, useRoute } from "./router.tsx";
 import { Bones, Button, Field, Problem, Sheet, Toasts } from "./ui.tsx";
 
@@ -36,6 +37,8 @@ function Login({ done }: { done: () => void }) {
     <img src="/icon.jpg" alt="" width={56} height={56} style={{ borderRadius: 14 }} /><h2>Sinced growth</h2>
     <Field label="Password" hint={err} bad><input className="input" type="password" autoComplete="current-password" autoFocus value={p} onChange={(e) => set(e.target.value)} /></Field><Button kind="main" type="submit" disabled={!p}>Sign in</Button></form></main>;
 }
+/** Only once signed in: it asks the server for things a stranger can't have */
+const Routine = () => { useWeekly(); return null; };
 function App() {
   const s = useGet<{ needs_password: boolean; signed_in: boolean }>("/session"), { parts } = useRoute(), [more, setMore] = useState(false);
   const here = parts[0] ?? "", page = PAGES.find((p) => p.path === here);
@@ -53,7 +56,7 @@ function App() {
     <main className="main"><Catch at={here}>{page ? <Suspense fallback={<Bones />}><page.view /></Suspense> : <><h1>Nothing here</h1><p><Link to="/">Back to today</Link></p></>}</Catch></main>
     <nav className="tabbar" aria-label="Main">{tabs.map((p) => link(p, ""))}<button onClick={() => setMore(true)} aria-current={!tabs.includes(page!) ? "page" : undefined}><MoreHorizontal aria-hidden />More</button></nav>
     {more && <Sheet title="Everything" onClose={() => setMore(false)}><div className="side" style={{ display: "flex", position: "static", height: "auto", padding: 0 }}>{PAGES.map((p) => link(p))}</div></Sheet>}
-    <Toasts />
+    <Routine /><Toasts />
   </div>;
 }
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
