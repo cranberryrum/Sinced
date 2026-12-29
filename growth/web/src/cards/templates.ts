@@ -11,6 +11,7 @@ export type Params = {
   top: string; title: string; note: string; points: Point[];
   a: number; a_label: string; b: number; b_label: string; total: number;
   photo: (Photo & { file: string }) | null; shade: number; focus: number;
+  /** On a photo: keep the words in its top part, so whatever stands below stays in view */ place: "top" | "all";
 };
 export type Field = "label" | "count" | "join" | "top" | "title" | "note" | "points" | "versus" | "total" | "day";
 export const GROUPS = { days: "Days since", love: "Relationships", memory: "Looking back", wins: "Achievements", funny: "Funny because true", stats: "Statistics", product: "Announcements", campaign: "Campaigns" } as const;
@@ -53,7 +54,7 @@ export const TEMPLATES: Template[] = [
 ];
 export const find = (id: string) => TEMPLATES.find((t) => t.id === id);
 
-const DEFAULTS: Params = { theme: "waves", format: "1:1", label: "", join: "since", unit: "day", number: 0, start: null, top: "", title: "", note: "", points: [], a: 0, a_label: "", b: 0, b_label: "", total: 365, photo: null, shade: 0.45, focus: 0.5 };
+const DEFAULTS: Params = { theme: "waves", format: "1:1", label: "", join: "since", unit: "day", number: 0, start: null, top: "", title: "", note: "", points: [], a: 0, a_label: "", b: 0, b_label: "", total: 365, photo: null, shade: 0.45, focus: 0.5, place: "top" };
 export const LIMIT = { label: 64, join: 24, top: 60, title: 160, note: 120, point: 90, text: 160, number: 99999 } as const;
 /** Turns anything (a saved record, an older version, a link) into params a card can be drawn from */
 export function clean(raw: unknown, base: Partial<Params> = {}): Params {
@@ -70,7 +71,7 @@ export function clean(raw: unknown, base: Partial<Params> = {}): Params {
     points: (Array.isArray(r.points) ? r.points : d.points).slice(0, 8).map((p) => ({ n: str(p?.n, "", 10), title: str(p?.title, "", LIMIT.point), text: str(p?.text, "", LIMIT.text) })),
     a: num(r.a, d.a, 0, 1e9), b: num(r.b, d.b, 0, 1e9), a_label: str(r.a_label, d.a_label, 60), b_label: str(r.b_label, d.b_label, 60), total: num(r.total, d.total, 1, 1000),
     photo: ph && typeof ph.file === "string" && /^[\w-]+\.(png|jpg|webp)$/.test(ph.file) ? { file: ph.file, href: `/api/files/${ph.file}`, w: num(ph.w, 1080, 1, 2e4), h: num(ph.h, 1080, 1, 2e4) } : null,
-    shade: num(r.shade, d.shade, 0, 0.9), focus: num(r.focus, d.focus, 0, 1),
+    shade: num(r.shade, d.shade, 0, 0.9), focus: num(r.focus, d.focus, 0, 1), place: r.place === "all" || r.place === "top" ? r.place : d.place,
   };
 }
 export function entry(p: Params, today = todayIs()): Entry {
@@ -90,9 +91,12 @@ export function spoken(t: Template, p: Params, slide = 0) {
   if (t.id === "versus") return `${p.title}. ${commas(p.a)} ${p.a_label}, ${commas(p.b)} ${p.b_label}`;
   return [has("title") && p.title, has("note") && p.note, has("points") && p.points.map((q) => q.title).join(", "), has("count") && number].filter(Boolean).join(". ");
 }
+/** Cards whose words can move clear of the photo. A stamp frames its photo, a sign covers it, and a carousel already starts at the top */
+export const placed = (t: Template) => !!t.photo && !["postage", "sign", "carousel"].includes(t.id);
 /** The card as SVG markup. Everything typed is escaped on the way in */
 export function svg(t: Template, p: Params, slide = 0, o: { style?: string; size?: number } = {}): string {
   const H = FORMATS[p.format].h, c: Ctx = { H, t: THEMES[p.theme], themeName: p.theme, top: H === 640 ? 78 : H === 450 ? 32 : 26, bot: H === 640 ? 552 : H - 22, k: H === 640 ? 1.22 : H === 450 ? 1.1 : 1, photo: t.photo ? p.photo : null, focus: p.focus, shade: p.shade };
+  if (c.photo && placed(t) && p.place === "top") c.bot = c.top + (c.bot - c.top) * 0.57;
   if (c.photo && t.id !== "postage") c.t = { ...c.t, on: "#fff" };
   const size = o.size ? `width="${W * o.size}" height="${H * o.size}"` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${size} style="isolation:isolate">${o.style ? `<style>${o.style}</style>` : ""}${t.draw(p, c, entry(p), slide)}</svg>`;

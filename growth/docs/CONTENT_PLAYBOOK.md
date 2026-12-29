@@ -17,17 +17,21 @@ A dry friend who notices things. It’s curious about you and never disappointed
 - Say one odd, true thing, then stop.
 - Use sentence case and curly apostrophes. No exclamation marks, emoji or em dashes.
 - Say “the Sinced app” out loud and spell it on screen. Several rivals are called Since.
-- Ask for one thing per post. That’s the call to action: the single thing you want someone to do.
+- Ask for one thing per post. That’s the call to action: the single thing you want someone to do. In every second dated video it’s looking up theirs in the app.
 - If a line would work for any other app, cut it.
 
-## The formats we repeat
+## The two formats
 
-1. **Guess, then see.** Show an ordinary object, ask how long it’s been, take a bad guess, wait one full second, show the number. This is the main one. Change the object, keep the rest. “Guess the sheets” is the template.
-2. **The sign.** “Days since our last…” on a real wall, about something harmless.
-3. **The eyes.** Two paper ovals on an object that’s been keeping count.
-4. **The checkable fact.** A number anyone can prove with a calendar.
+Until 18 February there are only two, on matched subjects, 8 to 15 seconds each.
 
-Try the one-offs in the bank too. Repeat them only if they win.
+1. **Guess first.** Show an ordinary thing and ask how long it’s been. Wait. Then show the number. “Guess the sheets” is the template.
+2. **Number first.** Say the number in the first three seconds. Then explain it, worse and worse.
+
+**What changes each time is the form it borrows:** a trial, a press conference, a leaving do, a match, a museum. That’s what stops twenty videos sounding alike. Never use the same form twice running.
+
+**What never changes is the ending:** two seconds of the real widget or counter, with “The Sinced app keeps count. Sinced, with a d.” or something close to it. A video without the app in it can’t bring anyone to the app.
+
+Everything else is in the bank: signs, eyes on objects, checkable facts, carousels. It waits until 28 February, or fills a gap.
 
 ## How it looks
 
@@ -35,7 +39,7 @@ Try the one-offs in the bank too. Repeat them only if they win.
 - **One number**, in Allo bold, the biggest thing on screen.
 - **The eyes:** two tall ovals, close together. They look at something, never at nothing.
 - **Real materials:** paper, felt-tip, tape, string. Wobbles stay in.
-- **Sinced appears once**, near the end or only in the handle.
+- **Sinced appears once**, at the end, as the real widget on a real Home Screen, with its name said or written.
 
 ## Lines we don’t cross
 
@@ -54,20 +58,34 @@ These come from [the audience research](research/audience.md#rules-for-marketing
 
 ## A week, in real hours
 
-About five and a half hours, plus ten minutes a day.
+Five hours, added up.
 
 | When | What | Time |
 |---|---|---|
-| Thursday evening | Pick next week’s pieces. Fill every `[FILL IN]` with the truth. Check the dates. | 30 min |
-| Friday evening | Make the props: cards, eyes, signs. | 45 min |
-| Saturday morning | Film three or four videos in one go, in daylight. | 2 h |
-| Sunday | Edit them, write on-screen text, schedule. | 1 h 45 |
-| Monday | Write down last week’s numbers. | 20 min |
-| Every day | Reply to people. | 10 min |
+| Saturday | Film three short videos. Two share a set-up and are shot in one sitting. | 1 h 30 |
+| Sunday | Edit them, write on-screen text, check the numbers, schedule. | 1 h 15 |
+| Monday | Write down last week’s numbers. | 15 min |
+| Tuesday, Thursday, Sunday | Reply to people, 10 minutes after each post. | 30 min |
+| Wednesday | Ten messages to small creators. | 1 h |
+| Any evening | The store page, the first session, or a conversation with someone in a new chapter. | 30 min |
+| | **Total** | **5 h** |
 
-Four main pieces a week is the plan, and light ones are optional. **If you miss two weeks running, halve it.** Tired posts cost more than missing ones.
+**The day job comes first.** In a bad week, drop the messages, then one video. If you miss two weeks running, halve it. Tired posts cost more than missing ones.
 
-If a feature isn’t live, a prop breaks or a date passes, use the bank. “A field guide to vague time” is first in line. In the last week of January, swap in new versions of whatever worked.
+If the first session needs fixing, it takes the filming and editing time, 2 h 45 a week, and the videos wait.
+
+Saturday’s three are the ones for Sunday, Tuesday and Thursday. If something breaks, swap in the other half of a pair, or use the spare slot on 21 February. **Fill every `[FILL IN]` with the truth**, and check that the number is still right on the day it goes out.
+
+## Other people’s audiences
+
+One hour on Wednesday, ten messages. Look for people with roughly 1,000 to 20,000 followers who post Home Screen set-ups, moving, new cities or new dogs.
+
+1. Find a happy date they’ve shared in public: the move, the day the dog came home.
+2. Make a counter card for it. Until 2.2 is live, use a card 2.1 can make.
+3. Send it: “I make a small app that counts the days since things. You said you moved on [date], so here’s your number. It’s yours to post or ignore.”
+4. If they want to post it, ask them to say you offered it.
+
+No payment, no script, one reminder at most. Never recovery, grief or breakup accounts. **Stop after 40 messages with no post.**
 
 ## How to shoot
 
@@ -85,7 +103,8 @@ If a feature isn’t live, a prop breaks or a date passes, use the bank. “A fi
 - [ ] The hook reads in under two seconds, silent.
 - [ ] Every number is true **on the day it goes out**.
 - [ ] Every `[FILL IN]` is gone, and everything in its place is true.
-- [ ] Anything marked “Only after 2.2 is live” really is after.
+- [ ] Anything marked “Only after 2.2 is live” goes out at least three days after approval.
+- [ ] It ends on the real app, and the name is said or written.
 - [ ] No addresses, faces, notifications or other people’s names.
 - [ ] One call to action, as the caption’s last line.
 - [ ] The App Store link is in the bio.
@@ -94,7 +113,7 @@ If a feature isn’t live, a prop breaks or a date passes, use the bank. “A fi
 
 ## After you post
 
-Stay for 20 minutes and reply. Then leave it alone. Early numbers will only upset you.
+Stay for 10 minutes and reply. Then leave it alone. Early numbers will only upset you.
 
 **Seven days later**, write these against the piece in the workspace, for each platform:
 
@@ -110,7 +129,7 @@ Your **median** is the middle number when you line up your posts’ views. Compa
 
 ## When something works
 
-A winner gets **three times your median views, and sends plus saves reach 1% of views**. Within a week:
+A winner gets **three times your median views, and at least 10 sends plus saves on 1,000 views or more**. It isn’t called a winner before 28 February. Then, within ten days:
 
 1. Make three versions, changing one thing each time: the object, the first line, or the ending.
 2. Turn it into the other shape: a video becomes a carousel, a carousel slide becomes a video.
@@ -120,11 +139,11 @@ A winner gets **three times your median views, and sends plus saves reach 1% of 
 
 ## When something fails
 
-Most will. In a study of 11 million TikToks, the typical post got about 500 views however often people posted, and new accounts should expect fewer.
+Most will. In a study of 11 million TikToks, the middle post got about 500 views however often people posted, and new accounts should expect fewer.
 
 1. **Low views:** the first two seconds failed. Reshoot only those, and try once more.
 2. **Views but no sends or saves:** pleasant, and not for anyone in particular. Aim it at one person.
-3. **Sends but no downloads after several:** they like the joke and don’t see the app. Follow it with a plain demo.
+3. **Sends but no downloads after several:** they like the joke and don’t see the app. Follow it with a plain demo, such as the coin race.
 4. **Somebody’s hurt by it:** take it down, say sorry in one sentence, and add the subject to the list above.
 
-Don’t delete a quiet post, and don’t judge a format before 12 tries. After 12, change it if the median is under 200 views and none passed 1,000. The bigger decision waits for 28 February, in [the strategy](GROWTH_STRATEGY.md#the-stop-rule).
+Don’t delete a quiet post, and don’t judge a format before 28 February, when each has had ten tries. Then follow [the stop rule](GROWTH_STRATEGY.md#the-stop-rule). It may say to stop making videos, and that’s a real answer.

@@ -2,7 +2,7 @@
 
 ## Who it’s for
 
-One person who designs and builds Sinced alone, has a day job, and is new to marketing. They have about an hour a day and no budget.
+One person who designs and builds Sinced alone, has a day job, and is new to marketing. They have about five hours a week and no budget.
 
 **The job:** “Tell me what to do today, help me make it well, and be honest about whether it’s working.”
 
@@ -36,11 +36,11 @@ One person who designs and builds Sinced alone, has a day job, and is new to mar
 3. **AI writes drafts.** It can’t publish or approve, and every rewrite can be undone.
 4. **Copy is checked against what the app can do.** A list of untrue claims (countdowns, Apple Watch, Android and so on) is flagged as you write.
 5. **Small numbers are called small.** Under three posts is an anecdote, and the interface says so.
-6. **Four posts a week, not a streak.** The tool doesn’t scold empty days.
+6. **Three videos a week until 21 February, not a streak.** The tool doesn’t scold empty days.
 
 ## Left out on purpose
 
-- **Posting to Instagram and TikTok.** Both need approved developer apps. Four posts a week by hand is quicker.
+- **Posting to Instagram and TikTok.** Both need approved developer apps. Three a week by hand is quicker.
 - **Teams, roles, comments.** There’s one user.
 - **Statistical test calculators.** At this size the honest answer is nearly always “too early”. The sums are in [EXPERIMENT_BACKLOG.md](EXPERIMENT_BACKLOG.md).
 - **Scraping rivals.** Public lookups only.
@@ -48,4 +48,4 @@ One person who designs and builds Sinced alone, has a day job, and is new to mar
 
 ## Loops inside the iPhone app
 
-Ranked in [`research/product-loops.md`](research/product-loops.md). Built in Swift, not yet compiled: offering the share card at the milestone, and links that show where a download came from. Built here, not yet online: a public “How long since?” page that makes a card without the app. Not planned: invites, rewards, contact access, or anything that shares without the person asking.
+Ranked in [`research/product-loops.md`](research/product-loops.md). Built in Swift, not yet compiled: offering the share card at the milestone, and links that show where a download came from. Planned for the same build: “Send it to someone who was there”, after a first counter with a past date. Built here, not yet online: a public “How long since?” page that makes a card without the app. Not planned: invites, rewards, contact access, or anything that shares without the person asking.

@@ -1,0 +1,114 @@
+[
+ {
+  "id": "img-plant",
+  "name": "Hopeful houseplant",
+  "kind": "image",
+  "file": "plant.jpg",
+  "width": 1080,
+  "height": 1350,
+  "prompt": "Still-life photograph with dry humour: a slightly droopy houseplant in a small terracotta pot, one single hopeful upright new leaf, on a flat saturated pink backdrop and pink tabletop (#FA96A1). Soft daylight from the left, crisp short shadow. Plant sits low in the frame, the upper 60 percent is empty flat pink. No text, no letters, no numbers, no logos, no people.",
+  "provider": "Nano Banana, through Higgsfield",
+  "collection": "Studio photos",
+  "params": {
+   "alt": "A drooping houseplant with one upright new leaf, on pink"
+  }
+ },
+ {
+  "id": "img-moving-box",
+  "name": "Unopened moving box",
+  "kind": "image",
+  "file": "moving-box.jpg",
+  "width": 1080,
+  "height": 1350,
+  "prompt": "Still-life photograph: a taped-up brown cardboard moving box with a table lamp and one sock sticking out of the top, on a flat saturated lilac backdrop and floor (#C09CF9). Soft daylight, crisp short shadow. Box sits low in the frame, the upper 55 percent is empty flat lilac. No text, no letters, no numbers, no logos, no people.",
+  "provider": "Nano Banana, through Higgsfield",
+  "collection": "Studio photos",
+  "params": {
+   "alt": "A taped moving box with a lamp and a sock sticking out, on lilac"
+  }
+ },
+ {
+  "id": "img-coffee-cup",
+  "name": "Last coffee",
+  "kind": "image",
+  "file": "coffee-cup.jpg",
+  "width": 1080,
+  "height": 1350,
+  "prompt": "Still-life photograph: one empty white coffee cup turned upside down on its saucer, a single coffee bean beside it, on a flat saturated teal backdrop and tabletop (#0E7C7B). Soft daylight, crisp short shadow. Cup sits low in the frame, the upper 60 percent is empty flat teal. No text, no letters, no numbers, no logos, no people.",
+  "provider": "Nano Banana, through Higgsfield",
+  "collection": "Studio photos",
+  "params": {
+   "alt": "An upside-down white cup with one coffee bean beside it, on teal"
+  }
+ },
+ {
+  "id": "img-phone",
+  "name": "Phone off the hook",
+  "kind": "image",
+  "file": "phone.jpg",
+  "width": 1080,
+  "height": 1350,
+  "prompt": "Still-life photograph: a cream vintage rotary telephone with its handset off the hook lying on the table, on a flat saturated orange backdrop and tabletop (#F1622A). Soft daylight, crisp short shadow. Telephone sits low in the frame, the upper 55 percent is empty flat orange. The dial has plain blank finger holes. No text, no letters, no numbers, no logos, no people.",
+  "provider": "Nano Banana, through Higgsfield",
+  "collection": "Studio photos",
+  "params": {
+   "alt": "A cream rotary phone with its handset off the hook, on orange"
+  }
+ },
+ {
+  "id": "img-running-shoes",
+  "name": "Spotless running shoes",
+  "kind": "image",
+  "file": "running-shoes.jpg",
+  "width": 1080,
+  "height": 1350,
+  "prompt": "Still-life photograph: a pair of spotless brand-new white running shoes with a small cobweb stretched between them and a tiny spider, deadpan humour, on a flat saturated grass green backdrop and floor (#4B800E). Soft daylight, crisp short shadow. Shoes sit low in the frame, the upper 60 percent is empty flat green. No text, no letters, no numbers, no logos, no people.",
+  "provider": "Nano Banana, through Higgsfield",
+  "collection": "Studio photos",
+  "params": {
+   "alt": "A pair of spotless white running shoes, on green"
+  }
+ },
+ {
+  "id": "img-toothbrushes",
+  "name": "Two toothbrushes",
+  "kind": "image",
+  "file": "toothbrushes.jpg",
+  "width": 1080,
+  "height": 1350,
+  "prompt": "Still-life photograph: two toothbrushes in one glass leaning toward each other, one yellow and one pink, on a flat saturated magenta backdrop and shelf (#D23C77). Soft daylight, crisp short shadow. Glass sits low in the frame, the upper 55 percent is empty flat magenta. No text, no letters, no numbers, no logos, no people.",
+  "provider": "Nano Banana, through Higgsfield",
+  "collection": "Studio photos",
+  "params": {
+   "alt": "Two toothbrushes leaning towards each other in a glass, on magenta"
+  }
+ },
+ {
+  "id": "img-odd-sock",
+  "name": "The odd sock",
+  "kind": "image",
+  "file": "odd-sock.jpg",
+  "width": 1080,
+  "height": 1350,
+  "prompt": "Still-life photograph: a single lonely striped sock pegged to a washing line, its pair missing, one empty wooden peg next to it, against a flat saturated cobalt blue backdrop (#4D4AFD). Soft daylight, crisp short shadow. The line runs across the lower half, the upper 50 percent is empty flat blue. No text, no letters, no numbers, no logos, no people.",
+  "provider": "Nano Banana, through Higgsfield",
+  "collection": "Studio photos",
+  "params": {
+   "alt": "One striped sock on a washing line beside an empty peg, on blue"
+  }
+ },
+ {
+  "id": "img-clay-eyes",
+  "name": "Eyes over the hill",
+  "kind": "image",
+  "file": "clay-eyes.jpg",
+  "width": 1080,
+  "height": 1350,
+  "prompt": "Tactile clay model: two tall white oval eyes with no pupils, side by side, peeking over the edge of a thick wavy hill made of matte dark clay, on a flat near-black backdrop (#1F1F24) with one band of orange clay (#FF7A2F) along the hill. Simple, funny, minimal, soft studio daylight. Eyes sit in the lower third, the upper 60 percent is empty. No text, no letters, no numbers, no logos.",
+  "provider": "Nano Banana, through Higgsfield",
+  "collection": "Studio photos",
+  "params": {
+   "alt": "Two white clay eyes looking over a dark hill with an orange stripe"
+  }
+ }
+]

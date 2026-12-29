@@ -31,8 +31,8 @@ export function lids(digits: string, c: Ctx, y1: number, y2: number, shut = fals
 
 /** The counter as it sits in the app: pattern, number, words */
 export const classic: Face = (e, c) => {
-  const f = c.t.on, s = fit(e.v, 304, 176 * c.k, 600, -0.05);
-  const w = words(e, 180, 270, { s: 24 * c.k, f, a: "middle", lines: 2, maxH: 74 * c.k }), gap = 16 + dip(e, s), h = s * 0.72 + gap + w.h, mid = c.H / 2, y = mid - h / 2, pad = 26;
+  const f = c.t.on, room = c.photo ? c.bot - 28 - c.top : c.H, w = words(e, 180, 270, { s: 24 * c.k, f, a: "middle", lines: 2, maxH: 74 * c.k });
+  const s = fit(e.v, 304, Math.min(176 * c.k, (room - w.h - 18) / 0.84), 600, -0.05), gap = 16 + dip(e, s), h = s * 0.72 + gap + w.h, mid = c.photo ? c.top + room / 2 : c.H / 2, y = mid - h / 2, pad = 26;
   // A flat plate keeps the words off the pattern's busiest parts
   const plate = Math.max(w.w, width(e.v, s, 600, -0.05)) + pad * 2;
   return (c.photo ? ground(c) : pattern(c.t, 0, 0, W, c.H)) + (c.photo || (c.H > 400 && c.themeName !== "eyes") || tall(c) ? "" : R(180 - plate / 2, y - pad, plate, h + pad * 2 - 4, 44, c.t.bg)) + T(180 - s * 0.025, y + s * 0.72, e.v, { s, f, a: "middle", ls: -0.05 }) + w.at(y + s * 0.72 + gap)
@@ -54,7 +54,7 @@ export const horizon: Face = (e, c) => {
 /** Only the number, as big as it goes. A long one stands on its side when there's room */
 export const poster: Face = (e, c) => {
   const w = words(e, 24, 300, { s: 24 * c.k, f: c.t.on, lines: 3, maxH: 100 * c.k }), top = c.bot - 26 - w.h, y1 = c.top - 8, y2 = top - 20, room = y2 - y1;
-  const turn = c.H > 400 && [...e.v].length > 2 && !(c.H < 600 && [...e.v].length < 4), f = c.photo ? "#fff" : c.t.pop;
+  const turn = c.bot - c.top > 320 && [...e.v].length > 2 && !(c.H < 600 && [...e.v].length < 4), f = c.photo ? "#fff" : c.t.pop;
   const s = turn ? Math.min(fit(e.v, room, 460, 900, -0.05), 330 / 0.72) : Math.min(fit(e.v, 336, 460, 900, -0.05), room / 0.72), cy = (y1 + y2) / 2;
   const fig = turn ? `<g transform="translate(180 ${n(cy)}) rotate(-90)">${T(-s * 0.025, s * 0.36, e.v, { s, w: 900, f, a: "middle", ls: -0.05 })}</g>` : T(180 - s * 0.025, cy + s * 0.36, e.v, { s, w: 900, f, a: "middle", ls: -0.05 });
   return ground(c) + fig + w.at(top) + mark(24, c.bot, c.t.on);
@@ -104,9 +104,8 @@ export const rings: Face = (e, c) => {
     for (let a = 0; a < 72; a++) { const g = (a / 72) * 2 * P, w = q * (1 + 0.05 * Math.sin(2 * g + ph[0]) + 0.028 * Math.sin(3 * g + ph[1] + i * 0.05) + 0.012 * Math.sin(7 * g + ph[2])); p += `${a ? "L" : "M"}${n(cx + w * Math.cos(g))} ${n(cy + w * Math.sin(g))}`; }
     o += `<path d="${p}Z" fill="${i % 2 ? c.t.pop : c.t.bg}" ${i === m.k ? `stroke="${c.t.pale}" stroke-width="4"` : ""}/>`;
   }
-  const s = fit(e.v, 190, 74 * c.k, 600, -0.035), w = words(e, 34, 230, { s: 19 * c.k, f: c.t.deep, lines: 3, maxH: 84 * c.k }), note = block(each(m, "ring"), 34, 230, semi(c.t.deep)), h = 18 + s * 0.72 + 12 + w.h + 8 + note.h + 14, y = c.bot + 8 - h, pw = Math.max(w.w, note.w, width(e.v, s, 600, -0.035)) + 38;
-  return o + R(16, y, pw, h, 26, c.t.pale) + T(34 - s * 0.03, y + 18 + s * 0.72, e.v, { s, f: c.t.deep, ls: -0.035 }) + w.at(y + 30 + s * 0.72) + note.at(y + h - 14 - note.h)
-    + (pw < 246 ? R(270, c.bot - 21, 82, 30, 15, c.t.pale) + mark(311, c.bot - 1, c.t.deep, "middle") : R(262, c.top - 8, 82, 30, 15, c.t.pale) + mark(303, c.top + 12, c.t.deep, "middle"));
+  const s = fit(e.v, 190, 74 * c.k, 600, -0.035), w = words(e, 34, 230, { s: 19 * c.k, f: c.t.deep, lines: 3, maxH: 84 * c.k }), note = block(each(m, "ring"), 34, 190, semi(c.t.deep)), h = 18 + s * 0.72 + 12 + w.h + 8 + note.h + 14, y = c.bot + 8 - h, pw = Math.max(w.w, note.w + 94, width(e.v, s, 600, -0.035)) + 38;
+  return o + R(16, y, pw, h, 26, c.t.pale) + T(34 - s * 0.03, y + 18 + s * 0.72, e.v, { s, f: c.t.deep, ls: -0.035 }) + w.at(y + 30 + s * 0.72) + note.at(y + h - 14 - note.h) + mark(16 + pw - 18, y + h - 17, c.t.deep, "end");
 };
 
 /** Two inks, printed slightly out of line */
@@ -168,7 +167,7 @@ export const receipt: Face = (e, c) => {
 
 /** Friendship beads, one for every day, on a loop as tall as the card */
 export const bracelet: Face = (e, c) => {
-  const m = marks(e, tall(c) ? 72 : 48), L = [...(String(e.n) + e.word.toUpperCase())], rr = 134, lw = 25, cy = (tall(c) ? (c.top + c.bot) / 2 : c.H / 2) + 2, side = tall(c) ? 170 : c.H > 400 ? 74 : 0, arc = P * rr, all = 2 * arc + 2 * side;
+  const m = marks(e, tall(c) ? 72 : 48), L = [...String(e.n), "", ...e.word.toUpperCase()], rr = 134, lw = 25, cy = (tall(c) ? (c.top + c.bot) / 2 : c.H / 2) + 2, side = tall(c) ? 170 : c.H > 400 ? 74 : 0, arc = P * rr, all = 2 * arc + 2 * side;
   // Distance along the loop from the middle of its foot, running up the right side
   const at = (d: number) => {
     d = ((d % all) + all) % all; const y1 = cy + side / 2, y2 = cy - side / 2;
@@ -181,7 +180,7 @@ export const bracelet: Face = (e, c) => {
   const span = L.length * lw + 6, gap = (all - span) / m.k, bw = Math.min(33, gap), cs = [c.t.bg, c.t.pop, "#fff", c.t.deep];
   let o = `<rect width="360" height="${c.H}" fill="${c.t.pale}"/><rect x="${180 - rr}" y="${n(cy - side / 2 - rr)}" width="${2 * rr}" height="${2 * rr + side}" rx="${rr}" fill="none" stroke="${c.t.deep}" stroke-width="2"/>`;
   for (let k = 0; k < m.k; k++) { const [x, y] = at(span / 2 + gap * (k + 0.5)), q = bw / 2 - 0.4, f = cs[k % 4]!; o += C(x, y, q, f, f === "#fff" ? `stroke="${c.t.deep}" stroke-opacity=".2"` : "") + C(x - q * 0.32, y - q * 0.36, q * 0.22, "#fff", 'opacity=".75"'); }
-  L.forEach((ch, k) => { const [x, y, a] = at((k - (L.length - 1) / 2) * lw); o += `<g transform="translate(${n(x)} ${n(y)}) rotate(${n((a * 180) / P)})">${R(-12, -13, 24, 26, 6, "#fff", `stroke="${c.t.deep}" stroke-opacity=".3"`)}${T(0, 6, ch, { s: 16.5, w: 700, f: c.t.deep, a: "middle" })}</g>`; });
+  L.forEach((ch, k) => { const [x, y, a] = at((k - (L.length - 1) / 2) * lw); if (!ch) { o += C(x, y, 11, c.t.pop) + C(x - 3.5, y - 4, 2.4, "#fff", 'opacity=".75"'); return; } o += `<g transform="translate(${n(x)} ${n(y)}) rotate(${n((a * 180) / P)})">${R(-12, -13, 24, 26, 6, "#fff", `stroke="${c.t.deep}" stroke-opacity=".3"`)}${T(0, 6, ch, { s: 16.5, w: 700, f: c.t.deep, a: "middle" })}</g>`; });
   const w = words(e, 180, 178, { s: 29 * c.k, f: c.t.deep, a: "middle", lines: 4, small: 16 * c.k, maxH: 118 + side, lead: e.lead.replace(e.word, "").trim() }), y = cy - (w.h + 36) / 2;
   return o + w.at(y) + mark(180, y + w.h + 32, c.t.deep, "middle");
 };
@@ -203,9 +202,9 @@ export const together: Face = (e, c) => {
   const s = fit(e.v, 316, 128 * c.k, 600, -0.045), w = words(e, 180, 304, { s: 26 * c.k, f: c.t.on, a: "middle", lines: 2, maxH: 82 * c.k }), y = c.top + s * 0.72, gap = 14 + dip(e, s), end = y + gap + w.h, h = c.H - end - 24, q = Math.min(150, h * 0.94);
   // Two rounded bodies leaning in, heads touching, looking at each other
   const body = (x: number, wide: number, high: number, f: string, lean: number, eye: string, dx: number) => { const top = c.H - high; return `<g transform="rotate(${lean} ${x} ${c.H})">${R(x - wide / 2, top, wide, high + 60, wide / 2, f)}${lookers(x - dx * wide * 0.02, top + wide * 0.46, wide * 0.34, eye, dx, 0.1)}</g>`; };
-  const w1 = Math.min(150, q * 1.06), w2 = Math.min(128, q * 0.9);
-  return ground(c) + T(180 - s * 0.025, y, e.v, { s, f: c.t.on, a: "middle", ls: -0.045 }) + w.at(y + gap) + body(180 - w1 * 0.47, w1, h, c.t.pop, 5, c.t.pupil, 1) + body(180 + w2 * 0.6, w2, h * 0.82, c.t.pale, -7, c.t.pupil, -1)
-    + mark(180 - w1 * 0.5, tall(c) ? c.bot : c.H - 16, c.t.onPop, "middle");
+  const w1 = Math.min(140, q), w2 = Math.min(120, q * 0.86), x1 = 112 + w1 / 2, x2 = x1 + w1 * 0.47 + w2 * 0.6;
+  return ground(c) + T(180 - s * 0.025, y, e.v, { s, f: c.t.on, a: "middle", ls: -0.045 }) + w.at(y + gap) + body(x1, w1, h, c.t.pop, 5, c.t.pupil, 1) + body(x2, w2, h * 0.82, c.t.pale, -7, c.t.pupil, -1)
+    + mark(24, c.bot, c.t.on);
 };
 
 /** A tape of it. The reels are eyes */

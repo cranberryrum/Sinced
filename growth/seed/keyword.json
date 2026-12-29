@@ -5,10 +5,18 @@
   "intent": "find a counter",
   "locale": "en-US",
   "relevance": 5,
-  "competition": 4,
+  "competition": 5,
   "priority": 5,
-  "notes": "Exact phrase in the current name. Many small rivals use it too, few look unbeatable.",
-  "tracked": true
+  "notes": "Phrase in the current name. Top four on 29 December: 2,604 to 194,545 ratings. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": 127,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": 127
+   }
+  ]
  },
  {
   "id": "kw-2",
@@ -16,10 +24,18 @@
   "intent": "find a counter",
   "locale": "en-US",
   "relevance": 5,
-  "competition": 3,
+  "competition": 4,
   "priority": 5,
-  "notes": "Exact match with the current name. Daystreak, Chronos and Quitly end their names the same way.",
-  "tracked": true
+  "notes": "The end of our own name. The best position we have. Top four on 29 December: 7 to 26,268 ratings. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": 41,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": 41
+   }
+  ]
  },
  {
   "id": "kw-3",
@@ -27,10 +43,18 @@
   "intent": "find a counter",
   "locale": "en-US",
   "relevance": 5,
-  "competition": 5,
-  "priority": 4,
-  "notes": "Broadest category phrase. Results are mostly countdown apps, so some searchers want what we lack.",
-  "tracked": true
+  "competition": 4,
+  "priority": 3,
+  "notes": "Broadest category phrase. Results are mostly countdown apps, so some searchers want what we lack. Top four on 29 December: 476 to 196,654 ratings. Sinced wasn’t among the 188 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-4",
@@ -38,10 +62,18 @@
   "intent": "find a counter",
   "locale": "en-US",
   "relevance": 5,
-  "competition": 3,
-  "priority": 5,
-  "notes": "Needs the word time in the keyword field. Fits minutes-to-years counting.",
-  "tracked": true
+  "competition": 4,
+  "priority": 4,
+  "notes": "“Time” is in the new subtitle and “since” in the name. Top four on 29 December: 1 to 194,545 ratings. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": 157,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": 157
+   }
+  ]
  },
  {
   "id": "kw-5",
@@ -49,10 +81,18 @@
   "intent": "answer a question",
   "locale": "en-US",
   "relevance": 5,
-  "competition": 2,
-  "priority": 3,
-  "notes": "Natural speech. Better for captions and social than for the keyword field.",
-  "tracked": true
+  "competition": 4,
+  "priority": 4,
+  "notes": "“How” and “long” are in the new keywords, “since” in the name. Top four on 29 December: 0 to 194,571 ratings. Sinced wasn’t among the 159 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-6",
@@ -60,10 +100,18 @@
   "intent": "answer a question",
   "locale": "en-US",
   "relevance": 4,
-  "competition": 2,
+  "competition": 5,
   "priority": 3,
-  "notes": "The website line. Good voice, but nobody may type it into the App Store.",
-  "tracked": true
+  "notes": "The website line. Good voice, but nobody may type it into the App Store. Top four on 29 December: 196,654 to 30,001,688 ratings. Sinced wasn’t among the 153 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-7",
@@ -71,10 +119,18 @@
   "intent": "log chores and care",
   "locale": "en-US",
   "relevance": 4,
-  "competition": 3,
-  "priority": 4,
-  "notes": "Several new rivals built only for this: Last Time, Ago, LastTap.",
-  "tracked": true
+  "competition": 1,
+  "priority": 5,
+  "notes": "The most open search we found, and in the new subtitle. Few rivals may also mean few searchers. Top four on 29 December: 0 to 3 ratings. Sinced wasn’t among the 90 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-8",
@@ -84,8 +140,11 @@
   "relevance": 4,
   "competition": 2,
   "priority": 3,
-  "notes": "Plain utility wording, few rivals seen using it.",
-  "tracked": true
+  "notes": "Plain utility wording. “Elapsed” is in the keywords. The check on 29 December failed, so the scores are still a guess.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": null,
+  "rank_history": []
  },
  {
   "id": "kw-9",
@@ -95,8 +154,11 @@
   "relevance": 3,
   "competition": 2,
   "priority": 2,
-  "notes": "Cheap at three characters for ago.",
-  "tracked": false
+  "notes": "Cheap at three characters for ago. The check on 29 December failed, so the scores are still a guess.",
+  "tracked": false,
+  "rank": null,
+  "rank_checked": null,
+  "rank_history": []
  },
  {
   "id": "kw-10",
@@ -106,8 +168,11 @@
   "relevance": 4,
   "competition": 4,
   "priority": 3,
-  "notes": "Tracker sits in the recommended subtitle.",
-  "tracked": true
+  "notes": "“Tracker” is in the new subtitle and “day” in the keywords. The check on 29 December failed, so the scores are still a guess.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": null,
+  "rank_history": []
  },
  {
   "id": "kw-11",
@@ -115,10 +180,18 @@
   "intent": "find a counter",
   "locale": "en-US",
   "relevance": 4,
-  "competition": 3,
+  "competition": 4,
   "priority": 3,
-  "notes": "Date is short and combines well.",
-  "tracked": true
+  "notes": "Date is short and combines well. Top four on 29 December: 0 to 1,143,750 ratings. Sinced wasn’t among the 177 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-12",
@@ -128,8 +201,16 @@
   "relevance": 5,
   "competition": 4,
   "priority": 4,
-  "notes": "Widgets are the core surface. Rivals mix in countdowns.",
-  "tracked": true
+  "notes": "Widgets are the core surface. Rivals mix in countdowns. Top four on 29 December: 6 to 2,512 ratings. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": 105,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": 105
+   }
+  ]
  },
  {
   "id": "kw-13",
@@ -139,8 +220,16 @@
   "relevance": 4,
   "competition": 4,
   "priority": 3,
-  "notes": "True feature. Broad phrase owned by widget makers.",
-  "tracked": true
+  "notes": "True feature. Broad phrase owned by widget makers. Top four on 29 December: 0 to 790,361 ratings. Sinced wasn’t among the 190 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-14",
@@ -149,9 +238,17 @@
   "locale": "en-US",
   "relevance": 5,
   "competition": 4,
-  "priority": 4,
-  "notes": "Streak in the subtitle joins counter in the name.",
-  "tracked": true
+  "priority": 3,
+  "notes": "“Streak” stays in the keywords. Not in the subtitle any more. Top four on 29 December: 281 to 194,512 ratings. Sinced wasn’t among the 184 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-15",
@@ -159,10 +256,18 @@
   "intent": "keep a streak",
   "locale": "en-US",
   "relevance": 4,
-  "competition": 5,
-  "priority": 3,
-  "notes": "Streaks and habit apps are strong here. Sinced has no daily check-in.",
-  "tracked": true
+  "competition": 4,
+  "priority": 2,
+  "notes": "Strong apps own it, and Sinced has no daily check-in. Top four on 29 December: 281 to 150,209 ratings. Sinced wasn’t among the 192 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-16",
@@ -172,8 +277,16 @@
   "relevance": 3,
   "competition": 5,
   "priority": 2,
-  "notes": "Huge category, partial fit because we count time and do not log each day.",
-  "tracked": false
+  "notes": "Huge category, partial fit because we count time and do not log each day. Top four on 29 December: 2,652 to 789,511 ratings. Sinced wasn’t among the 193 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": false,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-17",
@@ -182,9 +295,17 @@
   "locale": "en-US",
   "relevance": 4,
   "competition": 4,
-  "priority": 4,
-  "notes": "Fits resets with notes. Candidate for a custom product page.",
-  "tracked": true
+  "priority": 2,
+  "notes": "Both words are in the keywords. We don’t make content for it. Top four on 29 December: 0 to 194,571 ratings. Sinced wasn’t among the 195 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-18",
@@ -192,10 +313,18 @@
   "intent": "quit something",
   "locale": "en-US",
   "relevance": 4,
-  "competition": 4,
-  "priority": 3,
-  "notes": "Used in a rival's name. Bad and break left out to save room.",
-  "tracked": true
+  "competition": 3,
+  "priority": 2,
+  "notes": "Left out of the new listing. Top four on 29 December: 1 to 20,241 ratings. Sinced wasn’t among the 177 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": false,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-19",
@@ -205,8 +334,16 @@
   "relevance": 5,
   "competition": 3,
   "priority": 4,
-  "notes": "Close synonym of days since, used by two rivals as a name.",
-  "tracked": true
+  "notes": "Close synonym of days since, used by two rivals as a name. Top four on 29 December: 3 to 194,545 ratings. Sinced wasn’t among the 183 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-20",
@@ -214,10 +351,18 @@
   "intent": "quit something",
   "locale": "en-US",
   "relevance": 4,
-  "competition": 5,
-  "priority": 3,
-  "notes": "Specialists show money and health figures. We do not.",
-  "tracked": true
+  "competition": 4,
+  "priority": 1,
+  "notes": "“Smoking” is out of the new listing. We don’t market to addiction. Top four on 29 December: 0 to 57,301 ratings. Sinced wasn’t among the 196 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": false,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-21",
@@ -226,9 +371,17 @@
   "locale": "en-US",
   "relevance": 4,
   "competition": 5,
-  "priority": 3,
-  "notes": "I Am Sober shows about 194K ratings. Use in the keyword field, not the name.",
-  "tracked": true
+  "priority": 1,
+  "notes": "Out of the new listing. We don’t market to addiction, and I Am Sober owns it. Top four on 29 December: 17,439 to 194,464 ratings. Sinced wasn’t among the 189 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": false,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-22",
@@ -237,9 +390,17 @@
   "locale": "en-US",
   "relevance": 4,
   "competition": 5,
-  "priority": 3,
-  "notes": "Same leaders. Never imply treatment or medical help.",
-  "tracked": true
+  "priority": 1,
+  "notes": "Out of the new listing, for the same reason. Top four on 29 December: 17,449 to 194,545 ratings. Sinced wasn’t among the 197 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": false,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-23",
@@ -249,8 +410,16 @@
   "relevance": 3,
   "competition": 2,
   "priority": 2,
-  "notes": "Small, already in our screenshots. Better as an example than a keyword.",
-  "tracked": false
+  "notes": "Small, already in our screenshots. Better as an example than a keyword. Top four on 29 December: 0 to 2,378 ratings. Sinced wasn’t among the 186 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": false,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-24",
@@ -258,10 +427,18 @@
   "intent": "move on",
   "locale": "en-US",
   "relevance": 4,
-  "competition": 2,
-  "priority": 3,
-  "notes": "Breakup use. Contact costs eight characters. Handle gently.",
-  "tracked": true
+  "competition": 3,
+  "priority": 1,
+  "notes": "A breakup search. We don’t target it. Kept so nobody adds it by accident. Top four on 29 December: 5 to 194,571 ratings. Sinced wasn’t among the 164 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": false,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-25",
@@ -269,10 +446,18 @@
   "intent": "love and memories",
   "locale": "en-US",
   "relevance": 4,
-  "competition": 4,
+  "competition": 5,
   "priority": 3,
-  "notes": "Couple apps offer pairing. We offer a private one-person counter.",
-  "tracked": true
+  "notes": "“Relationship” is in the keywords. We offer a one-person counter, and rivals pair two. Top four on 29 December: 1,750 to 1,142,420 ratings. Sinced wasn’t among the 191 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-26",
@@ -280,10 +465,18 @@
   "intent": "love and memories",
   "locale": "en-US",
   "relevance": 4,
-  "competition": 4,
+  "competition": 3,
   "priority": 3,
-  "notes": "Common phrase in couple app listings.",
-  "tracked": true
+  "notes": "Common phrase in couple app listings. Top four on 29 December: 1 to 1,143,108 ratings. Sinced wasn’t among the 180 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-27",
@@ -293,8 +486,16 @@
   "relevance": 3,
   "competition": 4,
   "priority": 2,
-  "notes": "Searchers often want a date ahead. We only count up.",
-  "tracked": false
+  "notes": "Searchers often want a date ahead. We only count up. Top four on 29 December: 961 to 1,143,750 ratings. Sinced wasn’t among the 186 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": false,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-28",
@@ -302,10 +503,18 @@
   "intent": "celebrate",
   "locale": "en-US",
   "relevance": 4,
-  "competition": 3,
+  "competition": 5,
   "priority": 3,
-  "notes": "True feature from day 1 to 730 and beyond.",
-  "tracked": true
+  "notes": "True feature from day 1 to 730 and beyond. Top four on 29 December: 1,747 to 194,571 ratings. Sinced wasn’t among the 188 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  },
  {
   "id": "kw-29",
@@ -315,8 +524,11 @@
   "relevance": 4,
   "competition": 2,
   "priority": 2,
-  "notes": "Face ID counters are a real difference, low search demand assumed.",
-  "tracked": false
+  "notes": "Face ID counters are a real difference, low search demand assumed. The check on 29 December failed, so the scores are still a guess.",
+  "tracked": false,
+  "rank": null,
+  "rank_checked": null,
+  "rank_history": []
  },
  {
   "id": "kw-30",
@@ -326,8 +538,11 @@
   "relevance": 5,
   "competition": 4,
   "priority": 5,
-  "notes": "The standard Russian category phrase, seen in many listing names. Needs a Russian localisation.",
-  "tracked": true
+  "notes": "The standard Russian category phrase, seen in many listing names. Needs a Russian localisation. Position in the Russian store not checked yet.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": null,
+  "rank_history": []
  },
  {
   "id": "kw-31",
@@ -337,8 +552,11 @@
   "relevance": 5,
   "competition": 3,
   "priority": 5,
-  "notes": "Exactly what the app answers. Seen in Russian listings.",
-  "tracked": true
+  "notes": "Exactly what the app answers. Seen in Russian listings. Position in the Russian store not checked yet.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": null,
+  "rank_history": []
  },
  {
   "id": "kw-32",
@@ -348,8 +566,11 @@
   "relevance": 4,
   "competition": 4,
   "priority": 3,
-  "notes": "Seen in Russian habit listings. Needs a native check.",
-  "tracked": true
+  "notes": "Seen in Russian habit listings. Needs a native check. Position in the Russian store not checked yet.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": null,
+  "rank_history": []
  },
  {
   "id": "kw-33",
@@ -359,8 +580,11 @@
   "relevance": 4,
   "competition": 4,
   "priority": 3,
-  "notes": "A rival uses it as its name.",
-  "tracked": true
+  "notes": "A rival uses it as its name. Position in the Russian store not checked yet.",
+  "tracked": true,
+  "rank": null,
+  "rank_checked": null,
+  "rank_history": []
  },
  {
   "id": "kw-34",
@@ -370,8 +594,11 @@
   "relevance": 3,
   "competition": 3,
   "priority": 2,
-  "notes": "Our translation of relationship counter. Not seen in results, check with a native speaker.",
-  "tracked": false
+  "notes": "Our translation of relationship counter. Not seen in results, check with a native speaker. Position in the Russian store not checked yet.",
+  "tracked": false,
+  "rank": null,
+  "rank_checked": null,
+  "rank_history": []
  },
  {
   "id": "kw-35",
@@ -381,7 +608,15 @@
   "relevance": 1,
   "competition": 5,
   "priority": 1,
-  "notes": "Do not use. Sinced has no countdowns. Listed so nobody adds it.",
-  "tracked": false
+  "notes": "Do not use. Sinced has no countdowns. Listed so nobody adds it. Top four on 29 December: 11,459 to 196,600 ratings. Sinced wasn’t among the 194 results. From Apple’s public search API, US, which can differ a little from a phone.",
+  "tracked": false,
+  "rank": null,
+  "rank_checked": "2026-12-29",
+  "rank_history": [
+   {
+    "on": "2026-12-29",
+    "rank": null
+   }
+  ]
  }
 ]

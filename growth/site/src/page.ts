@@ -41,6 +41,8 @@ function draw() {
   document.body.classList.toggle("shared", shared);
   for (const id of ["live", "actions"]) $(id).hidden = !has;
   $("dress").hidden = !has || shared; $("own").hidden = !shared; $("share").className = shared ? "" : "main"; $("link").hidden = shared;
+  // The App Store link waits at the foot, and comes up beside the picture once there is one
+  const store = $("store"), up = store.parentElement!.id === "actions"; if (has && !up) $("share").after(store); else if (!has && up) $("store-home").append(store);
   box.dataset.f = has ? s.format : "1:1";
   const key = JSON.stringify([s, has && days()]);
   if (key !== drawn) {
@@ -102,11 +104,12 @@ $("date").oninput = $("time").oninput = readDate;
 $("date").setAttribute("max", new Date().toLocaleDateString("en-CA"));
 $("own").onclick = () => { shared = false; history.pushState({ mine: true }, "", location.pathname + location.search); Object.assign(s, { label: "", since: null, card: "look" }); $("h1").textContent = "How long since?"; $("intro").textContent = "Guess first. Then pick the date."; fillForm(); drawn = ""; draw(); $("label").focus(); };
 $("share").onclick = async () => {
-  const b = $<HTMLButtonElement>("share"); b.disabled = true;
+  // Marked busy, not disabled: disabling a button throws keyboard focus back to the top
+  const b = $("share"); if (b.getAttribute("aria-disabled") === "true") return; b.setAttribute("aria-disabled", "true");
   try {
     const p = params(), name = fileName(p.label, p), blob = await png(find(s.card)!, p), file = new File([blob], name, { type: "image/png" });
     if (canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] }); else { save(blob, name); tell("Saved to your downloads."); }
-  } catch (e) { if ((e as Error).name !== "AbortError") tell("The picture couldn’t be made. Try again."); } finally { b.disabled = false; }
+  } catch (e) { if ((e as Error).name !== "AbortError") tell("The picture couldn’t be made. Try again."); } finally { b.removeAttribute("aria-disabled"); }
 };
 $("link").onclick = async () => { try { await navigator.clipboard.writeText(location.href.split("#")[0] + hash()); tell("Copied. Anyone with the link sees the words and the date."); } catch { tell("Your browser blocked copying. Copy the address at the top instead."); } };
 $<HTMLAnchorElement>("store").href = PROVIDER_TOKEN ? `https://apps.apple.com/app/apple-store/id${APP}?pt=${encodeURIComponent(PROVIDER_TOKEN)}&ct=${CAMPAIGN}&mt=8` : `https://apps.apple.com/app/id${APP}`;

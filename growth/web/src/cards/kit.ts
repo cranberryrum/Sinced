@@ -81,8 +81,9 @@ export const oval = (x: number, y: number, w: number, h: number, f: string) => R
 /** The pair of oval eyes, centred on x, y. h is their height */
 export const eyes = (x: number, y: number, h: number, f: string) => oval(x - h * 0.4, y, h * 0.66, h, f) + oval(x + h * 0.4, y, h * 0.66, h, f);
 /** Heads along the foot of the card, all looking up at the words */
+/** A row of them along the foot, leaving the left corner clear for the mark */
 export function crowd(t: Theme, H: number, h: number) {
-  const set = [[34, 0.72, t.pop, 0.8], [106, 1, t.pale, 0.35], [186, 0.62, t.deep, -0.1], [258, 0.92, t.pop, -0.4], [330, 0.7, t.pale, -0.9]] as const;
+  const set = [[162, 0.72, t.pop, 0.6], [242, 1, t.pale, -0.1], [322, 0.8, t.deep, -0.8]] as const;
   return set.map(([x, k, f, dx]) => { const w = 84, top = H - h * k; return R(x - w / 2, top, w, h + 60, w / 2, f) + lookers(x, top + 36, 32, t.pupil, dx, -1); }).join("");
 }
 /** Eyes with pupils that look somewhere: dx and dy from -1 to 1 */
@@ -140,7 +141,7 @@ export type Ctx = {
 export const tall = (c: Ctx) => c.H > 600;
 export function cover(p: Photo, x: number, y: number, w: number, h: number, focus: number) {
   const s = Math.max(w / p.w, h / p.h), pw = p.w * s, ph = p.h * s, i = id();
-  return `<clipPath id="${i}">${R(x, y, w, h, 0, "#000")}</clipPath><image href="${esc(p.href)}" x="${n(x - (pw - w) * (pw > w + 1 ? focus : 0.5))}" y="${n(y - (ph - h) * focus)}" width="${n(pw)}" height="${n(ph)}" preserveAspectRatio="none" clip-path="url(#${i})"/>`;
+  return `<clipPath id="${i}">${R(x, y, w, h, 0, "#000")}</clipPath><image href="${esc(p.href)}" x="${n(x - (pw - w) * (pw > w + 1 ? focus : 0.5))}" y="${n(y - (ph - h) * focus)}" width="${n(pw)}" height="${n(ph)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${i})"/>`;
 }
 /** The card's ground: its colour, or a photo with the shade that keeps words readable */
 export const ground = (c: Ctx, f = c.t.bg) => c.photo ? cover(c.photo, 0, 0, W, c.H, c.focus) + `<rect width="${W}" height="${c.H}" fill="${shadeOf(c.t)}" opacity="${n(c.shade)}"/>` : `<rect width="${W}" height="${c.H}" fill="${f}"/>`;

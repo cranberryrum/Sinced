@@ -1,9 +1,43 @@
 [
  {
+  "id": "rec-fix-privacy-lines",
+  "title": "Fix the two untrue privacy lines on the App Store",
+  "why": "The page says “no tracking, no analytics” and “Everything stays on your iPhone”. Version 2.1 collects anonymous usage data and syncs with iCloud. It’s a promise to people, it’s wrong today, and Apple can act on it.",
+  "action": "In App Store Connect, open 2.2. If it hasn’t been reviewed yet, remove it from review, paste the description from “Last time, not streaks”, and send the same build again. If it’s already approved, put it in build 12 and send that as soon as you can. The privacy label is already right, so leave it alone.",
+  "kind": "fix",
+  "evidence": [
+   "The live description, read on 29 December: “No ads, no tracking, no analytics”. Source: Apple’s public listing",
+   "2.1’s own release notes: “Sinced now collects anonymous usage data”, and iCloud sync. Source: the same page",
+   "The privacy label on the page already lists usage data, device ID, coarse location and user content. Source: the same page"
+  ],
+  "confidence": "high",
+  "minutes": 30,
+  "to": "/store/listings/listing-live",
+  "status": "open",
+  "origin": "seed"
+ },
+ {
+  "id": "rec-listing-in-2-2",
+  "title": "Get the new listing in before 2.2 goes out",
+  "why": "2.2 releases itself once Apple approves it. If the new subtitle, keywords and screenshots aren’t in it by then, they wait for build 12.",
+  "action": "Do it in the same sitting as the privacy lines. Copy the live keywords somewhere first, because they aren’t public. Then paste the chosen title, subtitle and keywords, and add whichever new screenshots are ready. The words matter more than waiting for all six pictures.",
+  "kind": "fix",
+  "evidence": [
+   "2.2 went to review on 29 December and is set to release automatically. Source: the ledger",
+   "Screenshots can’t be changed while a version waits for review. Source: Apple’s review status page",
+   "Sinced is 41st in the US for “days since counter”. Source: Apple’s public search, 29 December"
+  ],
+  "confidence": "high",
+  "minutes": 45,
+  "to": "/store/listings/listing-1",
+  "status": "open",
+  "origin": "seed"
+ },
+ {
   "id": "rec-read-app-store-connect",
   "title": "Write down the App Store numbers before January changes them",
   "why": "We don’t know how many people see the App Store page, or how many of them download. Until we do, we can’t tell a page nobody visits from a page that puts people off, and those need opposite fixes. New Year is about to move every number, so the “before” has to be saved now.",
-  "action": "In App Store Connect, open Analytics and set the last 90 days. Copy impressions, product page views and first-time downloads, split by source and by country. Enter them in Numbers. It takes about 20 minutes. Do it by 31 December.",
+  "action": "In App Store Connect, open Analytics and set the last 90 days. Copy impressions, product page views and first-time downloads, split by source and by country. Enter them in Numbers. Do it by 31 December.",
   "kind": "measure",
   "evidence": [
    "Impressions, page views and conversion are listed as unknown. Source: the App Store report, 29 December",
@@ -11,13 +45,32 @@
    "Installs in PostHog and downloads in App Store Connect are counted differently, so never compare one with the other. Source: the analytics notes"
   ],
   "confidence": "high",
+  "minutes": 20,
+  "to": "/numbers?add=1",
+  "status": "open",
+  "origin": "seed"
+ },
+ {
+  "id": "rec-day-one-counter",
+  "title": "Look up how many new people made a counter on day one",
+  "why": "If most people leave before making one, every video sends strangers to a door that sticks. This number decides whether filming or the first session comes first.",
+  "action": "In PostHog, take the last 30 days of new installs and count those with a first counter on the same day. Enter it in Numbers. If it’s under half, shorten the first session (R13 in the ledger) before pushing videos, and move the video dates by whole weeks. If it’s half or more, film.",
+  "kind": "measure",
+  "evidence": [
+   "17 new installs and 16 counters in 30 days, but the 16 include counters made by people who already had the app. Source: PostHog, through the ledger",
+   "An intro of up to eight seconds and a name question come before the first counter. Source: the ledger, R13",
+   "With 17 people, half is only a rough line. Treat 7 to 10 as “can’t tell” and let the five watched sessions decide. Source: our own sum"
+  ],
+  "confidence": "high",
+  "minutes": 15,
+  "to": "/numbers?add=1",
   "status": "open",
   "origin": "seed"
  },
  {
   "id": "rec-watch-five",
   "title": "Watch five people try to find and use Sinced",
-  "why": "This is the first experiment to run. It takes an afternoon, and it’s one of the few that gives a clear answer at our size. If people hear “Sinced” and end up downloading an app called Since, every video we make is working for a rival.",
+  "why": "It takes an afternoon, and it’s one of the few tests that gives a clear answer at our size. If people hear “Sinced” and end up with an app called Since, every video we make is working for a rival.",
   "action": "Ask five iPhone owners who haven’t seen the app. Show a practice video, or say “the Sinced app, with a d”. Ask them to get it and count something real. Say nothing and write down where they stop. Finish by 4 January, and subtract their five installs from the numbers.",
   "kind": "test",
   "evidence": [
@@ -26,21 +79,74 @@
    "A problem that hits half of people shows up in five sessions 97% of the time. Source: our own sum"
   ],
   "confidence": "high",
+  "minutes": 120,
+  "to": "/experiments/exp-watch-five",
   "status": "open",
   "origin": "seed"
  },
  {
   "id": "rec-first-three-videos",
-  "title": "Post three simple videos by 3 January",
-  "why": "Nothing has been published, so nothing can be learned. These three are practice. Their real question is whether one can be made in under two hours, not how many people watch.",
-  "action": "Make three guess-then-see videos about ordinary things: a set of keys, a dog lead, a pillowcase. Post each on Instagram and TikTok on the same day. Write down how long each took. Keep the views out of the format test, which starts on 5 January. Use only what version 2.1 can do.",
+  "title": "Film three practice videos for 1, 2 and 3 January",
+  "why": "Their only question is whether you can make one in under an hour. Nobody needs to watch them.",
+  "action": "Film the mystery key, the parcel you never sent back and the borrowed umbrella. Post each on Instagram and TikTok. Write down how long each took. Their views stay out of the format test, which starts on 5 January.",
   "kind": "publish",
   "evidence": [
-   "The typical TikTok got about 500 views at any posting rate, across 11 million posts. New accounts should expect less. Source: Buffer, in the channels report",
-   "Two rounds of the same format can differ by 2 times through luck in 15% to 36% of cases, even with 12 videos each. Source: our own simulation",
-   "People tend to look back and start afresh around New Year. Source: the audience report"
+   "The middle TikTok got about 500 views at any posting rate, across 11 million posts. New accounts should expect less. Source: Buffer, in the channels report",
+   "Each script is marked as under 30 minutes of filming. That’s our guess until you time one"
   ],
   "confidence": "medium",
+  "minutes": 120,
+  "to": "/content/c-practice-key",
+  "status": "open",
+  "origin": "seed"
+ },
+ {
+  "id": "rec-ask-for-reviews",
+  "title": "Ask three people who like Sinced for an honest review",
+  "why": "The page has no ratings at all. Apple lists ratings among the things its search uses, and strangers look for them.",
+  "action": "Message three people who already use it and have said something kind. Ask for an honest review, including what they’d change. Offer nothing in return, and don’t ask for five stars.",
+  "kind": "test",
+  "evidence": [
+   "No ratings on 29 December, first released 5 November. Source: Apple’s public listing",
+   "HabitKit’s maker treats ratings as one of his main levers in search. Source: his own newsletter, read in search summaries"
+  ],
+  "confidence": "medium",
+  "minutes": 15,
+  "to": "/experiments/exp-ask-review",
+  "status": "open",
+  "origin": "seed"
+ },
+ {
+  "id": "rec-borrow-an-audience",
+  "title": "Spend an hour a week on other people’s audiences",
+  "why": "The best comparable stories weren’t made by the makers. Other people’s videos carried Widgetsmith, Finch and Focus Friend.",
+  "action": "From the week of 4 January, message ten small creators who post Home Screen set-ups, moving or new dogs. Send each a card made for their own public, happy date. Say you made the app. No payment and no script. Stop after 40 messages with no post.",
+  "kind": "test",
+  "evidence": [
+   "Widgetsmith’s maker says its launch was ordinary until videos he didn’t make spread it. Source: his blog, in the channels report",
+   "Finch and Focus Friend: press and a teardown, not first-hand. Source: the channels report",
+   "Whether small creators will do it for nothing is unknown. That’s the test"
+  ],
+  "confidence": "medium",
+  "minutes": 60,
+  "to": "/experiments/exp-borrowed-audience",
+  "status": "open",
+  "origin": "seed"
+ },
+ {
+  "id": "rec-apple-nomination",
+  "title": "Send Apple the 11 April nomination by 15 January",
+  "why": "Being featured is free and unlikely, and it’s the one thing that could change our size in a day. Apple wants up to three months of notice for its wider picks, so 15 January is close to the last useful date.",
+  "action": "Write the nomination around “1 January was 100 days ago” on Sunday 11 April. In App Store Connect, open Featuring and submit it. Mention the eyes, the Look card, and that there’s no account and no ads. Film five ten-second clips on 1 January and the same five on 11 April. A clip filmed later isn’t 100 days old that day.",
+  "kind": "publish",
+  "evidence": [
+   "Apple asks for at least two or three weeks, and up to three months for wider consideration. Source: Apple’s developer pages, in the channels report",
+   "11 April is 100 days after 1 January, and 100 days is a milestone in the app. It’s the 101st calendar day, so word it carefully. Source: our own check",
+   "One app of the day got about 19,000 downloads on its first day, but only about 5,500 people opened it. Old data. Source: the Slopes developer, in the channels report"
+  ],
+  "confidence": "medium",
+  "minutes": 45,
+  "to": "/campaigns/camp-day-100",
   "status": "open",
   "origin": "seed"
  },
@@ -56,21 +162,8 @@
    "A phone’s language doesn’t tell us which country’s App Store it uses. Source: the App Store report"
   ],
   "confidence": "medium",
-  "status": "open",
-  "origin": "seed"
- },
- {
-  "id": "rec-apple-nomination",
-  "title": "Send Apple the 11 April nomination by 15 January",
-  "why": "Being featured is free and unlikely, and it’s the one thing that could change our size in a day. Apple wants up to three months of notice for its wider picks, so 15 January is close to the last useful date.",
-  "action": "Write the nomination around “1 January was 100 days ago” on Sunday 11 April. In App Store Connect, open Featuring and submit it. Include the eyes, the Look card and the plain fact that there’s no account and no ads. Film five day-one clips by 8 January, because they can’t be made later.",
-  "kind": "publish",
-  "evidence": [
-   "Apple asks for at least two or three weeks, and up to three months for wider consideration. Source: Apple’s developer pages, in the channels report",
-   "11 April is 100 days after 1 January, and 100 days is a milestone in the app. It’s the 101st calendar day, so word it carefully. Source: our own check",
-   "One app of the day got about 19,000 downloads on its first day, but only about 5,500 people opened it. Old data. Source: the Slopes developer, in the channels report"
-  ],
-  "confidence": "medium",
+  "minutes": 30,
+  "to": "/experiments/exp-russian-listing",
   "status": "open",
   "origin": "seed"
  },
@@ -78,7 +171,7 @@
   "id": "rec-stop-tip-polish",
   "title": "Stop polishing tips until 1,000 people a month are active",
   "why": "The tip screens are finished and lovely, and almost nobody will see them. Tips are the last step of a path whose first step has 17 people a month on it. An evening on tips can’t show a result at this size. An evening on a video can.",
-  "action": "Make no more changes to the tip sheet, the letter, the tip lines or prices before 28 February, except to fix something broken. Give those evenings to the four weekly videos.",
+  "action": "Make no more changes to the tip sheet, the letter, the tip lines or prices before 28 February, except to fix something broken. Give those evenings to the store page and the first session.",
   "kind": "stop",
   "evidence": [
    "4 people started a tip and none finished in the 30 days to 22 December. A later note says 2 people have tipped. Source: the ledger",
@@ -86,6 +179,8 @@
    "If one in fifty active people tipped, 39 people would give less than one tip. Source: our own illustration"
   ],
   "confidence": "high",
+  "minutes": null,
+  "to": "",
   "status": "open",
   "origin": "seed"
  }

@@ -35,8 +35,8 @@ export const versus: Draw = (p, c) => {
     const r = Math.min(156, (foot - y - 58) / 2), r2 = r * ratio, by = foot - Math.max(20, r2), s = 34 * c.k, num = commas(small.n), at = 24 + r2 * 2 + 14, w = width(num, s, 700, -0.04), l = block(small.l, at + w + 12, 324 - at - w, { s: 17 * c.k, f: c.t.on, lines: 2 });
     return top + face(180, y + r + (foot - 58 - y - 2 * r) / 2, r, big, c.t.pop, c.t.onPop) + C(24 + r2, by, r2, c.t.pale) + T(at, by + s * 0.36, num, { s, w: 700, f: c.t.on, ls: -0.04 }) + l.at(by - l.h / 2);
   }
-  const r = Math.min(104, (foot - y) / 2), r2 = r * ratio, side = 312 - 2 * r - 8, l = block(small.l, 24, side, { s: 16, f: c.t.on, lines: 3, maxH: 50 }), num = commas(small.n), s = fit(num, side, 38, 700, -0.04), base = foot - 2 * r2 - 12 - l.h;
-  return top + face(336 - r, foot - r, r, big, c.t.pop, c.t.onPop) + C(24 + r2, foot - r2, r2, c.t.pale) + l.at(base) + T(24, base - 6, num, { s, w: 700, f: c.t.on, ls: -0.04 });
+  const r = Math.min(104, (foot - y) / 2), r2 = r * ratio, side = 312 - 2 * r - 8, l = block(small.l, 24, side, { s: 16, f: c.t.on, lines: 3, maxH: 50 }), num = commas(small.n), at = 24 + 2 * r2 + 8, s = fit(num, 24 + side - at, 38, 700, -0.04), mid = foot - l.h - 8 - Math.max(r2, s * 0.36);
+  return top + face(336 - r, foot - r, r, big, c.t.pop, c.t.onPop) + C(24 + r2, mid, r2, c.t.pale) + l.at(foot - l.h) + T(at, mid + s * 0.36, num, { s, w: 700, f: c.t.on, ls: -0.04 });
 };
 
 /** An eye for every day: open once it has been */
@@ -52,7 +52,7 @@ export const openEyes: Draw = (p, c, e) => {
 export const fact: Draw = (p, c) => {
   const heads = tall(c) ? 250 : c.H > 400 ? 132 : 92, end = c.H - heads - 16, src = block(p.note, 24, 312, { s: 13 * c.k, w: 500, f: c.t.on, lines: 2, ls: 0, x: 'opacity=".85"' }), y = c.top - 4;
   const b = block(p.title, 24, 314, { s: 56 * c.k, w: 700, f: c.t.on, lines: 6, ls: -0.03, lh: 1, maxH: (c.photo ? c.bot - 34 : end) - y - (src.h ? src.h + 12 : 0) });
-  return ground(c) + b.at(y) + src.at(y + b.h + 12) + (c.photo ? mark(24, c.bot, c.t.on) : crowd(c.t, c.H, heads) + mark(106, tall(c) ? c.bot : c.H - 12, dark(c), "middle"));
+  return ground(c) + b.at(y) + src.at(y + b.h + 12) + (c.photo ? "" : crowd(c.t, c.H, heads)) + mark(24, c.bot, c.t.on);
 };
 
 /** The counter as a widget, and what's new about it */
@@ -71,7 +71,8 @@ export const news: Draw = (p, c) => {
 export const guess: Draw = (p, c, e, slide) => {
   if (slide) { const w = words(e, 180, 304, { s: 27 * c.k, f: c.t.on, a: "middle", lines: 3, small: 15 * c.k, maxH: 118 * c.k }), top = c.bot - 30 - w.h; return ground(c) + lids(String(e.n), c, c.top, top - 16) + w.at(top) + mark(180, c.bot, c.t.on, "middle"); }
   const q = block(p.title, 180, 314, { s: 32 * c.k, f: c.t.on, a: "middle", lines: 4, maxH: (c.H > 400 ? 142 : 96) * c.k, lh: 1.05 }), note = block(p.note, 180, 250, { s: 15 * c.k, f: c.t.onPop, a: "middle", lines: 1 }), chip = note.h ? note.h + 20 : 0, top = c.bot - 32 - chip - (chip ? 14 : 0) - q.h;
-  return ground(c) + lids("??", c, c.top, top - 18, true) + q.at(top) + (chip ? R(180 - note.w / 2 - 20, c.bot - 32 - chip, note.w + 40, chip, chip / 2, c.t.pop) + note.at(c.bot - 32 - chip + 11) : "") + mark(180, c.bot, c.t.on, "middle");
+  // Short of room, the question goes without its eyes rather than with tiny ones
+  return ground(c) + (top - 18 - c.top < 70 ? "" : lids("??", c, c.top, top - 18, true)) + q.at(top) + (chip ? R(180 - note.w / 2 - 20, c.bot - 32 - chip, note.w + 40, chip, chip / 2, c.t.pop) + note.at(c.bot - 32 - chip + 11) : "") + mark(180, c.bot, c.t.on, "middle");
 };
 
 /** A set to swipe. Someone sits across every join, looking at the next one */

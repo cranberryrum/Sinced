@@ -33,5 +33,12 @@
   "value": 16,
   "source": "manual",
   "note": "From LEDGER.md: PostHog, App Store builds, 30 days to 22 December (16 counters from 77 openings of the add screen)"
+ },
+ {
+  "on": "2026-12-29",
+  "key": "ratings",
+  "value": 0,
+  "source": "manual",
+  "note": "Apple’s public listing, US store, 29 December"
  }
 ]

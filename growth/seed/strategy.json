@@ -3,8 +3,8 @@
   "id": "pos-ordinary",
   "kind": "positioning",
   "title": "How long has it really been?",
-  "summary": "For people who can’t believe how long it’s been, Sinced is the counter for ordinary life. Pick a moment, and it keeps the number on your Home Screen. Unlike a habit tracker, it doesn’t ask you to do anything.",
-  "body": "**Why this one.** “Days since our last…” is a joke format people already know, and no counter app we found owns it.\n\n**The best case against it.** Enjoying a joke isn’t needing an app, and general counters are small businesses.\n\n**What would prove it wrong.** By 28 February: under 30 installs in 28 days, after at least 10,000 views. Under 10,000 views, the videos failed and the position wasn’t tested.",
+  "summary": "Find out how long it’s really been, then keep the number where you’ll see it. Sinced puts the days since anything on your Home Screen. No streaks, no account, no ads.",
+  "body": "**Why this one.** The question is the hook and the widget is the reason to install. A web page can answer “how long has it been?” once. It can’t keep the answer on your Home Screen.\n\n**The best case against it.** Enjoying a joke isn’t needing an app, and general counters are small businesses.\n\n**What would prove it wrong.** Read top to bottom on Sunday 28 February, over 1 to 28 February:\n**60 or more installs:** push, whatever the views.\n**30 to 59:** keep the position, change one thing, decide on 25 April.\n**Under 30, with 35,000 or more views:** change the position.\n**Under 30, with 10,000 to 34,999 views:** no verdict on the position. Keep making videos only if one format clearly beat the other, and decide on 25 April.\n**Under 30, with fewer than 10,000 views:** stop making videos. Move the time to App Store search, other people’s audiences and the first session.",
   "facts": [],
   "scores": [],
   "priority": "first",
@@ -108,11 +108,11 @@
   "kind": "segment",
   "title": "New chapter people",
   "summary": "Someone whose life recently changed on a date they remember: a move, a new job, a dog, a leap.",
-  "body": "**Where to find them.** Moving-abroad, new-city, career-change and new-dog content on TikTok, Instagram and YouTube Shorts; Substack and Medium essays; expat forums and subreddits where the rules allow it.\n\n**What puts them off.** My photos already remind me. What do I do with it after day one? They won't search for a counter app, so content has to create the want. Some chapters are painful, so never assume the change was happy.\n\n**Evidence.** [Verified: https://third-bit.com/2026/02/08/104-days/] and [Verified: https://ceoverthinker.substack.com/p/i-am-365-days-free-from-my-9-to-5] people count days since leaving work. [Verified: https://experts.illinois.edu/en/publications/what-life-events-are-disclosed-on-social-media-how-when-and-by-wh/] positive, anticipated life events are more likely to be posted (256 people). [Reported: https://theexpatdiaries.substack.com/p/its-my-move-aversary-9] one expat writer marks a yearly move-aversary. [Hypothesis] they will install an app for it, and keep it. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+  "body": "**Where to find them.** Moving-abroad, new-city, career-change and new-dog content on TikTok, Instagram and YouTube Shorts; Substack and Medium essays; expat forums and subreddits where the rules allow it.\n\n**What puts them off.** My photos already remind me. What do I do with it after day one? They won’t search for a counter app, so content has to create the want. Some chapters are painful, so never assume the change was happy.\n\n**Evidence.** [Verified: https://third-bit.com/2026/02/08/104-days/] and [Verified: https://ceoverthinker.substack.com/p/i-am-365-days-free-from-my-9-to-5] people count days since leaving work, one of them after a layoff. [Verified: https://experts.illinois.edu/en/publications/what-life-events-are-disclosed-on-social-media-how-when-and-by-wh/] positive, anticipated life events are more likely to be posted (256 people). [Reported: https://theexpatdiaries.substack.com/p/its-my-move-aversary-9] one expat writer marks a yearly move-aversary. [Hypothesis] they will install an app for it, and keep it. Phrases are our guesses at how they talk, not quotes. Scores are judgement.\n\n**Why joint first, not alone.** They led only on sharing, and sharing adds about 0.2 installs a month at our size. The count rarely resets, but jobs end and dogs die, so it isn’t risk-free. The 20 videos and eight conversations decide on 28 February.",
   "facts": [
    {
     "label": "Job",
-    "value": "Help me feel how far I've come since the day things changed, and give me something nice to show for it."
+    "value": "Help me feel how far I’ve come since the day things changed, and give me something nice to show for it."
    },
    {
     "label": "Trigger",
@@ -124,7 +124,7 @@
    },
    {
     "label": "How they might say it",
-    "value": "I can't believe it's been a year / this time last year / how has it already been 200 days / one year in / best decision I ever made / it feels like yesterday"
+    "value": "I can’t believe it’s been a year / this time last year / how has it already been 200 days / one year in / best decision I ever made / it feels like yesterday"
    }
   ],
   "scores": [
@@ -144,18 +144,18 @@
   "priority": "first",
   "evidence": "hypothesis",
   "source_url": "",
-  "order": 0
+  "order": 1
  },
  {
   "id": "seg-2",
   "kind": "segment",
-  "title": "\"When did I last\" people",
-  "summary": "Someone who can't remember when they last did an ordinary thing, and is a bit amused or annoyed by it.",
-  "body": "**Where to find them.** Home, cleaning and plant content on TikTok and Instagram; App Store searches such as 'last time tracker'; productivity and ADHD communities where the rules allow it, without making health claims.\n\n**What puts them off.** A note or the calendar does this. Adding every chore is a chore. Being reminded of what I haven't done feels like nagging.\n\n**Evidence.** [Verified: https://apps.apple.com/app/id6762074147] chore trackers like this exist, and none we found looks dominant. [Reported: https://www.thezebra.com/resources/home/how-often-to-replace/] a commercial survey found 12% of Americans can't remember when they last replaced their toothbrush. [Verified: https://cris.maastrichtuniversity.nl/en/publications/memory-for-time-how-people-date-events/] people misdate distant news events; applying that to chores is a [Hypothesis]. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+  "title": "“When did I last…” people",
+  "summary": "Someone who can’t remember when they last did an ordinary thing, and is a bit amused or annoyed by it.",
+  "body": "**Where to find them.** Home, cleaning and plant content on TikTok and Instagram; App Store searches such as ’last time tracker’; productivity and ADHD communities where the rules allow it, without making health claims.\n\n**What puts them off.** A note or the calendar does this. Adding every chore is a chore. Being reminded of what I haven’t done feels like nagging.\n\n**Evidence.** [Verified: https://apps.apple.com/app/id6762074147] chore trackers like this exist, and none we found looks dominant. [Reported: https://www.thezebra.com/resources/home/how-often-to-replace/] a commercial survey found 12% of Americans can’t remember when they last replaced their toothbrush. [Verified: https://cris.maastrichtuniversity.nl/en/publications/memory-for-time-how-people-date-events/] people misdate distant news events; applying that to chores is a [Hypothesis]. Phrases are our guesses at how they talk, not quotes. Scores are judgement.\n\n**Why joint first.** Download and keep score the same as new chapters. They fit the main format, the open “last time” searches and the reset button, and a chore gives a reason to keep the widget.",
   "facts": [
    {
     "label": "Job",
-    "value": "Tell me how long it's really been, so I don't have to remember or guess."
+    "value": "Tell me how long it’s really been, so I don’t have to remember or guess."
    },
    {
     "label": "Trigger",
@@ -167,7 +167,7 @@
    },
    {
     "label": "How they might say it",
-    "value": "when did I last do that / there's no way it's been that long / I swear I just did this / how long has it been / I should really do that"
+    "value": "when did I last do that / there’s no way it’s been that long / I swear I just did this / how long has it been / I should really do that"
    }
   ],
   "scores": [
@@ -184,17 +184,17 @@
     "value": 3
    }
   ],
-  "priority": "next",
+  "priority": "first",
   "evidence": "hypothesis",
   "source_url": "",
-  "order": 1
+  "order": 0
  },
  {
   "id": "seg-3",
   "kind": "segment",
   "title": "Fresh starters",
-  "summary": "Someone, often 18 to 24, starting or dropping a small everyday habit at a clean date.",
-  "body": "**Where to find them.** TikTok and Instagram 'day 1' and challenge posts, New Year content, App Store searches for habit and streak apps.\n\n**What puts them off.** I'll have stopped by February. Seeing zero again feels awful. Other apps give plans and coaching. Leave out alcohol, smoking, weight, dieting and fasting from marketing.\n\n**Evidence.** [Verified: https://faculty.wharton.upenn.edu/wp-content/uploads/2014/06/Dai_Fresh_Start_2014_Mgmt_Sci.pdf] goal activity rises after dates that feel like a new start. [Verified: https://yougov.com/en-gb/articles/56200-what-new-years-resolutions-are-britons-making-for-2027] 20% of Britons plan 2027 resolutions, 44% of 18-24s. [Verified: https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions] broken streaks reduce engagement. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+  "summary": "Someone, often 18 to 24, starting or dropping a small everyday habit at a clean date. We serve them when they search, and don’t make videos for them now.",
+  "body": "**Where to find them.** TikTok and Instagram ’day 1’ and challenge posts, New Year content, App Store searches for habit and streak apps.\n\n**What puts them off.** I’ll have stopped by February. Seeing zero again feels awful. Other apps give plans and coaching. Leave out alcohol, smoking, weight, dieting and fasting from marketing.\n\n**Evidence.** [Verified: https://faculty.wharton.upenn.edu/wp-content/uploads/2014/06/Dai_Fresh_Start_2014_Mgmt_Sci.pdf] goal activity rises after dates that feel like a new start. [Verified: https://yougov.com/en-gb/articles/56200-what-new-years-resolutions-are-britons-making-for-2027] 20% of Britons plan 2027 resolutions, 44% of 18-24s. [Verified: https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions] broken streaks reduce engagement. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
   "facts": [
    {
     "label": "Job",
@@ -227,7 +227,7 @@
     "value": 4
    }
   ],
-  "priority": "next",
+  "priority": "later",
   "evidence": "hypothesis",
   "source_url": "",
   "order": 2
@@ -236,24 +236,24 @@
   "id": "seg-4",
   "kind": "segment",
   "title": "Couples",
-  "summary": "Someone who likes knowing exactly how many days they've been together.",
-  "body": "**Where to find them.** Couple content on TikTok and Instagram, long-distance communities, App Store searches for love counters; stronger in places where the 100th day is celebrated.\n\n**What puts them off.** Couple apps let both people join, and Sinced doesn't. There are already many free love widgets. What happens to it if we split up?\n\n**Evidence.** [Reported: https://appgoblin.info/apps/net.milkdrops.beentogether] a third-party tracker estimates 20M installs for one Android couples counter. [Verified: https://apps.apple.com/app/id1127692604] rivals offer days-together counts and 100-day reminders. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+  "summary": "Someone who likes knowing exactly how many days they’ve been together.",
+  "body": "**Where to find them.** Couple content on TikTok and Instagram, long-distance communities, App Store searches for love counters; stronger in places where the 100th day is celebrated.\n\n**What puts them off.** Couple apps let both people join, and Sinced doesn’t. There are already many free love widgets. What happens to it if we split up?\n\n**Evidence.** [Reported: https://appgoblin.info/apps/net.milkdrops.beentogether] a third-party tracker estimates 20M installs for one Android couples counter. [Verified: https://apps.apple.com/app/id1127692604] rivals offer days-together counts and 100-day reminders. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
   "facts": [
    {
     "label": "Job",
-    "value": "Keep our number close, and don't let me miss the good ones."
+    "value": "Keep our number close, and don’t let me miss the good ones."
    },
    {
     "label": "Trigger",
-    "value": "Becoming official, day 100, an anniversary, Valentine's Day, time apart."
+    "value": "Becoming official, day 100, an anniversary, Valentine’s Day, time apart."
    },
    {
     "label": "Counters",
-    "value": "Together, First date, Got married, Met at Sam's party"
+    "value": "Together, First date, Got married, Met at Sam’s party"
    },
    {
     "label": "How they might say it",
-    "value": "how long we've been together / our 100 days / since day one / been together"
+    "value": "how long we’ve been together / our 100 days / since day one / been together"
    }
   ],
   "scores": [
@@ -280,7 +280,7 @@
   "kind": "segment",
   "title": "No contact after a breakup",
   "summary": "Someone counting days since they last spoke to an ex.",
-  "body": "**Where to find them.** They gather in breakup communities and search for no-contact apps. Listed so we recognise them, not so we go there. Serve them well if they arrive by themselves.\n\n**What puts them off.** They want support a counter can't give. A slip can hurt, and a milestone alert may bring the ex back to mind. Marketing to them would mean profiting from distress.\n\n**Evidence.** [Reported: https://apps.apple.com/app/id6744969578] one of many dedicated apps claims over 100,000 people. [Reported: https://www.psypost.org/social-media-surveillance-of-ex-partners-linked-to-worse-breakup-recovery/] watching an ex online is linked to worse recovery. No study found on whether counting days helps. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
+  "body": "**Where to find them.** They gather in breakup communities and search for no-contact apps. Listed so we recognise them, not so we go there. Serve them well if they arrive by themselves.\n\n**What puts them off.** They want support a counter can’t give. A slip can hurt, and a milestone alert may bring the ex back to mind. Marketing to them would mean profiting from distress.\n\n**Evidence.** [Reported: https://apps.apple.com/app/id6744969578] one of many dedicated apps claims over 100,000 people. [Reported: https://www.psypost.org/social-media-surveillance-of-ex-partners-linked-to-worse-breakup-recovery/] watching an ex online is linked to worse recovery. No study found on whether counting days helps. Phrases are our guesses at how they talk, not quotes. Scores are judgement.",
   "facts": [
    {
     "label": "Job",
@@ -323,11 +323,11 @@
   "kind": "channel",
   "title": "Instagram",
   "summary": "Visual product and a design-literate owner. Sends drive reach to strangers, and the bio link can be measured.",
-  "body": "**How.** Post the same short video as TikTok, four a week. Add a carousel only for an idea that already worked. Use one campaign link, ct=instagram, in the bio.\n\n**Double down when.** A post gets 3x your median views and sends plus saves reach 1% of at least 1,000 views: make three variations within a week. One hit can be luck; three can’t.\n\n**Stop when.** After 24 posts in two formats: no post passed 1,000 views and 28-day installs never reached 25.\n\n**Evidence.** Buffer: Reels got about 36% more reach than carousels, carousels about 12% more engagement (2024 data). Thresholds are our own.",
+  "body": "**How.** Post the same short video as TikTok, three a week. Add a carousel only for an idea that already worked. Use one campaign link, ct=instagram, in the bio.\n\n**Double down when.** After 28 February, a video has 3 times our median views and at least 10 sends plus saves on 1,000 or more views: make three variations within ten days. One hit can be luck. Three can’t.\n\n**Stop when.** The stop rule says so on 28 February. It reads both platforms together.\n\n**Evidence.** Buffer: Reels got about 36% more reach than carousels, carousels about 12% more engagement (2024 data). Thresholds are our own.",
   "facts": [
    {
     "label": "Rhythm",
-    "value": "daily"
+    "value": "three a week"
    }
   ],
   "scores": [
@@ -355,18 +355,18 @@
   "priority": "first",
   "evidence": "hypothesis",
   "source_url": "https://buffer.com/resources/instagram-reach-engagement-analysis/",
-  "order": 0
+  "order": 1
  },
  {
   "id": "chan-2",
   "kind": "channel",
   "title": "App Store listing",
-  "summary": "Every other channel ends here, and the best comparable solo app grew mainly through organic discovery.",
-  "body": "**How.** One session a week: change one thing (subtitle, keywords or first screenshots), note the date, compare 28 days before and after.\n\n**Double down when.** Impressions for a search term rise for 28 days: match the first screenshot and subtitle to it.\n\n**Stop when.** Never stop. Undo a change if product page conversion falls over 28 days with enough traffic to tell.\n\n**Evidence.** HabitKit had no viral trigger; organic discovery compounded, and building in public was not the long-term engine (reported).",
+  "summary": "Every other channel ends here, and a comparable solo app says it grew mainly through store search.",
+  "body": "**How.** Fix the untrue lines and ship the new listing with 2.2. Then leave the words alone for 28 days and compare. The weekly half hour goes on search positions, reviews and the next version, not on more changes. Check whether the search image that came with iOS 27 is open to us, and make one large Look number for it.\n\n**Double down when.** A search position or impressions rise over 28 days: match the first screenshot to that search.\n\n**Stop when.** Never. Undo a change if downloads from search fall by more than luck explains.\n\n**Evidence.** On 29 December: 41st for “days since counter”, 127th for “days since”, no ratings. HabitKit had no viral moment. Its maker put “habit tracker” in the name, treats ratings as a main lever and says about 98% of new users find his apps in the stores (his account, read in search summaries). It’s a daily habit app, so it’s a cousin and not a twin.",
   "facts": [
    {
     "label": "Rhythm",
-    "value": "weekly"
+    "value": "half an hour a week"
    }
   ],
   "scores": [
@@ -394,14 +394,14 @@
   "priority": "first",
   "evidence": "hypothesis",
   "source_url": "https://www.revenuecat.com/blog/growth/sebastian-rohl-habitkit-launched-podcast-2026",
-  "order": 1
+  "order": 0
  },
  {
   "id": "chan-3",
   "kind": "channel",
   "title": "Reddit",
   "summary": "Fast feedback from people who install indie apps, but the rules cap how often you can post.",
-  "body": "**How.** Comment helpfully first. One honest maker post per release in r/iosapps, no more than every 30 days. Read the live sidebar on the day. Link ct=reddit_22.\n\n**Double down when.** A post brings 20 or more installs: answer every comment for 48 hours and use its wording in the listing.\n\n**Stop when.** Two posts in a row bring fewer than 5 installs each, or one is removed for promotion.\n\n**Evidence.** r/iosapps reportedly allows one promotion per developer every 30 days. Guides disagree on karma and monthly thread rules.",
+  "body": "**How.** Comment helpfully first. One honest maker post per release in r/iosapps, at least three days after it’s approved, no more than every 30 days. Read the live sidebar on the day. Link ct=reddit_22.\n\n**Double down when.** A post brings 20 or more installs: answer every comment for 48 hours and use its wording in the listing.\n\n**Stop when.** Two posts in a row bring fewer than 5 installs each, or one is removed for promotion.\n\n**Evidence.** r/iosapps reportedly allows one promotion per developer every 30 days. Guides disagree on karma and monthly thread rules.",
   "facts": [
    {
     "label": "Rhythm",
@@ -433,14 +433,14 @@
   "priority": "next",
   "evidence": "reported",
   "source_url": "https://okara.ai/blog/subreddits-that-allow-self-promotion",
-  "order": 2
+  "order": 3
  },
  {
   "id": "chan-4",
   "kind": "channel",
   "title": "Apple featuring nominations",
   "summary": "Free, suits a polished design-led app, and has a very high ceiling. The odds are unknown.",
-  "body": "**How.** Nominate each real release or event at least three weeks ahead. First target: 11 April 2027, 100 days after New Year's Day, nominated by mid-January.\n\n**Double down when.** Any feature: have a release, an In-App Event and refreshed screenshots ready for the same fortnight.\n\n**Stop when.** None. Skip a season when there is nothing new to show.\n\n**Evidence.** Apple asks for at least two weeks (three on its help page) and suggests up to three months for wider consideration.",
+  "body": "**How.** Nominate each real release or event at least three weeks ahead. First target: 11 April 2027, 100 days after New Year’s Day, nominated by mid-January.\n\n**Double down when.** Any feature: have a release, an In-App Event and refreshed screenshots ready for the same fortnight.\n\n**Stop when.** None. Skip a season when there is nothing new to show.\n\n**Evidence.** Apple asks for at least two weeks (three on its help page) and suggests up to three months for wider consideration.",
   "facts": [
    {
     "label": "Rhythm",
@@ -472,18 +472,18 @@
   "priority": "next",
   "evidence": "hypothesis",
   "source_url": "https://developer.apple.com/app-store/getting-featured",
-  "order": 3
+  "order": 4
  },
  {
   "id": "chan-5",
   "kind": "channel",
   "title": "TikTok",
   "summary": "Highest ceiling for an unknown account, but a typical post stays small and installs are hard to trace.",
-  "body": "**How.** Same video as Instagram, four a week. Test one format for 12 videos. Show the app in use early. Say the name aloud, since a bio link may need 1,000 followers.\n\n**Double down when.** A video gets 3x your median views and sends plus saves reach 1% of at least 1,000 views: make three variations within a week. One hit can be luck; three can’t.\n\n**Stop when.** After 24 videos in two formats: none passed 1,000 views and 28-day installs never reached 25.\n\n**Evidence.** Median views stay near 500 at any posting rate; the top tenth rises from 3,722 to 14,401 with 11+ posts a week.",
+  "body": "**How.** Same video as Instagram, three a week. Ten videos of each format. Show the app in use early. Say the name aloud, since a bio link may need 1,000 followers.\n\n**Double down when.** After 28 February, a video has 3 times our median views and at least 10 sends plus saves on 1,000 or more views: make three variations within ten days. One hit can be luck. Three can’t.\n\n**Stop when.** The stop rule says so on 28 February. It reads both platforms together.\n\n**Evidence.** Median views stay near 500 at any posting rate; the top tenth rises from 3,722 to 14,401 with 11+ posts a week.",
   "facts": [
    {
     "label": "Rhythm",
-    "value": "daily"
+    "value": "three a week"
    }
   ],
   "scores": [
@@ -511,18 +511,18 @@
   "priority": "first",
   "evidence": "hypothesis",
   "source_url": "https://buffer.com/resources/how-often-should-you-post-on-tiktok/",
-  "order": 4
+  "order": 1
  },
  {
   "id": "chan-6",
   "kind": "channel",
-  "title": "Paid creators",
-  "summary": "Other people's videos made Widgetsmith, but paying before an idea is proven buys expensive guesses.",
-  "body": "**How.** Wait until an idea has worked twice unpaid. Then test three small creators with one brief. Asking for free is fine now; always ask them to disclose any payment or gift.\n\n**Double down when.** A creator's video brings 25 or more installs: book the same person again.\n\n**Stop when.** Three paid videos bring fewer than 5 installs each.\n\n**Evidence.** Creators with 1,000 to 10,000 followers cost about $25 to $200 a video. Vendor figures, which vary.",
+  "title": "Other people’s audiences",
+  "summary": "Other people’s videos made Widgetsmith. Asking costs an hour a week, and paying waits until an idea has worked twice unpaid.",
+  "body": "**How.** Ten messages a week to small creators who post Home Screen set-ups, moving or new dogs, each with a card made for their own public, happy date. No payment, no script, and always say you made the app. Ask them to say it was offered.\n\n**Double down when.** Two or more of 40 post: keep the hour. Paying one of them comes later, and only for an idea that has worked twice unpaid.\n\n**Stop when.** 40 messages bring no post.\n\n**Evidence.** Widgetsmith’s maker says it himself. Finch and Focus Friend are second-hand reports. Paid videos from creators with 1,000 to 10,000 followers cost about $25 to $200 (vendor figures, which vary).",
   "facts": [
    {
     "label": "Rhythm",
-    "value": "not yet"
+    "value": "an hour a week"
    }
   ],
   "scores": [
@@ -547,17 +547,17 @@
     "value": 3
    }
   ],
-  "priority": "later",
+  "priority": "first",
   "evidence": "hypothesis",
   "source_url": "https://influencermarketinghub.com/tiktok-influencer-rates/",
-  "order": 5
+  "order": 2
  },
  {
   "id": "chan-7",
   "kind": "channel",
   "title": "Threads",
-  "summary": "Good for a designer's voice, but likely to reach makers more than everyday users. A third habit would dilute the video work.",
-  "body": "**How.** Start after four steady weeks of video. Reply more than you post. Share design decisions with a short clip.\n\n**Double down when.** Its link brings 10 or more installs in 28 days: give it one fixed slot a week.\n\n**Stop when.** 20 posts and 100 replies in 28 days bring fewer than 5 installs on its link.\n\n**Evidence.** Buffer found about 42% more engagement when authors reply to comments.",
+  "summary": "Good for a designer’s voice, but likely to reach makers more than everyday users. A third habit would dilute the video work.",
+  "body": "**How.** Not before 28 February. Reply more than you post. Share design decisions with a short clip.\n\n**Double down when.** Its link brings 10 or more installs in 28 days: give it one fixed slot a week.\n\n**Stop when.** 20 posts and 100 replies in 28 days bring fewer than 5 installs on its link.\n\n**Evidence.** Buffer found about 42% more engagement when authors reply to comments.",
   "facts": [
    {
     "label": "Rhythm",
@@ -596,7 +596,7 @@
   "kind": "channel",
   "title": "YouTube Shorts",
   "summary": "Reposting is nearly free, but it is one more place to watch and we have no winners to repost.",
-  "body": "**How.** Once a video passes your double-down rule elsewhere, upload that one here.\n\n**Double down when.** Two reposts pass 5,000 views: post every new video here too.\n\n**Stop when.** Ten reposted winners all stay under 500 views.\n\n**Evidence.** Metricool reports small accounts' Shorts views up over 200%.",
+  "body": "**How.** Once a video passes your double-down rule elsewhere, upload that one here.\n\n**Double down when.** Two reposts pass 5,000 views: post every new video here too.\n\n**Stop when.** Ten reposted winners all stay under 500 views.\n\n**Evidence.** Metricool reports small accounts’ Shorts views up over 200%.",
   "facts": [
    {
     "label": "Rhythm",
@@ -791,7 +791,7 @@
   "kind": "competitor",
   "title": "Days Since: Quit Habit Tracker",
   "summary": "Break any bad habit",
-  "body": "**What we learn.** The biggest 'days since' app found sells quitting, not memories\n\n**Strong at.** About 1.1M installs and 21.2K ratings (AppGoblin estimate)\n\n**Weak at.** Install trend marked declining; one tracker questions its reviews (unproven)",
+  "body": "**What we learn.** The biggest ’days since’ app found sells quitting, not memories\n\n**Strong at.** About 1.1M installs and 21.2K ratings (AppGoblin estimate)\n\n**Weak at.** Install trend marked declining; one tracker questions its reviews (unproven)",
   "facts": [
    {
     "label": "Type",
@@ -859,7 +859,7 @@
   "kind": "competitor",
   "title": "Days Since - Track Memories",
   "summary": "Days since you last did something",
-  "body": "**What we learn.** A known maker and the word 'memories' did not create demand\n\n**Strong at.** Known indie maker; themes, reminders, export\n\n**Weak at.** About 6K to 9K installs; one listing snapshot shows 3.4 from 141 ratings",
+  "body": "**What we learn.** A known maker and the word ’memories’ did not create demand\n\n**Strong at.** Known indie maker; themes, reminders, export\n\n**Weak at.** About 6K to 9K installs; one listing snapshot shows 3.4 from 141 ratings",
   "facts": [
    {
     "label": "Type",
@@ -879,7 +879,7 @@
    },
    {
     "label": "How people find it",
-    "value": "Maker's audience [hypothesis]"
+    "value": "Maker’s audience [hypothesis]"
    }
   ],
   "scores": [],
@@ -891,7 +891,7 @@
  {
   "id": "comp-4",
   "kind": "competitor",
-  "title": "Since - How Long It's Been",
+  "title": "Since - How Long It’s Been",
   "summary": "Count days since events that matter",
   "body": "**What we learn.** Near-identical name and promise to Sinced\n\n**Strong at.** Unlimited events, milestones, reminders; collects no data\n\n**Weak at.** No rating found",
   "facts": [
@@ -1097,7 +1097,7 @@
   "kind": "competitor",
   "title": "Streaks",
   "summary": "Daily to-do list that builds habits",
-  "body": "**What we learn.** Design can earn Apple's attention\n\n**Strong at.** 4.8 from 27K ratings; Apple Design Award\n\n**Weak at.** Needs daily action",
+  "body": "**What we learn.** Design can earn Apple’s attention\n\n**Strong at.** 4.8 from 27K ratings; Apple Design Award\n\n**Weak at.** Needs daily action",
   "facts": [
    {
     "label": "Type",
@@ -1368,7 +1368,7 @@
   "id": "comp-18",
   "kind": "competitor",
   "title": "Locket",
-  "summary": "Friends' photos on your Home Screen",
+  "summary": "Friends’ photos on your Home Screen",
   "body": "**What we learn.** Widgets spread when they show someone else\n\n**Strong at.** Claims 80M+ downloads, 9M daily users (Aug 2025)\n\n**Weak at.** Needs friends, servers, moderation",
   "facts": [
    {
@@ -1537,9 +1537,9 @@
  {
   "id": "hyp-1",
   "kind": "hypothesis",
-  "title": "New chapter people will install an app for this",
-  "summary": "Content about moves, jobs and pets brings more installs per view than content about chores or fresh starts.",
-  "body": "The least proven thing we believe. The evidence is a handful of blog posts. Compare at least 12 posts of each by 21 February.",
+  "title": "New chapters earn more sends than ordinary things",
+  "summary": "Videos about moves, jobs and dogs get at least twice the sends and saves per 1,000 views of videos about sheets, kettles and plants.",
+  "body": "The evidence is a handful of blog posts, mostly about leaving a job. Ten videos of each, read on 28 February.",
   "facts": [],
   "scores": [],
   "priority": "first",
@@ -1551,8 +1551,8 @@
   "id": "hyp-2",
   "kind": "hypothesis",
   "title": "People send the guess",
-  "summary": "“Guess, then see the number” gets sent and saved more than any other format.",
-  "body": "Research shows people misjudge how long ago distant news events were. Applying it to haircuts is our leap.",
+  "summary": "Asking for a guess first gets sent and saved more than saying the number first.",
+  "body": "Research shows people misjudge how long ago distant news events were. Applying it to haircuts is our leap. Ten videos of each, read on 28 February.",
   "facts": [],
   "scores": [],
   "priority": "first",
@@ -1565,7 +1565,7 @@
   "kind": "hypothesis",
   "title": "A past date is the magic moment",
   "summary": "People whose first counter starts in the past keep the app more often than people who start at zero.",
-  "body": "PostHog already records days_backdated on event_created, so this can be checked with no new code once there are about 100 new people.",
+  "body": "PostHog already records days_backdated on event_created, so this can be checked with no new code once there are about 100 new people. The first thing to look up is simpler: how many new people make any counter on day one.",
   "facts": [],
   "scores": [],
   "priority": "next",
@@ -1591,7 +1591,7 @@
   "kind": "hypothesis",
   "title": "The App Store page is losing people",
   "summary": "Fewer than one in four people who see the page download.",
-  "body": "We haven’t seen this number. Read it in App Store Connect before changing anything.",
+  "body": "We haven’t seen this number. Write down the last 90 days from App Store Connect before the new listing goes out.",
   "facts": [],
   "scores": [],
   "priority": "next",
@@ -1613,10 +1613,10 @@
   "order": 5
  },
  {
-  "id": "dec-1",
+  "id": "dec-7",
   "kind": "decision",
-  "title": "Four videos a week, not seven",
-  "summary": "The typical post does the same at any posting rate. Spend the saved time on the App Store page, replies and variations on what works.",
+  "title": "Tell the truth on the store page first",
+  "summary": "The description says no analytics and that everything stays on the phone. Both are untrue since 2.1. It comes before any growth work.",
   "body": "",
   "facts": [],
   "scores": [],
@@ -1626,11 +1626,11 @@
   "order": 0
  },
  {
-  "id": "dec-2",
+  "id": "dec-8",
   "kind": "decision",
-  "title": "Loops stay cheap until 500 people are active",
-  "summary": "At 39 active people, sharing brings a fraction of one install a month. Fix the milestone share button, then stop.",
-  "body": "",
+  "title": "One decision day: Sunday 28 February",
+  "summary": "Position, format and audience are all decided on the same day, by the same rule, written in advance.",
+  "body": "Read top to bottom on Sunday 28 February, over 1 to 28 February:\n**60 or more installs:** push, whatever the views.\n**30 to 59:** keep the position, change one thing, decide on 25 April.\n**Under 30, with 35,000 or more views:** change the position.\n**Under 30, with 10,000 to 34,999 views:** no verdict on the position. Keep making videos only if one format clearly beat the other, and decide on 25 April.\n**Under 30, with fewer than 10,000 views:** stop making videos. Move the time to App Store search, other people’s audiences and the first session.",
   "facts": [],
   "scores": [],
   "priority": "first",
@@ -1639,17 +1639,56 @@
   "order": 1
  },
  {
-  "id": "dec-3",
+  "id": "dec-1",
   "kind": "decision",
-  "title": "Search words in the subtitle, voice in the screenshots",
-  "summary": "The two reports disagreed. Search wins where strangers look.",
-  "body": "",
+  "title": "Three videos a week until 21 February",
+  "summary": "Twenty matched videos and one spare, on Tuesdays, Thursdays and Sundays. It fits in five hours with everything else.",
+  "body": "The founder wanted two a week, to protect the day job. Two would leave seven of each format by 21 February, too few to read. Four didn’t fit in the week. The middle TikTok post gets about the same views at any posting rate, though the best ones do better with more posts, and Buffer itself suggests two to five a week.",
   "facts": [],
   "scores": [],
   "priority": "first",
   "evidence": "hypothesis",
   "source_url": "",
   "order": 2
+ },
+ {
+  "id": "dec-3",
+  "kind": "decision",
+  "title": "Ship the new listing with 2.2, not after a test",
+  "summary": "Search words in the subtitle, the voice in the screenshots.",
+  "body": "The experiments lead wanted to hold the listing until February for a cleaner comparison. At 17 installs a month the comparison would be weak anyway, and the page has untrue lines on it. We accept a muddier number for a better page sooner.",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 3
+ },
+ {
+  "id": "dec-9",
+  "kind": "decision",
+  "title": "Every dated video ends on the real app",
+  "summary": "Two seconds of the real widget or counter, and the name said or written: “The Sinced app keeps count. Sinced, with a d.” Every second video asks people to look up theirs.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 4
+ },
+ {
+  "id": "dec-2",
+  "kind": "decision",
+  "title": "Two share buttons, then stop",
+  "summary": "The milestone button and “Send it to someone who was there” go in build 12. Nothing more on loops until 500 people are active.",
+  "body": "",
+  "facts": [],
+  "scores": [],
+  "priority": "first",
+  "evidence": "hypothesis",
+  "source_url": "",
+  "order": 5
  },
  {
   "id": "dec-4",
@@ -1662,7 +1701,7 @@
   "priority": "first",
   "evidence": "hypothesis",
   "source_url": "",
-  "order": 3
+  "order": 6
  },
  {
   "id": "dec-5",
@@ -1675,7 +1714,7 @@
   "priority": "first",
   "evidence": "hypothesis",
   "source_url": "",
-  "order": 4
+  "order": 7
  },
  {
   "id": "dec-6",
@@ -1688,6 +1727,6 @@
   "priority": "first",
   "evidence": "hypothesis",
   "source_url": "",
-  "order": 5
+  "order": 8
  }
 ]

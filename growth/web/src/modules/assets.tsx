@@ -4,7 +4,7 @@ import { memo, useEffect, useId, useMemo, useRef, useState, type ReactNode } fro
 import { lint } from "../../../shared/facts.ts";
 import type { Rec } from "../../../shared/schema.ts";
 import { add, api, drop, edit, refresh, say, useGet, useJob, useList } from "../api.ts";
-import { clean, entry, fileName, find, fontsReady, FORMATS, GROUPS, isDay, LIMIT, png, save, shadeNeeded, shadeOf, slidesOf, spoken, svg, TEMPLATES, THEMES, THEME_NAMES, UNITS, zip, type Field as Key, type Format, type Group, type Params, type Template } from "../cards/index.ts";
+import { clean, entry, fileName, find, fontsReady, FORMATS, GROUPS, isDay, LIMIT, placed, png, save, shadeNeeded, shadeOf, slidesOf, spoken, svg, TEMPLATES, THEMES, THEME_NAMES, UNITS, zip, type Field as Key, type Format, type Group, type Params, type Template } from "../cards/index.ts";
 import { full, plural, today } from "../dates.ts";
 import { go, Link, useRoute } from "../router.tsx";
 import { AIButton, Bones, Button, Check, copy, CopyButton, Empty, Eyes, Field, Head, Problem, Segmented, Select, Sheet, TextField, toast, Working } from "../ui.tsx";
@@ -63,6 +63,12 @@ function withWords(t: Template, w: Words): Partial<Params> {
   const n = Math.min(LIMIT.number, Math.max(0, parseInt(w.number, 10) || 0));
   return { ...t.start, label: w.label, ...(isDay(w.start) ? { start: w.start } : w.number ? { start: null, number: n } : {}) };
 }
+const START = ["look", "pile", "sign", "receipt", "guess", "together"];
+function Tile({ t, p, small }: { t: Template; p: Params; small?: boolean }) {
+  return <Link className="a-tile" to={here("/new", { t: t.id })}>
+    {t.id === "guess" && !small ? <span className="a-pair"><Art t={t} p={p} hide /><Art t={t} p={p} slide={1} hide /></span> : t.slides ? <span className="a-stack"><Art t={t} p={p} hide /></span> : <Art t={t} p={p} hide />}
+    <b>{t.name}</b><span className="soft">{t.about}</span></Link>;
+}
 function Gallery() {
   const { query } = useRoute(), size = (Object.hasOwn(FORMATS, query.get("size") ?? "") ? query.get("size") : null) as Format | null;
   const [w, set] = useState<Words>(() => ({ ...NONE, ...store.get(WORDS) })), put = (x: Partial<Words>) => set((o) => { const n = { ...o, ...x }; store.set(WORDS, n); return n; });
@@ -75,9 +81,8 @@ function Gallery() {
       <Button kind="plain" disabled={!w.label && !w.number && !w.start} onClick={() => put(NONE)}>Clear</Button>
     </section>
     <div className="row wrap a-bar"><Segmented label="Size" value={size ?? "auto"} options={[["auto", "Best size"], ...Object.entries(FORMATS).map(([k, f]) => [k, f.name] as const)]} onChange={(v) => go(here("", { size: v === "auto" ? null : v }), true)} /></div>
-    <div className="a-groups">{(Object.keys(GROUPS) as Group[]).map((g) => <section key={g} className="a-group" data-n={Math.min(5, TEMPLATES.filter((t) => t.group === g).length + (g === "campaign" ? 1 : 0))}><h2>{GROUPS[g]}</h2><div className="a-grid">{filled.filter((x) => x.t.group === g).map(({ t, p }) => <Link key={t.id} className="a-tile" to={here("/new", { t: t.id })}>
-      {t.slides && t.id === "guess" ? <span className="a-pair"><Art t={t} p={p} hide /><Art t={t} p={p} slide={1} hide /></span> : t.slides ? <span className="a-stack"><Art t={t} p={p} hide /></span> : <Art t={t} p={p} hide />}
-      <b>{t.name}</b><span className="soft">{t.about}</span></Link>)}</div></section>)}</div>
+    <section className="a-start"><h2>Start with these</h2><div className="a-grid">{START.map((id) => filled.find((x) => x.t.id === id)!).map(({ t, p }) => <Tile key={t.id} t={t} p={p} small />)}</div></section>
+    <div className="a-groups">{(Object.keys(GROUPS) as Group[]).map((g) => <section key={g} className="a-group" data-n={Math.min(5, TEMPLATES.filter((t) => t.group === g).length + (g === "campaign" ? 1 : 0))}><h2>{GROUPS[g]}</h2><div className="a-grid">{filled.filter((x) => x.t.group === g).map(({ t, p }) => <Tile key={t.id} t={t} p={p} />)}</div></section>)}</div>
   </>;
 }
 
@@ -149,7 +154,8 @@ function Editor({ t, rec, assets }: { t: Template; rec?: Asset; assets: Asset[] 
   }, [p]);
   useEffect(() => () => keepRef.current(), []);
 
-  const work = async (what: string, f: () => Promise<unknown>) => { setBusy(what); try { await f(); } catch (e) { say(e); } finally { setBusy(""); } };
+  // Busy buttons stay focusable: disabling one throws keyboard focus out of the sheet
+  const work = async (what: string, f: () => Promise<unknown>) => { if (busy) return; setBusy(what); try { await f(); } catch (e) { say(e); } finally { setBusy(""); } };
   const scale = big ? 2 : 1, name = title(t, p);
   const pack = (formats: Format[]) => work("zip", async () => {
     const items: { name: string; blob: Blob }[] = [];
@@ -167,11 +173,11 @@ function Editor({ t, rec, assets }: { t: Template; rec?: Asset; assets: Asset[] 
 
   return <Sheet wide title={rec ? rec.name : t.name} onClose={home} actions={rec && <><span className="soft small a-state" role="status">{state === "saving" ? "Saving" : state === "saved" ? "Saved" : state === "failed" ? "Not saved" : ""}</span><Button icon kind="danger" aria-label="Delete" onClick={() => { dirty.current = false; void drop("asset", rec.id, "Picture deleted").then(home); }}><Trash2 /></Button></>}
     foot={<>
-      {!rec && <Button kind="main" disabled={!!busy} onClick={create}>{busy === "save" ? "Saving" : "Save"}</Button>}
-      <Button disabled={!!busy} onClick={() => work("png", async () => save(await png(t, p, at, scale), fileName(name, p, slides.length > 1 ? `${at + 1} ${slides[at]}` : undefined, scale)))}><Download aria-hidden />Download</Button>
-      {canCopy && <Button disabled={!!busy} onClick={() => work("copy", async () => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": png(t, p, at, scale) })]); toast("Picture copied"); } catch { toast("Your browser blocked copying. Download it instead."); } })}><Copy aria-hidden />Copy</Button>}
-      {slides.length > 1 && <Button disabled={!!busy} onClick={() => pack([p.format])}><Layers aria-hidden />All {slides.length} slides</Button>}
-      <Button disabled={!!busy} onClick={() => pack(Object.keys(FORMATS) as Format[])}><Layers aria-hidden />{busy === "zip" ? "Packing" : "Every size"}</Button>
+      {!rec && <Button kind="main" aria-disabled={!!busy} onClick={create}>{busy === "save" ? "Saving" : "Save"}</Button>}
+      <Button aria-disabled={!!busy} onClick={() => work("png", async () => save(await png(t, p, at, scale), fileName(name, p, slides.length > 1 ? `${at + 1} ${slides[at]}` : undefined, scale)))}><Download aria-hidden />Download</Button>
+      {canCopy && <Button aria-disabled={!!busy} onClick={() => work("copy", async () => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": png(t, p, at, scale) })]); toast("Picture copied"); } catch { toast("Your browser blocked copying. Download it instead."); } })}><Copy aria-hidden />Copy</Button>}
+      {slides.length > 1 && <Button aria-disabled={!!busy} onClick={() => pack([p.format])}><Layers aria-hidden />All {slides.length} slides</Button>}
+      <Button aria-disabled={!!busy} onClick={() => pack(Object.keys(FORMATS) as Format[])}><Layers aria-hidden />{busy === "zip" ? "Packing" : "Every size"}</Button>
     </>}>
     <div className="a-edit">
       <div className="a-view">
@@ -185,7 +191,7 @@ function Editor({ t, rec, assets }: { t: Template; rec?: Asset; assets: Asset[] 
         {t.fields.map((k) => <Input key={k} k={k} t={t} p={p} change={change} />)}
         <div className="field"><span id="a-theme">Colour</span><div className="a-themes" role="group" aria-labelledby="a-theme">{THEME_NAMES.map((n) => <button key={n} type="button" aria-label={THEMES[n].name} title={THEMES[n].name} aria-pressed={n === p.theme} onClick={() => change({ theme: n })}><i style={{ background: THEMES[n].bg }}><i style={{ background: THEMES[n].pop }} /></i></button>)}</div></div>
         <div className="field"><span>Size</span><Segmented label="Size" value={p.format} options={Object.entries(FORMATS).map(([k, f]) => [k as Format, `${f.name} ${k}`] as const)} onChange={(format) => change({ format })} /><Check checked={big} onChange={setBig}>Download at double size, for print or a big screen</Check></div>
-        {t.photo && <Behind p={p} change={change} assets={assets} fresh={!rec && !!query.get("photo")} />}
+        {t.photo && <Behind t={t} p={p} change={change} assets={assets} fresh={!rec && !!query.get("photo")} />}
         <hr />
         {rec && <TextField label="Name" value={rec.name} onSave={(v) => v.trim() && edit("asset", rec.id, { name: v.trim() }).catch(say)} />}
         <Kept list={assets} collection={rec ? rec.collection : collection} content={rec ? rec.content_id : content} onCollection={(v) => (rec ? void edit("asset", rec.id, { collection: v }).catch(say) : setCollection(v))} onContent={(v) => (rec ? void edit("asset", rec.id, { content_id: v }).catch(say) : setContent(v))} />
@@ -218,7 +224,7 @@ function Input({ k, t, p, change }: { k: Key; t: Template; p: Params; change: (x
     {p.points.length < most && <div><Button sm onClick={() => change({ points: [...p.points, { n: "", title: "", text: "" }] })}><Plus aria-hidden />Add a {long ? "slide" : "line"}</Button></div>}</div>;
 }
 /** A photo behind the card, and enough shade to read the words on it */
-function Behind({ p, change, assets, fresh }: { p: Params; change: (x: Partial<Params>) => void; assets: Asset[]; /** The photo came with the link, so shade it once */ fresh: boolean }) {
+function Behind({ t, p, change, assets, fresh }: { t: Template; p: Params; change: (x: Partial<Params>) => void; assets: Asset[]; /** The photo came with the link, so shade it once */ fresh: boolean }) {
   const first = useRef(fresh), photos = assets.filter((a) => a.kind === "image" && a.file), [need, setNeed] = useState<number | null>(null), href = p.photo?.href, shade = shadeOf(THEMES[p.theme]);
   useEffect(() => { let live = true; setNeed(null); if (href) shadeNeeded(href, shade).then((n) => { if (!live) return; setNeed(n); if (first.current && p.shade < n) change({ shade: n }); first.current = false; }, () => {}); return () => { live = false; }; }, [href, shade]);
   const choose = async (a: Asset) => { const photo = { file: a.file, href: src(a.file), w: a.width || 1080, h: a.height || 1080 }; change({ photo }); try { change({ photo, shade: Math.max(0.2, await shadeNeeded(src(a.file), shade)) }); } catch {} };
@@ -226,6 +232,7 @@ function Behind({ p, change, assets, fresh }: { p: Params; change: (x: Partial<P
     <div className="a-picks"><button type="button" aria-pressed={!p.photo} onClick={() => change({ photo: null })}><X aria-hidden />None</button>{photos.map((a) => <button key={a.id} type="button" aria-label={a.name} title={a.name} aria-pressed={p.photo?.file === a.file} onClick={() => choose(a)}><img src={src(a.file)} alt="" loading="lazy" /></button>)}
       <PickFile onFile={async (f) => { const a = await addPhoto(f); await choose(a); }}><Upload aria-hidden />Upload</PickFile></div>
     {p.photo && <><div className="a-two"><Field label={`Shade, ${Math.round(p.shade * 100)}%`}><input type="range" min={0} max={90} value={Math.round(p.shade * 100)} onChange={(e) => change({ shade: Number(e.target.value) / 100 })} /></Field><Field label="Which part shows"><input type="range" min={0} max={100} value={Math.round(p.focus * 100)} onChange={(e) => change({ focus: Number(e.target.value) / 100 })} /></Field></div>
+      {placed(t) && <Segmented label="Where the words go" value={p.place} options={[["top", "Words at the top"], ["all", "Words all over"]]} onChange={(place) => change({ place })} />}
       {need !== null && p.shade < need - 0.02 && <div className="notice warn"><div className="grow">White words are hard to read on this photo’s bright parts.</div><Button sm onClick={() => change({ shade: need })}>Shade it to {Math.ceil(need * 100)}%</Button></div>}</>}
   </div>;
 }

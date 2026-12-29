@@ -1,41 +1,54 @@
 [
  {
+  "id": "listing-live",
+  "status": "live",
+  "name": "On the store today",
+  "title": "Sinced: Days Since Counter",
+  "subtitle": "Streaks, habits & milestones",
+  "keywords": "",
+  "promo": "Count the days since the moments that matter: quitting caffeine, starting the gym, moving cities. Widgets, gentle reminders, and no account needed.",
+  "description": "How long has it been?\n\nSinced counts the time since the moments that matter to you. Quit caffeine, started the gym, moved cities, got a pet, last changed the bedsheets. Add anything, and Sinced keeps count.\n\nON YOUR HOME SCREEN\n• Small, Two Events and Lock Screen widgets\n• Each event gets its own card theme, or your own photo\n• Count in hours, days, months or years\n\nSLIP UP? THAT’S OKAY\n• Reset an event’s timer and add a note about what happened\n• Your past runs are saved, so your best run is never lost\n• See your current run, best run and number of resets at a glance\n• Undo a reset if you tapped it by mistake\n\nRESET FROM ANYWHERE\n• One tap from the widget\n• A Control Center button\n• Or just ask Siri\n\nREMINDERS THAT SOUND LIKE A FRIEND\n• Daily or weekly reminders for each event\n• Personal, varied messages, plus little celebrations at milestones like one week, 30 days and 100 days\n\nSHARE THE MILESTONE\n• Turn any event into a card to share or save to Photos\n\nPRIVATE BY DESIGN\n• No account, no sign-up\n• No ads, no tracking, no analytics\n• Everything stays on your iPhone",
+  "screenshots": [],
+  "reasoning": "Copied from the public US page on 29 December 2026. Version 2.1, released 7 December. First released 5 November. Lifestyle category. No ratings yet. It has seven screenshots, which are not described here because nobody has written them down.",
+  "risk": "Two lines are untrue. It says “No ads, no tracking, no analytics” and “Everything stays on your iPhone”, but 2.1 collects anonymous usage data and syncs with iCloud, as its own release notes say. The privacy label on the same page is right. The keywords aren’t public: copy them from App Store Connect."
+ },
+ {
   "id": "listing-1",
   "status": "chosen",
-  "name": "Clear counter",
+  "name": "Last time, not streaks",
   "title": "Sinced: Days Since Counter",
-  "subtitle": "Streak tracker with widgets",
-  "keywords": "time,habit,sober,sobriety,quit,smoking,without,last,elapsed,date,log,milestone,relationship,love,ago",
-  "promo": "A new year is a good day one. Pick something you’re starting, quitting or remembering, put it on your Home Screen, and let Sinced count the days.",
-  "description": "How many days since you quit, moved, met, started, or last changed the bedsheets?\n\nSinced is a days since counter for iPhone. Name a moment, pick when it happened, and see how long it has been, in the app or on your Home Screen.\n\nCount what matters to you:\n• days since you stopped smoking or cut out caffeine\n• time since you moved cities or started the gym\n• how long you’ve been together\n• the last time you watered the plants\n\nWHAT YOU GET\n• Counters that run from minutes to decimal years\n• Home Screen widgets for one or two counters, Lock Screen widgets and a Control Center button\n• Eight pattern themes, seven card styles and your own photos as backgrounds\n• Twelve app icons, with eyes that follow your finger while you choose\n• Goals, reminders, and milestones from day 1 to day 730 and beyond\n\nSTARTING AGAIN IS PART OF IT\nReset a counter and add a note about why. Every run stays on the calendar, so an old run is not lost when a new one begins. Reset by accident and you can undo it.\n\nKEEP IT OR SHARE IT\nPut a counter behind Face ID when it’s only for you. When it’s worth showing, choose one of seven share cards, from a tidy receipt to a bloom.\n\nNO ACCOUNT, NO ADS\nThere is nothing to sign up for and no paid tier. If you like Sinced, there’s an optional tip jar. The app sends anonymous usage data, which you can turn off in Settings. That data never includes the names of your counters unless you choose to share them.\n\nGOOD TO KNOW\nSinced counts up, not down. It needs an iPhone with iOS 18 or later, and the app is in English.\n\nMade by one person who designs and builds it.",
+  "subtitle": "Last time tracker with widgets",
+  "keywords": "streak,habit,quit,without,how,long,elapsed,ago,date,log,day,event,milestone,moved,relationship,love",
+  "promo": "How long has it really been? Pick the day you moved in, got the dog or last changed the sheets, and keep the number on your Home Screen. Free, no account, no ads.",
+  "description": "How long since you moved in, got the dog, or changed the sheets? Guess. Then look.\n\nFind out how long it’s really been, then keep the number where you’ll see it. Sinced puts the days since anything on your iPhone’s Home Screen.\n\nPeople count things like:\n• days since you moved, started the job or brought the dog home\n• the last time you changed the sheets or watered the plants\n• how long you’ve been together, or friends\n• days since you last ordered a takeaway\n\nWHAT YOU GET\n• Counters that run from minutes to decimal years\n• Home Screen widgets for one or two counters, Lock Screen widgets and a Control Center button\n• Eight pattern themes, seven card styles and your own photos as backgrounds\n• Twelve app icons, with eyes that follow your finger while you choose\n• Goals, reminders, and milestones from day 1 to day 730 and beyond\n\nSTARTING AGAIN IS PART OF IT\nReset a counter and add a note about why. Every run stays on the calendar, so an old run is not lost when a new one begins. Reset by accident and you can undo it.\n\nKEEP IT OR SHARE IT\nPut a counter behind Face ID when it’s only for you. When it’s worth showing, choose one of seven share cards, from a tidy receipt to a bloom.\n\nYOUR DATA, PLAINLY\nThere’s no account, there are no ads and there’s no paid tier, only an optional tip jar. Your counters are saved on your iPhone and, if iCloud is on, in your own iCloud. Sinced sends anonymous usage data, which you can turn off in Settings. It never includes the names of your counters unless you choose to share them.\n\nGOOD TO KNOW\nSinced counts up, not down. It needs an iPhone with iOS 18 or later, and the app is in English.\n\nMade by one person who designs and builds it.",
   "screenshots": [
    {
-    "caption": "Days since anything that matters",
-    "concept": "The home grid with six bright cards. Mix one habit, one move, one chore, so the range is clear at once."
+    "caption": "How long has it really been?",
+    "concept": "One huge number, days since moved in, filling the frame. It has to work at the size of a search result."
    },
    {
-    "caption": "Your counters, on your Home Screen",
-    "concept": "Real Home Screen with two small widgets, large enough to read in search results."
+    "caption": "It stays on your Home Screen",
+    "concept": "A real Home Screen with two small widgets, large enough to read."
    },
    {
-    "caption": "Quit, start or remember",
-    "concept": "Three cards in a loose stack: no caffeine, started the gym, moved to Berlin. One theme each."
+    "caption": "The sheets. The move. The dog.",
+    "concept": "Three cards in a loose stack, one theme each."
    },
    {
-    "caption": "Reset it. Keep every run",
-    "concept": "The runs calendar with one note visible. Shows that starting again does not erase anything."
+    "caption": "Back to zero. The last run stays",
+    "concept": "The runs calendar with one kind note visible."
    },
    {
-    "caption": "Make each counter yours",
-    "concept": "The eight themes as a tight patchwork, with one photo card in the middle."
+    "caption": "Every number has a face",
+    "concept": "The Look card reading 100, with its eyes. One card, never seven."
    },
    {
     "caption": "Some counters are just for you",
-    "concept": "A private counter behind Face ID, eyes from the Eyes theme looking away. Small line below: no account, no ads."
+    "concept": "A private counter behind Face ID. Small line below: no account, no ads."
    }
   ],
-  "reasoning": "Keeps the strongest phrase in the strongest field and changes only the unknowns. Streak, tracker and widgets join days and counter to form common searches. Sober, quit, love and last stay in the keyword field, where they can later be assigned to custom product pages.",
-  "risk": "Reads much like Daystreak, which uses the same name ending. The brand must be carried by the icon, the cards and the first screenshot. Streak may suggest daily check-ins, which Sinced does not have."
+  "reasoning": "“Last time” searches are the open ones: on 29 December the first four results for “last time I did” had 0 to 3 ratings each. “Streak tracker” is owned by apps with up to 150,000 ratings and promises daily check-ins Sinced doesn’t have. The screenshots say what the videos say, so a stranger lands somewhere familiar. The privacy lines are now true.",
+  "risk": "Few rivals can also mean few searchers, and we have no search volumes. It drops “habits” and “milestones” from the subtitle, though both stay in the keywords as single words. Sinced isn’t in the first 200 for “last time I did” today, so watch that position first. Everything here describes 2.2, so it can’t go live before it."
  },
  {
   "id": "listing-2",
@@ -72,7 +85,7 @@
     "concept": "Three of the seven share cards fanned out: Receipt, Bloom and Spiral."
    }
   ],
-  "reasoning": "The most memorable voice and the closest match to the website. It turns the category into a question people can answer, and the captions work as social posts too.",
+  "reasoning": "The closest match to the website, and it turns the category into a question. Its voice now lives in the screenshots of the chosen listing.",
   "risk": "Drops the exact phrase days since counter from the name, the one strong search phrase we know is in our listing. We do not know how many installs it brings, so losing it is a blind bet. Better tested as a custom product page or in screenshots first."
  },
  {
@@ -111,6 +124,6 @@
    }
   ],
   "reasoning": "The clearest need and the strongest fit with resets, runs, notes, goals and Face ID. We assume people who are quitting check more often, but have no data on it.",
-  "risk": "Puts a tiny app against specialists, including one with about 194K ratings, which offer communities, money saved and craving help that we lack. It narrows the brand and makes love, moving and chores feel out of place. Sensitive audience."
+  "risk": "Puts a tiny app against specialists, including one with about 194K ratings, which offer communities, money saved and craving help that we lack. It narrows the brand and makes love, moving and chores feel out of place. Sensitive audience. We don’t market to addiction, so this stays an option on paper and shouldn’t be used without a new decision."
  }
 ]

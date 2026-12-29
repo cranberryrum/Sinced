@@ -4,35 +4,33 @@
   "name": "How long has it really been?",
   "status": "planned",
   "starts": "2027-01-01",
-  "ends": "2027-01-31",
-  "objective": "Find out whether a stranger will stop for the guess, send it to someone, and then want a number of their own. Recognition is the hope. Learning is the job.",
-  "audience": "People in a new chapter first: they moved, changed job or got a dog in the past few years. Beside them, anyone who can’t remember changing the sheets. Never people counting something painful.",
+  "ends": "2027-02-28",
+  "objective": "Find out whether a stranger will stop for the guess, send it to someone, and then want a number of their own. Everything is decided on one day, Sunday 28 February.",
+  "audience": "Two groups, side by side until the videos are read: people who can’t remember when they last did something, and people in a new chapter (a move, a job, a dog). Never people counting something painful.",
   "insight": "We’re sure about how long ago things happened, and we’re wrong. Your “new” flat is three years old. You washed that towel “the other day”. Finding out is funny for a second, then slightly alarming, and then you want to tell somebody.",
-  "concept": "January asks what you’ll do next. We ask how long it’s been. Every piece has the same three beats: an ordinary thing, a guess said out loud, and the real number with a pair of eyes looking back at you. The person guessing is always sure of themselves. The number never teases them, it just sits there.",
+  "concept": "January asks what you’ll do next. We ask how long it’s been. Ten videos ask for a guess first and ten say the number first, about matched subjects. The person guessing is always sure of themselves. The number never teases them. Every one ends on the real widget.",
   "messaging": [
    "Guess how long it’s been. Now look.",
-   "Your new flat isn’t new.",
-   "Everyone’s asking what you’ll start. What have you already started?",
-   "Pick a moment. Sinced keeps the number.",
-   "Sinced, with a d."
+   "I still call it the new flat.",
+   "Find out how long it’s really been, then keep the number where you’ll see it.",
+   "The Sinced app keeps count. Sinced, with a d."
   ],
-  "visual": "One object, filmed close, in ordinary light: a kettle, a key, a dog lead, a pillowcase. A flat colour from the app’s own themes behind the number. The digits are large and still. The eyes appear only at the end and blink once. No stock music swell, no calendar pages flying off.",
+  "visual": "One object, filmed close, in ordinary light, and treated as if it matters far too much. The number is large and still. Each video borrows a different form: a trial, a press conference, a museum, a match. The last two seconds are always the real widget on a real Home Screen.",
   "formats": [
-   "Guess, then see: vertical video of 8 to 15 seconds",
-   "The same story with the number first, as the comparison",
-   "One carousel a week: five ordinary things and their numbers",
-   "Stories: a guess with a poll, and the answer the next day",
-   "Look card videos, only once 2.2 is live"
+   "Guess first: 10 videos, 8 to 15 seconds",
+   "Number first: 10 videos, 8 to 15 seconds",
+   "Three practice videos, 1 to 3 January",
+   "One spare slot on 21 February, for a missed video or the coin race"
   ],
-  "distribution": "The same video on Instagram and TikTok on the same day, four a week. Ten minutes of replies a day, answering guesses with a real question. One link for each channel, never one for each post. One Reddit post when 2.2 is out, after reading the subreddit’s current rules. App Store promotional text changed to match on 1 January.",
+  "distribution": "The same video on Instagram and TikTok on the same day: Tuesday, Thursday and Sunday, from 5 January to 21 February. Ten minutes of replies on those days. One link for each channel, never one for each post. One Reddit post at least three days after 2.2 is approved.",
   "success_metrics": [
-   "16 pieces out by 31 January. This is the only number fully in our hands",
-   "30 or more installs from 4 to 31 January means something moved. 40 is excellent. Under 25 looks the same as an ordinary month",
-   "One idea that passes the remake test (“Was the hit luck?”). One hit alone proves nothing",
-   "Five people watched and eight people talked to, with their words written down"
+   "The 20 test videos are out by 18 February, or 21 February with the spare slot",
+   "1 to 28 February: 30 or more installs means something moved, 60 or more means push. Under 25 looks like an ordinary month",
+   "Five people watched before 5 January and eight talked to by 21 February, with their words written down",
+   "No week took more than five hours"
   ],
-  "experiment_plan": "Watch five people first (“Watch five people try to get Sinced”), because a video can’t help if the name can’t be found. From 5 January, take turns between the two formats and split subjects evenly (“Guess first, or just tell them?”, “New chapters or dirty sheets?”, “Instagram or TikTok: who gets the ten minutes?”). All three read the same 24 videos, which run until mid-February. Nothing about format or audience gets decided on 31 January.",
-  "notes": "New Year lifts many apps, and an unexplained group of Russian-language installs began on 24 December. A good January may have nothing to do with us, so compare it with February before believing it. Don’t show 2.2 features until 2.2 is live. Leave room for a bad year: ask, never assume it was good.",
+  "experiment_plan": "Watch five people first, because a video can’t help if the name can’t be found. Then alternate the two formats, with subjects matched in ten pairs and split evenly between the two audiences. “Guess first, or just tell them?” and “New chapters or dirty sheets?” read the same 20 videos. Nothing is decided before 28 February.\n\nRead top to bottom on Sunday 28 February, over 1 to 28 February:\n**60 or more installs:** push, whatever the views.\n**30 to 59:** keep the position, change one thing, decide on 25 April.\n**Under 30, with 35,000 or more views:** change the position.\n**Under 30, with 10,000 to 34,999 views:** no verdict on the position. Keep making videos only if one format clearly beat the other, and decide on 25 April.\n**Under 30, with fewer than 10,000 views:** stop making videos. Move the time to App Store search, other people’s audiences and the first session.",
+  "notes": "If fewer than half of new people make a counter on day one, the first session gets fixed before videos are pushed, and every date here moves by whole weeks, the decision day included. New Year lifts many apps, and a group of Russian-language installs nobody can explain began on 24 December, so January is not judged at all. Don’t show 2.2 features until 2.2 is live.",
   "origin": "seed"
  },
  {
@@ -41,7 +39,7 @@
   "status": "planned",
   "starts": "2027-03-22",
   "ends": "2027-04-18",
-  "objective": "Own one date a year. Give Apple’s editors a reason to look and give everyone else a reason to notice what has lasted since New Year’s Day.",
+  "objective": "Own one date a year. Give Apple’s editors a reason to look, and everyone else a reason to notice what has lasted since New Year’s Day. It goes ahead with videos only if 28 February says to keep making them.",
   "audience": "People whose year changed quietly: a new city, a new desk, a puppy that is now a dog. Also anyone who began something on 1 January and forgot to be proud of it.",
   "insight": "A hundred days is long enough to have changed and too short for anyone to have noticed. There’s no card for it. The people who moved in January now know which floorboard creaks, and nobody has asked.",
   "concept": "On Sunday 11 April 2027, 1 January is exactly 100 days ago. While other people check on the resolutions they dropped, we look at the ordinary things that stuck without being asked. “What’s been true for a hundred days?” You know which light switch is which. The dog knows your footsteps. Small facts, each with a big plain 100.",
@@ -53,17 +51,17 @@
   ],
   "visual": "The number 100 as a character: one narrow digit and two round ones that make a pair of eyes. It turns up in ordinary places at the size of an ordinary thing: a door number, a jar label, a coat hook. One theme colour a day. On 11 April, one still image with nothing but the number, looking at you.",
   "formats": [
-   "Ten short videos: a day-one clip beside a day-hundred clip of the same small thing",
+   "Up to five short videos: a clip from 1 January beside a clip from 11 April of the same small thing",
    "One still image for 11 April",
    "A story prompt on the day: what’s been true for a hundred days?",
-   "A Look card reading 100, if 2.2 is live",
+   "A Look card reading 100, once 2.2 is live",
    "Apple featuring nomination, sent by 15 January"
   ],
-  "distribution": "Film the day-one clips now, in the first week of January, because they can’t be made later. Send the Apple nomination by 15 January, about twelve weeks ahead. Post twice a week from 22 March, daily from 7 to 11 April. If the App Store lets this be an in-app event, submit it. If not, change the promotional text.",
+  "distribution": "Film five ten-second clips on 1 January and the same five on 11 April. A clip filmed later carries its own true day count: one from 8 January is 93 days old on 11 April. Send the Apple nomination by 15 January, about twelve weeks ahead. The run-up from 22 March, which is day 80, uses the 1 January clips alone. The pairs go out from 11 April. If the App Store lets this be an in-app event, submit it. If not, change the promotional text.",
   "success_metrics": [
    "The nomination is in by 15 January, whether or not Apple says yes",
-   "At least five day-one clips filmed by 8 January",
-   "Installs from 5 April to 2 May compared with 22 February to 21 March: the gap has to beat double the square root of the two counts added. From 30, that takes about 48",
+   "Five clips filmed on 1 January, in under 15 minutes",
+   "Installs from 5 April to 2 May against 22 February to 21 March: the gap has to beat double the square root of the two counts added. From 30, that takes 48",
    "If Apple features it, count people who make a counter, not downloads"
   ],
   "experiment_plan": "This is a moment, not a test, and one date can’t prove an idea. Use the format that won in February. The one thing to learn: do people who arrive for a shared date make a counter with a past date on day one? Compare that share with March’s, and expect too few people to be sure.",
@@ -92,7 +90,7 @@
    "One weekly video that plays the days so far in a row",
    "A final post with the whole run as a single card"
   ],
-  "distribution": "Instagram Stories daily, which takes about two minutes. One weekly cut to both platforms counts towards the usual four videos. No link until the last day. Pin the count so a newcomer can catch up.",
+  "distribution": "Instagram Stories daily, which takes about two minutes. One weekly cut to both platforms takes one of the week’s three slots, so it waits until after 28 February. No link until the last day. Pin the count so a newcomer can catch up.",
   "success_metrics": [
    "Of the people who saw day 3, at least half are still watching on day 10",
    "Ten or more people ask about the sock without being prompted",
@@ -131,7 +129,7 @@
    "Six pairs filmed in a single afternoon"
   ],
   "experiment_plan": "Compare sends per 1,000 views across all six with the previous twelve videos. Yes: at least twice the rate, with 20 or more sends, and still ahead without the best one, so it becomes a regular format. No: at or below our usual rate. In between: film six more pairs. Six videos can only show a large difference.",
-  "notes": "Ask permission in writing and let people see the cut before it’s posted. Choose happy, ordinary starts. Don’t imply the two people can share a counter: Sinced has no shared counters, so each would keep their own. Wait until the January format test is finished, or it will muddle the results.",
+  "notes": "Ask permission in writing and let people see the cut before it’s posted. Choose happy, ordinary starts. Don’t imply the two people can share a counter: Sinced has no shared counters, so each would keep their own. One short version, “No looking”, is already in the format test on 2 February. Leave the rest until after 28 February, or they’ll muddle the results.",
   "origin": "seed"
  }
 ]

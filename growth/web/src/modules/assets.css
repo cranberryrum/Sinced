@@ -1,7 +1,10 @@
 .a-bar { margin-bottom: 20px } .a-for { margin-bottom: 16px; align-items: center; flex-wrap: wrap }
 .a-art { border-radius: var(--r1); overflow: hidden; width: 100% } .a-art svg { display: block; width: 100%; height: 100% }
 .a-try { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-bottom: 20px }
-.a-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px 20px; margin-top: 28px }
+.a-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px 20px; margin-top: 44px }
+.a-start { margin-top: 28px } .a-start > h2 { margin-bottom: 14px }
+@media (min-width: 861px) { .a-start .a-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (min-width: 1200px) { .a-start .a-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) } }
 @media (min-width: 1400px) { .a-groups { grid-template-columns: repeat(5, minmax(0, 1fr)) } .a-groups .a-grid { grid-template-columns: repeat(var(--n), minmax(0, 1fr)) } .a-group { grid-column: span var(--n); --n: 5 } .a-group[data-n="2"] { --n: 2 } .a-group[data-n="3"] { --n: 3 } .a-group[data-n="4"] { --n: 4 } }
 .a-form .seg { justify-self: start } .a-group > h2 { margin-bottom: 14px }
 .a-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 28px 20px; align-items: start }
@@ -24,3 +27,4 @@
 @media (max-width: 860px) { .a-try { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) } .a-try .input { min-width: 0; padding-inline: 10px } .a-try > :first-child { grid-column: 1 / -1 } .a-try > .btn { grid-column: 1 / -1; justify-self: start; padding: 0 } .a-grid { grid-template-columns: 1fr 1fr; gap: 20px 12px } .a-tile > .soft { font-size: 12px } .a-edit { grid-template-columns: minmax(0, 1fr); gap: 20px } .a-view { position: static } .a-view .a-art { width: min(100%, calc(46dvh * var(--w, 1))) } .a-full { max-height: 46dvh } .a-search, .a-narrow { width: 100% } }
 @media (max-width: 480px) { .a-form .seg button { padding: 0 11px } }
 @media (max-width: 760px) { .a-form .seg button { min-height: 40px } }
+.btn[aria-disabled=true] { opacity: .5; cursor: default }

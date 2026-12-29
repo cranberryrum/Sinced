@@ -5,8 +5,8 @@ _29 December 2026. The live list is in the workspace. This page explains how to 
 ## In one minute
 
 - At our size, only big changes show up. Most ups and downs are luck.
-- Run first: **watch five people try to find and use Sinced.** Then start the format test on 5 January.
-- Read installs on four fixed days: **31 January, 28 February, 28 March, 25 April.**
+- First, look up how many new people made a counter on day one, and **watch five people try to find and use Sinced.** Then start the format test on 5 January.
+- **Everything is decided on Sunday 28 February.** The only later date is 25 April, and only if the rule says to wait.
 
 ## Experiment, or just posting?
 
@@ -30,7 +30,7 @@ If the result couldn’t change what you do next, just post it. Most posts shoul
 | 30 or more | Something changed. Luck does this about 2% of the time |
 | 40 or more | Excellent, and well beyond luck |
 
-If we truly doubled, we’d still land under 30 about a third of the time. And the table says something changed, not what: New Year or the unexplained Russian-language installs could do it.
+If we truly doubled, we’d still land under 30 about a third of the time. And the table says something changed, not what: New Year or the unexplained Russian-language installs could do it. That’s why January isn’t judged.
 
 **A quick check for any two counts.** Add them, take the square root, double it. If the gap is smaller, call it noise. For 16 and 30 that’s 13.6, and the gap is 14. Just enough.
 
@@ -51,27 +51,36 @@ We don’t know our rate, but at 17 installs a month every row takes six to nine
 | Posts of each format | What it can tell apart |
 |---|---|
 | 5 | Almost nothing. Identical formats differ by 2 times in 36% to 56% of tries |
-| 12 | About 3 times, and only 4 to 7 times out of 10 |
+| 10 | A gap of 4 times or more, most of the time. Identical formats look 2 times apart in 20% to 40% of tries, and 3 times apart in 4% to 18%. A true 3 times gap reads as 3 times about half the time |
 | 34 to 85 | 2 times |
 
 **Shares of people.** If 10 of 30 make a second counter, the truth is anywhere from 19% to 51%. Wait for 100.
 
 **What does work:** watching and talking. A problem that hits half of people shows up in five sessions 97% of the time.
 
-## Where this disagrees with the strategy
+## The stop rule, and the sums behind it
 
-| The strategy says | The sums say | Use instead |
-|---|---|---|
-| 28 February: under about 100 installs a month means change the position | 100 is six times today, and our own forecast is 2 to 60 per platform, probably near the bottom. This would fire almost whatever we do | **Under 30:** change the position. **30 to 59:** keep it, change one thing, decide on 25 April. **60 or more:** push. Under 10,000 total views, the position hasn’t been tested, so fix the videos |
-| 28 February: under a third make a second counter | With 30 people, a healthy 40% would fail this 18% of the time | Wait for 100 new people. **Under 25:** worry. **40 or more:** good. Between: no verdict |
-| Success is one piece at 3 times our median (the middle post) | One in 16 does that by luck at least 90% of the time | It earns three remakes. All three must reach our top quarter |
-| 31 January: which audience? | About 8 posts each by then. Identical ones differ by 2 times in 24% to 46% of tries | Decide on 21 February, with the eight conversations |
-| January: 12 videos in each of two formats | At four a week, that’s six weeks | The test runs from 5 January to 21 February |
-| Believe 8 installs in a week | Fine once, misleading if you look every week | 10 in one week, or 8 two weeks running |
-| Stop a channel if installs never reach 25 | Fine for stopping. But checked daily for 60 days, luck alone gets there 23% of the time | Believe growth at 30, on the fixed days |
-| Sends plus saves of 1% | At 500 views that’s 5 people | Also needs 10 sends plus saves, on 1,000 views or more |
+The rule itself is in [the strategy](GROWTH_STRATEGY.md#the-stop-rule). Read 1 to 28 February, top to bottom: 60 or more installs, push. 30 to 59, keep it, change one thing, decide on 25 April. Under 30 with 35,000 views or more, change the position. Under 30 with 10,000 to 34,999, no verdict, and videos go on only if one format clearly beat the other. Under 30 with fewer than 10,000, stop making videos.
 
-The other thresholds hold up. Reaching 100 a month is still a good ambition. It just isn’t a fair test.
+An ordinary 28 days brings about 16 installs. The stories we found ran from 0.4 to 8 installs per 1,000 views, and we expect to be near the bottom.
+
+| Views in 28 days | Extra installs at 0.4 per 1,000 | Chance of still being under 30 | Extra at 0.8 per 1,000 | Chance of still being under 30 |
+|---|---|---|---|---|
+| 10,000 | 4 | 98% | 8 | 87% |
+| 20,000 | 8 | 87% | 16 | 35% |
+| 35,000 | 14 | 49% | 28 | 1% |
+
+So under 35,000 views a fair idea can easily fail, and the rule gives no verdict. At 35,000 a decent one rarely fails, though the weakest still fails half the time.
+
+**What to expect.** Nine videos go out from 1 to 21 February. At 250 to 500 views on each of two platforms that’s 4,500 to 9,000 views, which is the last row: stop. The rule is strict on purpose. Three videos a week take more than half of a five-hour week, and an ordinary result isn’t worth that. Installs are read first, so videos that do bring people are kept whatever their views.
+
+These chances treat 16 as known. It’s one month’s count, so read them as rough.
+
+## Where the experiments lead was overruled
+
+- **The listing ships with 2.2**, not in February after a clean “before”. The page has untrue lines on it, and at this size the clean test would have been weak anyway. The price: the first 28 days are only a hint. The better comparison is 1 to 28 February against 1 to 28 March.
+- **Instagram against TikTok is dropped.** The answer wouldn’t change what we do.
+- **Ten of each format, not twelve**, so it fits a five-hour week. The price is in the table above.
 
 ## The list
 
@@ -80,31 +89,33 @@ ICE is impact × confidence × ease, each from 1 to 5. It’s opinion in order, 
 | | Experiment | ICE | Needs |
 |---|---|---|---|
 | 1 | Watch five people try to get Sinced | 80 | 5 people |
-| 2 | Guess first, or just tell them? | 60 | 24 videos |
-| 3 | Ask eight people in a new chapter | 48 | 8 people |
-| 4 | Was the hit luck? | 48 | 3 remakes |
-| 5 | New chapters or dirty sheets? | 40 | Same 24 videos |
-| 6 | A listing that says what it does | 36 | 71 search downloads |
-| 7 | Start from a date that already happened | 30 | 194 new people |
-| 8 | Instagram or TikTok? | 30 | Same 24 videos |
-| 9 | A Share button at the milestone | 27 | 100 milestones |
-| 10 | Ask where they came from | 24 | 30 answers |
-| 11 | Do quiet milestone notes bring people back? | 24 | 60 people |
-| 12 | A Russian App Store page | 18 | 71 installs |
-| 13 | A web page that answers “how many days since?” | 12 | 300 visits |
+| 2 | Ask happy testers for a review | 64 | 5 ratings |
+| 3 | Guess first, or just tell them? | 60 | 20 videos |
+| 4 | Ask eight people in a new chapter | 48 | 8 people |
+| 5 | Was the hit luck? | 48 | 3 remakes, after 28 February |
+| 6 | New chapters or dirty sheets? | 40 | Same 20 videos |
+| 7 | Borrow someone else’s audience | 40 | 40 messages |
+| 8 | A listing that says what it does | 36 | 71 search downloads |
+| 9 | A shorter first session, from a past date | 30 | 194 new people |
+| 10 | A Share button at the milestone | 27 | 100 milestones |
+| 11 | Ask where they came from | 24 | 30 answers |
+| 12 | Do quiet milestone notes bring people back? | 24 | 60 people |
+| 13 | A Russian App Store page | 18 | 71 installs |
+| 14 | Send it to someone who was there | 18 | 60 people |
+| 15 | A web page that answers “how many days since?” | 12 | 300 visits |
 
-Numbers 1 and 3 are observation: they tell us why, never how many. Numbers 2, 5 and 8 share the same videos. Nothing is marked running, because no video exists yet.
+Numbers 1 and 4 are observation: they tell us why, never how many. Numbers 3 and 6 share the same videos. Number 9 jumps the queue if under half of new people make a counter on day one. Nothing is marked running, because nothing has started yet.
 
 ## The weekly review
 
-Monday, 20 minutes.
+Monday, 15 minutes.
 
 1. **Record (5 min).** Views, sends and saves for any video that reached day seven. New installs, without judging them.
-2. **Check the rules (5 min).** Has an experiment reached its number? If not, don’t discuss who’s winning.
-3. **Decide one thing (5 min).** Keep, change or stop. Often it’s “carry on”.
-4. **Write one line (5 min).** What surprised you, and what else could explain it.
+2. **Check the rules (4 min).** Has an experiment reached its number? If not, don’t discuss who’s winning.
+3. **Decide one thing (3 min).** Until 28 February it’s nearly always “carry on”.
+4. **Write one line (3 min).** What surprised you, and what else could explain it.
 
-Judge installs only on the four fixed days. Looking more often makes luck look like news.
+Judge installs only on 28 February, and on 25 April if the rule says so. Looking more often makes luck look like news.
 
 ## Writing a decision rule
 
