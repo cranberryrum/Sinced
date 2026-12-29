@@ -59,13 +59,13 @@ export const Empty = ({ title, children, action }: { title: string; children?: R
 export const Bones = ({ n = 3, h = 96 }: { n?: number; h?: number }) => <div className="stack" role="status" aria-label="Loading">{Array.from({ length: n }, (_, i) => <div key={i} className="bone" style={{ height: h }} />)}</div>;
 export const Problem = ({ children, retry }: { children: ReactNode; retry?: () => void }) => <div className="notice bad" role="alert"><AlertCircle /><div className="grow">{children}</div>{retry && <Button sm onClick={retry}>Try again</Button>}</div>;
 /** What to show while AI is writing. Pass what useJob gave you */
-export function Working({ job, label = "Writing" }: { job: { running: boolean; since: number; error: string | null; stop: () => void; clear: () => void }; label?: string }) {
+export function Working({ job, label = "Writing", after = "It’ll be saved as a draft." }: { job: { running: boolean; since: number; error: string | null; stop: () => void; clear: () => void }; label?: string; after?: string }) {
   const [, tick] = useState(0);
   useEffect(() => { if (!job.running) return; const t = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(t); }, [job.running]);
   if (job.error) return <div className="notice bad" role="alert"><AlertCircle /><div className="grow">{job.error}</div><button aria-label="Dismiss" onClick={job.clear}><X /></button></div>;
   if (!job.running) return null;
   const s = Math.max(0, Math.round((Date.now() - job.since) / 1000));
-  return <div className="notice working" role="status"><Eyes /><div className="grow"><b>{label}</b> <span className="soft num" aria-hidden>{s} seconds</span><div className="soft small">You can leave this page. It’ll be saved as a draft.</div></div><Button sm kind="plain" onClick={job.stop}>Stop</Button></div>;
+  return <div className="notice working" role="status"><Eyes /><div className="grow"><b>{label}</b> <span className="soft num" aria-hidden>{s} seconds</span><div className="soft small">You can leave this page. {after}</div></div><Button sm kind="plain" onClick={job.stop}>Stop</Button></div>;
 }
 export const AIButton = ({ children, ...p }: { sm?: boolean; kind?: Kind } & ButtonHTMLAttributes<HTMLButtonElement>) => <Button {...p}><Sparkles aria-hidden />{children}</Button>;
 
