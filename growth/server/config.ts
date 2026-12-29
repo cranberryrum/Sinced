@@ -6,17 +6,22 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 if (existsSync(resolve(ROOT, ".env"))) process.loadEnvFile(resolve(ROOT, ".env"));
 
 const env = (name: string) => process.env[name]?.trim() || "";
+const oneOf = <T extends string>(name: string, known: readonly T[], otherwise: T | "" = "") => {
+  const v = env(name) as T;
+  if (v && !known.includes(v)) { console.error(`\n${name} is “${v}” in growth/.env. It can be ${known.join(", ")}, with nothing after it on the line.\n`); process.exit(1); }
+  return v || otherwise;
+};
 export const config = {
   port: Number(env("PORT") || 4180),
   host: env("HOST") || "127.0.0.1",
   password: env("APP_PASSWORD"),
   dataDir: resolve(ROOT, env("DATA_DIR") || "data"),
   /** auto picks an API key if there is one, then the Claude CLI */
-  aiProvider: (env("AI_PROVIDER") || "auto") as "auto" | "api" | "cli" | "off",
+  aiProvider: oneOf("AI_PROVIDER", ["auto", "api", "cli", "off"], "auto") as "auto" | "api" | "cli" | "off",
   anthropicKey: env("ANTHROPIC_API_KEY"),
   aiModel: env("AI_MODEL"),
   aiTimeout: Number(env("AI_TIMEOUT_SECONDS") || 300) * 1000,
-  imageProvider: env("IMAGE_PROVIDER") || (env("OPENAI_API_KEY") ? "openai" : env("GEMINI_API_KEY") ? "gemini" : ""),
+  imageProvider: oneOf("IMAGE_PROVIDER", ["openai", "gemini"]) as string || (env("OPENAI_API_KEY") ? "openai" : env("GEMINI_API_KEY") ? "gemini" : ""),
   imageModel: env("IMAGE_MODEL"),
   openaiKey: env("OPENAI_API_KEY"),
   geminiKey: env("GEMINI_API_KEY"),

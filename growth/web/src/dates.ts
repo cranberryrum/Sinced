@@ -1,6 +1,7 @@
 export const today = () => new Date().toLocaleDateString("en-CA");
-const noon = (d: string) => new Date(d + "T12:00:00Z");
-export const addDays = (d: string, n: number) => { const x = noon(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+/** A day that doesn’t exist, from a mistyped address, reads as today */
+const noon = (d: string) => { const x = new Date(d + "T12:00:00Z"); return isNaN(+x) ? new Date(today() + "T12:00:00Z") : x; };
+export const addDays = (d: string, n: number) => { const x = noon(d); x.setUTCDate(x.getUTCDate() + (n || 0)); return x.toISOString().slice(0, 10); };
 export const daysBetween = (a: string, b: string) => Math.round((+noon(b) - +noon(a)) / 864e5);
 const f = (o: Intl.DateTimeFormatOptions) => { const x = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...o }); return (d: string) => x.format(noon(d)); };
 /** 4 Jan */ export const short = f({ day: "numeric", month: "short" });

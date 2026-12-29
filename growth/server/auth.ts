@@ -22,7 +22,10 @@ export const guard: MiddlewareHandler = async (c, next) => {
   const host = (c.req.header("host") ?? "").replace(/:\d+$/, "");
   if (!needsPassword && !["127.0.0.1", "localhost", "[::1]"].includes(host)) return c.json({ error: "Not allowed from this address." }, 403);
   const origin = c.req.header("origin");
-  if (origin && c.req.method !== "GET") { let o = ""; try { o = new URL(origin).hostname; } catch {} if (o !== host.replace(/^\[|\]$/g, "")) return c.json({ error: "Not allowed from another site." }, 403); }
+  if (origin && c.req.method !== "GET") { let ok = false; try { const o = new URL(origin); ok = o.host === new URL(`${o.protocol}//${c.req.header("host")}`).host; } catch {} if (!ok) return c.json({ error: "Not allowed from another site." }, 403); }
+  // A form on another page can send text but never JSON. Pictures and pasted files are the two exceptions
+  const type = c.req.header("content-type") ?? "", body = Number(c.req.header("content-length") ?? 0) > 0 || !!c.req.header("transfer-encoding") || !!type;
+  if (c.req.method !== "GET" && body && !/^application\/json\b/i.test(type) && !["/api/files", "/api/metrics/preview"].includes(c.req.path)) return c.json({ error: "Send this as JSON." }, 415);
   if (needsPassword && !["/api/login", "/api/session"].includes(c.req.path) && !signedIn(getCookie(c, "growth"))) return c.json({ error: "Sign in first." }, 401);
   await next();
 };

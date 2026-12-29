@@ -26,14 +26,14 @@
   "relevance": 5,
   "competition": 4,
   "priority": 5,
-  "notes": "The end of our own name. The best position we have. Top four on 29 December: 7 to 26,268 ratings. From Apple’s public search API, US, which can differ a little from a phone.",
+  "notes": "The end of our own name. Unsteady: three checks in a row gave 127, 127 and 41, so read the direction over weeks. Top four on 29 December: 7 to 26,268 ratings. From Apple’s public search API, US, which can differ a little from a phone.",
   "tracked": true,
-  "rank": 41,
+  "rank": 127,
   "rank_checked": "2026-12-29",
   "rank_history": [
    {
     "on": "2026-12-29",
-    "rank": 41
+    "rank": 127
    }
   ]
  },

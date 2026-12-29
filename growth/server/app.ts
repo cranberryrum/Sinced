@@ -18,7 +18,7 @@ import { syncPosthog } from "./sources/posthog.ts";
 import * as apple from "./sources/appstore.ts";
 import { parseMetrics } from "./sources/csv.ts";
 import { generateImage, imageStatus, saveFile } from "./sources/images.ts";
-import { day, METRICS, TYPES, type MetricKey, type TypeName } from "../shared/schema.ts";
+import { campaignStatus, day, METRICS, TYPES, type MetricKey, type TypeName } from "../shared/schema.ts";
 
 export const app = new Hono();
 const isType = (t: string): t is TypeName => Object.hasOwn(TYPES, t);
@@ -40,8 +40,10 @@ app.post("/api/logout", logout);
 
 // ── Overview ──
 app.get("/api/summary", (c) => {
-  const t = today(), content = store.list("content"), exps = store.list("experiment"), camps = store.list("campaign");
+  const t = today(), content = store.list("content"), exps = store.list("experiment"), camps = store.list("campaign").map((x) => ({ ...x, status: campaignStatus(x, t) }));
   const numbers = Object.fromEntries((Object.keys(METRICS) as MetricKey[]).map((k) => [k, { now: totals(k, addDays(t, -27), t), before: totals(k, addDays(t, -55), addDays(t, -28)) }]));
+  // This week's own suggestions come before the ones it started with
+  const recs = store.list("recommendation").filter((r) => r.status === "open"), week = new Date(Date.now() - 7 * 864e5).toISOString(), fresh = (r: (typeof recs)[number]) => r.origin !== "seed" && r.created_at > week;
   const open = (x: { status: string }) => ["idea", "draft", "approved"].includes(x.status);
   return c.json({
     today: t, numbers, performance: performance(), patterns: patterns(),
@@ -49,10 +51,10 @@ app.get("/api/summary", (c) => {
     today_content: content.filter((x) => x.scheduled_for === t && x.status !== "parked"),
     overdue: content.filter((x) => open(x) && x.scheduled_for && x.scheduled_for < t),
     upcoming: content.filter((x) => open(x) && x.scheduled_for && x.scheduled_for > t && x.scheduled_for <= addDays(t, 7)).sort((a, b) => a.scheduled_for!.localeCompare(b.scheduled_for!)),
-    needs_numbers: performance().filter((p) => !p.has_data).length,
+    needs_numbers: performance().filter((p) => !p.has_data && p.published_on && p.published_on <= addDays(t, -7)).map(({ id, title, published_on }) => ({ id, title, published_on })),
     counts: { idea: 0, draft: 0, approved: 0, published: 0, parked: 0, ...Object.fromEntries(Object.entries(Object.groupBy(content, (x) => x.status)).map(([k, v]) => [k, v!.length])) },
     running: exps.filter((x) => x.status === "running"), next_experiment: exps.filter((x) => x.status === "backlog").sort((a, b) => iceScore(b) - iceScore(a))[0] ?? null,
-    recommendations: store.list("recommendation").filter((r) => r.status === "open"), log: store.logs(12),
+    recommendations: [...recs.filter(fresh).reverse(), ...recs.filter((r) => !fresh(r))], log: store.logs(12),
   });
 });
 app.get("/api/status", (c) => c.json({
@@ -81,7 +83,8 @@ app.post("/api/metrics", async (c) => {
   return c.json(store.transaction(() => rows.map(store.putMetric)), 201);
 });
 app.delete("/api/metrics/:id", (c) => (store.removeMetric(c.req.param("id")) ? c.json({ ok: true }) : c.json({ error: "Already gone." }, 404)));
-app.post("/api/metrics/preview", async (c) => c.json(parseMetrics(await c.req.text())));
+// ?keys=views,,likes says what each column after the date is, blank to leave it out, when the headings can't
+app.post("/api/metrics/preview", async (c) => c.json(parseMetrics(await c.req.text(), c.req.query("keys")?.split(",").map((k) => (Object.hasOwn(METRICS, k) ? (k as MetricKey) : null)))));
 const syncs: Record<string, () => Promise<{ rows: number }>> = { posthog: syncPosthog, sales: apple.syncSales, reviews: apple.syncReviews };
 app.post("/api/sync/:source", async (c) => {
   const name = c.req.param("source");
@@ -113,7 +116,7 @@ app.post("/api/files", async (c) => {
 app.get("/api/files/:name", (c) => {
   const name = c.req.param("name");
   if (!/^[\w-]+\.(png|jpg|webp)$/.test(name)) return c.json({ error: "Not found." }, 404);
-  const path = [resolve(config.dataDir, "files", name), resolve(ROOT, "seed/images", name)].find(existsSync);
+  const path = [resolve(config.dataDir, "files", name), resolve(config.dataDir, "trash", name), resolve(ROOT, "seed/images", name)].find(existsSync);
   if (!path) return c.json({ error: "Not found." }, 404);
   return c.body(new Uint8Array(readFileSync(path)), 200, { "content-type": name.endsWith("jpg") ? "image/jpeg" : name.endsWith("png") ? "image/png" : "image/webp", "cache-control": "private, max-age=31536000, immutable" });
 });
@@ -132,7 +135,10 @@ app.get("/api/r/:type/:id", (c) => { const { type, id } = c.req.param(); const r
 app.post("/api/r/:type", async (c) => { const t = c.req.param("type"); return isType(t) ? c.json(store.create(t, await c.req.json()), 201) : c.json({ error: "No such type." }, 404); });
 app.patch("/api/r/:type/:id", async (c) => {
   const { type, id } = c.req.param();
-  const r = isType(type) ? store.update(type, id, z.record(z.string(), z.unknown()).parse(await c.req.json())) : null;
+  const { if_updated_at: since, ...patch } = z.looseObject({ if_updated_at: z.iso.datetime().optional() }).parse(await c.req.json());
+  // Two tabs: a field someone else changed after this tab last looked is not written over
+  if (isType(type) && since) { const fields = store.clashes(type, id, patch, since); if (fields.length) return c.json({ error: "This was changed somewhere else, so yours wasn’t saved over it.", fields, record: store.get(type, id) }, 409); }
+  const r = isType(type) ? store.update(type, id, patch) : null;
   return r ? c.json(r) : c.json({ error: "Not found. It may have been deleted." }, 404);
 });
 app.delete("/api/r/:type/:id", (c) => { const { type, id } = c.req.param(); return isType(type) && store.remove(type, id) ? c.json({ ok: true }) : c.json({ error: "Already gone." }, 404); });
@@ -143,8 +149,13 @@ app.post("/api/r/:type/:id/revert/:n", (c) => {
   const r = isType(type) && rev ? store.update(type, id, rev.data, "Went back to an earlier version") : null;
   return r ? c.json(r) : c.json({ error: "Not found. It may have been deleted." }, 404);
 });
+app.post("/api/r/:type/:id/undo/:n", (c) => {
+  const { type, id, n } = c.req.param(), r = isType(type) ? store.undo(type, id, Number(n)) : null;
+  return r ? c.json({ record: r.rec, left: r.left }) : c.json({ error: "Not found. It may have been deleted." }, 404);
+});
 app.all("/api/*", (c) => c.json({ error: "Not found." }, 404));
 
-const dist = relative(process.cwd(), resolve(ROOT, "dist")) || ".";
+// OUT_DIR reads the same way as in vite.config.ts
+const built = resolve(ROOT, "web", process.env.OUT_DIR || "../dist"), dist = relative(process.cwd(), built) || ".";
 app.use("/*", serveStatic({ root: dist }));
-app.get("*", (c) => { const f = resolve(ROOT, "dist/index.html"); return existsSync(f) ? c.html(readFileSync(f, "utf8")) : c.text("Run npm run build first.", 503); });
+app.get("*", (c) => { const f = resolve(built, "index.html"); return existsSync(f) ? c.html(readFileSync(f, "utf8")) : c.text("Run npm run build first.", 503); });

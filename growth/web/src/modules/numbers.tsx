@@ -2,7 +2,7 @@
 // Sums follow the server's rule: only real sources, and the most direct one wins.
 import { ArrowUpRight, FileUp, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { covers, METRICS, PLATFORMS, SOURCES, TERRITORIES, type MetricKey, type MetricRow, type Platform, type Source, type Territory } from "../../../shared/schema.ts";
+import { campaignStatus, covers, METRICS, PLATFORMS, SOURCES, TERRITORIES, type MetricKey, type MetricRow, type Platform, type Source, type Territory } from "../../../shared/schema.ts";
 import { api, refresh, refreshAll, say, useGet, useList } from "../api.ts";
 import { Rows, Series, Share, type Point } from "../charts.tsx";
 import { addDays, daysBetween, full, number, plural, relative, short, today } from "../dates.ts";
@@ -16,7 +16,9 @@ const PLAIN: Record<MetricKey, string> = {
   impressions: "Times the icon or listing appeared on someone’s App Store screen. Seen, not opened.",
   page_views: "Times someone opened the full App Store page.",
   downloads: "People who got Sinced for the first time. Updates and re-downloads don’t count.",
+  ratings: "How many people have rated Sinced so far, stars alone included.",
   installs: "New copies of the app that opened and reported in. Usually lower than downloads: some people never open it, and some turn off usage data.",
+  activated: "New people who made their first counter on the day they installed. Someone who doesn’t has only seen an empty app.",
   active_users: "Different people who opened the app that day.",
   active_users_30d: "Different people who used the app at least once in the 30 days up to the date shown.",
   returned_30d: "Of those active people, the ones who used it on two or more different days. The plainest sign the app is worth keeping.",
@@ -78,6 +80,11 @@ function together(a: Read, b: Read): { a: number; b: number; days: number; to: s
   const shared = [...a.perDay.keys()].filter((d) => b.perDay.has(d)).sort();
   return shared.length ? { a: shared.reduce((n, d) => n + a.perDay.get(d)!, 0), b: shared.reduce((n, d) => n + b.perDay.get(d)!, 0), days: shared.length, to: shared.at(-1)! } : null;
 }
+/** Part of a group, so nothing but exactly the same days will do */
+function within(whole: Read, part: Read) {
+  const same = (t: Read, d: Read) => [...d.perDay.keys()].filter((on) => on >= t.from && on <= t.to).length === daysBetween(t.from, t.to) + 1;
+  return whole.total && part.total ? (whole.from === part.from && whole.to === part.to ? together(whole, part) : null) : whole.total ? (same(whole, part) ? together(whole, part) : null) : part.total ? (same(part, whole) ? together(whole, part) : null) : together(whole, part);
+}
 const when = (r: Read) => (r.posts ? `Latest reading, ${plural(r.posts, "post")}` : r.from === r.to ? short(r.to) : r.total ? `${daysBetween(r.from, r.to) + 1} days to ${short(r.to)}` : `${short(r.from)} to ${short(r.to)}`);
 const unit = (k: MetricKey) => (k === "widget_share" ? "%" : "");
 const pct = (n: number) => (n > 0 && n < 0.1 ? `${(n * 100).toFixed(1)}%` : `${Math.round(n * 100)}%`);
@@ -104,6 +111,7 @@ export default function Numbers() {
     </Head>
     <div className="stack" style={{ gap: 16 }}>
       <div className="n-top"><Segmented label="Dates to show" value={range} options={RANGES} onChange={(v) => go(`/numbers${v === "28" ? "" : `?days=${v}`}`, true)} /><span className="soft">{short(from)} to {short(now)}</span></div>
+      <DayOne get={get} />
       <Funnel get={get} keep={keep} />
       <div className="n-two"><Keeping get={get} /><Sharing get={get} keep={keep} /></div>
       <section className="stack" style={{ marginTop: 16, gap: 16 }}><h2>Each number, day by day</h2>
@@ -119,9 +127,26 @@ export default function Numbers() {
       {guesses.length > 0 && <section className="card n-guess"><h2>Guesses and examples</h2><p className="soft" style={{ margin: "4px 0 12px" }}>Kept apart. None of these are in any number above.</p><PointTable rows={guesses} named /></section>}
       <Sources />
     </div>
-    {open === "add" ? <AddSheet close={() => go(`/numbers${keep}`)} rows={rows} real={real} /> : open && open in METRICS ? <Detail k={open as MetricKey} rows={rows} real={real} from={from} to={now} close={() => go(`/numbers${keep}`)} /> : null}
+    {open === "add" || (!open && query.has("add")) ? <AddSheet close={() => go(`/numbers${keep}`)} rows={rows} real={real} /> : open && open in METRICS ? <Detail k={open as MetricKey} rows={rows} real={real} from={from} to={now} close={() => go(`/numbers${keep}`)} /> : null}
   </div>;
 }
+
+// ── Day one ──
+function DayOne({ get }: { get: (k: MetricKey) => Read | null }) {
+  const { data: s } = useGet<Status>("/status"), all = get("installs"), made = get("activated"), pair = all && made ? within(all, made) : null, fair = !!pair && pair.a > 0 && pair.b <= pair.a, group = all ?? made;
+  // The form opens on the dates the other number already has, so the two can be compared
+  const add = (k: MetricKey, like: Read | null) => `/numbers?add=${k}${like ? `&on=${like.to}&covers=${daysBetween(like.from, like.to) + 1}` : ""}`;
+  return <section className={`card n-day ${fair ? "on" : ""}`} aria-labelledby="n-day"><h2 id="n-day">The first day</h2>
+    {fair ? <div className="n-day-in"><div><p className="n-huge"><span className="num">{number(pair.b)} of {number(pair.a)}</span> new people made a counter on day one</p><p className="n-day-foot">{pct(pair.b / pair.a)} over the same {plural(pair.days, "day")}, to {short(pair.to)}.{pair.a < 100 && ` With ${number(pair.a)} people, one person is ${number(100 / pair.a)} points.`}{pair.a > pair.b && ` The other ${number(pair.a - pair.b)} only saw an empty app.`}</p></div>
+      <div className="stack"><Share part={pair.b / pair.a} label={`${pair.b} of ${pair.a}`} /><div className="row wrap"><SourceTag source={weaker(all!, made!)} /><Link className="btn sm" to="/numbers/activated">See each day</Link></div></div></div>
+    : <div className="n-day-in"><div><p className="n-lead">{pair ? (pair.a === 0 ? "No new installs in these dates, so there’s no first day to look at." : `${number(pair.b)} first counters but only ${number(pair.a)} installs over the same days, so one of the two is wrong.`) : all && made ? "New installs and first counters cover different dates." : all ? `${number(all.value)} new ${all.value === 1 ? "person" : "people"}. Nobody knows how many made a counter.` : made ? `${plural(made.value, "new person", "new people")} made a counter on day one. Out of how many isn’t known.` : "Nobody knows how many new people make a counter."}</p>
+        <p className="soft" style={{ marginTop: 8 }}>{all && made && !pair ? `Installs: ${when(all)}. First counters: ${when(made)}. A share only means something when both cover the same days.` : "It’s the number to fix first: a person who makes no counter on day one has nothing to come back to, however they found the app."}</p>
+        {group && !(all && made && pair) && <div className="row wrap" style={{ marginTop: 10 }}><SourceTag source={group.source} /><span className="soft small">{when(group)}</span></div>}</div>
+      <div className="stack">{s?.posthog.ready ? <p className="soft">PostHog is connected. Use Sync now under “Where numbers come from”, further down.</p> : <details><summary>How to read it off PostHog</summary><ol className="stack tight"><li>New insight, then Funnel.</li><li>First step: <code>app_installed</code>. Second step: <code>event_created</code>. That’s PostHog’s name for a saved counter.</li><li>Set the conversion window to 1 day.</li><li>Filter by <code>build_type</code> equals <code>appstore</code>, or your own test builds count too.</li><li>{all && !made ? `Set the dates to ${all.from === all.to ? short(all.to) : `${short(all.from)} to ${short(all.to)}`}, the same as the installs you have.` : "Pick the dates, and use the same ones for both numbers."}</li><li>The people at the second step are this number. The first step is new installs.</li></ol><p className="soft small" style={{ marginTop: 8 }}>PostHog counts 24 hours from the install here, not the calendar day. Close enough to act on.</p></details>}
+        <div className="row wrap">{(!made || all) && <Link className="btn main-action" to={add("activated", all)}>Add first counters</Link>}{!all && <Link className="btn" to={add("installs", made)}>Add new installs</Link>}</div></div></div>}
+  </section>;
+}
+const weaker = (...rs: Read[]) => REAL.filter((x) => rs.some((r) => r.source === x)).at(-1)!;
 
 // ── From a view to a share ──
 const STEPS: { key: MetricKey; name: string; what: string; next?: (a: number, b: number) => ReactNode; never?: string }[] = [
@@ -227,14 +252,14 @@ function Posts({ perf, patterns }: { perf?: Perf[]; patterns?: { platform: Patte
 function Campaigns({ perf, real }: { perf?: Perf[]; real: MetricRow[] }) {
   const camps = useList("campaign").data, now = today();
   if (!camps || !perf) return null;
-  const run = camps.filter((c) => c.starts && c.starts <= now && ["live", "done"].includes(c.status)).sort((a, b) => b.starts!.localeCompare(a.starts!)), next = camps.filter((c) => ["live", "planned"].includes(c.status) && c.starts && c.starts > now).sort((a, b) => a.starts!.localeCompare(b.starts!))[0];
+  const run = camps.filter((c) => c.starts && c.starts <= now && ["live", "done"].includes(campaignStatus(c, now))).sort((a, b) => b.starts!.localeCompare(a.starts!)), next = camps.filter((c) => campaignStatus(c, now) === "planned" && c.starts && c.starts > now).sort((a, b) => a.starts!.localeCompare(b.starts!))[0];
   return <section className="card"><h2>How campaigns did</h2>
     {!run.length ? <p className="soft" style={{ marginTop: 8 }}>No campaign has started yet.{next && <> “<Link to={`/campaigns/${next.id}`}>{next.name}</Link>” starts {short(next.starts!)}. Record downloads for the weeks before it, or there’ll be nothing to compare with.</>}</p>
     : <div className="scroll-x"><table className="table n-table"><thead><tr><th>Campaign</th><th className="r">Posts out</th><th className="r">Views</th><th className="r">Saves and sends</th><th className="r">Link taps</th><th className="r">Downloads during</th><th className="r">Same days before</th></tr></thead><tbody>{run.map((c) => {
       const ps = perf.filter((p) => p.campaign_id === c.id), got = ps.filter((p) => p.has_data), add = (f: (p: Perf) => number | undefined) => { const v = got.map(f).filter((n) => n !== undefined); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
       const end = c.ends && c.ends < now ? c.ends : now, len = daysBetween(c.starts!, end) + 1, dur = read(real, "downloads", c.starts!, end), pre = read(real, "downloads", addDays(c.starts!, -len), addDays(c.starts!, -1));
       const cell = (n: number | null | undefined) => <td className="r">{n === null || n === undefined ? <span className="soft">–</span> : number(n)}</td>;
-      return <tr key={c.id}><td style={{ minWidth: 200 }}><Link to={`/campaigns/${c.id}`}><b>{c.name}</b></Link><div className="row small soft" style={{ marginTop: 4 }}><StatusTag status={c.status} />{short(c.starts!)} to {short(end)}</div></td><td className="r">{ps.length}{got.length < ps.length && <div className="soft small">{got.length} with numbers</div>}</td>{cell(add((p) => p.numbers.views ?? p.numbers.reach))}{cell(add((p) => (p.numbers.saves === undefined && p.numbers.sends === undefined ? undefined : (p.numbers.saves ?? 0) + (p.numbers.sends ?? 0))))}{cell(add((p) => p.numbers.link_taps))}{cell(dur && !dur.total ? dur.value : null)}{cell(pre && !pre.total ? pre.value : null)}</tr>; })}</tbody></table></div>}
+      return <tr key={c.id}><td style={{ minWidth: 200 }}><Link to={`/campaigns/${c.id}`}><b>{c.name}</b></Link><div className="row small soft" style={{ marginTop: 4 }}><StatusTag status={campaignStatus(c, now)} />{short(c.starts!)} to {short(end)}</div></td><td className="r">{ps.length}{got.length < ps.length && <div className="soft small">{got.length} with numbers</div>}</td>{cell(add((p) => p.numbers.views ?? p.numbers.reach))}{cell(add((p) => (p.numbers.saves === undefined && p.numbers.sends === undefined ? undefined : (p.numbers.saves ?? 0) + (p.numbers.sends ?? 0))))}{cell(add((p) => p.numbers.link_taps))}{cell(dur && !dur.total ? dur.value : null)}{cell(pre && !pre.total ? pre.value : null)}</tr>; })}</tbody></table></div>}
     {run.length > 0 && <p className="soft small" style={{ marginTop: 10 }}>Downloads during a campaign happened at the same time as it, which isn’t proof it caused them.</p>}
   </section>;
 }
@@ -256,29 +281,35 @@ function Sources() {
 
 // ── Adding ──
 function AddSheet({ close, rows, real }: { close: () => void; rows: MetricRow[]; real: MetricRow[] }) {
-  const { query } = useRoute(), how = query.get("how") === "file" ? "file" : "hand", to = (h: string) => { const q = new URLSearchParams(query); h === "file" ? q.set("how", "file") : q.delete("how"); go(`/numbers/add${q.size ? "?" + q : ""}`, true); };
+  const { query } = useRoute(), how = query.get("how") === "file" ? "file" : "hand", to = (h: string) => { const q = new URLSearchParams(query), k = q.get("add"); q.delete("add"); if (k && k in METRICS) q.set("key", k); h === "file" ? q.set("how", "file") : q.delete("how"); go(`/numbers/add${q.size ? "?" + q : ""}`, true); };
   return <Sheet title="Add numbers" onClose={close}><div className="stack loose n-page"><div><Segmented label="How" value={how} options={[["hand", "By hand"], ["file", "From a file"]]} onChange={to} /></div>{how === "hand" ? <Hand key={(query.get("post") ?? "") + (query.get("from") ?? "")} close={close} rows={rows} /> : <FileImport close={close} rows={rows} real={real} />}</div></Sheet>;
 }
 const DRAFT = "growth.numbers.draft";
-type Draft = { on: string; span: string; post: string; note: string; guess: boolean; vals: Partial<Record<MetricKey, string>> };
+/** `covers` is empty until someone says what the numbers cover. A wrong guess here records a wrong number */
+const SPANS = ["7", "28", "30", "90"];
+const OURS = /^Total for the \d+ days to \d+ \p{L}+\.\s*/u;
+type Draft = { on: string; covers: string; post: string; note: string; guess: boolean; vals: Partial<Record<MetricKey, string>> };
 const parse = (s: string) => { const t = s.trim().replace(/[,\s%]/g, ""); return t === "" ? null : /^\d*\.?\d+$/.test(t) ? Number(t) : NaN; };
 function Hand({ close, rows }: { close: () => void; rows: MetricRow[] }) {
-  const { query } = useRoute(), content = useList("content").data, want = query.get("key"), fix = rows.find((r) => r.id === query.get("from")), form = useRef<HTMLDivElement>(null);
+  const { query } = useRoute(), content = useList("content").data, want = [query.get("key"), query.get("add")].find((k): k is MetricKey => !!k && k in METRICS), fix = rows.find((r) => r.id === query.get("from")), form = useRef<HTMLDivElement>(null);
   const [d, set] = useState<Draft>(() => {
-    const blank: Draft = { on: today(), span: "1", post: query.get("post") ?? "", note: "", guess: false, vals: {} };
-    if (fix) return { on: fix.on, span: String(covers(fix)), post: fix.content_id ?? "", note: fix.note, guess: fix.source === "estimate", vals: { [fix.key]: String(fix.value) } };
-    try { const s = JSON.parse(localStorage.getItem(DRAFT) ?? "null") as Draft | null; if (s && !query.get("post")) return s; } catch {}
-    return blank;
+    const blank: Draft = { on: today(), covers: "", post: query.get("post") ?? "", note: "", guess: false, vals: {} }, at = query.get("on"), like = { ...(at && /^\d{4}-\d{2}-\d{2}$/.test(at) && at <= today() ? { on: at } : {}), ...(/^[1-9]\d{0,2}$/.test(query.get("covers") ?? "") ? { covers: query.get("covers")! } : {}) };
+    if (fix) return { on: fix.on, covers: METRICS[fix.key].sum && !fix.content_id ? String(covers(fix)) : "", post: fix.content_id ?? "", note: fix.note.replace(OURS, ""), guess: fix.source === "estimate", vals: { [fix.key]: String(fix.value) } };
+    try { const s = JSON.parse(localStorage.getItem(DRAFT) ?? "null") as Draft | null; if (s && !query.get("post")) return { ...blank, ...s, ...like, ...(want && METRICS[want].group !== "content" ? { post: "" } : {}) }; } catch {}
+    return { ...blank, ...like };
   });
   const [busy, setBusy] = useState(false), up = (p: Partial<Draft>) => set((x) => ({ ...x, ...p }));
   useEffect(() => { if (fix || query.get("post")) return; try { Object.values(d.vals).some(Boolean) || d.note ? localStorage.setItem(DRAFT, JSON.stringify(d)) : localStorage.removeItem(DRAFT); } catch {} }, [d]);
   useEffect(() => { form.current?.querySelector<HTMLInputElement>(`[name="${want ?? (d.post ? "views" : "impressions")}"]`)?.focus(); }, []);
   const out = content?.filter((c) => c.status === "published" || c.id === d.post) ?? [], source: Source = d.guess ? "estimate" : fix && fix.source !== "estimate" ? fix.source : "manual";
   const entries = (Object.entries(d.vals) as [MetricKey, string][]).filter(([k]) => !d.post || METRICS[k].group === "content").map(([k, v]) => [k, parse(v)] as const).filter((x): x is readonly [MetricKey, number] => x[1] !== null), bad = entries.some(([, v]) => Number.isNaN(v)), future = d.on > today();
+  // Levels, like followers, are read on a day. Only counts need to say how many days they add up
+  const span = Number(d.covers), adds = !d.post && entries.some(([k]) => METRICS[k].sum), unsaid = adds && !span, noted = Number(/\b(\d{1,3}) days to\b/i.exec(d.note)?.[1] ?? 0), clash = adds && !!span && !!noted && noted !== span;
+  const blocked = busy || !entries.length || bad || future || unsaid || clash, stretch = span > 1 ? `${short(addDays(d.on, 1 - span))} to ${short(d.on)}` : short(d.on);
   const old = (k: MetricKey) => rows.find((r) => r.on === d.on && r.key === k && r.source === source && (r.content_id ?? "") === d.post);
   const save = async () => {
     setBusy(true);
-    const note = (k: MetricKey) => { const n = Number(d.span), said = /\b\d{1,3} days to\b/i.test(d.note); return n > 1 && METRICS[k].sum && !d.post && !said ? `Total for the ${n} days to ${short(d.on)}.${d.note ? " " + d.note : ""}` : d.note; };
+    const note = (k: MetricKey) => (span > 1 && METRICS[k].sum && !d.post && !noted ? `Total for the ${span} days to ${short(d.on)}.${d.note ? " " + d.note : ""}` : d.note);
     const before = entries.map(([k]) => old(k)).filter((r): r is MetricRow => !!r), moved = fix && (fix.on !== d.on || fix.source !== source || (fix.content_id ?? "") !== d.post) ? fix : null;
     try {
       const made = await post(entries.map(([key, value]) => ({ on: d.on, key, value, source, note: note(key), content_id: d.post || null })));
@@ -288,49 +319,40 @@ function Hand({ close, rows }: { close: () => void; rows: MetricRow[] }) {
     } catch (e) { say(e); setBusy(false); }
   };
   const groups = d.post ? GROUPS.filter(([g]) => g === "content") : GROUPS;
-  return <form className="stack loose" onSubmit={(e) => { e.preventDefault(); if (entries.length && !bad && !future) void save(); }}>
-    <div className="n-form"><Field label={d.post ? "Read on" : "Date"} hint={future ? "That’s in the future" : undefined} bad><input className="input" type="date" max={today()} value={d.on} onChange={(e) => e.target.value && up({ on: e.target.value })} /></Field>
-      {!d.post && <Select label="Each number covers" value={d.span} options={[["1", "That one day"], ["7", "7 days up to it"], ["28", "28 days up to it"], ["30", "30 days up to it"], ...(["1", "7", "28", "30"].includes(d.span) ? [] : [[d.span, `${d.span} days up to it`] as const])]} onChange={(span) => up({ span })} />}
+  return <form className="stack loose" onSubmit={(e) => { e.preventDefault(); if (!blocked) void save(); }}>
+    <div className="n-form"><Field label={d.post ? "Read on" : "Up to and including"} hint={future ? "That’s in the future" : undefined} bad><input className="input" type="date" max={today()} value={d.on} onChange={(e) => e.target.value && up({ on: e.target.value })} /></Field>
+      {!d.post && <Select label="Each number adds up" value={d.covers} options={[["", "Choose how many days"], ["1", "That one day"], ...SPANS.map((n) => [n, `${n} days up to it`] as const), ...(["", "1", ...SPANS].includes(d.covers) ? [] : [[d.covers, `${d.covers} days up to it`] as const])]} onChange={(v) => up({ covers: v })} />}
       <Select label="About" value={d.post} options={[["", "Sinced as a whole"], ...out.map((c) => [c.id, `Post: ${c.title}`] as const)]} onChange={(p) => up({ post: p })} /></div>
     {d.post && <p className="notice">Type the post’s total so far, as its app shows it today. The latest reading is the one that counts.</p>}
-    {Number(d.span) > 1 && !d.post && <p className="notice">Saved as one figure for {d.span} days. It won’t be drawn as if it all happened on {short(d.on)}.</p>}
+    {!d.post && (span > 1 ? <p className="notice">Saved as one figure for {stretch}. It won’t be drawn as if it all happened on {short(d.on)}.</p> : !span && <p className="notice">Dashboards usually show 30 or 90 days at once. Check which dates yours is set to, and choose the same here. Followers, active people and other “right now” numbers don’t need it.</p>)}
     <div ref={form} className="stack loose">{groups.map(([g, name]) => <fieldset className="n-set" key={g}><legend className="n-legend">{d.post ? "Numbers on this post" : name}</legend><div className="n-form">{KEYS.filter((k) => METRICS[k].group === g).map((k) => { const v = d.vals[k] ?? "", n = parse(v), was = old(k);
-      return <Field key={k} label={METRICS[k].label} bad={Number.isNaN(n)} hint={Number.isNaN(n) ? "Numbers only" : was && n !== null && was.value !== n ? `Replaces ${number(was.value)}` : undefined}><input className="input" name={k} inputMode="decimal" autoComplete="off" title={PLAIN[k]} aria-invalid={Number.isNaN(n)} value={v} onChange={(e) => { const t = e.target.value; set((x) => ({ ...x, vals: { ...x.vals, [k]: t } })); }} /></Field>; })}</div></fieldset>)}</div>
-    <Field label="Note" hint="Where you read it, or anything odd about that day"><input className="input" value={d.note} maxLength={400} onChange={(e) => up({ note: e.target.value })} /></Field>
+      return <Field key={k} label={METRICS[k].label} bad={Number.isNaN(n)} hint={Number.isNaN(n) ? "Numbers only" : was && n !== null && (was.value !== n || (METRICS[k].sum && !d.post && !!span && covers(was) !== span)) ? `Replaces ${number(was.value)}${METRICS[k].sum && !d.post ? `, for ${covers(was) > 1 ? `${covers(was)} days` : "one day"}` : ""}` : undefined}><input className="input" name={k} inputMode="decimal" autoComplete="off" title={PLAIN[k]} aria-invalid={Number.isNaN(n)} value={v} onChange={(e) => { const t = e.target.value; set((x) => ({ ...x, vals: { ...x.vals, [k]: t } })); }} /></Field>; })}</div></fieldset>)}</div>
+    <Field label="Note" bad={clash} hint={clash ? `The note says ${noted} days, but you chose ${span === 1 ? "one day" : span}. Change one of them` : "Where you read it, or anything odd about that day"}><input className="input" value={d.note} maxLength={400} onChange={(e) => up({ note: e.target.value })} /></Field>
     <Check checked={d.guess} onChange={(guess) => up({ guess })}>This is a guess, not a reading. Keep it out of every total</Check>
-    <div className="row n-foot"><Button kind="main" type="submit" disabled={busy || !entries.length || bad || future}>{entries.length ? `Add ${plural(entries.length, "number")}` : "Add numbers"}</Button>{entries.length > 0 && <Button kind="plain" onClick={() => up({ vals: {}, note: "" })}>Clear</Button>}</div>
+    <div className="row n-foot"><Button kind="main" type="submit" disabled={blocked}>{entries.length ? `Add ${plural(entries.length, "number")}${adds && span ? ` for ${stretch}` : ""}` : "Add numbers"}</Button>{unsaid && <span className="small" style={{ color: "var(--red)" }} role="status">First choose how many days they add up.</span>}{entries.length > 0 && <Button kind="plain" onClick={() => up({ vals: {}, note: "" })}>Clear</Button>}</div>
   </form>;
 }
 
-type Preview = { columns: { name: string; key: MetricKey | null }[]; values: { on: string; key: MetricKey; value: number }[]; skipped: number };
-/** A header the server knows, for each number a file can hold */
-const HEADER: Partial<Record<MetricKey, string>> = { impressions: "Impressions", page_views: "Product Page Views", downloads: "Downloads", active_users: "Active Devices", views: "Views", reach: "Reach", likes: "Likes", comments: "Comments", saves: "Saves", sends: "Shares", link_taps: "Link clicks", followers: "Followers" };
-/** Finds the header row by its column names and renames one column, so a file with odd headings still imports */
-function rename(text: string, names: string[], i: number, to: string) {
-  const lines = text.replace(/^\uFEFF/, "").split("\n"), at = lines.findIndex((l) => names.every((n) => l.includes(n.replaceAll('"', '""')))), sep = [",", "\t", ";"].sort((a, b) => lines[at]!.split(b).length - lines[at]!.split(a).length)[0]!;
-  const cells = lines[at]!.replace(/\r$/, "").match(new RegExp(`("([^"]|"")*"|[^${sep}]*)(${sep}|$)`, "g"))!.map((c) => c.replace(new RegExp(`${sep}$`), ""));
-  cells[i + 1] = to; lines[at] = cells.slice(0, names.length + 1).join(sep); return lines.join("\n");
-}
+type Preview = { columns: { name: string; key: MetricKey | null }[]; values: { on: string; key: MetricKey; value: number }[]; skipped: number; /** Values that aren’t a count, like n/a or 12% */ unread?: number };
 function FileImport({ close, rows }: { close: () => void; rows: MetricRow[]; real: MetricRow[] }) {
-  const [file, setFile] = useState<{ name: string; text: string; original: string[]; p: Preview } | null>(null), [err, setErr] = useState<string | null>(null), [over, setOver] = useState(false), [busy, setBusy] = useState(false), [paste, setPaste] = useState(""), pick = useRef<HTMLInputElement>(null);
-  const see = (text: string) => api<Preview>("/metrics/preview", "POST", text);
+  const [file, setFile] = useState<{ name: string; text: string; p: Preview } | null>(null), [err, setErr] = useState<string | null>(null), [over, setOver] = useState(false), [busy, setBusy] = useState(false), [paste, setPaste] = useState(""), pick = useRef<HTMLInputElement>(null);
+  const see = (text: string, keys?: (MetricKey | null)[]) => api<Preview>(`/metrics/preview${keys ? `?keys=${keys.map((k) => k ?? "").join(",")}` : ""}`, "POST", text);
   const load = async (name: string, text: string) => {
     setErr(null); setFile(null); setBusy(true);
     try {
       if (!text.trim()) return setErr(`“${name}” is empty.`);
       if (/\0/.test(text.slice(0, 2000)) || text.startsWith("PK")) return setErr(`“${name}” isn’t a plain CSV file. In Excel or Numbers, export it as CSV and try that.`);
-      const p = await see(text), original = p.columns.map((c) => c.name);
+      const p = await see(text);
       if (!p.columns.length) return setErr(`Couldn’t find dates in “${name}”. The first column needs a date on every row, like 2026-12-22 or 12/22/26, with a heading above it.`);
-      setFile({ name, text, original, p });
+      setFile({ name, text, p });
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   const take = async (f?: File | null) => { if (!f) return; if (f.size > 5e6) return setErr("That file is over 5 MB. Export a shorter stretch of dates."); await load(f.name, await f.text()); };
   const remap = async (i: number, key: MetricKey | "") => {
     if (!file) return;
-    let t = file.text, names = file.p.columns.map((c) => c.name); const clash = key ? file.p.columns.findIndex((c, j) => c.key === key && j !== i) : -1;
-    if (clash >= 0) { t = rename(t, names, clash, `(left out ${clash})`); names = names.with(clash, `(left out ${clash})`); }
-    t = rename(t, names, i, key ? HEADER[key]! : `(left out ${i})`);
-    try { setFile({ ...file, text: t, p: await see(t) }); } catch (e) { say(e); }
+    // Two columns can't both be the same number, so choosing one lets go of the other
+    const keys = file.p.columns.map((c, j) => (j === i ? key || null : c.key === key ? null : c.key));
+    try { setFile({ ...file, p: await see(file.text, keys) }); } catch (e) { say(e); }
   };
   const values = file ? file.p.values.filter((v) => v.on <= today()) : [], future = (file?.p.values.length ?? 0) - values.length, days = [...new Set(values.map((v) => v.on))].sort(), old = values.map((v) => rows.find((r) => r.on === v.on && r.key === v.key && r.source === "import" && !r.content_id)), changed = old.filter((r, i) => r && r.value !== values[i]!.value).length, used = file ? file.p.columns.filter((c) => c.key) : [];
   const save = async () => {
@@ -349,9 +371,10 @@ function FileImport({ close, rows }: { close: () => void; rows: MetricRow[]; rea
     {err && <Problem>{err}</Problem>}
     {file && <section className="stack"><h3>What was understood</h3>
       <div className="scroll-x"><table className="table n-table"><thead><tr><th>Column in the file</th><th>Goes in as</th><th className="r">Days</th><th className="r">Added up</th></tr></thead><tbody>{file.p.columns.map((c, i) => { const mine = values.filter((v) => c.key && v.key === c.key);
-        return <tr key={i}><td><b>{file.original[i] || "(no heading)"}</b></td><td><Select hideLabel label={`${file.original[i]} goes in as`} value={c.key ?? ""} options={[["", "Leave out"], ...(Object.keys(HEADER) as MetricKey[]).map((k) => [k, METRICS[k].label] as const)]} onChange={(k) => void remap(i, k as MetricKey | "")} /></td><td className="r">{c.key ? mine.length : "–"}</td><td className="r">{!c.key ? "–" : METRICS[c.key].sum ? number(mine.reduce((n, v) => n + v.value, 0)) : <span className="soft small">Not added up</span>}</td></tr>; })}</tbody></table></div>
+        return <tr key={i}><td><b>{c.name || "(no heading)"}</b></td><td><Select hideLabel label={`${c.name || `Column ${i + 2}`} goes in as`} value={c.key ?? ""} options={[["", "Leave out"], ...KEYS.map((k) => [k, METRICS[k].label] as const)]} onChange={(k) => void remap(i, k as MetricKey | "")} /></td><td className="r">{c.key ? mine.length : "–"}</td><td className="r">{!c.key ? "–" : METRICS[c.key].sum ? number(mine.reduce((n, v) => n + v.value, 0)) : <span className="soft small">Not added up</span>}</td></tr>; })}</tbody></table></div>
       {days.length > 0 && <p>{plural(days.length, "day")}, {full(days[0]!)}{days.length > 1 && ` to ${full(days.at(-1)!)}`}. <span className="soft">Dates like 12/8/26 are read as month first, the way Apple writes them, unless the file shows otherwise. Check that looks right.</span></p>}
       {file.p.skipped > 0 && <p className="notice">{plural(file.p.skipped, "row")} had no date and {file.p.skipped === 1 ? "was" : "were"} left out. Totals at the bottom of a file are usually the reason.</p>}
+      {!!file.p.unread && <p className="notice bad">{plural(file.p.unread, "value")} couldn’t be read as a count, like “n/a” or “12%”, and {file.p.unread === 1 ? "was" : "were"} left out. Those days will have no number.</p>}
       {future > 0 && <p className="notice bad">{plural(future, "number")} dated in the future {future === 1 ? "was" : "were"} left out. The dates may be day first.</p>}
       {changed > 0 && <p className="notice">{plural(changed, "number")} imported before will be replaced.</p>}
       {!used.length && <p className="notice bad">None of these columns has a heading Sinced growth knows. Choose what each one is above.</p>}

@@ -86,6 +86,27 @@ test("a rewrite leaves alone what the owner changed meanwhile, and a running exp
   assert.deepEqual([now.problem, now.decision_rule, now.sample_needed], ["New", "d", 40]);
 });
 
+test("a rewrite says what it changed, and undo puts back only that, where nobody has touched it since", async () => {
+  const c = store.create("content", { ...piece, platform: "reel" }), undo = (n: number) => http("POST", `/api/r/content/${c.id}/undo/${n}`);
+  claude.set({ data: { changed: "Nothing", record: piece } });
+  assert.deepEqual((await run("refine", { type: "content", id: c.id, instruction: "x" })).output, { type: "content", ids: [c.id], changed: "Nothing", rev: null, fields: [] });
+  claude.set({ data: { changed: "Two things", record: { ...piece, hook: "AI hook", caption: "AI caption" } } });
+  const { output } = await run("refine", { type: "content", id: c.id, instruction: "x" });
+  assert.deepEqual(output.fields.sort(), ["caption", "hook"]); assert.equal(store.revisions(c.id).find((r) => r.n === output.rev)!.data.hook, piece.hook);
+  store.update("content", c.id, { scheduled_for: "2027-01-05" }); store.update("content", c.id, { caption: "Mine" }); store.update("content", c.id, { caption: "Mine, more" });
+  const { json } = await undo(output.rev);
+  assert.deepEqual([json.record.hook, json.record.caption, json.record.scheduled_for, json.left], [piece.hook, "Mine, more", "2027-01-05", ["caption"]]);
+  assert.equal((await undo(999999)).status, 404);
+});
+
+test("the weekly review’s links lead somewhere, and its minutes are sensible", async () => {
+  const e = store.create("experiment", { ...exp, sample_needed: 40, impact: 3, confidence: 3, ease: 3 }), r = (o: object) => ({ title: "T", why: "w", action: "a", kind: "test", evidence: [], confidence: "low", ...o });
+  claude.set({ data: { recommendations: [r({ minutes: 12.4, to: `/experiments/${e.id}` }), r({ minutes: 9999, to: "/experiments/made-up" }), r({ minutes: null, to: "https://evil.com" }), r({ minutes: 0, to: "/numbers?add=1" })] } });
+  const { output } = await run("briefing", {}), got = output.ids.map((id: string) => store.get("recommendation", id)!);
+  assert.deepEqual(got.map((x: any) => [x.minutes, x.to]), [[12, `/experiments/${e.id}`], [600, ""], [null, ""], [null, "/numbers?add=1"]]);
+  assert.ok(JSON.parse(claude.seen().args[claude.seen().args.indexOf("--json-schema") + 1]!).properties.recommendations.items.required.includes("to"));
+});
+
 test("answers that can’t be used fail in plain words and save nothing", async () => {
   const before = store.list("content").length;
   for (const [mode, says] of [

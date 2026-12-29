@@ -17,7 +17,9 @@
 }
 * { box-sizing: border-box; margin: 0 }
 html { background: var(--page); color: var(--ink); font: 500 14px/1.45 Allo, system-ui, sans-serif; -webkit-font-smoothing: antialiased; text-size-adjust: 100% }
-body { min-height: 100dvh }
+body { min-height: 100dvh; overflow-wrap: break-word }
+/* One long word never pushes a page sideways. Text only: a small label would stack its letters */
+:is(h1, h2, h3, h4, p, li, dd, .grow, .md) { overflow-wrap: anywhere }
 button, input, textarea, select { font: inherit; color: inherit }
 button { border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit }
 a { color: inherit }
@@ -62,6 +64,7 @@ p { text-wrap: pretty } ul, ol { padding-left: 1.2em }
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 9px; border-radius: 12px; background: var(--field); font-size: 12px; font-weight: 600; color: var(--soft); white-space: nowrap }
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--quiet) }
 .field { display: grid; gap: 6px; min-width: 0 } .field > span { font-size: 12px; font-weight: 600; color: var(--soft) } .field > em { font-style: normal; font-size: 12px; color: var(--soft) } .field > em.bad { color: var(--red) }
+.field > em.unsaved { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--red) } .unsaved span { flex: 1 1 200px }
 .input { width: 100%; min-height: 42px; padding: 10px 12px; border: 0; border-radius: var(--r1); background: var(--field); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow var(--press); line-height: 1.45 }
 textarea.input { resize: none; field-sizing: content; min-height: 64px; max-height: 60dvh } select.input { appearance: none; padding-right: 32px; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23676567' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 4.5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center }
 .input:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--ink) } .input::placeholder { color: var(--quiet) }
@@ -91,5 +94,6 @@ dialog.sheet.wide { width: min(1080px, calc(100vw - 24px)) } dialog.sheet[open] 
   .app { display: block } .side { display: none } .main { padding: 24px 16px 112px } h1 { font-size: 26px } .head { margin-bottom: 20px } .head p { font-size: 14px }
   .tabbar { position: fixed; z-index: 20; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); display: flex; background: var(--card); border-radius: var(--r3); padding: 6px; box-shadow: var(--float) } .tabbar > * { flex: 1; display: grid; justify-items: center; gap: 3px; padding: 8px 2px; font-size: 12px; font-weight: 600; color: var(--soft); text-decoration: none; border-radius: 22px } .tabbar svg { width: 20px; height: 20px } .tabbar [aria-current=page] { background: var(--field); color: var(--ink) }
   .toasts { bottom: 96px } dialog.sheet, dialog.sheet.wide { width: 100vw; height: calc(100dvh - 24px); margin: 24px 0 0; border-radius: var(--r3) var(--r3) 0 0 } @keyframes slide { from { transform: translateY(40px); opacity: 0 } } .sheet-body { padding: 20px 16px } .sheet-head { padding-left: 16px } .sheet-foot { padding: 12px 16px } .input { font-size: 16px }
+  .btn.sm, .seg button, .toast button { min-height: 40px } .btn.icon.sm { width: 40px } .btn.sm { border-radius: 20px } .seg, .seg button { border-radius: 23px }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important } }

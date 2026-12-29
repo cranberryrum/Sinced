@@ -1,9 +1,9 @@
 // One piece, open. Used by the Content page and the Calendar.
 import { ArrowDown, ArrowUp, CalendarDays, Check as Tick, ClipboardCopy, Copy, History, ImagePlus, Megaphone, Plus, Send, Star, Trash2, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lint, type Flag } from "../../../shared/facts.ts";
 import { DEFAULT_CHECKLIST, METRICS, PLATFORMS, TERRITORIES, type MetricKey, type MetricRow, type Platform, type Rec, type Source, type Territory } from "../../../shared/schema.ts";
-import { add, api, drop, edit, refreshAll, say, useGet, useJob, useList } from "../api.ts";
+import { add, api, drop, edit, refreshAll, say, undoRewrite, useGet, useJob, useList } from "../api.ts";
 import { midway, number, plural, relative, short, today, withDay } from "../dates.ts";
 import { go, Link } from "../router.tsx";
 import { AIButton, Bones, Button, Check, copy, CopyButton, Empty, Field, Problem, Segmented, Select, Sheet, SourceTag, StatusTag, statusLabel, TextField, toast, Working } from "../ui.tsx";
@@ -30,10 +30,10 @@ export const withQuery = (q: URLSearchParams, change: Record<string, string | nu
 };
 
 // ── Moving on the calendar, always with a way back ──
-export async function place(c: Piece, day: string | null) {
+export async function place(c: Piece, day: string | null, /** Runs after the move, and after its undo */ after = () => {}) {
   const was = c.scheduled_for;
   if (was === day) return;
-  try { await edit("content", c.id, { scheduled_for: day }); toast(day ? `On the calendar for ${withDay(day)}` : "Taken off the calendar", { label: "Undo", do: () => void edit("content", c.id, { scheduled_for: was }).catch(say) }); } catch (e) { say(e); }
+  try { await edit("content", c.id, { scheduled_for: day }); after(); toast(day ? `On the calendar for ${withDay(day)}` : "Taken off the calendar", { label: "Undo", do: () => void edit("content", c.id, { scheduled_for: was }).then(after, say) }); } catch (e) { say(e); }
 }
 
 // ── Numbers for one piece are running totals, so the newest reading counts ──
@@ -54,14 +54,17 @@ export function useViews() {
 }
 export const Views = ({ row }: { row: MetricRow }) => <span className="c-views"><b className="num">{number(row.value)}</b> {METRICS[row.key].label.toLowerCase()} <SourceTag source={row.source} /></span>;
 
+/** When the control someone just used goes away, put the keyboard on what replaced it */
+export const focusSoon = (...find: string[]) => requestAnimationFrame(() => requestAnimationFrame(() => { for (const f of find) { const e = document.querySelector<HTMLElement>(f); if (e) return e.focus(); } }));
+
 /** Fires once the date is whole, not on every key press */
-export function DateField({ label, value, onSave, hint, id }: { label: string; value: string | null; onSave: (v: string | null) => unknown; hint?: ReactNode; id?: string }) {
+export function DateField({ label, value, onSave, hint, id, max }: { label: string; value: string | null; onSave: (v: string | null) => unknown; hint?: ReactNode; id?: string; max?: string }) {
   const [v, set] = useState(value ?? ""), dirty = useRef(false);
   useEffect(() => { if (!dirty.current) set(value ?? ""); }, [value]);
   const whole = /^20\d\d-\d\d-\d\d$/.test(v);
-  const flush = () => { if (!dirty.current) return; dirty.current = false; if (whole || !v) onSave(v || null); else set(value ?? ""); };
+  const flush = () => { if (!dirty.current) return; dirty.current = false; if (max && whole && v > max) { set(max); return onSave(max); } if (whole || !v) onSave(v || null); else set(value ?? ""); };
   useEffect(() => { if (!dirty.current || !whole) return; const t = setTimeout(flush, 700); return () => clearTimeout(t); }, [v]);
-  return <Field label={label} hint={hint}><input id={id} className="input" type="date" value={v} onChange={(e) => { dirty.current = true; set(e.target.value); }} onBlur={flush} /></Field>;
+  return <Field label={label} hint={hint}><input id={id} className="input" type="date" max={max} value={v} onChange={(e) => { dirty.current = true; set(e.target.value); }} onBlur={flush} /></Field>;
 }
 
 // ── What each format calls its parts ──
@@ -80,19 +83,56 @@ const script = (c: Piece) => [
 ].filter(Boolean).join("\n\n");
 const flagsIn = (c: Piece) => { const seen = new Set<string>(); return lint([c.hook, ...c.beats.map((b) => b.say), c.caption, c.cta].join("\n")).filter((f) => !seen.has(f.text) && seen.add(f.text)); };
 const Flags = ({ flags }: { flags: Flag[] }) => flags.length ? <>{flags.map((f) => <span key={f.text} className={`c-flag ${f.level}`}>{f.text}{f.level === "stop" ? ". Change it before this goes out" : ". Not how Sinced sounds"}</span>)}</> : undefined;
+// "[FILL IN: number]" marks something only the owner can know. A piece isn't ready while one is left
+const BLANK = /\[FILL IN[^\]]*\]?/g;
+export const blanksIn = (c: Piece) => [c.hook, ...c.beats.flatMap((b) => [b.say, b.show]), c.caption, c.cta].join("\n").match(BLANK) ?? [];
+/** Its words, for a card or a list: a blank there is only a gap */
+export const named = (c: Piece) => words(c).replace(BLANK, "___");
+const has = (s: string) => new RegExp(BLANK.source).test(s);
+/** What to say under a field people will read: its blanks, then anything untrue or off-voice */
+const under = (s: string) => {
+  const holes = s.match(BLANK) ?? [], flags = lint(s);
+  return holes.length || flags.length ? <>{holes.length > 0 && <span className="c-flag"><b>{plural(holes.length, "blank")} to fill in</b>{holes.map((h, i) => <Fragment key={i}>{i ? "; " : ": "}{h.replace(/^\[FILL IN:?\s*|\]$/g, "")}</Fragment>)}</span>}<Flags flags={flags} /></> : undefined;
+};
+const Marked = ({ children }: { children: string }) => <>{children.split(new RegExp(`(${BLANK.source})`, "g")).map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : p))}</>;
+// The app has to be in the piece itself: a caption is easy to miss
+const APP_CHECK = DEFAULT_CHECKLIST.find((t) => /real app/i.test(t));
+const appCheck = (c: Piece) => c.checklist.find((x) => x.text === APP_CHECK);
+const namesApp = (c: Piece) => /\bsinced\b/i.test([c.hook, ...c.beats.flatMap((b) => [b.say, b.show])].join("\n"));
 const missing = (c: Piece) => [!c.hook.trim() && "a hook", !c.beats.some((b) => b.say || b.show) && partsOf(c.platform).many.toLowerCase(), !c.caption.trim() && "a caption"].filter(Boolean) as string[];
 const TEXT = ["title", "territory", "effort", "concept", "hook", "beats", "caption", "cta", "visual", "production", "distribution", "audience", "hypothesis"] as const satisfies readonly (keyof Piece)[];
 
-/** Saves wait their turn, so a slow answer can't put old words back on screen. Words that didn't save stay in `unsaved`, even through a reload */
-function useSaver(id: string) {
-  const slot = `growth.unsaved.${id}`, line = useRef<Promise<unknown>>(Promise.resolve());
-  const [unsaved, setUnsaved] = useState<Partial<Piece>>(() => { try { return JSON.parse(localStorage.getItem(slot) ?? "{}"); } catch { return {}; } }), left = useRef(unsaved), [state, set] = useState<"" | "saving" | "saved" | "failed">(Object.keys(unsaved).length ? "failed" : "");
-  const keep = (p: Partial<Piece>) => { left.current = p; setUnsaved(p); try { if (Object.keys(p).length) localStorage.setItem(slot, JSON.stringify(p)); else localStorage.removeItem(slot); } catch {} };
-  const save = (p: Partial<Piece>) => (line.current = line.current.then(async () => {
-    const all = { ...left.current, ...p }; set("saving");
-    try { await edit("content", id, all); if (Object.keys(left.current).length) keep({}); set("saved"); } catch (e) { keep(all); set("failed"); say(e); }
-  }));
-  return { save, state, unsaved, settled: () => line.current };
+type Left = { /** The record's updated_at when the save failed */ at: string; words: Partial<Piece>; was: Partial<Piece> };
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/**
+ * Saves wait their turn, so a slow answer can't put old words back on screen.
+ * Words that didn't save are kept, even through a reload. If the piece has
+ * changed underneath them since, they come back as `clash` and nobody guesses.
+ */
+function useSaver(stored: Piece) {
+  const slot = `growth.unsaved.${stored.id}`, line = useRef<Promise<unknown>>(Promise.resolve()), newest = useRef(stored);
+  newest.current = stored;
+  const [left, setLeft] = useState<Left | null>(() => { try { const x = JSON.parse(localStorage.getItem(slot) ?? "null"); return !x || x.words ? x : { at: "", words: x, was: {} }; } catch { return null; } }), now = useRef(left), [state, set] = useState<"" | "saving" | "saved" | "failed">(left ? "failed" : "");
+  const keep = (x: Left | null) => { now.current = x; setLeft(x); try { if (x) localStorage.setItem(slot, JSON.stringify(x)); else localStorage.removeItem(slot); } catch {} };
+  const clashes = (x: Left | null, c: Piece) => !!x && x.at !== c.updated_at && (Object.keys(x.words) as (keyof Piece)[]).some((k) => !same(c[k], x.was[k]) && !same(c[k], x.words[k]));
+  const send = async (p: Partial<Piece>) => {
+    const x = now.current, apart = clashes(x, newest.current), all = apart ? p : { ...x?.words, ...p }, base = newest.current;
+    if (!Object.keys(all).length) return;
+    set("saving");
+    try { await edit("content", base.id, all); if (!apart && x) keep(null); set("saved"); } catch (e) {
+      const was = Object.fromEntries(Object.keys(all).map((k) => [k, (!apart && x && k in x.was ? x.was : base)[k as keyof Piece]]));
+      // Two sets of unsaved words: the later ones win, and the earlier fields stay beside them
+      keep({ at: apart ? x!.at : base.updated_at, words: { ...x?.words, ...all }, was: { ...x?.was, ...was } }); set("failed"); say(e);
+    }
+  };
+  const save = (p: Partial<Piece>) => (line.current = line.current.then(() => send(p)));
+  const clash = clashes(left, stored) && state !== "saving" ? left!.words : null;
+  return {
+    save, state: clash ? "" as const : state, unsaved: clash ? null : left?.words, clash,
+    resolve: (mine: boolean) => { const w = now.current?.words; keep(null); set(""); return mine && w ? save(w) : Promise.resolve(); },
+    /** Waits for what's on its way. False if something still hasn't saved */
+    settled: async () => { await line.current; if (now.current) await save({}); return !now.current; },
+  };
 }
 
 // Asks waiting for a copy to open, so the rewrite starts on the copy
@@ -114,24 +154,30 @@ export function PieceSheet({ id, onClose, query, base }: { id: string; onClose: 
 }
 
 function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => void; query: URLSearchParams; base: string }) {
-  const { save, state, unsaved, settled } = useSaver(stored.id), c = useMemo(() => ({ ...stored, ...unsaved }), [stored, unsaved]), shoot = query.get("shoot") === "1", [publishing, setPublishing] = useState(false), top = useRef<HTMLDivElement>(null);
+  const { save, state, unsaved, clash, resolve, settled } = useSaver(stored), c = useMemo(() => ({ ...stored, ...unsaved }), [stored, unsaved]), shoot = query.get("shoot") === "1", [publishing, setPublishing] = useState(false), top = useRef<HTMLDivElement>(null);
   const camps = useList("campaign").data ?? [], pics = (useList("asset").data ?? []).filter((a) => a.content_id === c.id);
   const rows = useGet<MetricRow[]>(`/metrics?content_id=${encodeURIComponent(c.id)}`), hasNumbers = !!rows.data?.length;
-  const [ask, setAsk] = useState(""), [note, setNote] = useState<{ text: string; rev?: Revision } | null>(null);
+  const asking = `growth.ask.${c.id}`, [ask, setAsk] = useState(() => localStorage.getItem(asking) ?? ""), boxed = useRef(false), type = (s: string) => { setAsk(s); if (s) localStorage.setItem(asking, s); else localStorage.removeItem(asking); }, [note, setNote] = useState<Parameters<typeof undoRewrite>[2] | null>(null);
   const revs = `/r/content/${c.id}/revisions`;
-  const job = useJob(`refine:${c.id}`, async (o) => {
-    // The newest version is how it was just before the rewrite
-    const rev = (await api<Revision[]>(revs).catch(() => []))[0];
-    setNote({ text: o?.changed || "Rewritten.", rev }); refreshAll(revs);
-  });
-  const rewrite = async (instruction: string) => { setNote(null); await settled(); await job.start("refine", { type: "content", id: c.id, instruction }); setAsk(""); };
-  // An open dialog freezes everything outside it, toasts included, so Undo has to come inside while this is open
+  const job = useJob(`refine:${c.id}`, (o) => { setNote(o); refreshAll(revs); if (boxed.current) type(""); boxed.current = false; });
+  const rewrite = async (instruction: string) => { setNote(null); if (!(await settled())) return toast("Your last change hasn’t saved yet. Save it first, so the rewrite starts from the right words."); await job.start("refine", { type: "content", id: c.id, instruction }); };
   useEffect(() => { const w = asks.get(c.id); if (w) { asks.delete(c.id); void rewrite(w); } }, []);
 
   const to = (nextId: string, change = {}) => go(`${base}/${nextId}${withQuery(query, change)}`);
   const parts = partsOf(c.platform), flags = flagsIn(c), stops = flags.filter((f) => f.level === "stop"), gaps = missing(c);
-  const field = (s: string) => { const f = lint(s); return f.length ? <Flags flags={f} /> : undefined; };
-  const copyOf = (more: Partial<Piece>) => { const { id: _, created_at: _c, updated_at: _u, ...rest } = c; return add("content", { ...rest, title: `${c.title}, copy`, status: "draft", scheduled_for: null, published_on: null, published_url: "", starred: false, origin: "you", checklist: c.checklist.map((x) => ({ ...x, done: false })), ...more }); };
+  const holes = blanksIn(c).length, ends = appCheck(c), body = useRef<HTMLDivElement>(null);
+  const look = (v: "write" | "shoot") => { go(`${base}/${c.id}${withQuery(query, { shoot: v === "shoot" ? "1" : null })}`, true); requestAnimationFrame(() => { const s = top.current?.closest(".sheet-body"); if (s) s.scrollTop = 0; }); };
+  /** Put the cursor in the first field people will read that fits, with the words that matter selected */
+  const goTo = (test: (s: string) => boolean, select?: RegExp, where = "", last = false) => {
+    if (shoot) look("write");
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const f = [...(body.current?.querySelectorAll<HTMLTextAreaElement>(`[data-out${where && `="${where}"`}] :is(textarea, input)`) ?? [])].filter((e) => test(e.value)).at(last ? -1 : 0);
+      if (!f) return where === "beat" ? body.current?.querySelector<HTMLButtonElement>(".c-add")?.click() : undefined;
+      f.focus({ preventScroll: true }); f.scrollIntoView({ block: "center" });
+      const m = select && new RegExp(select.source, select.flags.replace("g", "")).exec(f.value); if (m) f.setSelectionRange(m.index, m.index + m[0].length);
+    }));
+  };
+  const copyOf = (more: Partial<Piece>) => { const { id: _, created_at: _c, updated_at: _u, ...rest } = c; return add("content", { ...rest, title: `${c.title}, copy`, status: "draft", scheduled_for: null, published_on: null, published_url: "", starred: false, held: null, next_time: "", origin: "you", checklist: c.checklist.map((x) => ({ ...x, done: false })), ...more }); };
   const duplicate = async () => { try { await settled(); const n = await copyOf({}); to(n.id, { shoot: null }); toast("Copied. You’re in the copy now."); } catch (e) { say(e); } };
   const adapt = async (platform: Platform) => {
     try {
@@ -144,6 +190,7 @@ function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => 
   const openPublish = () => { setPublishing(true); requestAnimationFrame(() => top.current?.scrollIntoView({ block: "nearest" })); };
   const move = async (s: Status) => {
     if (s === "published") return openPublish();
+    if (s === "approved" && holes) return toast(`${plural(holes, "blank")} to fill in before you approve it.`, { label: "Show me", do: () => goTo(has, BLANK) });
     const was = { status: c.status, scheduled_for: c.scheduled_for }; setPublishing(false);
     await save(s === "parked" ? { status: s, scheduled_for: null } : { status: s });
     if (s === "parked" && was.scheduled_for) toast("Parked, and off the calendar", { label: "Undo", do: () => void save(was) });
@@ -151,12 +198,20 @@ function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => 
   const pickDay = () => { const e = document.getElementById("c-day") as HTMLInputElement | null; e?.scrollIntoView({ block: "center" }); e?.focus(); try { e?.showPicker(); } catch {} };
 
   // One sentence on where it stands, one button that moves it on
-  const step: { text: string; label: string; do: () => void; also?: ReactNode } = {
+  const posted = <Button kind="plain" onClick={openPublish}>I’ve posted it</Button>, anyway = <Button kind="plain" onClick={() => void move("approved")}>Approve anyway</Button>, making = VIDEO.includes(c.platform) ? "Film it" : "Make it";
+  const step: { text: string; label: string; do: () => void; also?: ReactNode } = holes && c.status !== "published" && c.status !== "parked" ? { text: `${plural(holes, "blank")} to fill in. Only you know ${holes === 1 ? "this one" : "these"}.`, label: "Fill the first blank", do: () => goTo(has, BLANK), also: c.status === "approved" ? posted : c.status === "idea" ? <Button kind="plain" onClick={() => void move("draft")}>Start on it</Button> : undefined } : {
     idea: { text: gaps.length ? `Still an idea. It needs ${list(gaps)}.` : "Still an idea, but the words are here.", label: "Start on it", do: () => void move("draft") },
-    draft: { text: stops.length ? `${stops[0]!.text}. Fix that before you approve it.` : gaps.length ? `Not finished. It needs ${list(gaps)}.` : "All the parts are in. Read it once more.", label: "Approve", do: () => void move("approved") },
-    approved: c.scheduled_for ? { text: stops.length ? `${stops[0]!.text}. Fix that before it goes out.` : c.scheduled_for < today() ? `Was due ${midway(c.scheduled_for)}. No harm done: post it, or move the day.` : `Ready. Goes out ${midway(c.scheduled_for)}.`, label: "I’ve posted it", do: openPublish }
-      : { text: "Ready. It needs a day.", label: "Pick a day", do: pickDay, also: <Button kind="plain" onClick={openPublish}>I’ve posted it</Button> },
-    published: { text: hasNumbers ? "Out in the world. Update its numbers when they change." : "Out in the world. Give it a day or two, then add its numbers.", label: hasNumbers ? "Update numbers" : "Add numbers", do: () => { top.current?.scrollIntoView({ block: "nearest" }); top.current?.querySelector<HTMLInputElement>("input[inputmode]")?.focus(); } },
+    draft: stops.length ? { text: `${stops[0]!.text}. Fix that before you approve it.`, label: "Show me", do: () => goTo((s) => lint(s).some((f) => f.level === "stop")), also: anyway }
+      : gaps.length ? { text: `Not finished. It needs ${list(gaps)}.`, label: "Go to the gap", do: () => goTo((s) => !s.trim(), undefined, !c.hook.trim() ? "hook" : gaps[0] === "a caption" ? "caption" : "beat"), also: anyway }
+      : ends && !ends.done ? namesApp(c) ? { text: "Does it end on the real app, with its name said or written?", label: "Yes, tick it", do: () => void save({ checklist: c.checklist.map((x) => (x === ends ? { ...x, done: true } : x)) }), also: anyway }
+        : { text: "Nothing here says Sinced. End on the real app, with its name said or written.", label: "Fix the ending", do: () => goTo(() => true, undefined, "beat", true), also: anyway }
+      : { text: "All the parts are in. Read it once more.", label: "Approve", do: () => void move("approved") },
+    approved: stops.length ? { text: `${stops[0]!.text}. Fix that before it goes out.`, label: "Show me", do: () => goTo((s) => lint(s).some((f) => f.level === "stop")), also: posted }
+      : !c.scheduled_for ? { text: "Ready. It needs a day.", label: "Pick a day", do: () => { if (shoot) look("write"); requestAnimationFrame(() => requestAnimationFrame(pickDay)); }, also: posted }
+      : c.scheduled_for > today() && !shoot ? { text: `Approved. Goes out ${midway(c.scheduled_for)}.`, label: making, do: () => look("shoot"), also: posted }
+      : { text: c.scheduled_for < today() ? `Was due ${midway(c.scheduled_for)}. No harm done: post it, or move the day.` : `Goes out ${midway(c.scheduled_for)}.`, label: "I’ve posted it", do: openPublish, also: shoot ? undefined : <Button kind="plain" onClick={() => look("shoot")}>{making}</Button> },
+    published: hasNumbers && !c.held ? { text: "The numbers are in. Did the bet hold?", label: "Say if it held", do: () => { const e = document.getElementById("c-held"); e?.scrollIntoView({ block: "center" }); e?.querySelector("button")?.focus({ preventScroll: true }); } }
+      : { text: hasNumbers ? "Out in the world. Update its numbers when they change." : "Out in the world. Give it a day or two, then add its numbers.", label: hasNumbers ? "Update numbers" : "Add numbers", do: () => { const e = top.current?.querySelector<HTMLInputElement>("input[inputmode]"), d = e?.closest("details"); if (d) d.open = true; e?.focus(); } },
     parked: { text: "Parked. It stays out of the way until you want it.", label: "Bring it back", do: () => void move(gaps.length ? "idea" : "draft") },
   }[c.status];
 
@@ -164,21 +219,23 @@ function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => 
   return <Sheet wide title={c.title} onClose={onClose}
     actions={<>{saved}<Button icon kind="plain" aria-label={c.starred ? "Remove star" : "Star it"} aria-pressed={c.starred} className={c.starred ? "c-starred" : ""} onClick={() => void save({ starred: !c.starred })}><Star aria-hidden /></Button></>}
     foot={<><p className="c-step"><StatusTag status={c.status} /><span>{step.text}</span></p>{step.also}<Button kind="main" onClick={step.do}>{step.label}</Button></>}>
-    <div className="c-bar"><Segmented label="How to look at it" value={shoot ? "shoot" : "write"} options={[["write", "Write"], ["shoot", VIDEO.includes(c.platform) ? "Shoot" : "Make"]]} onChange={(v) => go(`${base}/${c.id}${withQuery(query, { shoot: v === "shoot" ? "1" : null })}`, true)} />
-      <div className="row wrap"><Button sm onClick={() => copy(script(c), "Everything copied")}><ClipboardCopy aria-hidden />Copy it all</Button><Button sm onClick={duplicate} aria-label="Duplicate"><Copy aria-hidden /><span>Duplicate</span></Button><Button sm kind="danger" aria-label="Delete" onClick={() => { void settled().then(() => drop("content", c.id, "Piece deleted")); onClose(); }}><Trash2 aria-hidden /><span>Delete</span></Button></div></div>
+    <div className="c-bar"><Segmented label="How to look at it" value={shoot ? "shoot" : "write"} options={[["write", c.status === "published" ? "Overview" : "Write"], ["shoot", VIDEO.includes(c.platform) ? "Shoot" : "Make"]]} onChange={look} />
+      <div className="row wrap"><Button sm onClick={() => copy(script(c), holes ? `Copied, with ${plural(holes, "blank")} still in it` : "Everything copied")}><ClipboardCopy aria-hidden />Copy it all</Button><Button sm onClick={duplicate} aria-label="Duplicate"><Copy aria-hidden /><span>Duplicate</span></Button><Button sm kind="danger" aria-label="Delete" onClick={() => { void settled().then(() => drop("content", c.id, "Piece deleted")); onClose(); }}><Trash2 aria-hidden /><span>Delete</span></Button></div></div>
     <div ref={top}>{(publishing || c.status === "published") && <Results c={c} rows={rows.data ?? []} save={save} reload={() => { rows.reload(); refreshAll("/metrics?key"); refreshAll("/summary"); }} cancel={() => setPublishing(false)} done={() => setPublishing(false)} />}</div>
-    {shoot ? <Shoot c={c} /> : <div className="c-edit">
+    {clash && <Clash mine={clash} c={stored} use={() => void resolve(true)} drop={() => void resolve(false)} />}
+    {shoot ? <Shoot c={c} /> : <div className="c-edit" ref={body}>
       <div className="stack loose">
         <Working job={job} label="Rewriting" />
-        {note && <div className="notice" role="status"><Tick aria-hidden /><div className="grow">{note.text}</div>{note.rev && <Button sm onClick={() => { void save(pick(note.rev!.data)); setNote(null); }}>Undo</Button>}<button aria-label="Dismiss" className="c-x" onClick={() => setNote(null)}><X /></button></div>}
+        {note && <div className="notice" role="status"><Tick aria-hidden /><div className="grow">{note.changed || "Rewritten."}</div>{note.rev != null && <Button sm onClick={async () => { try { await settled(); await undoRewrite("content", c.id, note); setNote(null); refreshAll(revs); } catch (e) { say(e); } }}>Undo</Button>}<button aria-label="Dismiss" className="c-x" onClick={() => setNote(null)}><X /></button></div>}
         {/* Locked while it's being rewritten: the answer replaces every word */}
+        <Fold when={c.status === "published"} title="The script">
         <fieldset disabled={job.running} className="stack loose c-words">
-          <div className="c-hook"><TextField label="Hook: the first thing people see or hear" multiline value={c.hook} placeholder="The line that makes someone stop" onSave={(hook) => save(c.title === "Untitled" && hook.trim() ? { hook, title: hook.trim().split("\n")[0]!.slice(0, 60) } : { hook })} hint={field(c.hook)} /></div>
+          <div data-out="hook" className={`c-hook ${has(c.hook) ? "c-blank" : ""}`}><TextField label="Hook: the first thing people see or hear" multiline value={c.hook} placeholder="The line that makes someone stop" onSave={(hook) => save(c.title === "Untitled" && hook.trim() ? { hook, title: hook.trim().split("\n")[0]!.slice(0, 60) } : { hook })} hint={under(c.hook)} /></div>
           <TextField label="The idea, in a sentence" multiline value={c.concept} onSave={(concept) => save({ concept })} />
           <Beats c={c} parts={parts} save={save} />
           <div className="stack">
-            <TextField label="Caption" multiline value={c.caption} onSave={(caption) => save({ caption })} hint={field(c.caption)} />
-            <TextField label="Call to action: the one thing to ask for" value={c.cta} onSave={(cta) => save({ cta })} hint={field(c.cta)} />
+            <div data-out="caption" className={has(c.caption) ? "c-blank" : ""}><TextField label="Caption" multiline value={c.caption} onSave={(caption) => save({ caption })} hint={under(c.caption)} /></div>
+            <div data-out="cta" className={has(c.cta) ? "c-blank" : ""}><TextField label="Call to action: the one thing to ask for" value={c.cta} onSave={(cta) => save({ cta })} hint={under(c.cta)} /></div>
             {c.caption && <div><CopyButton text={c.caption} label="Copy caption" /></div>}
           </div>
           <section className="stack"><h3>Making and posting it</h3>
@@ -190,18 +247,18 @@ function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => 
             <TextField label="Who it’s for" multiline value={c.audience} onSave={(audience) => save({ audience })} />
             <TextField label="The bet: what we expect, and the number that would prove it wrong" multiline value={c.hypothesis} onSave={(hypothesis) => save({ hypothesis })} />
           </section>
-        </fieldset>
+        </fieldset></Fold>
       </div>
 
       <aside className="stack loose">
-        <section className="stack c-ask" aria-label="Rewrite with AI"><h3>Ask for a change</h3>
-          <div className="row wrap" style={{ gap: 6 }}>{QUICK.map(([l, i]) => <Button sm key={l} disabled={job.running} onClick={() => rewrite(i)}>{l}</Button>)}</div>
-          <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (ask.trim()) void rewrite(ask.trim()); }}>
-            <textarea className="input" rows={2} aria-label="Say what to change" placeholder="Or say it your way: set it in a kitchen, lose the second shot" value={ask} disabled={job.running} onChange={(e) => setAsk(e.target.value)} />
+        {c.status !== "published" && <section className="stack c-ask" aria-label="Rewrite with AI"><h3>Ask for a change</h3>
+          <div className="row wrap" style={{ gap: 6 }}>{QUICK.map(([l, i]) => <Button sm key={l} disabled={job.running} onClick={() => { boxed.current = false; return rewrite(i); }}>{l}</Button>)}</div>
+          <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (ask.trim()) { boxed.current = true; void rewrite(ask.trim()); } }}>
+            <textarea className="input" rows={2} aria-label="Say what to change" placeholder="Or say it your way: set it in a kitchen, lose the second shot" value={ask} disabled={job.running} onChange={(e) => type(e.target.value)} />
             <div><AIButton sm type="submit" disabled={job.running || !ask.trim()}>Rewrite it</AIButton></div>
           </form>
           <Field label="Make a version for" hint="Starts a copy. This one stays as it is."><select className="input" value="" disabled={job.running} onChange={(e) => e.target.value && void adapt(e.target.value as Platform)}><option value="">Choose a platform</option>{pairs(PLATFORMS).filter(([k]) => k !== c.platform).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></Field>
-        </section>
+        </section>}
         <section className="stack"><h3>Plan</h3>
           <Select label="Status" value={c.status} options={STATUSES.map((s) => [s, statusLabel(s)] as const)} onChange={(s) => void move(s)} />
           {c.status !== "published" && <><DateField id="c-day" label="Day to post" value={c.scheduled_for} onSave={(scheduled_for) => save({ scheduled_for })} />
@@ -214,7 +271,7 @@ function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => 
           <Select label="Time to make" value={c.effort} options={[["S", "Under 30 minutes"], ["M", "Under 2 hours"], ["L", "More than 2 hours"]]} onChange={(effort) => void save({ effort })} />
           <TextField label="Working title, only you see it" value={c.title} onSave={(t) => save({ title: t.trim() || "Untitled" })} />
         </section>
-        <Checklist c={c} save={save} flags={flags} />
+        {c.status !== "published" && <Checklist c={c} save={save} flags={flags} />}
         <section className="stack"><h3>Pictures</h3>
           {pics.length > 0 && <div className="c-pics">{pics.map((a) => <Link key={a.id} to={`/assets/${a.id}`} title={a.name}>{a.file ? <img src={`/api/files/${a.file}`} alt={a.name} loading="lazy" /> : <span className="small">{a.name}</span>}</Link>)}</div>}
           <Link className="c-more" to={`/assets?content=${c.id}`}><ImagePlus aria-hidden />{pics.length ? "Add or change pictures" : "Make a picture for this"}</Link>
@@ -224,6 +281,13 @@ function Editor({ c: stored, onClose, query, base }: { c: Piece; onClose: () => 
     </div>}
   </Sheet>;
 }
+/** Once it's out, what happened matters more than the script */
+const Fold = ({ when, title, children }: { when: boolean; title: string; children: ReactNode }) => (when ? <details className="c-fold"><summary>{title}</summary>{children}</details> : <>{children}</>);
+/** Words from here that never saved, when the piece has since changed somewhere else */
+const Clash = ({ mine, c, use, drop }: { mine: Partial<Piece>; c: Piece; use: () => void; drop: () => void }) => <section className="notice warn c-clash" role="alert"><div className="stack grow">
+  <b>Some words here never saved, and the piece has changed since. Which do you want?</b>
+  {(Object.keys(mine) as (keyof Piece)[]).map((k) => <div className="c-both" key={k}><div><span className="small">Yours, not saved: {NAMES[k] ?? k.replaceAll("_", " ")}</span><p className="pre">{old(mine, k) || "Empty"}</p></div><div><span className="small">Saved now</span><p className="pre">{old(c, k) || "Empty"}</p></div></div>)}
+  <div className="row wrap"><Button sm onClick={use}>Use mine</Button><Button sm onClick={drop}>Keep what’s saved</Button></div></div></section>;
 const list = (xs: string[]) => new Intl.ListFormat("en-GB", { type: "conjunction" }).format(xs);
 
 // ── Shots, slides or paragraphs ──
@@ -246,9 +310,9 @@ function Beats({ c, parts, save }: { c: Piece; parts: ReturnType<typeof partsOf>
     {rows.map((r, i) => <div className="c-beat" key={r.key} role="group" aria-label={`${parts.one} ${i + 1}`}>
       <div className="c-beat-head"><TextField label={parts.label} value={r.label} placeholder={VIDEO.includes(c.platform) ? "0–2s" : ""} onSave={(label) => set(r.key, { label })} />
         <div className="row"><Button icon sm kind="plain" aria-label={`Move ${parts.one} ${i + 1} up`} aria-disabled={i === 0} onClick={() => shift(r.key, -1)}><ArrowUp /></Button><Button icon sm kind="plain" aria-label={`Move ${parts.one} ${i + 1} down`} aria-disabled={i === rows.length - 1} onClick={() => shift(r.key, 1)}><ArrowDown /></Button><Button icon sm kind="plain" aria-label={`Remove ${parts.one} ${i + 1}`} onClick={() => remove(r.key)}><X /></Button></div></div>
-      <div className="c-beat-body"><div className="c-say"><TextField label={parts.say} multiline value={r.say} onSave={(say) => set(r.key, { say })} hint={lint(r.say).length ? <Flags flags={lint(r.say)} /> : undefined} /></div><TextField label={parts.show} multiline value={r.show} onSave={(show) => set(r.key, { show })} /></div>
+      <div className="c-beat-body"><div data-out="beat" className={`c-say ${has(r.say) ? "c-blank" : ""}`}><TextField label={parts.say} multiline value={r.say} onSave={(say) => set(r.key, { say })} hint={under(r.say)} /></div><div {...(has(r.show) ? { "data-out": "shown", className: "c-blank" } : {})}><TextField label={parts.show} multiline value={r.show} onSave={(show) => set(r.key, { show })} hint={has(r.show) ? under(r.show) : undefined} /></div></div>
     </div>)}
-    <div><Button sm onClick={more}><Plus aria-hidden />Add a {parts.one}</Button></div>
+    <div><Button sm className="c-add" onClick={more}><Plus aria-hidden />Add a {parts.one}</Button></div>
   </section>;
 }
 
@@ -284,12 +348,15 @@ function Results({ c, rows, save, reload, cancel, done }: { c: Piece; rows: Metr
     <div className="row between wrap"><h2>How it did</h2>{c.published_url && <a href={c.published_url} target="_blank" rel="noreferrer">Open the post</a>}</div>
     {latest.length > 0 ? <dl className="c-nums">{latest.map((r) => <div key={r.key}><dt className="small soft">{METRICS[r.key].label}</dt><dd><span className="big num">{number(r.value)}</span></dd><dd className="row wrap" style={{ gap: 4 }}><SourceTag source={r.source} /><span className="small soft">{short(r.on)}</span>{r.source === "manual" && <button className="c-x" aria-label={`Remove ${METRICS[r.key].label.toLowerCase()} from ${short(r.on)}`} onClick={() => wipe(r)}><X /></button>}</dd></div>)}</dl>
       : <p className="soft">No numbers yet. Open the post’s insights and copy over what you can see. Any one of them helps; saves and sends say the most.</p>}
+    <div className="c-bet"><span className="small soft">The bet</span><p className="pre">{c.hypothesis || "Nobody wrote down what they expected, so go by whether it did better or worse than you’d guessed."}</p>
+      {latest.length > 0 && <div className="stack" id="c-held"><div className="stack tight"><h3>Did it hold?</h3><div><Segmented label="Did it hold?" value={c.held ?? ""} options={[["yes", "Yes"], ["no", "No"], ["unclear", "Can’t tell"]]} onChange={(held) => void save({ held: held || null })} /></div></div>
+        <TextField label="What I’d do next time" value={c.next_time} placeholder="Start on the object, not my face" onSave={(next_time) => save({ next_time })} /></div>}</div>
     <details open={!latest.length}><summary>{latest.length ? "Add newer numbers" : "Add numbers"}</summary><form className="stack" style={{ marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); void add(); }}>
       <div className="c-grid">{COUNTS.map((k) => <Field key={k} label={METRICS[k].label} bad hint={bad.some(([b]) => b === k) ? "Whole numbers only" : undefined}><input className="input num" inputMode="numeric" placeholder="–" value={n[k] ?? ""} onChange={(e) => setN({ ...n, [k]: e.target.value })} /></Field>)}
         <Field label="As of"><input className="input" type="date" required max={today()} value={on} onChange={(e) => setOn(e.target.value)} /></Field></div>
       <div className="row wrap"><Button type="submit" kind={typed.length ? "main" : undefined} disabled={busy || !typed.length || bad.length > 0 || !on}>Save numbers</Button><span className="small soft">Type the totals so far, not the change since last time.</span></div>
     </form></details>
-    <details><summary>Link and day</summary><div className="c-two" style={{ marginTop: 12 }}><TextField label="Link to the post" value={c.published_url} onSave={(v) => save({ published_url: url(v) })} /><DateField label="Day it went out" value={c.published_on} onSave={(d) => d && save({ published_on: d, scheduled_for: d })} /></div></details>
+    <details><summary>Link and day</summary><div className="c-two" style={{ marginTop: 12 }}><TextField label="Link to the post" value={c.published_url} onSave={(v) => save({ published_url: url(v) })} /><DateField label="Day it went out" max={today()} value={c.published_on} onSave={(d) => d && save({ published_on: d, scheduled_for: d })} /></div></details>
   </section>;
 }
 
@@ -298,11 +365,11 @@ function Shoot({ c }: { c: Piece }) {
   const parts = partsOf(c.platform), slot = `growth.shot.${c.id}`;
   const [ticked, set] = useState<number[]>(() => { try { return JSON.parse(localStorage.getItem(slot) ?? "[]"); } catch { return []; } });
   const flip = (i: number) => { const n = ticked.includes(i) ? ticked.filter((x) => x !== i) : [...ticked, i]; set(n); try { localStorage.setItem(slot, JSON.stringify(n)); } catch {} };
-  const part = (h: string, t: string, button?: ReactNode) => t && <section><div className="row between"><h3>{h}</h3>{button}</div><p className="pre">{t}</p></section>;
+  const part = (h: string, t: string, button?: ReactNode) => t && <section><div className="row between"><h3>{h}</h3>{button}</div><p className="pre"><Marked>{t}</Marked></p></section>;
   return <div className="c-shoot">
-    <blockquote>{words(c)}</blockquote>
-    {c.beats.length ? <ol>{c.beats.map((b, i) => { const on = ticked.includes(i); return <li key={i} className={on ? "on" : ""}><button aria-pressed={on} aria-label={`${parts.one} ${i + 1} done`} onClick={() => flip(i)}>{on && <Tick aria-hidden />}</button><div>{b.label && <span className="soft num">{b.label}</span>}{b.say && <p className="say pre">{b.say}</p>}{b.show && <p className="soft pre">{b.show}</p>}</div></li>; })}</ol> : <p className="soft">No {parts.many.toLowerCase()} yet. Add them in Write.</p>}
+    <blockquote><Marked>{words(c)}</Marked></blockquote>
     {part("How it should look", c.visual)}{part("Steps", c.production)}
+    {c.beats.length ? <ol>{c.beats.map((b, i) => { const on = ticked.includes(i); return <li key={i} className={on ? "on" : ""}><button aria-pressed={on} aria-label={`${parts.one} ${i + 1} done`} onClick={() => flip(i)}>{on && <Tick aria-hidden />}</button><div>{b.label && <span className="soft num">{b.label}</span>}{b.say && <p className="say pre"><Marked>{b.say}</Marked></p>}{b.show && <p className="soft pre"><Marked>{b.show}</Marked></p>}</div></li>; })}</ol> : <p className="soft">No {parts.many.toLowerCase()} yet. Add them in Write.</p>}
     {part("Caption", c.caption, <Button sm onClick={() => copy(c.caption, "Caption copied")}><Copy aria-hidden />Copy</Button>)}{part("Ask for", c.cta)}{part("Posting it", c.distribution)}
   </div>;
 }
@@ -311,7 +378,7 @@ function Shoot({ c }: { c: Piece }) {
 type Revision = { n: number; at: string; why: string; data: Omit<Piece, "id" | "created_at" | "updated_at"> };
 const pick = (d: Partial<Piece>) => Object.fromEntries(TEXT.map((k) => [k, d[k]])) as Partial<Piece>;
 /** The words as they were, for telling versions apart */
-const old = (d: Partial<Piece>, k: keyof Piece) => (k === "beats" ? (d.beats ?? []).map((b) => b.say || b.show).filter(Boolean).join(" / ") : k === "territory" ? TERRITORIES[d.territory!] : k === "effort" || d[k] === "Untitled" ? "" : String(d[k] ?? ""));
+const old = (d: Partial<Piece>, k: keyof Piece) => (k === "beats" ? (d.beats ?? []).map((b) => b.say || b.show).filter(Boolean).join(" / ") : k === "territory" ? TERRITORIES[d.territory!] : k === "effort" ? { S: "Under 30 minutes", M: "Under 2 hours", L: "More than 2 hours" }[d.effort!] : k === "checklist" ? (d.checklist ?? []).map((x) => `${x.text}: ${x.done ? "done" : "not done"}`).join("\n") : k === "starred" ? (d.starred ? "Starred" : "Not starred") : k === "platform" ? PLATFORMS[d.platform!] : d[k] === "Untitled" ? "" : String(d[k] ?? ""));
 const NAMES: Partial<Record<keyof Piece, string>> = { title: "title", concept: "idea", hook: "hook", beats: "script", caption: "caption", cta: "call to action", visual: "look", production: "steps", distribution: "posting", audience: "audience", hypothesis: "bet", territory: "territory", effort: "time to make" };
 const when = (iso: string) => { const d = new Date(iso); return `${relative(d.toLocaleDateString("en-CA"))}, ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`; };
 function Versions({ c, path, save }: { c: Piece; path: string; save: (p: Partial<Piece>) => Promise<unknown> }) {

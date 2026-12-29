@@ -19,7 +19,7 @@ export const EVIDENCE = { verified: "Verified", reported: "Reported", hypothesis
 
 /** A day that exists: 2027-02-30 would break every sum and calendar that reads it */
 export const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2027-01-31")
-  .refine((s) => { const d = new Date(s + "T12:00:00Z"); return !isNaN(+d) && d.toISOString().startsWith(s); }, "That day doesn’t exist");
+  .refine((s) => { const d = new Date(s + "T12:00:00Z"); return !isNaN(+d) && d.toISOString().startsWith(s); }, "That day doesn’t exist").refine((s) => s >= "1900" && s < "2101", "Use a year between 1900 and 2100");
 const text = z.string().max(20000);
 const score = z.number().int().min(1).max(5);
 const link = z.string().max(2000).refine((s) => s === "" || /^https?:\/\//.test(s), "Links start with http:// or https://");

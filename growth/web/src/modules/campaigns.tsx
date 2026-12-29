@@ -1,7 +1,7 @@
 // Campaigns: one idea told many ways, for a set number of days. Each opens as a creative brief with its work laid out in time.
 import { Copy, FlaskConical, PenLine, Plus, Trash2, X } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
-import { PLATFORMS, type Rec } from "../../../shared/schema.ts";
+import { campaignStatus, PLATFORMS, type Rec } from "../../../shared/schema.ts";
 import { add, drop, edit, say, useJob, useList } from "../api.ts";
 import { addDays, daysBetween, month, plural, relative, short, today } from "../dates.ts";
 import { go, Link, useRoute } from "../router.tsx";
@@ -20,6 +20,7 @@ const low = (s: string) => s.replace(/^(Today|Tomorrow|Yesterday|In)\b/, (x) => 
 /** Where it is right now, in words */
 function moment(c: C) {
   const t = today(), n = span(c);
+  if (c.status === "done" && !(c.ends && c.ends < t)) return "Finished";
   if (!c.starts) return c.status === "idea" ? "No dates yet" : "Needs a start date";
   if (c.starts > t) return `Starts ${low(relative(c.starts))}${n ? `, runs ${plural(n, "day")}` : ""}`;
   if (c.ends && c.ends < t) return `Ended ${low(relative(c.ends))}`;
@@ -57,35 +58,42 @@ function Tests({ c, es, all }: { c: C; es: E[]; all: E[] }) {
   </section>;
 }
 
-function Brief({ c, onClose }: { c: C; onClose: () => void }) {
-  const content = useList("content"), exps = useList("experiment"), r = useRefine("campaign", c), set = (d: Partial<C>) => save(c.id, d), t = today();
+function Brief({ c: stored, onClose }: { c: C; onClose: () => void }) {
+  const c = { ...stored, status: campaignStatus(stored, today()) };
+  const content = useList("content"), exps = useList("experiment"), r = useRefine("campaign", stored), set = (d: Partial<C>) => save(c.id, d), t = today();
   const ps = (content.data ?? []).filter((p) => p.campaign_id === c.id), es = (exps.data ?? []).filter((e) => e.campaign_id === c.id);
-  const move = (status: C["status"]) => { const was = { status: c.status, starts: c.starts, ends: c.ends }, d: Partial<C> = { status, ...(status === "live" && (!c.starts || c.starts > t) ? { starts: t } : {}) }; void set(d).then(() => toast(`${statusLabel(status)}${d.starts ? ", starting today" : ""}`, { label: "Undo", do: () => void set(was) })); };
-  const copy = async () => { try { const n = await add("campaign", { ...copyOf(c), name: `${c.name}, copy`, status: "idea", starts: null, ends: null, origin: "you" }); go(`/campaigns/${n.id}`); toast("Copied. The pieces stay with the original"); } catch (e) { say(e); } };
+  // The dates decide what's on, so choosing a status moves the dates that would argue with it
+  const move = (status: C["status"]) => {
+    const was = { status: stored.status, starts: c.starts, ends: c.ends }, over = !!c.ends && c.ends < t, d: Partial<C> = { status };
+    if (status === "live" || status === "planned") { if (over) d.ends = null; if (status === "live" ? !c.starts || c.starts > t : !!c.starts && c.starts <= t) d.starts = status === "live" ? t : null; }
+    const also = [d.starts ? "starting today" : d.starts === null && "without a start date", d.ends === null && "with no end date"].filter(Boolean).join(" and ");
+    void set(d).then(() => toast(statusLabel(status) + (also && `, ${also}`), { label: "Undo", do: () => void set(was) }));
+  };
+  const copy = async () => { try { const n = await add("campaign", { ...copyOf(stored), name: `${c.name}, copy`, status: "idea", starts: null, ends: null, origin: "you" }); go(`/campaigns/${n.id}`); toast("Copied. The pieces stay with the original"); } catch (e) { say(e); } };
   // Plans mention experiments by id; people know them by name
   const names = (s: string) => (exps.data ?? []).reduce((x, e) => x.replaceAll(e.id, `“${e.name}”`), s);
-  const nudge = c.status === "planned" && c.starts && c.starts <= t ? <>It was due to start on {short(c.starts)}. <button onClick={() => move("live")}>Make it live</button></> : c.status === "live" && c.ends && c.ends < t ? <>Its last day was {short(c.ends)}. <button onClick={() => move("done")}>Mark it done</button></> : c.status === "planned" && !c.starts ? <>It’s planned, but has no start date.</> : c.starts && c.ends && c.ends < c.starts ? <>It ends before it starts.</> : null;
-  const text = (label: string, k: "objective" | "audience" | "insight" | "visual" | "distribution", ph: string) => <TextField multiline label={label} value={c[k]} placeholder={ph} onSave={(v) => set({ [k]: v })} />;
+  const nudge = c.starts && c.ends && c.ends < c.starts ? "It ends before it starts." : c.status === "planned" && !c.starts ? "It’s planned, but has no start date." : null;
+  const text = (label: string, k: "objective" | "audience" | "insight" | "visual" | "distribution", ph: string) => <TextField multiline keep={`campaign/${c.id}/${k}`} label={label} value={c[k]} placeholder={ph} onSave={(v) => set({ [k]: v })} />;
   return <Sheet wide title="Campaign brief" onClose={onClose} foot={<><Button sm kind="plain" onClick={copy}><Copy aria-hidden />Duplicate</Button><Button sm kind="plain" className="danger" onClick={() => { onClose(); void drop("campaign", c.id, `Deleted “${c.name}”`); }}><Trash2 aria-hidden />Delete</Button><span className="grow" /><span className="soft small st-saved">Changes save by themselves</span></>}>
     <div className="cp-sheet">
-      <header inert={r.job.running}><div className="cp-name"><TextField multiline label="Name" value={c.name} onSave={(v) => (v.trim() ? set({ name: v.trim() }) : toast("It needs a name, so the old one stays."))} /></div>
+      <header inert={r.job.running}><div className="cp-name"><TextField multiline keep={`campaign/${c.id}/name`} label="Name" value={c.name} onSave={(v) => (v.trim() ? set({ name: v.trim() }) : toast("It needs a name, so the old one stays."))} /></div>
         <div className="cp-bar"><Segmented label="Status" value={c.status} options={STEPS.map((s) => [s, statusLabel(s)] as const)} onChange={move} /><div className="cp-dates"><DateField label="Starts" value={c.starts} onSave={(starts) => set({ starts })} /><DateField label="Ends" value={c.ends} onSave={(ends) => set({ ends })} /></div><span className="soft">{moment(c)}</span></div>
         {nudge && <p className="notice warn cp-nudge"><span>{nudge}</span></p>}</header>
       {content.error && !content.data ? <Problem retry={content.reload}>{content.error}</Problem> : <section aria-label="The work in time"><Track c={c} ps={ps} es={es} /></section>}
       <div className="cp-grid"><div className="stack loose">
         <Refine r={r} placeholder="Ask for a change, like “make it work with two videos a week”" />
         <div className="cp-brief" inert={r.job.running}>
-          <div className="cp-big"><TextField multiline label="The idea" value={c.concept} onSave={(concept) => set({ concept })} placeholder="One idea, simple enough to say out loud" /></div>
+          <div className="cp-big"><TextField multiline keep={`campaign/${c.id}/concept`} label="The idea" value={c.concept} onSave={(concept) => set({ concept })} placeholder="One idea, simple enough to say out loud" /></div>
           {text("Insight", "insight", "Something true about people, not about the app")}
           {text("Objective", "objective", "What should be different when it’s over")}
           {text("Audience", "audience", "Who it’s for, and who it isn’t")}
-          <Lines label="Things to say" items={c.messaging} addLabel="Add a line" onSave={(messaging) => set({ messaging })} />
+          <Lines keep={`campaign/${c.id}/messaging`} label="Things to say" items={c.messaging} addLabel="Add a line" onSave={(messaging) => set({ messaging })} />
           {text("How it looks", "visual", "What you’d recognise with the sound off")}
-          <Lines label="Formats" items={c.formats} addLabel="Add a format" onSave={(formats) => set({ formats })} />
+          <Lines keep={`campaign/${c.id}/formats`} label="Formats" items={c.formats} addLabel="Add a format" onSave={(formats) => set({ formats })} />
           {text("Where it goes", "distribution", "Which channels, how often, and what you’ll do after posting")}
-          <Lines label="How we’ll know it worked" items={c.success_metrics} addLabel="Add a measure" onSave={(success_metrics) => set({ success_metrics })} />
-          <Prose label="What we’re testing" value={c.experiment_plan} show={names} onSave={(experiment_plan) => set({ experiment_plan })} placeholder="What this campaign could teach us" />
-          <Prose label="Notes" value={c.notes} show={names} onSave={(notes) => set({ notes })} placeholder="Anything to remember" />
+          <Lines keep={`campaign/${c.id}/success_metrics`} label="How we’ll know it worked" items={c.success_metrics} addLabel="Add a measure" onSave={(success_metrics) => set({ success_metrics })} />
+          <Prose keep={`campaign/${c.id}/experiment_plan`} label="What we’re testing" value={c.experiment_plan} show={names} onSave={(experiment_plan) => set({ experiment_plan })} placeholder="What this campaign could teach us" />
+          <Prose keep={`campaign/${c.id}/notes`} label="Notes" value={c.notes} show={names} onSave={(notes) => set({ notes })} placeholder="Anything to remember" />
         </div></div>
         <aside className="stack loose">{content.data ? <Work c={c} ps={ps} all={content.data} /> : <Bones n={2} />}{exps.data ? <Tests c={c} es={es} all={exps.data} /> : <Bones n={1} />}<History type="campaign" rec={c} /></aside></div>
     </div>
@@ -95,7 +103,7 @@ function Brief({ c, onClose }: { c: C; onClose: () => void }) {
 function New({ job, onClose }: { job: ReturnType<typeof useJob>; onClose: () => void }) {
   const [brief, setBrief] = useDraft("campaign"), [starts, setStarts] = useState(""), [days, setDays] = useState("14"), n = Number(days), ok = Number.isInteger(n) && n >= 1 && n <= 120;
   const mine = async () => { try { const c = await add("campaign", { name: "New campaign", concept: brief, starts: starts || null, ends: starts && ok ? addDays(starts, n - 1) : null, origin: "you" }); setBrief(""); go(`/campaigns/${c.id}`, true); } catch (e) { say(e); } };
-  return <Sheet title="New campaign" onClose={onClose} foot={<><AIButton kind="main" disabled={job.running || !ok} onClick={() => { void job.start("campaign", { brief, starts: starts || null, days: n }); go("/campaigns", true); }}>Plan it with AI</AIButton><Button disabled={!ok} onClick={mine}>Write it myself</Button></>}>
+  return <Sheet title="New campaign" onClose={onClose} foot={<><AIButton kind="main" disabled={job.running || !ok} onClick={() => { void job.start("campaign", { brief, starts: starts || null, days: n }); go("/campaigns"); }}>Plan it with AI</AIButton><Button disabled={!ok} onClick={mine}>Write it myself</Button></>}>
     <div className="stack loose"><Field label="What’s it about?" hint="Optional. With nothing here, the AI picks the strongest opportunity it can see."><textarea className="input" rows={5} value={brief} placeholder="Something for the week the clocks change. Quiet, funny, about lost hours." onChange={(e) => setBrief(e.target.value)} /></Field>
       <div className="cp-dates"><Field label="Starts" hint="Optional"><input className="input" type="date" value={starts} onChange={(e) => setStarts(e.target.value)} /></Field><Field label="How many days?" bad={!ok} hint={ok ? (starts ? `Ends ${short(addDays(starts, n - 1))}` : "1 to 120") : "Between 1 and 120"}><input className="input" type="number" min={1} max={120} value={days} onChange={(e) => setDays(e.target.value)} /></Field></div>
       <p className="soft">It’s saved as an idea. Nothing goes in the calendar until you put it there.</p></div></Sheet>;
@@ -116,12 +124,13 @@ function Year({ cs }: { cs: C[] }) {
 const Group = ({ title, cs, content, children }: { title: string; cs: C[]; content: P[]; children?: ReactNode }) => cs.length ? <section><h2>{title}</h2>{children}<ul className="cp-list">{cs.map((c) => { const n = content.filter((p) => p.campaign_id === c.id && p.status !== "parked").length; return <li key={c.id}><div><h3><Link className="st-link" to={`/campaigns/${c.id}`}>{c.name}</Link></h3><span className="small soft">{moment(c)}{n > 0 && `, ${plural(n, "piece")}`}{c.origin === "ai" && ", written by AI"}</span></div><p>{c.insight || c.concept || <span className="soft">Not written yet</span>}</p></li>; })}</ul></section> : null;
 
 export default function Campaigns() {
-  const { data, error, reload } = useList("campaign"), content = useList("content").data ?? [], { parts, query } = useRoute(), id = parts[1], [, setBrief] = useDraft("campaign");
+  const { data: all, error, reload } = useList("campaign"), content = useList("content").data ?? [], { parts, query } = useRoute(), id = parts[1], [, setBrief] = useDraft("campaign");
   const job = useJob("campaign", (o) => { setBrief(""); const to = `/campaigns/${o.ids[0]}`; if (location.pathname === "/campaigns" && !location.search) go(to); else toast("Your new campaign is ready", { label: "Open", do: () => go(to) }); });
+  const data = useMemo(() => all?.map((c) => ({ ...c, status: campaignStatus(c, today()) })), [all]);
   const lead = useMemo(() => { const xs = data ?? []; return xs.filter((c) => c.status === "live").sort((a, b) => (a.ends ?? "9").localeCompare(b.ends ?? "9"))[0] ?? xs.filter((c) => c.status === "planned" && c.starts).sort((a, b) => a.starts!.localeCompare(b.starts!))[0]; }, [data]);
   if (error && !data) return <Problem retry={reload}>{error}</Problem>;
   if (!data) return <Bones n={3} h={180} />;
-  const rest = data.filter((c) => c.id !== lead?.id), rec = data.find((c) => c.id === id), of = (...s: C["status"][]) => rest.filter((c) => s.includes(c.status)).sort((a, b) => (a.starts ?? "9").localeCompare(b.starts ?? "9")), ps = content.filter((p) => p.campaign_id === lead?.id);
+  const rest = data.filter((c) => c.id !== lead?.id), rec = all!.find((c) => c.id === id), of = (...s: C["status"][]) => rest.filter((c) => s.includes(c.status)).sort((a, b) => (a.starts ?? "9").localeCompare(b.starts ?? "9")), ps = content.filter((p) => p.campaign_id === lead?.id);
   return <div className="cp">
     <Head title="Campaigns" actions={<Button kind="main" onClick={() => go("/campaigns?new=1")}><Plus aria-hidden />New campaign</Button>}>One idea, told many ways, for a set number of days.</Head>
     <div className="stack cp-page"><Working job={job} label="Planning" />

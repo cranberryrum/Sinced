@@ -19,11 +19,16 @@ const PAGES: { path: string; name: string; icon: LucideIcon; group: string; view
   { path: "store", name: "App Store", icon: Search, group: "Learn", view: lazy(() => import("./modules/store.tsx")) },
   { path: "settings", name: "Connections", icon: Settings, group: " ", view: lazy(() => import("./modules/settings.tsx")) },
 ];
-class Catch extends Component<{ children: ReactNode; at: string }, { bad: boolean; at: string }> {
-  state = { bad: false, at: this.props.at };
-  static getDerivedStateFromError() { return { bad: true }; }
-  static getDerivedStateFromProps(p: { at: string }, s: { at: string }) { return p.at !== s.at ? { bad: false, at: p.at } : null; }
-  render() { return this.state.bad ? <Problem retry={() => location.reload()}>This page broke. Your work is saved. Reload to carry on.</Problem> : this.props.children; }
+// A page's code is fetched the first time it's opened, which fails when the workspace isn't running
+const AWAY = /import(ing|ed)? |dynamically|module script|preload/i;
+class Catch extends Component<{ children: ReactNode; at: string }, { bad: "" | "away" | "broke"; at: string }> {
+  state = { bad: "" as const, at: this.props.at } as { bad: "" | "away" | "broke"; at: string };
+  static getDerivedStateFromError(e: unknown) { return { bad: AWAY.test(String((e as Error)?.message)) ? "away" : "broke" }; }
+  static getDerivedStateFromProps(p: { at: string }, s: { at: string }) { return p.at !== s.at ? { bad: "", at: p.at } : null; }
+  render() {
+    if (this.state.bad === "away") return <Problem retry={() => void api("/session").then(() => location.reload(), say)}>Can’t reach the workspace, so this page couldn’t open. Is it still running?</Problem>;
+    return this.state.bad ? <Problem retry={() => location.reload()}>This page broke. Your work is saved. Reload to carry on.</Problem> : this.props.children;
+  }
 }
 function Login({ done }: { done: () => void }) {
   const [p, set] = useState(""), [err, setErr] = useState<string>();

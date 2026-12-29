@@ -1,6 +1,6 @@
 // What the AI is told before every task, and the evidence the advisor sees.
 import { APP } from "../../shared/facts.ts";
-import { METRICS, SOURCES, PLATFORMS, type MetricKey } from "../../shared/schema.ts";
+import { campaignStatus, METRICS, SOURCES, PLATFORMS, type MetricKey } from "../../shared/schema.ts";
 import { list, metrics, kv } from "../db.ts";
 import { iceScore, performance, today, addDays, totals } from "../numbers.ts";
 
@@ -52,7 +52,7 @@ export function evidence(): string {
     "NEXT TWO WEEKS", ...content.filter((c) => c.status !== "published" && c.scheduled_for && c.scheduled_for >= t && c.scheduled_for <= addDays(t, 14)).sort((a, b) => a.scheduled_for!.localeCompare(b.scheduled_for!)).map(line), "",
     "OVERDUE", ...content.filter((c) => ["draft", "approved", "idea"].includes(c.status) && c.scheduled_for && c.scheduled_for < t).map(line), "",
     "UNSCHEDULED", ...content.filter((c) => !c.scheduled_for && ["idea", "draft", "approved"].includes(c.status)).slice(0, 25).map(line), "",
-    "CAMPAIGNS", ...camps.map((c) => `[${c.id}] ${c.name} · ${c.status} · ${c.starts ?? "?"} to ${c.ends ?? "?"} · ${cut(c.objective, 160)}`), "",
+    "CAMPAIGNS", ...camps.map((c) => `[${c.id}] ${c.name} · ${campaignStatus(c, t)} · ${c.starts ?? "?"} to ${c.ends ?? "?"} · ${cut(c.objective, 160)}`), "",
     "EXPERIMENTS", ...exps.sort((a, b) => iceScore(b) - iceScore(a)).map((e) => `[${e.id}] ${e.name} · ${e.status} · ${cut(e.hypothesis, 200)} · needs ${e.sample_needed ?? "?"}, has ${e.sample_so_far ?? 0}${e.outcome ? ` · ${e.outcome}: ${cut(e.result, 200)} · learned: ${cut(e.learnings, 200)}` : ""}`), "",
     "HYPOTHESES", ...list("strategy").filter((s) => s.kind === "hypothesis").map((s) => `${s.title}: ${cut(s.summary, 200)} (${s.evidence})`),
     "REVIEWS", ...list("review").slice(-15).map((r) => `${r.rating}/5 ${r.on} ${cut(r.title + " " + r.body, 200)}`),

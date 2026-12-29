@@ -99,10 +99,11 @@ Answer first, in one or two sentences, then the reasoning, under 220 words. Simp
   }),
   briefing: task({
     label: "Look for what matters", role: "You are the growth advisor doing the weekly review.",
-    input: z.object({}), output: z.object({ recommendations: z.array(z.object({ title: s, why: s, action: s, kind: Recommendation.shape.kind, evidence: z.array(s), confidence: Recommendation.shape.confidence })) }),
+    input: z.object({}), output: z.object({ recommendations: z.array(z.object({ title: s, why: s, action: s, kind: Recommendation.shape.kind, evidence: z.array(s), confidence: Recommendation.shape.confidence, minutes: z.number().nullable().default(null), to: s.default("") })) }),
     prompt: () => `EVIDENCE\n${data(evidence())}
 ALREADY SUGGESTED\n${data(list("recommendation").map((r) => `${r.status}: ${r.title}`).join("\n"))}
-Give the three or four things most worth doing in the next seven days, most important first, not repeating open or dismissed ones. At least one should be something to stop or not start. title is an instruction under ten words. why is two sentences. action is the first step, doable today. evidence is plain words with the source, without ids. Be honest about confidence.`,
+Give the three or four things most worth doing in the next seven days, most important first, not repeating open or dismissed ones. At least one should be something to stop or not start. title is an instruction under ten words. why is two sentences. action is the first step, doable today. evidence is plain words with the source, without ids. Be honest about confidence.
+minutes is how long that first step takes, or null if you can't say. to is the page in this workspace where it happens, exactly one of: /numbers?add=1 (type numbers in), /content (choose from the bank), /content/new (write something new), /experiments/<id>, /campaigns/<id>, /store, or empty if it happens somewhere else. Use an id only if it is in the evidence.`,
   }),
   image_prompt: task({
     label: "Write an image prompt", role: "You are the art director.",
@@ -114,6 +115,11 @@ House look: real objects and rooms with a wry, still-life eye, or tactile paper,
 export type TaskName = keyof typeof TASKS;
 export const outputFor = (name: TaskName, input: any): z.ZodType => (name === "refine" ? z.object({ changed: s, record: editable[input.type as keyof typeof editable] }) : TASKS[name].output);
 
+/** A page the review may point to. Anything else, or a record that isn't there, becomes no link */
+export function page(to: unknown): string {
+  const t = String(to ?? "").trim(), r = /^\/(experiment|campaign)s\/([\w-]+)$/.exec(t);
+  return ["/numbers?add=1", "/content", "/content/new", "/store"].includes(t) || (r && get(r[1] as "experiment" | "campaign", r[2]!)) ? t : "";
+}
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(n)));
 /** Fit an answer to what a record allows: scores in range, whole samples */
 export function tidy(type: keyof typeof editable, r: any) {

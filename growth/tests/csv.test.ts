@@ -17,8 +17,18 @@ test("dates", () => {
   assert.deepEqual(days("Date,Likes\n1/12/2026,1\n2/12/2026,2\n13/12/2026,3").map((d) => d[0]), ["2026-12-01", "2026-12-02", "2026-12-13"], "one day-first date settles the file");
 });
 test("counts", () => {
-  for (const [s, n] of [["1,234", 1234], ["1.234", 1234], ["1 234", 1234], ["1\u00A0234", 1234], ["12,34,567", 1234567], ["0", 0], ["36.5", 36.5]] as const) assert.equal(toCount(s), n, s);
-  for (const s of ["", "-", "-5", "1,5", "2.3K", "12%", "NaN", "1e9", "0x10"]) assert.equal(toCount(s), null, s);
+  for (const [s, n] of [["1,234", 1234], ["1.234", 1234], ["1 234", 1234], ["1\u00A0234", 1234], ["12,34,567", 1234567], ["0", 0], ["36.5", 36.5], ["2.3K", 2300], ["2,3k", 2300], ["1.25M", 1250000], ["12K", 12000]] as const) assert.equal(toCount(s), n, s);
+  for (const s of ["", "-", "-5", "1,5", "12%", "n/a", "K", "-2K", "NaN", "1e9", "0x10"]) assert.equal(toCount(s), null, s);
+});
+test("values it can’t read are counted, not lost in silence", () => {
+  const p = parseMetrics("Date,Likes,Views,Note\n2026-12-01,2.3K,n/a,hello\n2026-12-02,-5,-,\n2026-12-03,,7,");
+  assert.deepEqual(p.values.map((v) => [v.key, v.value]), [["likes", 2300], ["views", 7]]); assert.equal(p.unread, 2);
+});
+test("headings with a line break, a gap or nothing in them", () => {
+  const p = parseMetrics('Date,"Product\nPage  Views",,Likes\n2026-12-01,3,8,4');
+  assert.deepEqual(p.columns.map((c) => [c.name, c.key]), [["Product Page Views", "page_views"], ["", null], ["Likes", "likes"]]);
+  assert.deepEqual(days(",Likes\n2026-12-01,4"), [["2026-12-01", "likes", 4]]);
+  assert.deepEqual(parseMetrics('Date,"Product\nPage Views",,Likes\n2026-12-01,3,8,4', [null, "saves", "views"]).values.map((v) => [v.key, v.value]), [["saves", 8], ["views", 4]], "the page can say what each column is");
 });
 test("semicolons, UTF-16, old line endings", () => {
   assert.deepEqual(days("Date;Views;Reach\n01.12.2026;1,234,567;5,678"), [["2026-12-01", "views", 1234567], ["2026-12-01", "reach", 5678]]);

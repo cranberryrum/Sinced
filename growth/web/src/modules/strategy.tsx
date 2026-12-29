@@ -3,10 +3,10 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, ExternalLink, FlaskConical, History as Clock, Pencil, Plus, Trash2, Undo2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { EVIDENCE, STRATEGY_KINDS, type Rec, type StrategyKind, type TypeName } from "../../../shared/schema.ts";
-import { add, api, drop, edit, say, useGet, useJob, useList } from "../api.ts";
+import { add, api, drop, edit, say, undoRewrite, useGet, useJob, useList, type Rewrite } from "../api.ts";
 import { plural, short } from "../dates.ts";
 import { go, Link, useRoute } from "../router.tsx";
-import { AIButton, Bones, Button, Empty, EvidenceTag, Field, Head, Md, Problem, Segmented, Select, Sheet, TextField, toast, Working } from "../ui.tsx";
+import { AIButton, Bones, Button, Empty, EvidenceTag, Field, hasWords, Head, Md, Problem, Segmented, Select, Sheet, TextField, toast, Working } from "../ui.tsx";
 import "./strategy.css";
 
 // ── Shared by the three planning pages ──
@@ -48,18 +48,20 @@ export function History<T extends Planned>({ type, rec, keep = [] }: { type: T; 
 
 /** AI rewriting for one record. `lock` fields are put back if the AI touches them */
 export function useRefine<T extends Planned>(type: T, rec: Rec<T>, lock: string[] = []) {
-  const [text, setText] = useDraft(`refine.${rec.id}`), [before, setBefore] = useDraft(`before.${rec.id}`), [changed, setChanged] = useState<string | null>(null);
-  const job = useJob(`refine:${rec.id}`, async (out) => {
-    const old = before ? JSON.parse(before) : null; let note = "";
+  const [text, setText] = useDraft(`refine.${rec.id}`), [out, setOut] = useState<Rewrite | null>(null), asked = useRef(text);
+  const job = useJob(`refine:${rec.id}`, async (o: Rewrite) => {
+    let note = "";
     try {
-      const now = old && lock.length ? await api<Record<string, unknown>>(`/r/${type}/${rec.id}`) : null, touched = now ? lock.filter((k) => now[k] !== old[k]) : [];
-      if (touched.length) { await edit(type, rec.id, Object.fromEntries(touched.map((k) => [k, old[k]])) as Partial<Rec<T>>); note = ` But it’s locked, so these were put back: ${touched.map((k) => label(k).toLowerCase()).join(", ")}.`; }
+      const touched = lock.filter((k) => o.fields?.includes(k)), old = touched.length ? (await api<Rev[]>(`/r/${type}/${rec.id}/revisions`)).find((r) => r.n === o.rev)?.data : null;
+      if (old) { await edit(type, rec.id, Object.fromEntries(touched.map((k) => [k, old[k]])) as Partial<Rec<T>>); note = ` But it’s locked, so these were put back: ${touched.map((k) => label(k).toLowerCase()).join(", ")}.`; }
     } catch (e) { say(e); }
-    setText(""); setChanged((out.changed || "Rewritten.") + note);
+    // Something typed since it started stays
+    if (asked.current === text || !asked.current) setText("");
+    setOut({ ...o, changed: o.rev == null ? "Nothing changed. Try asking another way." : (o.changed || "Rewritten.") + note });
   });
-  return { job, text, setText, changed, dismiss: () => { setChanged(null); setBefore(""); },
-    start: () => { setChanged(null); setBefore(JSON.stringify(rec)); void job.start("refine", { type, id: rec.id, instruction: text.trim() }); },
-    back: before ? async () => { try { const { id, created_at, updated_at, ...old } = JSON.parse(before); await edit(type, rec.id, old); setChanged(null); setBefore(""); toast("Back to your version"); } catch (e) { say(e); } } : null };
+  return { job, text, setText, changed: out?.changed ?? null, dismiss: () => setOut(null),
+    start: () => { setOut(null); asked.current = text; void job.start("refine", { type, id: rec.id, instruction: text.trim() }); },
+    back: out?.rev != null ? async () => { try { await undoRewrite(type, rec.id, out); setOut(null); } catch (e) { say(e); } } : null };
 }
 export function Refine({ r, placeholder }: { r: ReturnType<typeof useRefine>; placeholder: string }) {
   return <section className="st-refine stack">
@@ -70,18 +72,18 @@ export function Refine({ r, placeholder }: { r: ReturnType<typeof useRefine>; pl
 }
 /** Md for text people type: each line stands alone, and days_backdated isn't italics */
 export const Rich = ({ children }: { children: string }) => <Md>{children.split(/(https?:\/\/\S+|`[^`]*`)/).map((p, i) => (i % 2 ? p : p.replace(/\b[a-z0-9]+(?:_[a-z0-9]+)+\b/gi, "`$&`"))).join("").replace(/([^\n])\n(?!\n|\s*(?:[-*]|\d+[.)]) )/g, "$1\n\n")}</Md>;
-/** Long text that reads as a page until you edit it */
-export function Prose({ label, value, onSave, placeholder = "Add this", show = (s) => s }: { label: string; value: string; onSave: (v: string) => unknown; placeholder?: string; show?: (s: string) => string }) {
-  const [open, set] = useState(false), box = useRef<HTMLDivElement>(null);
-  useEffect(() => { const t = open && box.current?.querySelector("textarea"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, [open]);
-  if (open) return <div ref={box} onBlur={() => set(false)}><TextField multiline label={label} value={value} onSave={onSave} hint="**Two stars** make text bold. A line starting with a dash makes a list." /></div>;
-  return <div className="field st-prose"><span>{label}</span><div>{value.trim() ? <Rich>{show(value)}</Rich> : <p className="soft">{placeholder}</p>}<Button sm kind="plain" aria-label={`Edit ${label.toLowerCase()}`} onClick={() => set(true)}><Pencil aria-hidden />{value.trim() ? "Edit" : "Write"}</Button></div></div>;
+/** Long text that reads as a page until you edit it, and again once your words are saved */
+export function Prose({ label, value, onSave, placeholder = "Add this", show = (s) => s, keep }: { label: string; value: string; onSave: (v: string) => unknown; placeholder?: string; show?: (s: string) => string; /** As for TextField */ keep?: string }) {
+  const [open, set] = useState(() => hasWords(keep)), box = useRef<HTMLDivElement>(null), asked = useRef(false);
+  useEffect(() => { const t = open && asked.current && box.current?.querySelector("textarea"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, [open]);
+  if (open) return <div ref={box}><TextField multiline label={label} value={value} onSave={onSave} keep={keep} onRest={() => set(false)} hint="**Two stars** make text bold. A line starting with a dash makes a list." /></div>;
+  return <div className="field st-prose"><span>{label}</span><div>{value.trim() ? <Rich>{show(value)}</Rich> : <p className="soft">{placeholder}</p>}<Button sm kind="plain" aria-label={`Edit ${label.toLowerCase()}`} onClick={() => { asked.current = true; set(true); }}><Pencil aria-hidden />{value.trim() ? "Edit" : "Write"}</Button></div></div>;
 }
 /** A list of short texts */
-export function Lines({ label, items, onSave, addLabel }: { label: string; items: string[]; onSave: (v: string[]) => unknown; addLabel: string }) {
+export function Lines({ label, items, onSave, addLabel, keep }: { /** As for TextField */ keep?: string; label: string; items: string[]; onSave: (v: string[]) => unknown; addLabel: string }) {
   const box = useRef<HTMLDivElement>(null);
   return <div className="field st-lines" role="group" aria-label={label}><span>{label}</span><div ref={box}>
-    {items.map((v, i) => <div className="st-line" key={i}><TextField multiline label={`${label}, ${i + 1}`} value={v} onSave={(x) => i < items.length && onSave(items.map((y, j) => (j === i ? x : y)))} /><Button sm icon kind="plain" aria-label={`Remove line ${i + 1}`} onClick={() => { onSave(items.filter((_, j) => j !== i)); toast("Removed", { label: "Undo", do: () => void onSave(items) }); }}><X /></Button></div>)}
+    {items.map((v, i) => <div className="st-line" key={i}><TextField multiline keep={keep && `${keep}/${i}`} label={`${label}, ${i + 1}`} value={v} onSave={(x) => i < items.length && onSave(items.map((y, j) => (j === i ? x : y)))} /><Button sm icon kind="plain" aria-label={`Remove line ${i + 1}`} onClick={() => { onSave(items.filter((_, j) => j !== i)); toast("Removed", { label: "Undo", do: () => void onSave(items) }); }}><X /></Button></div>)}
     <Button sm kind="plain" onClick={() => { onSave([...items, ""]); requestAnimationFrame(() => [...(box.current?.querySelectorAll("textarea") ?? [])].at(-1)?.focus()); }}><Plus aria-hidden />{addLabel}</Button></div></div>;
 }
 /** Pick 1 to 5 */
@@ -172,21 +174,21 @@ function Reorder({ xs }: { xs: S[] }) {
 }
 
 function Entry({ s, onClose }: { s: S; onClose: () => void }) {
-  const r = useRefine("strategy", s), set = (d: Partial<S>) => save(s.id, d);
+  const r = useRefine("strategy", s), set = (d: Partial<S>) => save(s.id, d), k = `strategy/${s.id}`;
   const link = (v: string) => { const u = v.trim(); if (!u || /^https?:\/\//.test(u)) return set({ source_url: u }); if (/^[\w-]+(\.[\w-]+)+/.test(u)) return set({ source_url: "https://" + u }); toast("That doesn’t look like a link. It should start with https://"); };
   return <Sheet title={STRATEGY_KINDS[s.kind]} onClose={onClose} foot={<><Button sm kind="plain" className="danger" onClick={() => { onClose(); void drop("strategy", s.id, `Deleted “${s.title}”`); }}><Trash2 aria-hidden />Delete</Button><span className="grow" /><span className="soft small st-saved">Changes save by themselves</span></>}>
     <div className="stack loose">
       <div className="st-doc stack" inert={r.job.running}>
-        <TextField multiline label="Title" value={s.title} onSave={(v) => (v.trim() ? set({ title: v.trim() }) : toast("It needs a title, so the old one stays."))} />
-        <TextField multiline label="In short" value={s.summary} onSave={(summary) => set({ summary })} placeholder="Two sentences at most" />
+        <TextField multiline keep={`${k}/title`} label="Title" value={s.title} onSave={(v) => (v.trim() ? set({ title: v.trim() }) : toast("It needs a title, so the old one stays."))} />
+        <TextField multiline keep={`${k}/summary`} label="In short" value={s.summary} onSave={(summary) => set({ summary })} placeholder="Two sentences at most" />
       </div>
       <Refine r={r} placeholder="Ask for a change, like “make the case against it stronger”" />
       <div className="stack loose" inert={r.job.running}>
         <div className="st-pair"><div className="field"><span>Order</span><Segmented label="Priority" value={s.priority} options={PRIORITY} onChange={(priority) => set({ priority })} /></div>
           <div className="field"><span>How sure are we?</span><Segmented label="Evidence" value={s.evidence} options={(Object.keys(EVIDENCE) as S["evidence"][]).map((k) => [k, EVIDENCE[k]] as const)} onChange={(evidence) => set({ evidence })} /></div></div>
-        <div className="stack tight"><TextField type="url" label="Where it comes from" value={s.source_url} onSave={link} placeholder="https://" />{s.source_url ? <a className="small" href={s.source_url} target="_blank" rel="noreferrer">Open {host(s.source_url)}</a> : s.evidence !== "hypothesis" && <p className="small" style={{ color: "var(--amber)" }}>Marked {EVIDENCE[s.evidence].toLowerCase()}, but there’s no link to check.</p>}</div>
-        <Prose label="The argument" value={s.body} onSave={(body) => set({ body })} placeholder="The case for it, the best case against it, and what would prove it wrong." />
-        <div className="field"><span>Facts</span>{s.facts.map((f, i) => { const put = (d: Partial<typeof f>) => i < s.facts.length && set({ facts: s.facts.map((x, j) => (j === i ? { ...x, ...d } : x)) }); return <div className="st-fact" key={i}><TextField label="Name" value={f.label} onSave={(label) => put({ label })} /><TextField multiline label={f.label || "Value"} value={f.value} onSave={(value) => put({ value })} /><Button sm icon kind="plain" aria-label={`Remove ${f.label || "fact"}`} onClick={() => { const facts = s.facts; void set({ facts: facts.filter((_, j) => j !== i) }); toast("Removed", { label: "Undo", do: () => void set({ facts }) }); }}><X /></Button></div>; })}
+        <div className="stack tight"><TextField type="url" keep={`${k}/source_url`} label="Where it comes from" value={s.source_url} onSave={link} placeholder="https://" />{s.source_url ? <a className="small" href={s.source_url} target="_blank" rel="noreferrer">Open {host(s.source_url)}</a> : s.evidence !== "hypothesis" && <p className="small" style={{ color: "var(--amber)" }}>Marked {EVIDENCE[s.evidence].toLowerCase()}, but there’s no link to check.</p>}</div>
+        <Prose label="The argument" keep={`${k}/body`} value={s.body} onSave={(body) => set({ body })} placeholder="The case for it, the best case against it, and what would prove it wrong." />
+        <div className="field"><span>Facts</span>{s.facts.map((f, i) => { const put = (d: Partial<typeof f>) => i < s.facts.length && set({ facts: s.facts.map((x, j) => (j === i ? { ...x, ...d } : x)) }); return <div className="st-fact" key={i}><TextField label="Name" keep={`${k}/facts/${i}/label`} value={f.label} onSave={(label) => put({ label })} /><TextField multiline keep={`${k}/facts/${i}/value`} label={f.label || "Value"} value={f.value} onSave={(value) => put({ value })} /><Button sm icon kind="plain" aria-label={`Remove ${f.label || "fact"}`} onClick={() => { const facts = s.facts; void set({ facts: facts.filter((_, j) => j !== i) }); toast("Removed", { label: "Undo", do: () => void set({ facts }) }); }}><X /></Button></div>; })}
           <div><Button sm onClick={() => set({ facts: [...s.facts, { label: "", value: "" }] })}><Plus aria-hidden />Add a fact</Button></div></div>
         <div className="field"><span>Scores, by our own judgement</span>{s.scores.map((x, i) => <div className="row" key={x.label + i}><div className="grow"><Rate label={x.label} value={x.value} hint={x.label === "Effort" ? "5 is the most work" : undefined} onChange={(value) => set({ scores: s.scores.map((y, j) => (j === i ? { ...y, value } : y)) })} /></div><Button sm icon kind="plain" aria-label={`Remove ${x.label}`} onClick={() => { const scores = s.scores; void set({ scores: scores.filter((_, j) => j !== i) }); toast("Removed", { label: "Undo", do: () => void set({ scores }) }); }}><X /></Button></div>)}<AddScore onAdd={(l) => set({ scores: [...s.scores, { label: l, value: 3 }] })} /></div>
         <Select label="Belongs under" value={s.kind} options={KINDS.map((k) => [k, STRATEGY_KINDS[k]] as const)} onChange={(kind) => void set({ kind }).then(() => go(`/strategy/${s.id}?kind=${kind}`, true))} />
@@ -202,7 +204,7 @@ function AddScore({ onAdd }: { onAdd: (label: string) => void }) {
 function New({ kind, job, onClose, n }: { kind: StrategyKind; job: ReturnType<typeof useJob>; onClose: () => void; n: number }) {
   const [k, setK] = useState(kind), [brief, setBrief] = useDraft("strategy"), a = ABOUT[k];
   const mine = async () => { try { const s = await add("strategy", { kind: k, title: `New ${a.one}`, body: brief, order: n, priority: "later" }); setBrief(""); go(open(s), true); } catch (e) { say(e); } };
-  return <Sheet title={`Add ${an(a.one)}`} onClose={onClose} foot={<><AIButton kind="main" disabled={job.running} onClick={() => { void job.start("strategy", { kind: k, brief }); go(`/strategy?kind=${k}`, true); }}>Write it with AI</AIButton><Button onClick={mine}>Write it myself</Button></>}>
+  return <Sheet title={`Add ${an(a.one)}`} onClose={onClose} foot={<><AIButton kind="main" disabled={job.running} onClick={() => { void job.start("strategy", { kind: k, brief }); go(`/strategy?kind=${k}`); }}>Write it with AI</AIButton><Button onClick={mine}>Write it myself</Button></>}>
     <div className="stack loose"><Select label="What is it?" value={k} options={KINDS.map((x) => [x, STRATEGY_KINDS[x]] as const)} onChange={setK} /><p className="soft">{a.what}</p>
       <Field label="Your thinking so far" hint="Optional. With nothing here, the AI looks for what’s missing."><textarea className="input" rows={5} value={brief} placeholder={a.ask} onChange={(e) => setBrief(e.target.value)} /></Field>
       <p className="soft small">AI writes one entry and marks it as a hypothesis. Nothing you have is changed.</p></div>

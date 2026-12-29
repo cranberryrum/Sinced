@@ -186,7 +186,7 @@
   "name": "A listing that says what it does",
   "status": "backlog",
   "hypothesis": "If we change the subtitle, keywords and screenshots, then more people will find us in App Store search, because today’s listing may not use the words strangers type.",
-  "problem": "Sinced is 41st in the US for “days since counter”, the exact end of its own name, and has no ratings. Two lines on the page are untrue.",
+  "problem": "Sinced comes no higher than about 41st in the US for “days since counter” (repeated checks gave 41 to 127), the exact end of its own name, and has no ratings. Two lines on the page are untrue.",
   "audience": "People searching the App Store for a day counter, streak or time widget",
   "change": "Subtitle “Last time tracker with widgets”, the new keyword set, a true description, and screenshots that match the videos. All at once, because we’re too small to test them one by one.",
   "expected": "Search positions and impressions, the times we’re seen in the App Store, should move first. Downloads may be too few to say.",

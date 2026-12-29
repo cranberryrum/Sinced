@@ -1,13 +1,20 @@
 // The shared pieces. Reach for these before writing a new one.
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AlertCircle, Copy, Sparkles, X } from "lucide-react";
-import { rollback } from "./api.ts";
+import { edits, typed } from "./api.ts";
 import { EVIDENCE, SOURCES, type Source } from "../../shared/schema.ts";
 
 type Kind = "main" | "plain" | "danger";
-export function Button({ kind, sm, icon, className = "", children, ...p }: { kind?: Kind; sm?: boolean; /** Icon only: give aria-label */ icon?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="button" className={`btn ${kind === "main" ? "main-action" : kind ?? ""} ${sm ? "sm" : ""} ${icon ? "icon" : ""} ${className}`} title={icon ? p["aria-label"] : undefined} {...p}>{children}</button>;
+/** If onClick makes something and returns its promise, more clicks are ignored until it's done, so a double click makes one */
+export function Button({ kind, sm, icon, className = "", children, onClick, ...p }: { kind?: Kind; sm?: boolean; /** Icon only: give aria-label */ icon?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  const busy = useRef(false);
+  const press = (e: MouseEvent<HTMLButtonElement>) => {
+    if (busy.current) return e.preventDefault();
+    const n = edits.n, r = onClick?.(e) as unknown;
+    if (r instanceof Promise && n === edits.n) { busy.current = true; const free = () => { busy.current = false; }; r.then(free, free); }
+  };
+  return <button type="button" onClick={onClick && press} className={`btn ${kind === "main" ? "main-action" : kind ?? ""} ${sm ? "sm" : ""} ${icon ? "icon" : ""} ${className}`} title={icon ? p["aria-label"] : undefined} {...p}>{children}</button>;
 }
 export const Head = ({ title, children, actions }: { title: string; children?: ReactNode; actions?: ReactNode }) => (
   <header className="head"><div><h1>{title}</h1>{children && <p>{children}</p>}</div>{actions && <div className="row wrap">{actions}</div>}</header>
@@ -20,24 +27,72 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
 export function Field({ label, hint, bad, children }: { label: string; hint?: ReactNode; bad?: boolean; children: ReactNode }) {
   return <label className="field"><span>{label}</span>{children}{hint && <em className={bad ? "bad" : ""}>{hint}</em>}</label>;
 }
-type TextProps = { label: string; value: string; onSave: (v: string) => unknown; multiline?: boolean; placeholder?: string; hint?: ReactNode; type?: string; /** Shows a count, red when over */ limit?: number };
-/** Saves by itself when you leave it, or a moment after you stop typing */
-export function TextField({ label, value, onSave, multiline, placeholder, hint, type = "text", limit }: TextProps) {
-  const [v, set] = useState(value), typing = useRef(false), saveRef = useRef(onSave), latest = useRef(v);
-  saveRef.current = onSave; latest.current = v;
-  const [lost, setLost] = useState(false);
+type TextProps = { label: string; value: string; onSave: (v: string) => unknown; multiline?: boolean; placeholder?: string; hint?: ReactNode; type?: string; /** Shows a count, red when over */ limit?: number;
+  /** Names the field, like content/<id>/caption, so words that haven't saved survive a reload */ keep?: string; /** Nothing is left to save and the cursor is elsewhere */ onRest?: () => void };
+// Words that haven't reached the server yet. `from` is every saved text they were written on top of
+type Words = { text: string; from: string[]; tab: string; at: number };
+const TAB = (() => { try { const k = "growth.tab", t = sessionStorage.getItem(k) ?? Math.random().toString(36).slice(2); sessionStorage.setItem(k, t); return t; } catch { return ""; } })();
+const words = {
+  get: (k: string): Words | null => { try { return JSON.parse(localStorage.getItem("growth.words." + k) ?? "null"); } catch { return null; } },
+  set: (k: string, w: Words | null) => { try { if (w) localStorage.setItem("growth.words." + k, JSON.stringify(w)); else localStorage.removeItem("growth.words." + k); } catch {} },
+};
+export const hasWords = (keep?: string) => !!keep && !!words.get(keep);
+const alike = (a: string, b: string) => a === b || a.trim() === b.trim();
+/** Half a year typed into a date field reads as the year 20 or 202 */
+const oddDay = (s: string) => !!s && (s < "1900" || s >= "2101" || s.length !== 10);
+/**
+ * Saves by itself when you leave it, or a moment after you stop typing. What you typed stays until the server has it:
+ * through a failed save, a reload or a closed tab. If the text changed somewhere else meanwhile, it asks which to keep.
+ */
+export function TextField({ label, value, onSave, multiline, placeholder, hint, type = "text", limit, keep, onRest }: TextProps) {
+  const id = useId(), input = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  const [first] = useState(() => { const w = keep ? words.get(keep) : null; if (w && alike(w.text, value)) { words.set(keep!, null); return null; } return w && (w.tab === TAB || Date.now() - w.at > 5000) ? w : null; });
+  const [v, set] = useState(first?.text ?? value), [mode, setMode] = useState<"rest" | "typing" | "saving" | "lost" | "clash">(!first ? "rest" : first.from.some((x) => alike(x, value)) ? "typing" : "clash");
+  const r = useRef({ v, mode, value, from: first?.from ?? [value], focus: false, onSave, onRest }).current;
+  r.value = value; r.onSave = onSave; r.onRest = onRest;
+  const to = (m: typeof mode) => { r.mode = m; setMode(m); }, show = (t: string) => { r.v = t; set(t); };
+  const note = (t: string | null) => { if (keep) words.set(keep, t === null ? null : { text: t, from: r.from, tab: TAB, at: Date.now() }); };
+  const rest = () => { if (!r.focus && r.mode === "rest") r.onRest?.(); };
+  const send = () => {
+    const text = r.v, had = r.from;
+    r.from = [...had, text]; to("saving");
+    const p = typed(() => r.onSave(text));
+    // The page turned it down, or keeps it some other way
+    if (!p) { r.from = [r.value]; note(null); to("rest"); return rest(); }
+    note(text);
+    p.then(() => {
+      r.from = r.from.slice(Math.max(0, r.from.lastIndexOf(text)));
+      if (r.v !== text) return note(r.v);
+      note(null); to("rest"); rest();
+    }, (e) => { r.from = had; note(r.v); if (e?.status === 409) to("clash"); else if (r.mode !== "typing") to("lost"); });
+  };
+  const flush = () => { if (r.mode === "typing" && !(type === "date" && oddDay(r.v))) send(); };
   useEffect(() => {
-    if (typing.current) return;
-    // The save failed and the record went back. Keep the words here instead of wiping them
-    if (Date.now() - rollback.at < 500 && value !== latest.current) return setLost(true);
-    setLost(false); set(value);
+    if (r.mode === "saving") return;
+    if (r.mode === "rest") { r.from = [value]; if (!r.focus || !alike(value, r.v)) show(value); return; }
+    if (r.mode !== "typing" && alike(value, r.v)) { r.from = [value]; note(null); to("rest"); return rest(); }
+    if (!r.from.some((x) => alike(x, value))) to("clash");
   }, [value]);
-  const flush = () => { if (typing.current) { typing.current = false; setLost(false); saveRef.current(latest.current); } };
-  useEffect(() => { if (!typing.current) return; const t = setTimeout(flush, 900); return () => clearTimeout(t); }, [v]);
-  useEffect(() => flush, []);
-  const p = { className: "input", value: v, placeholder, onBlur: flush, onChange: (e: { target: { value: string } }) => { typing.current = true; set(e.target.value); } }, n = [...v].length;
-  if (lost) return <div className="field"><Field label={label}>{multiline ? <textarea rows={2} {...p} /> : <input type={type} {...p} />}</Field><div className="row"><span className="small" style={{ color: "var(--red)" }}>Not saved. Your words are still here.</span><Button sm onClick={() => { setLost(false); saveRef.current(latest.current); }}>Try again</Button></div></div>;
-  return <Field label={label} bad={!!limit && n > limit} hint={limit ? `${n} of ${limit}${n > limit ? ", too long" : ""}` : hint}>{multiline ? <textarea rows={2} {...p} /> : <input type={type} {...p} />}</Field>;
+  useEffect(() => { if (mode !== "typing") return; const t = setTimeout(flush, 900); return () => clearTimeout(t); }, [v, mode]);
+  useEffect(() => {
+    const hide = () => { if (document.visibilityState === "hidden") flush(); };
+    addEventListener("pagehide", flush); document.addEventListener("visibilitychange", hide);
+    return () => { removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", hide); flush(); };
+  }, []);
+  const blur = () => {
+    r.focus = false;
+    if (r.mode === "typing" && type === "date" && oddDay(r.v)) { show(r.value); note(null); to("rest"); toast("Use a year between 1900 and 2100"); }
+    flush(); rest();
+  };
+  const choose = (mine: boolean) => { input.current?.focus(); r.from = [r.value]; if (mine) return send(); show(r.value); note(null); to("rest"); };
+  const n = [...v].length, bad = !!limit && n > limit, under = limit ? `${n} of ${limit}${bad ? ", too long" : ""}` : hint;
+  const p = { id, ref: input, className: "input", value: v, placeholder, "aria-describedby": under ? id + "h" : undefined, onFocus: () => { r.focus = true; }, onBlur: blur, onChange: (e: { target: { value: string } }) => { show(e.target.value); note(e.target.value); if (r.mode !== "clash") to("typing"); } };
+  // One tree whatever happens, so the cursor stays where it is
+  return <div className="field"><span><label htmlFor={id}>{label}</label></span>{multiline ? <textarea rows={2} {...p} /> : <input type={type} {...p} />}
+    {under && <em id={id + "h"} className={bad ? "bad" : ""}>{under}</em>}
+    {mode === "lost" && <em className="unsaved" role="status"><span>Not saved. Your words are still here.</span><Button sm onClick={() => { input.current?.focus(); send(); }}>Try again</Button></em>}
+    {mode === "clash" && <em className="unsaved" role="status"><span>This was changed somewhere else. {value.trim() ? <>It now says “{value.length > 240 ? value.slice(0, 240) + "…" : value}”</> : "It’s now empty."}</span><Button sm onClick={() => choose(true)}>Keep mine</Button><Button sm onClick={() => choose(false)}>Use that one</Button></em>}
+  </div>;
 }
 export function Select<T extends string>({ label, value, options, onChange, hideLabel }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void; hideLabel?: boolean }) {
   const s = <select className="input" aria-label={hideLabel ? label : undefined} value={value} onChange={(e) => onChange(e.target.value as T)}>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>;
@@ -60,12 +115,23 @@ export const Bones = ({ n = 3, h = 96 }: { n?: number; h?: number }) => <div cla
 export const Problem = ({ children, retry }: { children: ReactNode; retry?: () => void }) => <div className="notice bad" role="alert"><AlertCircle /><div className="grow">{children}</div>{retry && <Button sm onClick={retry}>Try again</Button>}</div>;
 /** What to show while AI is writing. Pass what useJob gave you */
 export function Working({ job, label = "Writing", after = "It’ll be saved as a draft." }: { job: { running: boolean; since: number; error: string | null; stop: () => void; clear: () => void }; label?: string; after?: string }) {
-  const [, tick] = useState(0);
+  const [, tick] = useState(0), box = useRef<HTMLDivElement>(null), was = useRef(job.running), home = useRef<HTMLElement | null>(null);
+  // Read before the change is drawn: is the cursor in here, on a button that's about to go?
+  const held = !!box.current?.contains(document.activeElement);
+  if (box.current) home.current = box.current.closest("dialog")?.querySelector<HTMLElement>(".sheet-head h2") ?? document.querySelector<HTMLElement>("main h1");
+  useLayoutEffect(() => {
+    const lost = !document.activeElement || document.activeElement === document.body, began = job.running && !was.current;
+    was.current = job.running;
+    if (!lost || !(held || began)) return;
+    const to = box.current ?? home.current; if (to) { if (!to.hasAttribute("tabindex")) to.tabIndex = -1; to.focus({ preventScroll: true }); }
+  });
   useEffect(() => { if (!job.running) return; const t = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(t); }, [job.running]);
-  if (job.error) return <div className="notice bad" role="alert"><AlertCircle /><div className="grow">{job.error}</div><button aria-label="Dismiss" onClick={job.clear}><X /></button></div>;
-  if (!job.running) return null;
+  const halt = job.error === "Stopped.";
+  if (!job.error && !job.running) return null;
   const s = Math.max(0, Math.round((Date.now() - job.since) / 1000));
-  return <div className="notice working" role="status"><Eyes /><div className="grow"><b>{label}</b> <span className="soft num" aria-hidden>{s} seconds</span><div className="soft small">You can leave this page. {after}</div></div><Button sm kind="plain" onClick={job.stop}>Stop</Button></div>;
+  return <div ref={box} tabIndex={-1} style={{ outline: 0 }} className={`notice ${job.error ? (halt ? "" : "bad") : "working"}`} role={job.error && !halt ? "alert" : "status"}>
+    {job.error ? <>{!halt && <AlertCircle />}<div className="grow">{halt ? "Stopped. Nothing was saved." : job.error}</div><button aria-label="Dismiss" onClick={job.clear}><X /></button></>
+      : <><Eyes /><div className="grow"><b>{label}</b> <span className="soft num" aria-hidden>{s} seconds</span><div className="soft small">You can leave this page. {after}</div></div><Button sm kind="plain" onClick={job.stop}>Stop</Button></>}</div>;
 }
 export const AIButton = ({ children, ...p }: { sm?: boolean; kind?: Kind } & ButtonHTMLAttributes<HTMLButtonElement>) => <Button {...p}><Sparkles aria-hidden />{children}</Button>;
 
@@ -100,7 +166,8 @@ export function Md({ children }: { children: string }) {
     if (/^\*.+\*$|^_.+_$/.test(p)) return <em key={i}>{p.slice(1, -1)}</em>;
     if (/^`.+`$/.test(p)) return <code key={i}>{p.slice(1, -1)}</code>;
     const l = /^\[(.+)\]\((.+)\)$/.exec(p), url = l?.[2] ?? (/^https?:/.test(p) ? p : null);
-    return url ? <a key={i} href={url} target="_blank" rel="noreferrer">{l?.[1] ?? new URL(url).hostname.replace(/^www\./, "")}</a> : p;
+    // “https://[your-link]” is something to fill in, not an address
+    return url && URL.canParse(url) ? <a key={i} href={url} target="_blank" rel="noreferrer">{l?.[1] ?? new URL(url).hostname.replace(/^www\./, "")}</a> : p;
   });
   return <div className="md">{children.trim().replace(/^(?!\s*(?:[-*]|\d+[.)]) )(.+)\n(?=\s*(?:[-*]|\d+[.)]) )/gm, "$1\n\n").split(/\n{2,}/).map((b, i) => {
     const lines = b.split("\n"), h = /^#{1,4} (.+)/.exec(b);

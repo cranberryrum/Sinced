@@ -9,7 +9,7 @@ _2026-12-29. The short version, for making decisions. Evidence and sources are i
 1. **Counting days is common and small.** One general counter with about 143,700 installs gains roughly 567 a month (estimate). The big ones sell something else: quitting, love, or friends’ photos.
 2. **Our features aren’t the edge.** Photos, themes, widgets, milestones and share cards all exist elsewhere. Daystreak and Tallyday already make cards.
 3. **The gap is a voice.** We found nobody counting ordinary life with humour and a recognisable character. “We didn’t find it” isn’t proof it’s wanted.
-4. **The name works against us.** It’s one letter from “since”. A web search for the exact name returned rivals. In Apple’s public US search we’re 41st for “days since counter”, 127th for “days since” and 157th for “time since”.
+4. **The name works against us.** It’s one letter from “since”. A web search for the exact name returned rivals. In Apple’s public US search repeated checks put us between 41st and 127th for “days since counter”, 127th for “days since” and 157th for “time since”.
 5. **“Last time” is the open door.** The first four results for “last time I did” have 0 to 3 ratings. For “day counter” they have up to about 197,000. An open door can also mean an empty street: we have no search volumes.
 
 ## Who matters, and what to take

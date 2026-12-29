@@ -15,7 +15,7 @@ const kept = (k: string) => { try { return localStorage.getItem(k) ?? ""; } catc
 const keep = (k: string, v: string) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
 
 export default function Advisor() {
-  const { data, error, reload } = useList("message"), status = useGet<{ ai: { ready: boolean; how: string } }>("/status").data, [text, setText] = useState(() => kept(DRAFT)), box = useRef<HTMLTextAreaElement>(null), first = useRef(true), asked = useRef(false);
+  const { data, error, reload } = useList("message"), status = useGet<{ ai: { ready: boolean; how: string } }>("/status").data, [text, setText] = useState(() => kept(DRAFT)), box = useRef<HTMLTextAreaElement>(null), first = useRef(true), asked = useRef(false), sending = useRef(false);
   const show = (id: string | undefined, behavior: ScrollBehavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth") => setTimeout(() => document.getElementById(`m-${id}`)?.scrollIntoView({ block: "start", behavior }), 60);
   const job = useJob("advisor", (o) => show(o.ids[0]));
   const talk = data ?? [], last = talk.at(-1), stuck = !job.running && last?.role === "you" ? last : null;
@@ -23,13 +23,16 @@ export default function Advisor() {
   useEffect(() => keep(DRAFT, text), [text]);
   useEffect(() => { if (data?.length && first.current) { first.current = false; if (data.length > 2) show(data.findLast((m) => m.role === "you")?.id, "auto"); } }, [data]);
   const ask = async (q: string) => {
-    q = q.trim(); if (!q || job.running) return;
+    q = q.trim(); if (!q || job.running || sending.current) return;
+    sending.current = true;
     try {
-      // The server saves the question itself, so an unanswered copy would show twice
-      if (stuck && stuck.body === q) await api(`/r/message/${stuck.id}`, "DELETE");
-      if (text.trim() === q) setText("");
-      await job.start("advisor", { question: q }); await refresh("/r/message"); asked.current = true;
-    } catch (e) { say(e); setText(q); }
+      // The words stay in the box until the question is on its way
+      if (!(await job.start("advisor", { question: q }))) { if (!stuck) setText((t) => t || q); return; }
+      setText((t) => (t.trim() === q ? "" : t));
+      // The server saved the question itself, so an unanswered copy would show twice
+      if (stuck && stuck.body === q) await api(`/r/message/${stuck.id}`, "DELETE").catch(() => {});
+      await refresh("/r/message"); asked.current = true;
+    } catch (e) { say(e); } finally { sending.current = false; }
   };
   const clear = async () => {
     const ids = talk.map((m) => m.id);
@@ -57,7 +60,7 @@ export default function Advisor() {
 function Note() {
   const { data, error, reload } = useGet<{ text: string }>("/note");
   return <section className="card stack"><h2>What the advisor should know</h2><p className="soft">Things no number shows: how much time you have, what you hate making, what you already tried.</p>
-    {error && !data ? <Problem retry={reload}>{error}</Problem> : !data ? <Bones n={1} h={90} /> : <TextField label="Your note" multiline value={data.text} limit={4000} placeholder="I have about four hours a week and I don’t want to be on camera." onSave={(t) => api("/note", "PUT", { text: t.slice(0, 4000) }).then(() => refresh("/note"), say)} />}<p className="soft small">Saves by itself. It’s read with every question.</p></section>;
+    {error && !data ? <Problem retry={reload}>{error}</Problem> : !data ? <Bones n={1} h={90} /> : <TextField keep="note/advisor/text" label="Your note" multiline value={data.text} limit={4000} placeholder="I have about four hours a week and I don’t want to be on camera." onSave={(t) => api("/note", "PUT", { text: t.slice(0, 4000) }).then(() => refresh("/note"))} />}<p className="soft small">Saves by itself. It’s read with every question.</p></section>;
 }
 
 const listy = (l: string) => /^\s*([-*]|\d+[.)]) /.test(l);
@@ -81,7 +84,7 @@ function Action({ id, a, m }: { id: string; a: Msg["actions"][number]; m: Msg })
   const [done, setDone] = useState<Made | undefined>(() => made()[id]), [platform, setPlatform] = useState<Platform>(() => guess(`${a.label} ${a.brief}`));
   const finish = (x: Made) => { keep(MADE, JSON.stringify({ ...made(), [id]: x })); setDone(x); };
   const job = useJob(`advisor-${id}`, (o) => finish({ type: o.type, id: o.ids[0] }));
-  const run = () => { const brief = `${a.label}\n${a.brief}`.slice(0, 4000); void job.start(a.kind, a.kind === "content" ? { platform, brief, count: 1 } : { brief }); };
+  const run = () => { const brief = `${a.label}\n${a.brief}`.slice(0, 4000); return job.start(a.kind, a.kind === "content" ? { platform, brief, count: 1 } : { brief }); };
   const later = async () => { try { const r = await add("recommendation", { title: a.label, why: a.brief, action: "", kind: "test", evidence: m.evidence.slice(0, 4), confidence: m.confidence ?? "low", origin: "ai" }); finish({ type: "today", id: r.id }); toast("Added to Today"); } catch (e) { say(e); } };
   return <div className="card a-act"><div className="row between wrap"><b className="grow" style={{ flexBasis: 200 }}>{a.label}</b>
     {done ? <Link className="btn sm" to={done.type === "today" ? "/" : `/${done.type === "content" ? "content" : `${done.type}s`}/${done.id}`}>{done.type === "today" ? "See it on Today" : "Open the draft"}<ArrowRight aria-hidden /></Link>

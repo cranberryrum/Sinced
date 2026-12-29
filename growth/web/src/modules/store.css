@@ -7,6 +7,11 @@
 .s-pips { display: inline-flex; gap: 3px; vertical-align: middle } .s-pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--outline) } .s-pips i.on { background: var(--ink) }
 .s-score { display: flex; gap: 4px } .s-score button { width: 36px; height: 36px; border-radius: 50%; text-align: center; font-weight: 600; background: var(--field) } .s-score button[aria-pressed=true] { background: var(--ink); color: #fff }
 .s-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+.s-where { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px } .s-where p { display: grid; gap: 2px } .s-where b { font-size: 12px; color: var(--soft) }
+
+/* Live and draft, side by side */
+.s-diff { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px } .s-diff > :nth-child(n + 4) { border-top: 1px solid var(--line); padding: 10px 0 } .s-diff p { overflow-wrap: anywhere; font-weight: 600 } .s-dh, .s-dk { font-size: 12px; color: var(--soft) } .s-dh { padding-bottom: 8px }
+.s-words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px } .s-words ul { list-style: none; padding: 0; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 16px }
 
 /* Listings */
 .s-opts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(300px, 1fr); gap: 16px; overflow-x: auto; padding: 2px 2px 14px; margin: -2px; scroll-snap-type: x proximity }
@@ -23,7 +28,7 @@
 .s-shots { display: flex; gap: 8px; margin-top: 14px } .s-page .s-shots { overflow-x: auto; margin-inline: -16px; padding-inline: 16px; gap: 10px; scrollbar-width: none }
 .s-shot { flex: 1 1 0; aspect-ratio: 9 / 19; border-radius: 12px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; container-type: inline-size; min-width: 0; font-family: Allo, sans-serif } .s-page .s-shot { flex: 0 0 188px; border-radius: 18px } .s-shot b { padding: 10cqi 9cqi 6cqi; font-weight: 600; font-size: 11.5cqi; line-height: 1.08; letter-spacing: -.02em; text-align: center; min-height: 48cqi; display: grid; place-content: center }
 .s-shot span { background: #ffffffeb; color: #1a1a1a; margin: 0 11cqi; border-radius: 11cqi 11cqi 0 0; padding: 16cqi 9cqi; font-size: 12px; line-height: 1.4; font-weight: 500; overflow: hidden } .s-search .s-shot span { font-size: 0 } .s-search .s-shot span::before { content: ""; display: block; width: 40%; height: 12cqi; border-radius: 6cqi; background: #0000001f; box-shadow: 0 18cqi #00000012, 0 36cqi #00000012 }
-.s-phone p { font-size: 14px; line-height: 1.4; margin-top: 14px; white-space: pre-wrap } .s-phone .s-more { max-height: 5.6em; overflow: hidden; mask: linear-gradient(#000 60%, #0000) }
+.s-phone p { font-size: 14px; line-height: 1.4; margin-top: 14px; white-space: pre-wrap } .s-phone .s-noshots { color: #6c6c70; font-size: 12px } .s-phone .s-more { max-height: 5.6em; overflow: hidden; mask: linear-gradient(#000 60%, #0000) }
 
 .s-opts .s-app { gap: 8px } .s-opts .s-phone { padding: 16px 14px } .s-opts .s-app img { width: 40px; height: 40px; border-radius: 9px } .s-opts .s-app b { font-size: 12px } .s-opts .s-app small { font-size: 12px } .s-opts .s-app i { font-size: 12px; padding: 4px 10px }
 .s-asks .btn { white-space: normal; text-align: left; padding-block: 6px }
@@ -38,9 +43,16 @@
 .s-old { padding: 14px 0; border-top: 1px solid var(--line) } .s-old summary { display: flex; gap: 12px; align-items: center; cursor: pointer; min-height: 32px } .s-page-wrap summary { cursor: pointer; font-weight: 600; min-height: 32px } del { color: #8f231c; text-decoration-thickness: 1px } ins { text-decoration: none; background: #4b800e1f; border-radius: 4px }
 
 @media (max-width: 1080px) { .s-edit { grid-template-columns: minmax(0, 1fr); gap: 24px } .s-look { position: static; max-width: 420px } .s-revs { grid-template-columns: minmax(0, 1fr) } }
+/* Two answers per search need more room than a table has next to the sidebar */
+@media (max-width: 1100px) {
+  .s-keys, .s-keys :is(thead, tbody) { display: block } .s-keys thead tr { display: flex; flex-wrap: wrap; gap: 0 16px } .s-keys th { padding: 0 } .s-keys th:not(:has(button)) { display: none } .s-keys th button { min-height: 40px } .s-keys tbody tr { display: grid; grid-template-columns: repeat(3, 1fr) 72px; gap: 6px 12px; padding: 14px 0; border-top: 1px solid var(--line) } .s-keys td { display: grid; gap: 4px; align-content: start; border: 0; padding: 0 } .s-keys .s-est { background: none; padding: 0 } .s-keys td[data-name]::before { content: attr(data-name); font-size: 12px; color: var(--soft) } .s-keys .s-on { padding: 0 } .s-keys .s-wide { grid-column: 1 / -1; font-size: 16px } .s-keys .s-wide a { display: inline-grid; min-height: 40px; align-content: center } .s-keys .s-half:not(.s-half + .s-half) { grid-column-start: 1 }
+}
 @media (max-width: 860px) {
+  .s-keys tbody tr { grid-template-columns: repeat(3, 1fr) } .s-keys tbody .s-half.s-half { grid-column: 1 / -1 }
   .s-page-wrap .btn.sm { min-height: 40px; border-radius: 20px } .s-page-wrap .btn.icon.sm { width: 40px } .s-theme { min-height: 40px; border-radius: 20px } .s-three { grid-template-columns: minmax(0, 1fr) }
-  .s-tabs .seg a { min-height: 38px; padding: 0 12px } .s-opts { grid-auto-columns: min(300px, 84vw); margin-inline: -16px; padding-inline: 16px; scroll-padding: 16px }
-  .s-keys thead { display: none } .s-keys, .s-keys tbody { display: block } .s-keys tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 12px; padding: 14px 0; border-top: 1px solid var(--line) } .s-keys td { display: grid; gap: 4px; align-content: start; border: 0; padding: 0 } .s-keys .s-est { background: none; padding: 0 } .s-keys td[data-name]::before { content: attr(data-name); font-size: 12px; color: var(--soft) } .s-keys .s-on { padding: 0 } .s-score button { width: 44px; height: 44px } .s-keys .s-wide { grid-column: 1 / -1; font-size: 16px }
+  .s-diff { grid-template-columns: minmax(0, 1fr) } .s-diff > :is(span, .s-dh) { display: none } .s-diff > .s-dk { font-size: 14px; color: var(--ink); padding: 14px 0 0 } .s-diff > p:nth-child(n) { border: 0; padding: 6px 0 } .s-diff p::before { content: attr(data-name); display: block; font-size: 12px; color: var(--soft) } .s-words { grid-template-columns: minmax(0, 1fr); gap: 20px }
+  .s-page-wrap :is(.seg button, summary, .check, .s-comp h3 a, .s-opt h2 a) { min-height: 40px; align-content: center } .s-page-wrap :is(.s-comp h3 a, .s-opt h2 a) { display: inline-grid } .s-page-wrap .check { align-items: center } .s-tools select.input { flex: 1 1 100% }
+  .s-tabs .seg a { min-height: 40px; padding: 0 12px } .s-opts { grid-auto-columns: min(300px, 84vw); margin-inline: -16px; padding-inline: 16px; scroll-padding: 16px }
+  .s-score button { width: 44px; height: 44px }
   .s-shotrow { grid-template-columns: minmax(0, 1fr) } .s-shotrow > b, .s-shotrow > .row { padding-top: 0 } .s-fact { grid-template-columns: 1fr 40px } .s-fact > :first-child { grid-column: 1 / -1 }
 }

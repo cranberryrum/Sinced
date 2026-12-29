@@ -29,7 +29,7 @@ PostHog, App Store builds, 30 days to 2026-12-22 (from `LEDGER.md`). Small numbe
 - Add flow: 77 opens led to 16 counters
 - Tips: 4 started, 0 bought. (A later ledger entry says 2 people have tipped from Settings.)
 - About half of new installs since 24 December are phones set to Russian
-- No App Store ratings, and 41st in the US for “days since counter” (Apple’s public listing and search, 2026-12-29)
+- No App Store ratings, and between 41st and 127th in the US for “days since counter” (Apple’s public listing and search, 2026-12-29)
 - The live description says “no analytics” and “Everything stays on your iPhone”. Both are untrue since 2.1, and fixing them comes first
 
 ## What we are doing

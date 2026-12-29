@@ -22,7 +22,7 @@ const connect = () => { config.posthog.key = SECRET; Object.assign(config.asc, {
 /** The ways every service can fail. Each must come back as a sentence, not a 500, and never with the key in it */
 async function failures(path: string, body: object | undefined, others: [() => Response, RegExp][]) {
   const all: [() => Response | Promise<Response>, RegExp][] = [
-    [() => reply(401, SECRET), /refused|401/], [() => reply(429), /too many requests/i], [() => reply(500), /500/], [() => Promise.reject(new TypeError(`fetch failed ${SECRET}`)), /Couldn’t reach/],
+    [() => reply(401, SECRET), /refused|401/], [() => reply(429), /too many requests|slow down/i], [() => reply(500), /500/], [() => Promise.reject(new TypeError(`fetch failed ${SECRET}`)), /Couldn’t reach/],
     [() => Promise.reject(Object.assign(new Error("t"), { name: "TimeoutError" })), /too long/], [() => reply(200, "<html>"), /./], [() => reply(200, "null"), /./], ...others];
   for (const [f, says] of all) { answer(f); const r = await http("POST", path, body); assert.equal(r.status, 422, `${path} ${says}: ${r.text}`); assert.match(r.json.error, says); assert.ok(!r.text.includes(SECRET)); }
 }
@@ -40,14 +40,17 @@ test("PostHog: saves counts, fills quiet days with zero, and a second sync chang
   store.putMetric({ on: quiet, key: "installs", value: 17, source: "manual", note: "30 days, from a dashboard" });
   answer((_, init) => {
     const sql = JSON.parse(init.body).query.query as string;
+    if (sql.includes("HAVING installed")) return reply(200, { results: [[addDays(t, -1), 1]] });
     if (sql.startsWith("SELECT count()")) return reply(200, { results: [[39, 18, 14]] });
     if (sql.includes("count(DISTINCT")) return reply(200, { results: [[t, 6]] });
-    return reply(200, { results: [[addDays(t, -1), "app_installed", 2], [t, "app_installed", 1], [t, "event_created", 4]] });
+    return reply(200, { results: [[addDays(t, -5), "app_installed", 2], [t, "app_installed", 1], [t, "event_created", 4]] });
   });
   const r = await http("POST", "/api/sync/posthog"); assert.equal(r.status, 200, r.text);
   const now = (k: any) => totals(k, addDays(t, -27), t)!;
   assert.deepEqual([now("installs").value, now("installs").source], [3, "connected"], "the hand-entered 17 is replaced, not added");
   assert.deepEqual([now("counters_created").value, now("active_users").value, now("active_users_30d").value, now("widget_share").value], [4, 6, 39, 36]);
+  assert.deepEqual(store.metrics({ key: "activated" }).map((m) => [m.on, m.value]), [[addDays(t, -1), 1], [t, 0]]);
+  assert.deepEqual([store.metrics({ key: "installs", source: "connected" }).length, store.metrics({ key: "counters_created" }).length, store.metrics({ key: "tips" }).length], [6, 1, 0], "no zeros from before an event was first seen");
   const n = store.metrics().length; await http("POST", "/api/sync/posthog"); assert.equal(store.metrics().length, n);
   assert.equal(calls[0]!.init.headers.authorization, `Bearer ${SECRET}`); assert.ok(!calls[0]!.url.href.includes(SECRET));
   assert.ok(calls.every((c) => { const q = JSON.parse(c.init.body).query.query; return q.includes("'appstore'") && !/INTERVAL 90/.test(q); }));
@@ -55,7 +58,7 @@ test("PostHog: saves counts, fills quiet days with zero, and a second sync chang
 });
 test("PostHog failing changes nothing", async () => {
   connect(); const n = JSON.stringify(store.metrics());
-  await failures("/api/sync/posthog", undefined, [[() => reply(403), /403/], [() => reply(200, { results: "no" }), /shape/], [() => reply(200, { results: [1, 2] }), /shape/], [() => reply(200, { results: [["yesterday", "app_installed", "x"]] }), /shape/]]);
+  await failures("/api/sync/posthog", undefined, [[() => reply(403), /403/], [() => reply(200, { results: [] }), /no App Store events/], [() => reply(200, { results: "no" }), /shape/], [() => reply(200, { results: [1, 2] }), /shape/], [() => reply(200, { results: [["yesterday", "app_installed", "x"]] }), /shape/]]);
   assert.equal(JSON.stringify(store.metrics()), n);
 });
 
@@ -78,6 +81,15 @@ test("App Store sales failing never saves a made-up zero", async () => {
   config.asc.keyPath = join(dir, "nope.p8"); answer(() => reply(200)); assert.match((await http("POST", "/api/sync/sales")).json.error, /\.p8/); connect();
 });
 
+test("looking up our own app notes its ratings, and nobody else’s", async () => {
+  const mine = Number(config.asc.appId);
+  answer(() => reply(200, { results: [{ trackId: 5, userRatingCount: 900 }, { trackId: mine, userRatingCount: 12 }] }));
+  await http("GET", `/api/lookup?ids=5,${mine}`); await http("GET", `/api/lookup?ids=${mine}&country=in`);
+  assert.deepEqual(store.metrics({ key: "ratings" }).map((m) => [m.on, m.value, m.source]), [[today(), 12, "connected"]]);
+  answer(() => reply(200, { results: [{ trackId: mine }] })); await http("GET", `/api/lookup?ids=${mine}`);
+  assert.equal(store.metrics({ key: "ratings" })[0]!.value, 12, "no count isn’t zero");
+});
+
 test("App Store reviews: added once, and a deleted one stays deleted", async () => {
   connect();
   const review = (id: string) => ({ id, attributes: { rating: 5, title: "Good", body: "It’s fine", reviewerNickname: "sam", createdDate: "2026-12-02T10:00:00-08:00", territory: "USA" } });
@@ -94,7 +106,7 @@ test("search position: found, not found, the right country, and failures", async
   const r = (await http("POST", path)).json; assert.deepEqual([r.rank, r.rank_history], [2, [{ on: today(), rank: 2 }]]);
   assert.equal(calls[0]!.url.searchParams.get("country"), "cn"); assert.equal(calls[0]!.url.searchParams.get("term"), "days since");
   answer(() => reply(200, { results: [] })); assert.deepEqual((await http("POST", path)).json.rank_history, [{ on: today(), rank: null }]);
-  await failures(path, undefined, []); assert.equal((await http("POST", "/api/keywords/none/rank")).status, 422);
+  await failures(path, undefined, [[() => reply(403), /slow down/], [() => reply(429), /slow down/]]); assert.equal((await http("POST", "/api/keywords/none/rank")).status, 422);
   answer(() => reply(200, { results: [{ trackId: 5, trackName: "Other" }] }));
   assert.equal((await http("GET", "/api/lookup?ids=5,6;drop&country=IN%26x")).json[0].name, "Other"); assert.equal(calls[0]!.url.searchParams.get("id"), "5"); assert.equal(calls[0]!.url.searchParams.get("country"), "us");
 });

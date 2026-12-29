@@ -15,8 +15,8 @@ export function fill(all: C[], from: string, days: number, perWeek = 7, campaign
   const fits = (c: C, day: string) => { const r = c.campaign_id ? runs.get(c.campaign_id) : undefined; return !r || ((!r.starts || day >= r.starts) && (!r.ends || day <= r.ends)); };
   let pool = all.filter((c) => !c.scheduled_for && ["idea", "draft", "approved"].includes(c.status));
   const rank = (c: C) => (c.status === "approved" ? 40 : c.status === "draft" ? 15 : 0) + (c.starred ? 20 : 0);
-  // Fewer than seven a week: keep the days people are most likely to be around, midweek and Sunday first
-  const order = [3, 0, 2, 4, 1, 6, 5], allowed = new Set(order.slice(0, Math.max(1, Math.min(7, perWeek))));
+  // Fewer than seven a week: Tuesday, Thursday and Sunday first, the plan’s three days, then the rest
+  const order = [2, 4, 0, 3, 1, 6, 5], allowed = new Set(order.slice(0, Math.max(1, Math.min(7, perWeek))));
   for (let i = 0; i < days && pool.length; i++) {
     const day = addDays(from, i), dow = new Date(day + "T12:00:00Z").getUTCDay();
     if (taken.has(day) || !allowed.has(dow) || (week.get(monday(day)) ?? 0) >= perWeek) continue;

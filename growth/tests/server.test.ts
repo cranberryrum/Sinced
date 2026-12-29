@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { join } from "node:path";
 import { dir, fakeClaude, http, ROOT, serve, sleep } from "./helpers.ts";
@@ -18,8 +18,9 @@ test("refuses to start on a public address without a long password", async () =>
 
 test("on this machine: other sites and rebound domains are turned away", async () => {
   const put = (h: Record<string, string>) => http("PUT", "/api/note", { text: "x" }, h);
-  assert.equal((await put({ origin: "http://localhost:4181" })).status, 200);
-  for (const origin of ["https://evil.com", "null", "http://localhost.evil.com"]) assert.equal((await put({ origin })).status, 403, origin);
+  assert.equal((await put({ origin: "http://localhost:4180" })).status, 200);
+  assert.equal((await put({ origin: "http://localhost:4181", host: "localhost:4181" })).status, 200, "npm run dev passes its own address on");
+  for (const origin of ["https://evil.com", "null", "http://localhost.evil.com", "http://localhost:4181", "http://localhost"]) assert.equal((await put({ origin })).status, 403, origin);
   for (const host of ["evil.com", "evil.com:4180", "127.0.0.1.evil.com", ""]) assert.equal((await http("GET", "/api/export", undefined, { host })).status, 403, host);
   assert.equal((await http("GET", "/api/session")).json.needs_password, false);
 });
@@ -80,6 +81,45 @@ test("a backup taken while running opens as a working copy", async () => {
   assert.equal(was.records.content.find((x: any) => x.id === c.id).title, "Keep me");
   assert.deepEqual(was.metrics, now.metrics); for (const t of Object.keys(now.records)) assert.equal(was.records[t].length, now.records[t].length);
   await r.stop(); await s.stop();
+});
+
+test("only JSON is taken where JSON is expected", async () => {
+  const send = (type: string) => http("POST", "/api/r/content", JSON.stringify({ title: "x", platform: "post", territory: "odd" }), type ? { "content-type": type } : {});
+  for (const t of ["text/plain", "application/x-www-form-urlencoded", "multipart/form-data; boundary=x", ""]) assert.equal((await send(t)).status, 415, t);
+  assert.equal((await send("application/json; charset=utf-8")).status, 201);
+  assert.equal((await http("POST", "/api/metrics/preview", "Date,Likes\n2026-12-01,3")).status, 200);
+});
+
+const OLD = new Date(Date.now() - 40 * 864e5), id = (n: number) => `${String(n).repeat(8)}-0000-4000-8000-000000000000.png`;
+test("start-up moves only its own unused pictures aside, and can’t be stopped by what else is in the folder", async () => {
+  const data = join(dir, "pics"), files = join(data, "files"), trash = join(data, "trash"), env = { DATA_DIR: data };
+  let s = await serve(env); const put = (f: string) => { writeFileSync(join(files, f), "x"); utimesSync(join(files, f), OLD, OLD); };
+  const asset = (file: string) => api(s, "POST", "/api/r/asset", { name: "A", kind: "image", file });
+  const [kept, gone, was] = [await asset(id(1)), await asset(id(2)), await asset(id(3))];
+  await api(s, "DELETE", `/api/r/asset/${gone.id}`); await api(s, "PATCH", `/api/r/asset/${was.id}`, { file: id(4) });
+  [1, 2, 3, 5].map(id).concat("holiday.png").forEach(put); writeFileSync(join(files, id(6)), "new"); mkdirSync(join(files, "2025 exports")); utimesSync(join(files, "2025 exports"), OLD, OLD);
+  await s.stop(); s = await serve(env); assert.ok(s.running(), s.log());
+  assert.deepEqual(readdirSync(files).sort(), [id(1), id(2), id(3), id(6), "2025 exports", "holiday.png"].sort());
+  assert.deepEqual(readdirSync(trash), [id(5)]); assert.equal((await fetch(`${s.url}/api/files/${id(5)}`)).status, 200, "still opens if an older record comes back");
+  await api(s, "POST", `/api/r/asset/${gone.id}/undelete`); assert.equal((await fetch(`${s.url}/api/files/${gone.file}`)).status, 200);
+  assert.ok(kept.id); await s.stop();
+  // The database goes missing: nothing is moved on the word of an empty one
+  for (const f of ["growth.db", "growth.db-wal", "growth.db-shm"]) if (existsSync(join(data, f))) (await import("node:fs")).rmSync(join(data, f));
+  s = await serve(env); assert.equal(readdirSync(files).length, 6); await s.stop();
+});
+
+test("a second copy that can’t start leaves the first one’s work alone", async () => {
+  const env = { DATA_DIR: join(dir, "both") }; claude.set({ hang: true }); claude.forget();
+  const s = await serve(env), { job } = await api(s, "POST", "/api/ai/content", { platform: "reel" }); await claude.started();
+  const t = await serve({ ...env, PORT: new URL(s.url).port }); assert.equal(await t.exit, 1);
+  assert.equal((await api(s, "GET", `/api/jobs/${job}`)).state, "running"); await s.stop();
+});
+
+test("a setting it doesn’t know stops it, with the setting’s name", async () => {
+  for (const env of [{ AI_PROVIDER: "off   # auto | api | cli | off" }, { IMAGE_PROVIDER: "dalle" }] as Record<string, string>[]) { const s = await serve({ DATA_DIR: join(dir, "q"), ...env }); assert.equal(await s.exit, 1); assert.match(s.log(), new RegExp(Object.keys(env)[0]!)); }
+});
+test("no value in .env.example has a comment after it, which Docker would read as part of the value", () => {
+  for (const l of readFileSync(join(ROOT, ".env.example"), "utf8").split("\n")) if (/^#? ?[A-Z_]+=/.test(l)) assert.ok(!/=.*#/.test(l), l);
 });
 
 test("a taken port says so", async () => {

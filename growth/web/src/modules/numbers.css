@@ -4,6 +4,11 @@
 .ch-rows { display: grid; gap: 14px } .ch-row { display: flex; align-items: center; gap: 8px; margin-top: 5px } .ch-row i { height: 16px; border-radius: 0 4px 4px 0; flex: none }
 .ch-share { height: 8px; border-radius: 4px; background: #f1622a2e; overflow: hidden } .ch-share i { display: block; height: 100%; border-radius: 4px; background: #f1622a }
 
+/* The first day. The one number on the page that gets a colour, once it's known */
+.n-day h2 { font-size: 14px; letter-spacing: 0; color: var(--soft) } .n-day-in { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px 48px; align-items: end; margin-top: 6px } .n-day:not(.on) .n-day-in { align-items: start } .n-day ol { padding-left: 1.3em; margin-top: 6px } .n-day code { background: var(--field); border-radius: 5px; padding: 1px 5px }
+.n-day.on { background: var(--lilac); color: #2a1c57; box-shadow: none } .n-day.on h2 { color: inherit } .n-day.on .ch-share { background: #2a1c5726 } .n-day.on .ch-share i { background: #2a1c57 } .n-day.on .btn { box-shadow: none; color: var(--ink) } .n-day.on .chip { background: var(--card) }
+.n-huge { font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance } .n-huge span { display: block; font-size: 72px; letter-spacing: -.05em; line-height: 1 } .n-day-foot { margin-top: 10px; max-width: 62ch }
+
 /* From a view to a share */
 .n-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px }
 .n-lead { font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; max-width: 26em; text-wrap: balance }
@@ -16,7 +21,7 @@
 .n-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
 .n-metric { display: flex; flex-direction: column; gap: 6px; text-decoration: none } .n-metric h3 a { text-decoration: none } .n-metric h3 a:hover { text-decoration: underline; text-underline-offset: 3px } .n-metric .ch { margin-top: auto } .n-metric .big { margin-right: 4px }
 .n-singles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 24px; margin-top: 12px } .n-singles a { display: grid; gap: 4px; align-content: start; justify-items: start; padding: 10px 0; text-decoration: none } .n-singles a > b { min-height: 1.45em }
-.n-missing { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line) } .n-page summary { cursor: pointer; font-weight: 600; min-height: 32px; padding: 6px 0 } .n-page details ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px 28px; margin-top: 10px } .n-page details li { display: flex; gap: 12px; align-items: flex-start }
+.n-missing { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line) } .n-page summary { cursor: pointer; font-weight: 600; min-height: 32px; padding: 6px 0 } .n-page details ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px 28px; margin-top: 10px } .n-page details ul li { display: flex; gap: 12px; align-items: flex-start }
 .n-foot { position: sticky; bottom: -24px; margin: 0 -24px -24px; padding: 14px 24px; background: var(--card); border-top: 1px solid var(--line) }
 .n-fact { display: grid; gap: 8px; padding: 16px 0; border-top: 1px solid var(--line) } .n-fact:first-of-type { border-top: 0 }
 .n-source { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line) } .n-source:first-of-type { border-top: 0 } .n-source p { grid-column: 1 }
@@ -28,6 +33,7 @@ fieldset.n-set { border: 0; padding: 0; min-width: 0 }
 .n-table .r { text-align: right } .n-table td.r { font-variant-numeric: tabular-nums } .n-table td { vertical-align: middle } .n-table td .btn { margin: -6px 0 }
 @media (max-width: 1180px) { .n-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 @media (max-width: 860px) {
+  .n-table td > a:not(.btn) { display: inline-grid; min-height: 40px; align-content: center } .n-day-in { grid-template-columns: minmax(0, 1fr) } .n-huge { font-size: 20px } .n-huge span { font-size: 40px } .n-page .seg button, .n-page summary, .n-page .n-metric h3 a, .n-page .check { min-height: 40px; align-content: center } .n-page .n-metric h3 a { display: inline-grid } .n-page .check { align-items: center }
   .n-two, .n-grid { grid-template-columns: minmax(0, 1fr) } .n-lead { font-size: 20px }
   .n-step { grid-template-columns: minmax(0, 1fr) auto; padding: 6px 0 } .n-step .n-bar { grid-column: 1 / -1; grid-row: 2 } .n-step .n-src .soft { display: none } .n-link { grid-template-columns: minmax(0, 1fr) } .n-link p { grid-column: 1 }
   .n-foot { bottom: -20px; margin: 0 -16px -20px; padding: 12px 16px } .n-page details ul { grid-template-columns: 1fr } .n-singles { grid-template-columns: 1fr 1fr }

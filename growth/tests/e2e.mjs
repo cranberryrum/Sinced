@@ -88,6 +88,24 @@ await group("computer", { viewport: { width: 1440, height: 900 } }, {
   "duplicate opens the copy, and its message can be read over the sheet": async (p) => { await open(p, "/content/c-find-your-2026"); await btn(p.locator("dialog"), "Duplicate").click(); await p.getByText("You’re in the copy now", { exact: false }).waitFor(); ok(!p.url().includes("c-find-your-2026"), "same address"); ok(await p.evaluate(() => { const t = document.querySelector(".toast").getBoundingClientRect(); return !!document.elementFromPoint(t.x + t.width / 2, t.y + t.height / 2)?.closest(".toast"); }), "the message is covered"); },
   "a campaign can be written by hand": async (p) => { await open(p, "/campaigns"); await btn(p, "New campaign").click(); await btn(p.locator("dialog"), "Write it myself").click(); await p.waitForURL(/\/campaigns\/.+/); ok((await rec("campaign", p.url().split("/").pop())).status === "idea", "not saved"); },
   "starting an experiment locks its rule": async (p) => { await open(p, "/experiments/exp-watch-five"); await btn(p.locator("dialog"), "Start it today").click(); await p.waitForTimeout(700); ok((await rec("experiment", "exp-watch-five")).status === "running", "not running"); ok(!(await p.locator("dialog").getByRole("button", { name: "Edit decision rule" }).isVisible().catch(() => false)), "the rule can still be edited"); },
+  "a reload right after typing doesn’t lose the words": async (p) => {
+    await open(p, "/content/c-guess-the-sheets"); const f = () => p.locator("dialog").getByLabel("Call to action", { exact: false }).first();
+    await f().fill("Typed a moment ago"); await p.waitForTimeout(150); await p.reload(); await p.locator("dialog").waitFor(); await p.waitForTimeout(400);
+    ok((await f().inputValue()) === "Typed a moment ago", "lost");
+  },
+  "a piece with blanks can’t be approved": async (p) => {
+    await open(p, "/content/c-practice-key"); await p.locator("dialog").getByText("blank to fill in", { exact: false }).first().waitFor();
+    ok(!(await p.locator("dialog").getByRole("button", { name: /^Approve/ }).count()), "Approve is offered");
+    await btn(p.locator("dialog"), "Fill the first blank").click(); await p.waitForTimeout(500); ok(await p.evaluate(() => { const e = document.activeElement; return e.value?.slice(e.selectionStart, e.selectionEnd).startsWith("[FILL IN"); }), "the blank isn’t selected");
+  },
+  "eight quick clicks count as eight on a slow server": async (p) => {
+    await p.route("**/api/r/experiment/**", async (r) => { if (r.request().method() === "PATCH") await new Promise((d) => setTimeout(d, 300)); await r.continue(); });
+    await open(p, "/experiments/exp-watch-five"); const was = (await rec("experiment", "exp-watch-five")).sample_so_far ?? 0;
+    const plus = p.locator("dialog").getByRole("button", { name: "One more" }).first(); for (let i = 0; i < 8; i++) { await plus.click(); await p.waitForTimeout(60); }
+    await p.waitForTimeout(3500); await p.unroute("**/api/r/experiment/**"); const now = (await rec("experiment", "exp-watch-five")).sample_so_far; ok(now - was === 8, `counted ${now - was}`);
+  },
+  "a double click makes one record": async (p) => { const count = async () => (await (await fetch(base + "/api/r/content")).json()).length, was = await count(); await open(p, "/content"); await btn(p, "Start blank").dblclick(); await p.waitForTimeout(800); ok((await count()) - was === 1, `made ${(await count()) - was}`); },
+  "a mangled address doesn’t leave a blank page": async (p) => { for (const at of ["/content/%E0%A4%A", "/calendar?on=2027-13-45"]) { await open(p, at); ok(!(await p.getByText("This page broke").count()), at); } },
   "strategy tabs all open": async (p) => { await open(p, "/strategy"); for (const t of ["Audience", "Messaging", "Channels", "Competitors", "Hypotheses", "Decisions"]) { await btn(p, t).click(); await p.waitForTimeout(150); ok((await p.locator("main").innerText()).length > 200, `${t} is empty`); } },
   "a number typed in shows with where it came from": async (p) => { await fetch(base + "/api/metrics", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify([{ on: new Date().toLocaleDateString("en-CA"), key: "page_views", value: 321, source: "manual" }]) }); await open(p, "/numbers"); await p.getByText("321").first().waitFor(); ok(await p.getByText("Entered by hand").count(), "no source"); },
   "an estimate never reaches a total": async (p) => { await fetch(base + "/api/metrics", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify([{ on: new Date().toLocaleDateString("en-CA"), key: "first_downloads", value: 98765, source: "estimate" }]) }); const s = JSON.stringify(await (await fetch(base + "/api/summary")).json()); ok(!s.includes("98765"), "it’s in the summary"); },

@@ -2,6 +2,8 @@
 .t-now { border-radius: var(--r3); padding: 28px; display: flex; flex-direction: column; gap: 14px; min-height: 340px }
 .t-now blockquote { font-size: clamp(26px, 3vw, 40px); font-weight: 600; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance }
 .t-now footer { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.t-now .btn.plain { color: inherit }
+.t-hero > .counter { aspect-ratio: auto; min-height: 220px }
 .t-step { max-width: 62ch }
 .t-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start }
 .t-rec { border-top: 1px solid var(--line) } .t-rec > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px } .t-rec > summary::-webkit-details-marker { display: none } .t-rec > summary::after { content: ""; width: 7px; height: 7px; flex: none; margin-right: 4px; border: solid var(--soft); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate var(--press) } .t-rec[open] > summary::after { rotate: 225deg } .t-rec > div { padding-bottom: 18px }
@@ -11,4 +13,4 @@
 .t-item time { width: 76px; flex: none; color: var(--soft); font-size: 12px } @media (hover: hover) { .t-item:hover b { text-decoration: underline; text-underline-offset: 3px } }
 @media (max-width: 1180px) { .t-nums { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
 @media (max-width: 1080px) { .t-hero, .t-grid { grid-template-columns: minmax(0, 1fr) } }
-@media (max-width: 600px) { .t-nums { grid-template-columns: 1fr 1fr } .t-now { padding: 20px; min-height: 280px } }
+@media (max-width: 600px) { .t-hero > .counter { min-height: 150px } .t-nums { grid-template-columns: 1fr 1fr } .t-now { padding: 20px; min-height: 280px } }

@@ -3,15 +3,16 @@
 import { randomUUID } from "node:crypto";
 import { ZodError } from "zod";
 import { redact } from "../config.ts";
-import { create, db, get, note, transaction, update } from "../db.ts";
+import { change, create, db, get, note, transaction } from "../db.ts";
 import { AIError, ask } from "./provider.ts";
-import { outputFor, TASKS, tidy, type TaskName } from "./tasks.ts";
+import { outputFor, page, TASKS, tidy, type TaskName } from "./tasks.ts";
 import { system } from "./context.ts";
 
 const RESTARTED = "The app was restarted while this was running. Try again.";
 let closing = false;
 const live = new Map<string, AbortController>();
-db.prepare("UPDATE jobs SET state = 'failed', error = ?, ended_at = ? WHERE state = 'running'").run(RESTARTED, new Date().toISOString());
+/** Jobs cut off by a crash. Called once the port is ours: a second copy that can't start must not touch the first one's work */
+export const recover = () => void db.prepare("UPDATE jobs SET state = 'failed', error = ?, ended_at = ? WHERE state = 'running'").run(RESTARTED, new Date().toISOString());
 
 export function start(name: TaskName, raw: unknown): string {
   const input = TASKS[name].input.parse(raw) as any, id = randomUUID(), stop = new AbortController();
@@ -58,12 +59,13 @@ function save(name: TaskName, input: any, out: any, before: any): unknown {
       // Leave alone what the owner changed while it was writing, and the rules of an experiment that has started
       for (const k of Object.keys(next)) if (now && JSON.stringify(now[k]) !== JSON.stringify(before?.[k])) delete next[k];
       if (input.type === "experiment" && now?.status !== "backlog") for (const k of ["metric", "decision_rule", "sample_needed"]) delete next[k];
-      const r = update(input.type, input.id, next, input.instruction.slice(0, 200));
+      const did = change(input.type, input.id, next, input.instruction.slice(0, 200)), r = did?.rec;
       if (!r) throw new AIError("That item was deleted while it was being rewritten.");
-      note("Rewrote", "title" in r ? r.title : (r as any).name); return { type: input.type, ids: [input.id], changed: out.changed };
+      if (did.rev !== null) note("Rewrote", "title" in r ? r.title : (r as any).name);
+      return { type: input.type, ids: [input.id], changed: out.changed, rev: did.rev, fields: did.fields };
     }
     case "advisor": { const m = create("message", { role: "advisor", body: out.answer, evidence: out.evidence, unknowns: out.unknowns, actions: out.actions.slice(0, 3), confidence: out.confidence }); return { type: "message", ids: [m.id] }; }
-    case "briefing": { const made = out.recommendations.map((r: any) => create("recommendation", { ...r, origin: "ai" })); note("Reviewed the week", `${made.length} suggestions`); return { type: "recommendation", ids: made.map((m: any) => m.id) }; }
+    case "briefing": { const made = out.recommendations.map((r: any) => create("recommendation", { ...r, minutes: r.minutes ? Math.min(600, Math.max(1, Math.round(r.minutes))) : null, to: page(r.to), origin: "ai" })); note("Reviewed the week", `${made.length} suggestions`); return { type: "recommendation", ids: made.map((m: any) => m.id) }; }
     case "image_prompt": return out;
   }
 }

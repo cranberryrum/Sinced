@@ -4,7 +4,7 @@ _29 December 2026, second version. It replaces the first after two hard reviews 
 
 ## In one minute
 
-- **The problem:** Sinced is a well-made app almost nobody has seen. 39 active people and 17 installs in a month, no ratings, and 41st in the US for the words in its own name.
+- **The problem:** Sinced is a well-made app almost nobody has seen. 39 active people and 17 installs in a month, no ratings, and no higher than about 41st in the US for the words in its own name.
 - **Fix first:** the App Store page says “no analytics” and “everything stays on your iPhone”. Neither is true since 2.1.
 - **The idea to be known for:** *How long has it really been?* Find out, then keep the number where you’ll see it.
 - **Who first:** people who can’t remember when they last did something, and people in a new chapter. Joint first until the videos are read.
@@ -82,7 +82,7 @@ _Invented to make decisions easier. Not real users._
 | Apple featuring | Occasional | Once a season | Free, long odds, huge if it lands. Nominate by 15 January for 11 April |
 | Threads, X, Shorts, Pinterest, Product Hunt, paid creators | Not yet | | Each is another habit to keep |
 
-**Where we stand in search**, from Apple’s public search API in the US on 29 December (a phone can show slightly different positions): 41st for “days since counter”, 127th for “days since”, 157th for “time since”, and not in the first 200 for “day counter”, “how long since” or “last time I did”. The apps at the top of that last one have 0 to 3 ratings, so the door is open. It may be open because few people use it: we have no search volumes.
+**Where we stand in search**, from Apple’s public search API in the US on 29 December (a phone can show slightly different positions): between 41st and 127th for “days since counter” (three checks in a row gave 127, 127 and 41, so read these as rough), 127th for “days since”, 157th for “time since”, and not in the first 200 for “day counter”, “how long since” or “last time I did”. The apps at the top of that last one have 0 to 3 ratings, so the door is open. It may be open because few people use it: we have no search volumes.
 
 **Ratings.** There are none. Ask people who already like it for an honest review, one at a time, with nothing offered in return.
 

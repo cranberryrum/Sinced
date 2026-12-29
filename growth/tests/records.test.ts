@@ -54,9 +54,51 @@ test("records are only reachable under their own type, and broken requests are 4
   const { json } = await http("POST", "/api/r/listing", { name: "L" });
   assert.equal((await http("GET", `/api/r/content/${json.id}`)).status, 404);
   assert.equal((await http("GET", "/api/r/__proto__")).status, 404);
-  assert.equal((await http("POST", "/api/r/content", "{oops")).status, 400);
+  assert.equal((await http("POST", "/api/r/content", "{oops", { "content-type": "application/json" })).status, 400);
   assert.equal((await http("PATCH", `/api/r/listing/${json.id}`, [1])).status, 400);
   assert.equal((await http("POST", "/api/r/constructor", {})).status, 404);
+});
+
+test("typing makes one earlier version, and nothing with a reason, or the first, is ever dropped", () => {
+  const c = store.create("content", { title: "T", platform: "post", territory: "odd", caption: "first" });
+  for (let i = 0; i < 80; i++) store.update("content", c.id, { caption: `draft ${i}` });
+  assert.deepEqual(store.revisions(c.id).map((r) => r.data.caption), ["first"]);
+  store.update("content", c.id, { hook: "h" }); store.update("content", c.id, { caption: "again" });
+  assert.equal(store.revisions(c.id).length, 3, "another field is another version");
+  for (let i = 0; i < 70; i++) store.update("content", c.id, { caption: `ai ${i}` }, "Shorter");
+  const all = store.revisions(c.id); assert.equal(all.length, 73); assert.equal(all.at(-1)!.data.caption, "first");
+  store.db.prepare("UPDATE records SET updated_at = ? WHERE id = ?").run(new Date(Date.now() - 11 * 60_000).toISOString(), c.id);
+  store.update("content", c.id, { caption: "x" }); assert.equal(store.revisions(c.id).length, 74);
+});
+
+test("two tabs: a field changed since is refused with the newer record, anything else goes through", async () => {
+  const { json: c } = await http("POST", "/api/r/content", { title: "T", platform: "post", territory: "odd", beats: [] }), path = `/api/r/content/${c.id}`, beat = (say: string) => [{ label: "", say, show: "" }];
+  const b = (await http("PATCH", path, { beats: beat("tab b"), if_updated_at: c.updated_at })).json;
+  await http("PATCH", path, { beats: beat("tab b, more"), if_updated_at: b.updated_at });
+  const no = await http("PATCH", path, { beats: beat("tab a"), starred: true, if_updated_at: c.updated_at });
+  assert.equal(no.status, 409); assert.deepEqual(no.json.fields, ["beats"]); assert.equal(no.json.record.beats[0].say, "tab b, more"); assert.equal(no.json.record.starred, false, "all or nothing");
+  assert.equal((await http("PATCH", path, { beats: beat("x"), if_updated_at: b.updated_at })).status, 409, "even when both saves share one version");
+  assert.equal((await http("PATCH", path, { starred: true, if_updated_at: c.updated_at })).status, 200, "another field");
+  assert.equal((await http("PATCH", path, { beats: beat("tab b, more"), if_updated_at: c.updated_at })).status, 200, "the same words");
+  assert.equal((await http("PATCH", path, { beats: beat("mine"), if_updated_at: no.json.record.updated_at })).status, 200);
+  assert.equal((await http("PATCH", path, { beats: beat("no check") })).status, 200);
+  assert.equal((await http("PATCH", path, { if_updated_at: "yesterday" })).status, 400);
+});
+
+test("Today: dates decide which campaign is on, what still needs numbers, and which suggestions come first", async () => {
+  const t = today(), sum = async () => (await http("GET", "/api/summary")).json;
+  for (const c of store.list("campaign")) store.remove("campaign", c.id);
+  const next = store.create("campaign", { name: "Next", status: "live", starts: addDays(t, 3) }), on = store.create("campaign", { name: "On", status: "planned", starts: addDays(t, -6), ends: addDays(t, 6) });
+  store.create("campaign", { name: "Over", status: "live", starts: addDays(t, -30), ends: addDays(t, -1) });
+  assert.deepEqual([(await sum()).campaign.id, (await sum()).campaign.status], [on.id, "live"]);
+  store.remove("campaign", on.id); assert.deepEqual([(await sum()).campaign.id, (await sum()).campaign.status], [next.id, "planned"]);
+  const out = (ago: number | null) => store.create("content", { title: `Out ${ago}`, platform: "post", territory: "odd", status: "published", published_on: ago === null ? null : addDays(t, -ago) });
+  const [seven, , , read] = [out(7), out(6), out(null), out(20)]; store.putMetric({ on: t, key: "comments", value: 3, source: "manual", content_id: read!.id });
+  assert.deepEqual((await sum()).needs_numbers, [{ id: seven!.id, title: "Out 7", published_on: addDays(t, -7) }]);
+  for (const r of store.list("recommendation")) store.remove("recommendation", r.id);
+  const rec = (title: string, origin: string) => store.create("recommendation", { title, origin }); rec("seed 1", "seed"); rec("seed 2", "seed"); const old = rec("old ai", "ai"); rec("ai", "ai"); rec("mine", "you");
+  store.db.prepare("UPDATE records SET created_at = ? WHERE id = ?").run(new Date(Date.now() - 8 * 864e5).toISOString(), old.id);
+  assert.deepEqual((await sum()).recommendations.map((r: any) => r.title), ["mine", "ai", "old ai", "seed 1", "seed 2"]);
 });
 
 test("seeding again never overwrites an edit or brings back something deleted", async () => {
@@ -131,8 +173,10 @@ test("filling the calendar", async () => {
   await http("POST", "/api/plan", { from, days: 9, save: true });
   assert.ok(ids.concat(best).every((id) => store.get("content", id)!.scheduled_for === (plan.find((p) => p.id === id)?.scheduled_for ?? null)));
   assert.equal((await http("POST", "/api/plan", { from: "2031-02-31", days: 9 })).status, 400);
+  for (const territory of ["time", "humour", "demo", "odd"]) make({ territory });
   const three = (await http("POST", "/api/plan", { from: "2031-02-03", days: 7, per_week: 3 })).json;
-  assert.ok(three.length <= 3);
+  assert.equal(three.length, 3);
+  assert.ok(three.every((p: { scheduled_for: string }) => [2, 4, 0].includes(new Date(p.scheduled_for + "T12:00Z").getUTCDay())), "Tuesday, Thursday and Sunday");
 });
 
 test("the export holds every record, number, version, note and picture name, and no secret", async () => {

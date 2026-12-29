@@ -6,6 +6,8 @@ export async function getRes(url: string, init: RequestInit, who: string, allow:
   try { r = await fetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(60_000) }); }
   catch (e) { throw new SourceError((e as Error).name === "TimeoutError" ? `${who} took too long to answer.` : `Couldn’t reach ${who}. Check your connection.`); }
   if (r.ok || allow.includes(r.status)) return r;
+  // No key goes with Apple's public search, so being turned away means too many requests
+  if ((r.status === 403 || r.status === 429) && new URL(url).hostname === "itunes.apple.com") throw new SourceError("Apple is asking us to slow down. Try again in a few minutes.");
   if (r.status === 401 || r.status === 403) throw new SourceError(`${who} refused the request (${r.status}). Check the key and its permissions.`);
   if (r.status === 429) throw new SourceError(`${who} says too many requests. Try again in a few minutes.`);
   throw new SourceError(`${who} returned an error (${r.status}).`);

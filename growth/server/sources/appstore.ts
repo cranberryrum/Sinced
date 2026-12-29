@@ -4,7 +4,7 @@ import { createPrivateKey, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { config } from "../config.ts";
-import { create, knownReviews, list, putMetric, transaction, update } from "../db.ts";
+import { change, create, knownReviews, list, putMetric, transaction } from "../db.ts";
 import { addDays, today } from "../numbers.ts";
 import { getJSON, getRes, SourceError } from "./http.ts";
 import { parseSales } from "./csv.ts";
@@ -17,13 +17,17 @@ export async function checkRank(id: string) {
   const r = await getJSON(`https://itunes.apple.com/search?${new URLSearchParams({ term: k.term, entity: "software", country, limit: "200" })}`, {}, "Apple’s search");
   if (!Array.isArray(r?.results)) throw new SourceError("Apple’s search answered in a shape this app doesn’t know.");
   const i = (r.results as { trackId: number }[]).findIndex((x) => String(x.trackId) === config.asc.appId), rank = i < 0 ? null : i + 1, on = today();
-  return update("keyword", id, { rank, rank_checked: new Date().toISOString(), rank_history: [...k.rank_history.filter((h) => h.on !== on), { on, rank }].slice(-120) }, "Checked position");
+  // The history is on the record itself, so a check needs no earlier version of its own
+  return change("keyword", id, { rank, rank_checked: new Date().toISOString(), rank_history: [...k.rank_history.filter((h) => h.on !== on), { on, rank }].slice(-120) }, "Checked position", false)!.rec;
 }
 export async function lookup(ids: string[], country = "us") {
   const clean = ids.filter((x) => /^\d+$/.test(x)).slice(0, 50);
   if (!clean.length) return [];
   const r = await getJSON(`https://itunes.apple.com/lookup?${new URLSearchParams({ id: clean.join(","), country })}`, {}, "the App Store");
   if (!Array.isArray(r?.results)) throw new SourceError("The App Store answered in a shape this app doesn’t know.");
+  // Our own app came along: note how many people have rated it. Each country has its own count, so only the main one is kept
+  const us = (r.results as any[]).find((a) => String(a?.trackId) === config.asc.appId);
+  if (country === "us" && Number.isInteger(us?.userRatingCount)) putMetric({ on: today(), key: "ratings", value: us.userRatingCount, source: "connected", note: "App Store, United States" });
   return (r.results as any[]).map((a) => ({ id: String(a.trackId), name: a.trackName, seller: a.sellerName, price: a.formattedPrice, rating: a.averageUserRating ?? null, ratings: a.userRatingCount ?? 0, version: a.version, updated: a.currentVersionReleaseDate, description: a.description, icon: a.artworkUrl100, screenshots: a.screenshotUrls, url: a.trackViewUrl }));
 }
 
