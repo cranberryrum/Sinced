@@ -72,6 +72,20 @@ test("a rewrite keeps the old version, and leaves status and date alone", async 
   assert.equal((await http("POST", "/api/ai/refine", { type: "content", id: "gone", instruction: "x" })).status, 422);
 });
 
+test("a rewrite leaves alone what the owner changed meanwhile, and a running experiment’s rules", async () => {
+  const c = store.create("content", { ...piece, platform: "reel" });
+  claude.set({ data: { changed: "All of it", record: { ...piece, hook: "AI hook", caption: "AI caption" } } });
+  const { json } = await http("POST", "/api/ai/refine", { type: "content", id: c.id, instruction: "Redo" });
+  store.update("content", c.id, { caption: "Mine" });
+  await finished(json.job);
+  assert.deepEqual([store.get("content", c.id)!.hook, store.get("content", c.id)!.caption], ["AI hook", "Mine"]);
+  const e = store.create("experiment", { ...exp, sample_needed: 40, impact: 3, confidence: 3, ease: 3, status: "running" });
+  claude.set({ data: { changed: "Rules", record: { ...exp, decision_rule: "Easier", sample_needed: 2, learnings: "x", problem: "New" } } });
+  await run("refine", { type: "experiment", id: e.id, instruction: "Easier" });
+  const now = store.get("experiment", e.id)!;
+  assert.deepEqual([now.problem, now.decision_rule, now.sample_needed], ["New", "d", 40]);
+});
+
 test("answers that can’t be used fail in plain words and save nothing", async () => {
   const before = store.list("content").length;
   for (const [mode, says] of [

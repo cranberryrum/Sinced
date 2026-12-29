@@ -43,12 +43,14 @@ const ripple = () => refreshAll("/summary");
 export async function add<T extends TypeName>(type: T, data: Partial<Rec<T>>): Promise<Rec<T>> {
   const r = await api<Rec<T>>(key(type), "POST", data); patch(type, (xs) => [...xs, r]); ripple(); return r;
 }
+/** When a failed save last put things back, so a field can keep what was typed */
+export const rollback = { at: 0 };
 /** Shows the change at once and puts it back if the server says no */
 export async function edit<T extends TypeName>(type: T, id: string, data: Partial<Rec<T>>): Promise<Rec<T>> {
   let before: Rec<T> | undefined;
   patch(type, (xs) => xs.map((x) => (x.id === id ? ((before = x), { ...x, ...data }) : x)));
   try { const r = await api<Rec<T>>(`${key(type)}/${id}`, "PATCH", data); patch(type, (xs) => xs.map((x) => (x.id === id ? r : x))); ripple(); return r; }
-  catch (e) { if (before) patch(type, (xs) => xs.map((x) => (x.id === id ? before! : x))); throw e; }
+  catch (e) { rollback.at = Date.now(); if (before) patch(type, (xs) => xs.map((x) => (x.id === id ? before! : x))); throw e; }
 }
 /** Deletes now, offers Undo. No “are you sure” */
 export async function drop<T extends TypeName>(type: T, id: string, name = "Deleted") {

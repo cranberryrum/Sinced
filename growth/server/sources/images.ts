@@ -34,11 +34,11 @@ export async function generateImage(prompt: string, ratio: "1:1" | "4:5" | "9:16
   if (!imageStatus().ready) throw new SourceError(imageStatus().how);
   let b64: string | undefined;
   if (config.imageProvider === "openai") {
-    const size = ratio === "1:1" ? "1024x1024" : ratio === "16:9" ? "1536x1024" : "1024x1536";
-    const r = await getJSON("https://api.openai.com/v1/images/generations", { method: "POST", signal: AbortSignal.timeout(180_000), headers: { authorization: `Bearer ${config.openaiKey}`, "content-type": "application/json" }, body: JSON.stringify({ model: config.imageModel || "gpt-image-1", prompt, size, n: 1 }) }, "OpenAI");
+    const size = { "1:1": "1024x1024", "4:5": "1024x1280", "9:16": "1008x1792", "16:9": "1792x1008" }[ratio];
+    const r = await getJSON("https://api.openai.com/v1/images/generations", { method: "POST", signal: AbortSignal.timeout(180_000), headers: { authorization: `Bearer ${config.openaiKey}`, "content-type": "application/json" }, body: JSON.stringify({ model: config.imageModel || "gpt-image-2.6-sunburst", prompt, size, n: 1 }) }, "OpenAI");
     b64 = r?.data?.[0]?.b64_json;
   } else {
-    const r = await getJSON(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.imageModel || "gemini-2.5-flash-image")}:generateContent`, { method: "POST", signal: AbortSignal.timeout(180_000), headers: { "x-goog-api-key": config.geminiKey, "content-type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: ratio } } }) }, "Gemini");
+    const r = await getJSON(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.imageModel || "gemini-nano-banana-3")}:generateContent`, { method: "POST", signal: AbortSignal.timeout(180_000), headers: { "x-goog-api-key": config.geminiKey, "content-type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: ratio } } }) }, "Gemini");
     b64 = r?.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData)?.inlineData?.data;
   }
   if (!b64) throw new SourceError("The image service sent no picture. It may have declined the prompt.");

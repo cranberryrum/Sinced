@@ -1,0 +1,50 @@
+.k-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 16px }
+.k-when h2 { font-size: 26px; letter-spacing: -.02em; margin-left: 8px; white-space: nowrap }
+.k-tools > .seg { margin-left: auto } .k-filters { display: flex; flex-wrap: wrap; gap: 8px } .k-filters select.input { width: auto; max-width: 170px; text-overflow: ellipsis; background-color: var(--card); box-shadow: inset 0 0 0 1px var(--line) } .k-filters select.input.on { box-shadow: inset 0 0 0 1.5px var(--ink) }
+.k-added { align-items: center; background: var(--card); box-shadow: var(--rest); margin-bottom: 16px }
+.k-layout { display: grid; grid-template-columns: minmax(0, 1fr) 248px; gap: 20px; align-items: start } .k-open-tray { display: none }
+
+/* ── Month and week ── */
+.k-grid { background: var(--card); border-radius: var(--r2); box-shadow: var(--rest); overflow: hidden }
+.k-names { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 10px 0 8px; font-size: 12px; font-weight: 600; color: var(--soft) } .k-names span { padding-left: 14px }
+.k-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: auto; border-top: 1px solid var(--line) }
+.k-cell { min-height: 124px; padding: 6px 6px 10px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid var(--line); min-width: 0; transition: background var(--press) } .k-cell:nth-last-child(7) { border-left: 0 }
+.k-cell.out { background: #f3f2f080 } .k-cell.out .k-day { color: var(--quiet) } .k-cell.over, .k-tray.over { background: var(--tray); box-shadow: inset 0 0 0 2px var(--ink) }
+.k-day { align-self: flex-start; min-height: 28px; border-radius: 14px; font-size: 14px } .k-day span { display: inline-flex; align-items: center; gap: 5px; min-width: 28px; min-height: 28px; justify-content: center; padding: 0 7px; border-radius: 14px } .k-day b { font-weight: 600 } .k-day.today span { background: var(--ink); color: #fff }
+.k-bar { display: flex; align-items: center; gap: 6px; margin: 6px 6px 0; padding: 0 10px; min-height: 24px; border-radius: 12px; background: var(--tray); font-size: 12px; font-weight: 600; text-decoration: none; min-width: 0 } .k-bar svg { width: 13px; height: 13px; flex: none } .k-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.month .k-cell { padding-inline: 4px } .month .k-item { padding: 8px } .month .k-item footer { gap: 0 6px } .month .k-day { margin-left: 2px }
+.k-grid.week .k-camp { display: none } .k-grid.week .k-names { display: none } .k-grid.week .k-week { border-top: 0 } .k-grid.week .k-cell { min-height: 420px } .k-grid.week .k-bar { margin-top: 10px }
+
+.k-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 10px; border-radius: var(--r1); background: var(--field); min-width: 0; font-size: 12px } .k-item[draggable=true] { cursor: grab } .k-item.fresh { box-shadow: 0 0 0 2px var(--ink) }
+.k-item > a { font-weight: 600; line-height: 1.25; text-decoration: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere } .k-item > a::after { content: ""; position: absolute; inset: 0; border-radius: inherit } .k-item > a:focus-visible { outline: 0 } .k-item > a:focus-visible::after { outline: 2px solid var(--blue); outline-offset: 1px }
+.k-item footer { display: flex; flex-wrap: wrap; gap: 2px 8px; color: var(--soft) } .k-state { display: inline-flex; align-items: center; gap: 5px } .k-late { color: var(--amber); font-weight: 600 } .k-camp { display: inline-flex; align-items: center; gap: 4px } .k-camp svg { width: 12px; height: 12px; flex: none } .k-item .c-views { font-size: 12px } .k-item .c-views .chip { background: none; padding: 0; min-height: 0; white-space: normal; line-height: 1.2 }
+.k-item.published > a { color: var(--soft) }
+.k-item.big { font-size: 12px; gap: 6px } .k-item.big > a { font-size: 14px; -webkit-line-clamp: 6 }
+.k-move { position: absolute; z-index: 1; right: 4px; bottom: 4px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: var(--rest); opacity: 0; transition: opacity var(--press) } .k-move svg { width: 14px; height: 14px } .k-item:focus-within .k-move, .k-move:focus-visible { opacity: 1 }
+@media (hover: hover) { .k-item:hover .k-move { opacity: 1 } .k-item:hover { background: var(--tray) } .k-day:not(.today):hover span { background: var(--tray) } .k-bar:hover { text-decoration: underline; text-underline-offset: 2px } }
+@media (hover: none) { .k-move { opacity: 1 } }
+
+/* ── Waiting for a day ── */
+.k-tray { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100dvh - 40px); border-radius: var(--r2); padding: 4px 0 } .k-tray.over { padding: 4px 10px }
+.k-loose { display: grid; gap: 8px; overflow-y: auto; padding: 2px; margin: -2px; scrollbar-width: thin } .k-loose .k-item { background: var(--card); box-shadow: var(--rest); padding: 10px 12px } .k-loose .k-item > a { font-size: 14px }
+.k-pick { display: grid } .k-pick button { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line) } .k-pick button:first-child { border-top: 0 } .k-pick b { font-size: 16px; font-weight: 600; line-height: 1.25 } @media (hover: hover) { .k-pick button:hover b { text-decoration: underline; text-underline-offset: 3px } }
+
+/* ── Agenda ── */
+.k-agenda { display: grid; gap: 4px; max-width: 860px } .k-w { display: flex; gap: 8px; align-items: baseline; padding: 20px 0 8px } .k-w span { font-size: 14px; font-weight: 500; letter-spacing: 0 } .k-agenda > div:first-child .k-w { padding-top: 0 }
+.k-block { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--line) } .k-block > h3 { font-size: 14px }
+.k-date { display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: center; align-content: start; gap: 0 2px } .k-date b { justify-self: start } .k-date > span { grid-row: 2 } .k-date .btn { grid-area: 1 / 2 } .k-date b { font-weight: 600 } .k-date b.today { background: var(--ink); color: #fff; border-radius: 12px; padding: 1px 9px; margin-left: -9px }
+.k-items { display: grid; gap: 8px; min-width: 0; align-content: start } .k-agenda .k-item { background: var(--card); box-shadow: var(--rest); padding: 14px 56px 14px 16px } .k-agenda .k-item.fresh { box-shadow: 0 0 0 2px var(--ink) } .k-agenda .k-item > a { font-size: 16px } .k-agenda .k-move { width: 40px; height: 40px; right: 8px; bottom: calc(50% - 20px); opacity: 1; background: var(--field); box-shadow: none } .k-agenda .k-move svg { width: 16px; height: 16px }
+
+/* ── Moving and filling ── */
+.k-mover { border: 0; margin: auto; width: min(380px, calc(100vw - 32px)); border-radius: var(--r3); padding: 0; color: inherit; background: var(--card); box-shadow: var(--float); animation: rise .24s var(--enter) } .k-mover > div { padding: 20px } .k-mover::backdrop { background: #1a1a1a4d }
+.clip2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 4px } .k-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px } .k-quick .btn { justify-content: space-between; padding: 0 14px } .k-quick .btn span { font-weight: 500 }
+.k-fill { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 12px } .k-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line) } .k-row .check { flex: 1; min-width: 0 } .k-row .check span { display: grid } .k-row time { font-size: 12px; color: var(--soft) } .k-row b { font-weight: 600 } .k-row .check input:checked + span { color: var(--ink) } .k-row .check input:not(:checked) + span { color: var(--quiet) }
+
+@media (max-width: 1180px) { .k-layout { grid-template-columns: minmax(0, 1fr) 200px } }
+@media (max-width: 860px) {
+  .k-layout { grid-template-columns: minmax(0, 1fr) } .k-open-tray { display: inline-flex } .k-tools { gap: 12px } .k-when { width: 100% } .k-when h2 { font-size: 20px } .k-filters { margin-left: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) } .k-filters select.input { width: 100%; font-size: 14px; padding-left: 10px; padding-right: 24px } .k-tools > .seg { flex: 1; margin: 0 } .k-tools .seg button { flex: 1; text-align: center; min-height: 40px }
+  .k-block { grid-template-columns: minmax(0, 1fr); gap: 10px } .k-date { grid-template-columns: auto auto 1fr; gap: 10px } .k-date > b { grid-area: 1 / 1 } .k-date > span { grid-area: 1 / 2 } .k-date .btn { grid-area: 1 / 3; justify-self: end; min-height: 40px; width: 40px } .k-date b.today { margin-left: 0 }
+  .k-names span { padding: 0; text-align: center } .month .k-cell { min-height: 64px; padding: 4px 2px; align-items: center; gap: 3px; flex-flow: row wrap; justify-content: center; align-content: flex-start } .month .k-day { width: 100%; min-height: 40px; display: grid; place-items: center } .month .k-item { background: none; padding: 0; box-shadow: none; pointer-events: none } .month .k-item > a, .month .k-item footer > :not(.k-state), .month .k-item .c-views, .month .k-move { display: none } .month .k-state { font-size: 0; gap: 0 }
+  .k-grid.week .k-week { grid-template-columns: minmax(0, 1fr) } .k-grid.week .k-week > * { grid-column: 1 !important; grid-row: auto !important } .k-grid.week .k-cell { min-height: 0; border-left: 0; border-top: 1px solid var(--line); padding: 8px 12px 12px } .k-grid.week .k-day { min-height: 40px } .week .k-item { padding-right: 52px } .week .k-move { width: 40px; height: 40px; bottom: calc(50% - 20px) }
+  .k-fill { grid-template-columns: 1fr 1fr } .k-fill > :first-child { grid-column: 1 / -1 } .k-row { flex-wrap: wrap } .k-row .check { flex-basis: 100% } .k-row .chip:nth-child(2) { margin-left: 30px }
+}

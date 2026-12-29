@@ -94,7 +94,7 @@ app.get("/api/lookup", async (c) => c.json(await apple.lookup((c.req.query("ids"
 // ── Calendar ──
 app.post("/api/plan", async (c) => {
   const o = z.object({ from: day, days: z.number().int().min(1).max(92), per_week: z.number().int().min(1).max(7).default(7), save: z.boolean().default(false) }).parse(await c.req.json());
-  const plan = fill(store.list("content"), o.from, o.days, o.per_week);
+  const plan = fill(store.list("content"), o.from, o.days, o.per_week, store.list("campaign"));
   if (o.save && plan.length) { store.transaction(() => plan.forEach((p) => store.update("content", p.id, { scheduled_for: p.scheduled_for }, "Filled the calendar"))); store.note("Filled the calendar", `${plan.length} days`); }
   return c.json(plan);
 });

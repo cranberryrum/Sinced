@@ -10,3 +10,5 @@ const f = (o: Intl.DateTimeFormatOptions) => { const x = new Intl.DateTimeFormat
 export const relative = (d: string) => { const n = daysBetween(today(), d); return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n === -1 ? "Yesterday" : n > 1 && n < 7 ? `In ${n} days` : n < 0 && n > -7 ? `${-n} days ago` : short(d); };
 export const number = (n: number) => (n >= 10000 ? new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n) : new Intl.NumberFormat("en", { maximumFractionDigits: 1 }).format(n));
 export const plural = (n: number, one: string, many = one + "s") => `${number(n)} ${n === 1 ? one : many}`;
+/** The same, inside a sentence: tomorrow, in 3 days, on 13 Jan */
+export const midway = (d: string) => { const r = relative(d); return /^\d/.test(r) ? `on ${r}` : r[0]!.toLowerCase() + r.slice(1); };

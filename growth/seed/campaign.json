@@ -28,10 +28,10 @@
   "success_metrics": [
    "16 pieces out by 31 January. This is the only number fully in our hands",
    "30 or more installs from 4 to 31 January means something moved. 40 is excellent. Under 25 looks the same as an ordinary month",
-   "One idea that passes the remake test (exp-remake-winner). One hit alone proves nothing",
+   "One idea that passes the remake test (“Was the hit luck?”). One hit alone proves nothing",
    "Five people watched and eight people talked to, with their words written down"
   ],
-  "experiment_plan": "Watch five people first (exp-watch-five), because a video can’t help if the name can’t be found. From 5 January, take turns between the two formats and split subjects evenly (exp-guess-format, exp-chapters-ordinary, exp-two-platforms). All three read the same 24 videos, which run until mid-February. Nothing about format or audience gets decided on 31 January.",
+  "experiment_plan": "Watch five people first (“Watch five people try to get Sinced”), because a video can’t help if the name can’t be found. From 5 January, take turns between the two formats and split subjects evenly (“Guess first, or just tell them?”, “New chapters or dirty sheets?”, “Instagram or TikTok: who gets the ten minutes?”). All three read the same 24 videos, which run until mid-February. Nothing about format or audience gets decided on 31 January.",
   "notes": "New Year lifts many apps, and an unexplained group of Russian-language installs began on 24 December. A good January may have nothing to do with us, so compare it with February before believing it. Don’t show 2.2 features until 2.2 is live. Leave room for a bad year: ask, never assume it was good.",
   "origin": "seed"
  },

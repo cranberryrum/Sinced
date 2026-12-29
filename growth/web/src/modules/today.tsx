@@ -3,7 +3,7 @@ import { ArrowRight, Check as Tick } from "lucide-react";
 import { useMemo } from "react";
 import { METRICS, PLATFORMS, type MetricKey, type Rec, type Source } from "../../../shared/schema.ts";
 import { edit, say, useGet, useJob, useList } from "../api.ts";
-import { daysBetween, full, number, plural, relative, short, today } from "../dates.ts";
+import { daysBetween, full, midway, number, plural, relative, short, today } from "../dates.ts";
 import { Link } from "../router.tsx";
 import { AIButton, Bones, Button, Counter, Empty, Head, Problem, SourceTag, StatusTag, Working } from "../ui.tsx";
 import "./today.css";
@@ -35,7 +35,7 @@ export default function Today() {
   const c = s.campaign, starts = c?.starts && c.starts > s.today;
   return <>
     <Head title={full(s.today)} actions={<AIButton disabled={job.running} onClick={() => job.start("briefing", {})}>Review my week</AIButton>}>
-      {c ? <>{starts ? `“${c.name}” starts ${relative(c.starts!).toLowerCase()}.` : `“${c.name}”, day ${since(c.starts)! + 1} of ${daysBetween(c.starts!, c.ends!) + 1}.`} <Link to={`/campaigns/${c.id}`}>See the campaign</Link></> : "No campaign is running."}
+      {c ? <>{starts ? `“${c.name}” starts ${midway(c.starts!)}.` : `“${c.name}”, day ${since(c.starts)! + 1} of ${daysBetween(c.starts!, c.ends!) + 1}.`} <Link to={`/campaigns/${c.id}`}>See the campaign</Link></> : "No campaign is running."}
     </Head>
     <div className="stack loose">
       <Working job={job} label="Looking at everything" />

@@ -1,0 +1,53 @@
+/* ── The bank ── */
+.c-filters { display: grid; gap: 10px; margin-bottom: 24px; justify-items: start } .c-picks { width: 100% }
+.c-filters .seg button span { font-weight: 500; color: var(--quiet); margin-left: 5px }
+.c-find { position: relative; flex: 1 1 200px; max-width: 320px } .c-find svg { position: absolute; left: 13px; top: 13px; width: 16px; height: 16px; color: var(--soft); pointer-events: none } .c-find .input { padding-left: 36px }
+.c-filters .input { background-color: var(--card); box-shadow: inset 0 0 0 1px var(--line) } .c-filters .input:focus { box-shadow: inset 0 0 0 2px var(--ink) }
+.c-picks { display: flex; flex-wrap: wrap; gap: 8px; align-items: center } .c-picks select.input { width: auto; max-width: 200px; text-overflow: ellipsis } .c-picks select.input.on { box-shadow: inset 0 0 0 1.5px var(--ink) }
+.c-picks .btn[aria-pressed=true] { background: var(--ink); color: #fff }
+.c-toggle { display: none }
+.c-group > h2 { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px } .c-group > h2 span { font-size: 14px; font-weight: 500; color: var(--soft); letter-spacing: 0 }
+.c-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px }
+.c-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 16px; transition: box-shadow var(--press) }
+.c-card.new { box-shadow: 0 0 0 2px var(--ink), var(--rest) }
+.c-card > a { font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; text-decoration: none; text-wrap: balance; padding-right: 32px; overflow-wrap: anywhere } .c-card > a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r2) } .c-card > a:focus-visible { outline: 0 } .c-card > a:focus-visible::after { outline: 2px solid var(--blue); outline-offset: 2px }
+.c-card > p { color: var(--soft); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
+.c-card footer { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--soft) } .c-card footer time { margin-left: auto; font-weight: 600 } .c-card footer time.late { color: var(--amber) }
+.c-star { position: absolute; z-index: 1; top: 8px; right: 8px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--outline); border-radius: 50% } .c-star svg { width: 18px; height: 18px } .c-star[aria-pressed=true], .btn.c-starred, .btn.plain.c-starred:not(:disabled):hover { color: var(--orange) } .c-star[aria-pressed=true] svg, .c-starred svg { fill: currentColor }
+@media (hover: hover) { .c-card:hover { box-shadow: 0 1px 2px #0000000a, 0 8px 28px #0000001a } .c-star:hover { color: var(--soft) } .c-star[aria-pressed=true]:hover { color: var(--orange) } }
+.c-views { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px } .c-views b { color: var(--ink) }
+
+/* ── One piece ── */
+.c-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 24px }
+dialog.sheet .toasts { bottom: 100px } .c-saved { white-space: nowrap } .c-link { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; color: var(--red) }
+.c-step { flex: 1 1 260px; display: flex; align-items: center; gap: 10px; min-width: 0 }
+.c-edit { display: grid; grid-template-columns: minmax(0, 1fr) 288px; gap: 40px; align-items: start }
+.c-words { border: 0; padding: 0; min-width: 0; transition: opacity .2s } .c-words:disabled { opacity: .5 }
+.c-hook .input { font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.18; padding: 14px 16px }
+.c-beat { border-radius: var(--r2); padding: 14px; box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 10px }
+.c-beat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px } .c-beat-head .field { grid-template-columns: auto minmax(0, 120px); align-items: center; gap: 8px } .c-beat-head .input { min-height: 34px; padding: 5px 10px; font-weight: 600 } .c-beat-head .row { gap: 0 } .c-beat [aria-disabled=true] { opacity: .3; cursor: default }
+.c-beat-body { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px } .c-say .input { font-weight: 600 } .c-beat textarea.input { min-height: 42px }
+.c-ask { background: var(--field); border-radius: var(--r2); padding: 16px } .c-ask .input { background-color: var(--card) }
+.c-more { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; text-underline-offset: 3px } .c-more svg { width: 16px; height: 16px; flex: none; color: var(--soft) }
+.c-flag { display: block; color: var(--amber) } .c-flag.stop { color: var(--red); font-weight: 600 }
+.c-check { display: flex; align-items: flex-start; gap: 4px } .c-check .check { flex: 1; padding: 4px 0 } .c-check > button, .c-x { width: 28px; height: 28px; flex: none; display: grid; place-items: center; color: var(--quiet); border-radius: 50% } .c-check > button svg, .c-x svg { width: 14px; height: 14px; margin: 0 }
+.c-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px } .c-pics a { aspect-ratio: 1; border-radius: var(--r1); overflow: hidden; background: var(--field); display: grid; place-items: center; text-decoration: none; padding: 0; text-align: center } .c-pics img { width: 100%; height: 100%; object-fit: cover }
+.c-results { background: var(--field); border-radius: var(--r2); padding: 20px; margin-bottom: 28px } .c-results .input { background-color: var(--card) }
+.c-two { display: grid; grid-template-columns: 2fr 1fr; gap: 12px } .c-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+.c-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px } .c-nums dd { margin: 0 } .c-nums .chip { background: var(--card) }
+.c-results summary, .c-versions summary { cursor: pointer; font-weight: 600; min-height: 28px; display: flex; align-items: center; gap: 8px; list-style: none; width: fit-content } .c-results summary::before { content: "+"; width: 12px; color: var(--soft) } .c-results details[open] > summary::before { content: "–" } summary::-webkit-details-marker { display: none }
+.c-versions summary svg { width: 16px; height: 16px; color: var(--soft) } .c-versions summary { font-size: 16px } .c-versions ol { list-style: none; padding: 0; margin-top: 8px } .c-versions li { display: grid; gap: 4px; justify-items: start; padding: 14px 0; border-top: 1px solid var(--line) } .c-versions q { color: var(--soft); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden } .c-versions .btn { margin-top: 4px } .c-versions > p { margin-top: 8px }
+
+/* ── Reading it while you make it ── */
+.c-shoot { max-width: 640px; margin: 0 auto; display: grid; gap: 28px; font-size: 16px }
+.c-shoot blockquote { font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance }
+.c-shoot ol { list-style: none; padding: 0 } .c-shoot li { display: flex; gap: 14px; padding: 18px 0; border-top: 1px solid var(--line) } .c-shoot li > div { flex: 1; min-width: 0; display: grid; gap: 6px } .c-shoot li > button { width: 40px; height: 40px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1.5px var(--outline); display: grid; place-items: center } .c-shoot li > button svg { width: 18px; height: 18px } .c-shoot li.on > button { background: var(--ink); color: #fff; box-shadow: none } .c-shoot li.on > div { opacity: .45 }
+.c-shoot .say { font-size: 20px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25 } .c-shoot section { display: grid; gap: 8px }
+
+@media (max-width: 860px) {
+  .c-toggle { display: inline-flex } .c-picks:not(.open) > :not(.c-find, .c-toggle) { display: none } .c-picks.open { display: grid; grid-template-columns: 1fr 1fr } .c-picks.open .c-toggle, .c-picks.open .c-find { grid-column: 1 / -1 } .c-find { max-width: none; flex-basis: 160px } .c-picks select.input { width: 100%; max-width: none } .c-filters .seg { margin: 0 -16px; padding-inline: 16px; border-radius: 0; background: none; max-width: 100vw } .c-filters .seg button { min-height: 40px }
+  .c-cards { grid-template-columns: minmax(0, 1fr) }
+  .c-edit { grid-template-columns: minmax(0, 1fr); gap: 32px } .c-two, .c-beat-body { grid-template-columns: minmax(0, 1fr) } .c-grid { grid-template-columns: 1fr 1fr } .c-hook .input { font-size: 20px }
+  dialog.sheet .btn.sm { min-height: 40px; border-radius: 20px } dialog.sheet .btn.icon.sm { width: 40px } .c-check > button, .c-x { width: 40px; height: 40px; margin: -4px 0 } .c-beat-head .input { min-height: 40px } .c-more { min-height: 40px }
+  .c-shoot blockquote { font-size: 26px } .c-step { flex-basis: 100% } .sheet-foot:has(.c-step) .btn { flex: 1 } .c-bar { flex-wrap: nowrap } .c-bar .row { flex-wrap: nowrap } .c-bar .row .btn > span { display: none } .c-bar .row .btn:has(> span) { width: 40px; padding: 0 }
+}

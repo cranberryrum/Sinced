@@ -18,13 +18,14 @@ export function start(name: TaskName, raw: unknown): string {
   if (live.size >= 4) throw new AIError("Four things are already being written. Wait for one to finish.");
   if (name === "refine" && !get(input.type, input.id)) throw new AIError("That item is gone.");
   // The prompt is built now, so what the advisor sees is the moment you asked. Before the row is written, so a failure here leaves no job running forever
+  const before = name === "refine" ? get(input.type, input.id) : null;
   const t = TASKS[name], prompt = (t.prompt as (i: any) => string)(input);
   db.prepare("INSERT INTO jobs (id, task, state, input, started_at) VALUES (?, ?, 'running', ?, ?)").run(id, name, JSON.stringify(input), new Date().toISOString());
   live.set(id, stop);
   if (name === "advisor") create("message", { role: "you", body: input.question });
   void ask<any>({ system: system(t.role), prompt, schema: outputFor(name, input), signal: stop.signal })
     .then((a) => { if (stop.signal.aborted) throw new AIError("Stopped."); return a; })
-    .then((a) => end(id, "done", { output: JSON.stringify(transaction(() => save(name, input, a.data))), provider: a.provider, model: a.model, cost: a.cost }))
+    .then((a) => end(id, "done", { output: JSON.stringify(transaction(() => save(name, input, a.data, before))), provider: a.provider, model: a.model, cost: a.cost }))
     .catch((e) => {
       const known = e instanceof AIError ? e.message : e instanceof ZodError ? "The answer came back with a part missing or too long, so nothing was saved. Try again." : null;
       if (!known) console.error(redact(e?.stack ?? String(e)));
@@ -37,7 +38,7 @@ function end(id: string, state: string, o: { output?: string; error?: string; pr
   db.prepare("UPDATE jobs SET state = ?, output = ?, error = ?, provider = ?, model = ?, cost = ?, ended_at = ? WHERE id = ?").run(state, o.output ?? null, o.error ?? null, o.provider ?? null, o.model ?? null, o.cost ?? null, new Date().toISOString(), id);
 }
 /** Answers are saved straight away as drafts, so nothing good is lost by closing a tab */
-function save(name: TaskName, input: any, out: any): unknown {
+function save(name: TaskName, input: any, out: any, before: any): unknown {
   switch (name) {
     case "content": {
       if (!out.pieces.length) throw new AIError("Claude sent nothing back. Try again.");
@@ -53,7 +54,11 @@ function save(name: TaskName, input: any, out: any): unknown {
     case "strategy": { const r = create("strategy", { ...out, kind: input.kind, evidence: "hypothesis", order: 999, origin: "ai" }); note("Added to strategy", r.title); return { type: "strategy", ids: [r.id] }; }
     case "listing": { const r = create("listing", { ...out, origin: "ai" }); note("Wrote an App Store listing", r.name); return { type: "listing", ids: [r.id] }; }
     case "refine": {
-      const r = update(input.type, input.id, tidy(input.type, out.record), input.instruction.slice(0, 200));
+      const next = tidy(input.type, out.record), now = get(input.type, input.id) as any;
+      // Leave alone what the owner changed while it was writing, and the rules of an experiment that has started
+      for (const k of Object.keys(next)) if (now && JSON.stringify(now[k]) !== JSON.stringify(before?.[k])) delete next[k];
+      if (input.type === "experiment" && now?.status !== "backlog") for (const k of ["metric", "decision_rule", "sample_needed"]) delete next[k];
+      const r = update(input.type, input.id, next, input.instruction.slice(0, 200));
       if (!r) throw new AIError("That item was deleted while it was being rewritten.");
       note("Rewrote", "title" in r ? r.title : (r as any).name); return { type: input.type, ids: [input.id], changed: out.changed };
     }

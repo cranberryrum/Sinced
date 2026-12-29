@@ -1,6 +1,8 @@
 // The shared pieces. Reach for these before writing a new one.
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { AlertCircle, Copy, Sparkles, X } from "lucide-react";
+import { rollback } from "./api.ts";
 import { EVIDENCE, SOURCES, type Source } from "../../shared/schema.ts";
 
 type Kind = "main" | "plain" | "danger";
@@ -23,11 +25,18 @@ type TextProps = { label: string; value: string; onSave: (v: string) => unknown;
 export function TextField({ label, value, onSave, multiline, placeholder, hint, type = "text", limit }: TextProps) {
   const [v, set] = useState(value), typing = useRef(false), saveRef = useRef(onSave), latest = useRef(v);
   saveRef.current = onSave; latest.current = v;
-  useEffect(() => { if (!typing.current) set(value); }, [value]);
-  const flush = () => { if (typing.current) { typing.current = false; saveRef.current(latest.current); } };
+  const [lost, setLost] = useState(false);
+  useEffect(() => {
+    if (typing.current) return;
+    // The save failed and the record went back. Keep the words here instead of wiping them
+    if (Date.now() - rollback.at < 500 && value !== latest.current) return setLost(true);
+    setLost(false); set(value);
+  }, [value]);
+  const flush = () => { if (typing.current) { typing.current = false; setLost(false); saveRef.current(latest.current); } };
   useEffect(() => { if (!typing.current) return; const t = setTimeout(flush, 900); return () => clearTimeout(t); }, [v]);
   useEffect(() => flush, []);
   const p = { className: "input", value: v, placeholder, onBlur: flush, onChange: (e: { target: { value: string } }) => { typing.current = true; set(e.target.value); } }, n = [...v].length;
+  if (lost) return <div className="field"><Field label={label}>{multiline ? <textarea rows={2} {...p} /> : <input type={type} {...p} />}</Field><div className="row"><span className="small" style={{ color: "var(--red)" }}>Not saved. Your words are still here.</span><Button sm onClick={() => { setLost(false); saveRef.current(latest.current); }}>Try again</Button></div></div>;
   return <Field label={label} bad={!!limit && n > limit} hint={limit ? `${n} of ${limit}${n > limit ? ", too long" : ""}` : hint}>{multiline ? <textarea rows={2} {...p} /> : <input type={type} {...p} />}</Field>;
 }
 export function Select<T extends string>({ label, value, options, onChange, hideLabel }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void; hideLabel?: boolean }) {
@@ -63,7 +72,7 @@ export const AIButton = ({ children, ...p }: { sm?: boolean; kind?: Kind } & But
 // ── Sheet ──
 export function Sheet({ title, onClose, children, actions, foot, wide }: { title: ReactNode; onClose: () => void; children: ReactNode; actions?: ReactNode; foot?: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null), id = useId();
-  useLayoutEffect(() => { const d = ref.current!, from = document.activeElement as HTMLElement | null; d.showModal(); document.documentElement.style.overflow = "hidden"; raise(); return () => { d.close(); document.documentElement.style.overflow = ""; from?.focus?.(); }; }, []);
+  useLayoutEffect(() => { const d = ref.current!, from = document.activeElement as HTMLElement | null; d.showModal(); document.documentElement.style.overflow = "hidden"; raise(); return () => { d.close(); raise(); document.documentElement.style.overflow = ""; from?.focus?.(); }; }, []);
   return <dialog ref={ref} className={`sheet ${wide ? "wide" : ""}`} aria-labelledby={id} onCancel={(e) => { if (e.target === ref.current) { e.preventDefault(); onClose(); } }} onMouseDown={(e) => { if (e.target === ref.current) { const r = ref.current.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) onClose(); } }}>
     <div className="sheet-head"><h2 id={id} className="grow clip" tabIndex={-1} autoFocus style={{ outline: 0 }}>{title}</h2>{actions}<Button icon kind="plain" aria-label="Close" onClick={onClose}><X /></Button></div>
     <div className="sheet-body">{children}</div>{foot && <div className="sheet-foot">{foot}</div>}
@@ -73,19 +82,20 @@ export function Sheet({ title, onClose, children, actions, foot, wide }: { title
 // ── Toasts, in the top layer so a sheet can't cover them ──
 type T = { id: number; text: string; act?: { label: string; do: () => void } };
 let push: (t: Omit<T, "id">) => void = () => {}, box: HTMLElement | null = null;
-const raise = () => { try { box?.hidePopover(); } catch {} try { box?.showPopover(); } catch {} };
+/** Everything outside an open sheet can't be clicked, so the toasts move inside the top one */
+const raise = () => { const home = [...document.querySelectorAll<HTMLElement>("dialog[open]")].at(-1) ?? document.body; if (box && box.parentElement !== home) home.append(box); try { box?.hidePopover(); } catch {} try { box?.showPopover(); } catch {} };
 export const toast = (text: string, act?: T["act"]) => push({ text, act });
 export function Toasts() {
-  const [ts, set] = useState<T[]>([]);
-  useEffect(() => { let n = 0; push = (t) => { const id = ++n; set((x) => [...x.slice(-2), { ...t, id }]); raise(); setTimeout(() => set((x) => x.filter((y) => y.id !== id)), t.act ? 8000 : 5000); }; }, []);
-  return <div className="toasts" popover="manual" ref={(e) => { box = e; if (e) raise(); }} role="status" aria-live="polite">{ts.map((t) => <div className="toast" key={t.id}>{t.text}{t.act && <button onClick={() => { t.act!.do(); set((x) => x.filter((y) => y.id !== t.id)); }}>{t.act.label}</button>}</div>)}</div>;
+  const [ts, set] = useState<T[]>([]), [el] = useState(() => { const e = document.createElement("div"); e.className = "toasts"; e.popover = "manual"; e.setAttribute("role", "status"); e.setAttribute("aria-live", "polite"); return e; });
+  useEffect(() => { let n = 0; box = el; raise(); push = (t) => { const id = ++n; set((x) => [...x.slice(-2), { ...t, id }]); raise(); setTimeout(() => set((x) => x.filter((y) => y.id !== id)), t.act ? 8000 : 5000); }; return () => el.remove(); }, [el]);
+  return createPortal(ts.map((t) => <div className="toast" key={t.id}>{t.text}{t.act && <button onClick={() => { t.act!.do(); set((x) => x.filter((y) => y.id !== t.id)); }}>{t.act.label}</button>}</div>), el);
 }
 export const copy = async (text: string, what = "Copied") => { try { await navigator.clipboard.writeText(text); toast(what); } catch { toast("Your browser blocked copying. Select the text and copy it by hand."); } };
 export const CopyButton = ({ text, label = "Copy" }: { text: string; label?: string }) => <Button sm onClick={() => copy(text)}><Copy aria-hidden />{label}</Button>;
 
 // ── Small markdown: paragraphs, lists, bold, italics, code, links. Builds elements, never HTML ──
 export function Md({ children }: { children: string }) {
-  const inline = (s: string): ReactNode[] => s.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|_[^_\s][^_]*_|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s,)\]]+)/g).map((p, i) => {
+  const inline = (s: string): ReactNode[] => s.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|(?<![\p{L}\d])_[^_\s][^_]*_(?![\p{L}\d])|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s,)\]]+)/gu).map((p, i) => {
     if (/^\*\*.+\*\*$/.test(p)) return <strong key={i}>{p.slice(2, -2)}</strong>;
     if (/^\*.+\*$|^_.+_$/.test(p)) return <em key={i}>{p.slice(1, -1)}</em>;
     if (/^`.+`$/.test(p)) return <code key={i}>{p.slice(1, -1)}</code>;
@@ -97,7 +107,7 @@ export function Md({ children }: { children: string }) {
     if (h && lines.length === 1) return <h3 key={i}>{inline(h[1]!)}</h3>;
     if (lines.every((l) => /^\s*[-*] /.test(l))) return <ul key={i}>{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\s*[-*] /, ""))}</li>)}</ul>;
     if (lines.every((l) => /^\s*\d+[.)] /.test(l))) return <ol key={i}>{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\s*\d+[.)] /, ""))}</li>)}</ol>;
-    return <p key={i}>{lines.flatMap((l, j) => (j ? [<br key={"b" + j} />, ...inline(l)] : inline(l)))}</p>;
+    return <p key={i}>{lines.map((l, j) => <Fragment key={j}>{j > 0 && <br />}{inline(l)}</Fragment>)}</p>;
   })}</div>;
 }
 
