@@ -8,7 +8,8 @@ _Last reviewed 2026-12-22._
 
 ## Where we are
 
-- **Live:** 2.1 (build 9), since 2026-12-08. The next upload must be build **10 or higher**, archived with Xcode 27.
+- **Live:** 2.1 (build 9), since 2026-12-08.
+- **In review:** 2.2 (build 11), submitted 2026-12-29, tag `v2.2-11`, out automatically once approved. Build 10 was pulled the same day to add What's new. The next upload must be build **12 or higher**, archived with Xcode 27. Items below marked "not released" up to that date are in it.
 - **On `main` but not released:** long-press actions on notifications (3ee30d2) and refreshed landing-page images (0c77029).
 - **On `main` but not released (2026-12-22):** quiet undo for resets made outside the app (R3) and the chore reminder's "Did it today" button. There is also an untracked `AppStoreScreenshots/` folder.
 
